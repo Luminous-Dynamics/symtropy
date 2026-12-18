@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:luminous:lapd:processed-observation:0.1",
+  "title": "LAPD-001 Processed Observation Artifact v0.1",
+  "description": "Synthetic processed artifact with explicit parent-raw and pipeline identity. The v0.1 positive fixture demonstrates a pass-through transformation only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "artifact_id",
+    "raw_parent_artifact_id",
+    "preprocessing_pipeline_digest",
+    "records"
+  ],
+  "properties": {
+    "schema": {
+      "const": "luminous.lapd.processed-observation.v0.1"
+    },
+    "artifact_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "raw_parent_artifact_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "preprocessing_pipeline_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sample_id",
+          "sequence",
+          "derived_value",
+          "unit",
+          "source_artifact"
+        ],
+        "properties": {
+          "sample_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "derived_value": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "source_artifact": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+[package]
+name = "lapd-observation-assurance-bench"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Synthetic conformance oracle for LAPD-001 payload observation evidence"
+rust-version = "1.85"
+
+# Keep this engineering benchmark isolated from the Symtropy application workspace.
+[workspace]
+
+[dependencies]
+serde = { version = "=1.0.228", features = ["derive"] }
+serde_json = "=1.0.150"
+sha2 = "=0.10.9"
+aeroweift-sensor-time-evidence = { path = "../aeroweift-sensor-time-evidence" }
+orbital-assurance-bundle-bench = { path = "../orbital-assurance-bundle-bench" }

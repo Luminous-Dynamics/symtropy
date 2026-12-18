@@ -1,0 +1,22 @@
+{
+  "schema": "luminous.lapd.processed-observation.v0.1",
+  "artifact_id": "PROC-001",
+  "raw_parent_artifact_id": "RAW-001",
+  "preprocessing_pipeline_digest": "6666666666666666666666666666666666666666666666666666666666666666",
+  "records": [
+    {
+      "sample_id": "S-001",
+      "sequence": 1,
+      "derived_value": 20.1,
+      "unit": "Cel",
+      "source_artifact": "RAW-001"
+    },
+    {
+      "sample_id": "S-002",
+      "sequence": 2,
+      "derived_value": 20.2,
+      "unit": "Cel",
+      "source_artifact": "RAW-001"
+    }
+  ]
+}

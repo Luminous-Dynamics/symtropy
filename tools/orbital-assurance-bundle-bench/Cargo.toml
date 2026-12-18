@@ -1,0 +1,14 @@
+[package]
+name = "orbital-assurance-bundle-bench"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "AGPL-3.0-or-later"
+publish = false
+description = "Dependency-scoped assurance invalidation primitives and synthetic corpus evaluator"
+
+[workspace]
+
+[dependencies]
+serde = { version = "=1.0.228", features = ["derive"] }
+serde_json = "=1.0.150"

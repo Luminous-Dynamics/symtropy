@@ -1,0 +1,509 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:luminous:lapd:dcc-certificate-reference:0.1",
+  "title": "LAPD-001 DCC Certificate Reference v0.1",
+  "description": "Metadata reference to an immutable PTB Digital Calibration Certificate artifact and distinct assurance decisions. Does not itself validate XML, signature, accreditation or LAPD applicability.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "certificate_id",
+    "dcc_schema_version",
+    "release_channel",
+    "schema_uri",
+    "schema_sha256",
+    "xml_artifact",
+    "artifact_integrity",
+    "namespace",
+    "declared_schema_version",
+    "xsd_validation",
+    "signature_validation",
+    "laboratory",
+    "accreditation_evidence",
+    "item_binding",
+    "measurement_binding",
+    "mapping_profile_id",
+    "mapping_profile_version",
+    "schema_source_commit_sha",
+    "schema_sha256_status"
+  ],
+  "properties": {
+    "schema": {
+      "const": "luminous.lapd.dcc-certificate-reference.v0.1"
+    },
+    "certificate_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "dcc_schema_version": {
+      "enum": [
+        "3.3.0",
+        "3.4.0-rc.3"
+      ]
+    },
+    "release_channel": {
+      "enum": [
+        "STABLE",
+        "PRE_RELEASE"
+      ]
+    },
+    "schema_uri": {
+      "type": "string",
+      "format": "uri"
+    },
+    "schema_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "namespace": {
+      "const": "https://ptb.de/dcc"
+    },
+    "declared_schema_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "xml_artifact": {
+      "$ref": "#/$defs/artifact"
+    },
+    "xsd_validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "validator_id",
+        "validator_version",
+        "validated_at_tai_ns",
+        "receipt_sha256"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "VALID",
+            "INVALID",
+            "UNSUPPORTED_VERSION",
+            "NOT_CHECKED"
+          ]
+        },
+        "validator_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validator_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validated_at_tai_ns": {
+          "type": "integer"
+        },
+        "receipt_sha256": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "signature_validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "verification_policy_id",
+        "verification_policy_sha256",
+        "signer_id",
+        "signer_certificate_sha256",
+        "trust_chain_status",
+        "revocation_status",
+        "verified_at_tai_ns",
+        "receipt_sha256"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "VERIFIED",
+            "INVALID",
+            "MISSING",
+            "NOT_CHECKED"
+          ]
+        },
+        "verification_policy_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verification_policy_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "signer_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "signer_certificate_sha256": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "trust_chain_status": {
+          "enum": [
+            "TRUSTED",
+            "UNTRUSTED",
+            "UNKNOWN",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "revocation_status": {
+          "enum": [
+            "NOT_REVOKED",
+            "REVOKED",
+            "UNKNOWN",
+            "NOT_CHECKED"
+          ]
+        },
+        "verified_at_tai_ns": {
+          "type": "integer"
+        },
+        "receipt_sha256": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "laboratory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "laboratory_id",
+        "name",
+        "accreditation_body"
+      ],
+      "properties": {
+        "laboratory_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accreditation_body": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "accreditation_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "snapshot_artifact",
+        "schedule_id",
+        "schedule_version",
+        "scope_status",
+        "scope_match_receipt_sha256",
+        "valid_from_tai_ns",
+        "valid_until_tai_ns"
+      ],
+      "properties": {
+        "snapshot_artifact": {
+          "$ref": "#/$defs/artifact"
+        },
+        "schedule_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "schedule_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope_status": {
+          "enum": [
+            "IN_SCOPE",
+            "OUT_OF_SCOPE",
+            "UNKNOWN",
+            "NOT_VERIFIED"
+          ]
+        },
+        "scope_match_receipt_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "valid_from_tai_ns": {
+          "type": "integer"
+        },
+        "valid_until_tai_ns": {
+          "type": "integer"
+        }
+      }
+    },
+    "item_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "instrument_serial",
+        "instrument_model",
+        "channel_id"
+      ],
+      "properties": {
+        "instrument_serial": {
+          "type": "string",
+          "minLength": 1
+        },
+        "instrument_model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "channel_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "measurement_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "measurand_id",
+        "unit",
+        "range_lower",
+        "range_upper",
+        "calibration_effective_tai_ns",
+        "calibration_expiry_tai_ns",
+        "standard_uncertainty",
+        "coverage_factor",
+        "coverage_probability"
+      ],
+      "properties": {
+        "measurand_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "range_lower": {
+          "type": "number"
+        },
+        "range_upper": {
+          "type": "number"
+        },
+        "calibration_effective_tai_ns": {
+          "type": "integer"
+        },
+        "calibration_expiry_tai_ns": {
+          "type": "integer"
+        },
+        "standard_uncertainty": {
+          "type": "number",
+          "minimum": 0
+        },
+        "coverage_factor": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "coverage_probability": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "mapping_profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mapping_profile_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "artifact_integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "observed_sha256",
+        "observed_byte_count",
+        "verifier_id",
+        "evaluated_at_tai_ns",
+        "receipt_sha256"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "VERIFIED",
+            "MISMATCH",
+            "NOT_CHECKED"
+          ]
+        },
+        "observed_sha256": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observed_byte_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "verifier_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evaluated_at_tai_ns": {
+          "type": "integer"
+        },
+        "receipt_sha256": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "schema_source_commit_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "schema_sha256_status": {
+      "enum": [
+        "VERIFIED",
+        "NOT_COMPUTED"
+      ]
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "path",
+        "media_type",
+        "byte_count",
+        "sha256"
+      ],
+      "properties": {
+        "artifact_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "media_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "byte_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "release_channel": {
+            "const": "STABLE"
+          }
+        },
+        "required": [
+          "release_channel"
+        ]
+      },
+      "then": {
+        "properties": {
+          "dcc_schema_version": {
+            "const": "3.3.0"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "release_channel": {
+            "const": "PRE_RELEASE"
+          }
+        },
+        "required": [
+          "release_channel"
+        ]
+      },
+      "then": {
+        "properties": {
+          "dcc_schema_version": {
+            "const": "3.4.0-rc.3"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema_sha256_status": {
+            "const": "VERIFIED"
+          }
+        },
+        "required": [
+          "schema_sha256_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "schema_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema_sha256_status": {
+            "const": "NOT_COMPUTED"
+          }
+        },
+        "required": [
+          "schema_sha256_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "schema_sha256": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}

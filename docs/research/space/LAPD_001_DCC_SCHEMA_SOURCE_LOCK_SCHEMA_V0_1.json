@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:luminous:lapd:dcc-schema-source-lock:0.1",
+  "title": "LAPD DCC XSD Source Lock v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "lock_id",
+    "captured_at",
+    "upstream",
+    "profiles",
+    "validation_policy",
+    "readiness"
+  ],
+  "properties": {
+    "schema": {
+      "const": "luminous.lapd.dcc-schema-source-lock.v0.1"
+    },
+    "lock_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "upstream": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "repository_type",
+        "default_namespace",
+        "license_declared_by_upstream",
+        "license_verification"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "format": "uri"
+        },
+        "repository_type": {
+          "const": "git"
+        },
+        "default_namespace": {
+          "type": "string",
+          "format": "uri"
+        },
+        "license_declared_by_upstream": {
+          "type": "string",
+          "minLength": 1
+        },
+        "license_verification": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "profiles": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "release_channel",
+          "tag",
+          "commit",
+          "xsd_path",
+          "schema_uri",
+          "namespace",
+          "content_sha256",
+          "content_sha256_status",
+          "status",
+          "dependencies"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "release_channel": {
+            "enum": [
+              "STABLE",
+              "PRE_RELEASE"
+            ]
+          },
+          "tag": {
+            "type": "string",
+            "minLength": 1
+          },
+          "commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "xsd_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "schema_uri": {
+            "type": "string",
+            "format": "uri"
+          },
+          "namespace": {
+            "type": "string",
+            "format": "uri"
+          },
+          "content_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "content_sha256_status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "namespace",
+                "path",
+                "schema_uri",
+                "content_sha256",
+                "status"
+              ],
+              "properties": {
+                "namespace": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "schema_uri": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "content_sha256": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "status": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "validation_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stable_profile_id",
+        "experimental_profile_id",
+        "historical_replay",
+        "network_resolution_at_validation_time",
+        "unknown_or_unpinned_import",
+        "signature_and_accreditation_are_separate_decisions"
+      ],
+      "properties": {
+        "stable_profile_id": {
+          "type": "string"
+        },
+        "experimental_profile_id": {
+          "type": "string"
+        },
+        "historical_replay": {
+          "type": "string"
+        },
+        "network_resolution_at_validation_time": {
+          "type": "boolean"
+        },
+        "unknown_or_unpinned_import": {
+          "type": "string"
+        },
+        "signature_and_accreditation_are_separate_decisions": {
+          "type": "boolean"
+        }
+      }
+    },
+    "readiness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "offline_validation_ready",
+        "blocking_items"
+      ],
+      "properties": {
+        "offline_validation_ready": {
+          "type": "boolean"
+        },
+        "blocking_items": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

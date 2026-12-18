@@ -1,0 +1,75 @@
+name: LAPD-001 Observation Assurance Benchmark
+
+on:
+  pull_request:
+    paths:
+      - "tools/lapd-observation-assurance-bench/**"
+      - "tools/aeroweift-sensor-time-evidence/**"
+      - "tools/orbital-assurance-bundle-bench/**"
+      - "docs/research/space/LAPD_001_*.json"
+      - "docs/research/space/LAPD_001_*.md"
+      - "docs/research/space/LAPD_001_*.csv"
+      - ".github/workflows/lapd-observation-assurance-bench.yml"
+  push:
+    branches:
+      - "research/lapd-001-payload-engineering-unit-v0.1"
+    paths:
+      - "tools/lapd-observation-assurance-bench/**"
+      - "tools/aeroweift-sensor-time-evidence/**"
+      - "tools/orbital-assurance-bundle-bench/**"
+      - "docs/research/space/LAPD_001_*.json"
+      - "docs/research/space/LAPD_001_*.md"
+      - "docs/research/space/LAPD_001_*.csv"
+      - ".github/workflows/lapd-observation-assurance-bench.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lapd-observation-assurance-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  isolated-rust:
+    name: LAPD synthetic evidence conformance
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out exact revision
+        uses: actions/checkout@v4
+      - name: Set up Python schema validation
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate JSON Schema and frozen corpus
+        run: |
+          python -m pip install --disable-pip-version-check "jsonschema==4.23.0"
+          python tools/lapd-observation-assurance-bench/validate_schema.py
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: AERO-WEFT temporal evidence owner
+        run: |
+          cargo fmt --manifest-path tools/aeroweift-sensor-time-evidence/Cargo.toml -- --check
+          cargo test --manifest-path tools/aeroweift-sensor-time-evidence/Cargo.toml --all-targets
+          cargo clippy --manifest-path tools/aeroweift-sensor-time-evidence/Cargo.toml --all-targets -- -D warnings
+      - name: Orbital assurance invalidation owner
+        run: |
+          cargo fmt --manifest-path tools/orbital-assurance-bundle-bench/Cargo.toml -- --check
+          cargo test --manifest-path tools/orbital-assurance-bundle-bench/Cargo.toml --all-targets
+          cargo clippy --manifest-path tools/orbital-assurance-bundle-bench/Cargo.toml --all-targets -- -D warnings
+      - name: Formatting
+        run: cargo fmt --manifest-path tools/lapd-observation-assurance-bench/Cargo.toml -- --check
+      - name: Tests
+        run: cargo test --manifest-path tools/lapd-observation-assurance-bench/Cargo.toml --all-targets
+      - name: Clippy
+        run: cargo clippy --manifest-path tools/lapd-observation-assurance-bench/Cargo.toml --all-targets -- -D warnings
+      - name: Frozen corpus replay
+        env:
+          SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          cargo run --manifest-path tools/lapd-observation-assurance-bench/Cargo.toml -- \
+            --source-commit "$SOURCE_COMMIT" \
+            --corpus docs/research/space/LAPD_001_OBSERVATION_EVIDENCE_CORPUS_V0_1.json \
+            --artifact-root .

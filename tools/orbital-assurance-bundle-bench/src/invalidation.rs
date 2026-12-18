@@ -103,6 +103,27 @@ pub struct Evaluation {
     pub authority_granted: bool,
 }
 
+#[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct DependencyGraph {
+    pub graph_id: String,
+    pub required_root_node_ids: Vec<String>,
+    pub nodes: Vec<EvidenceNode>,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct DependencyEvaluation {
+    pub graph_id: String,
+    pub disposition: String,
+    pub required_root_node_ids: Vec<String>,
+    pub invalidated_required_root_node_ids: Vec<String>,
+    pub invalidated_node_ids: Vec<String>,
+    pub current_node_count: usize,
+    pub invalidated_node_count: usize,
+    pub nodes: Vec<NodeResult>,
+    pub authority_granted: bool,
+}
+
 fn valid_id(value: &str) -> bool {
     !value.trim().is_empty() && value.is_ascii()
 }
@@ -114,17 +135,6 @@ fn valid_sha256(value: &str) -> bool {
             .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase())
 }
 
-fn valid_status(value: &str) -> bool {
-    matches!(
-        value,
-        "CURRENT"
-            | "SOURCE_CHANGED"
-            | "SCOPE_CHANGED"
-            | "DEPENDENCY_VERSION_MISMATCH"
-            | "UPSTREAM_INVALIDATED"
-            | "INVALID_GRAPH"
-    )
-}
 
 fn invalid_graph(case: &InvalidationCase, detail: &str) -> CaseResult {
     let mut node_ids = case
@@ -200,7 +210,10 @@ fn evaluate_case(case: &InvalidationCase) -> CaseResult {
 
     let mut roots = BTreeSet::new();
     for root_id in &case.required_root_node_ids {
-        if !valid_id(root_id) || !roots.insert(root_id.as_str()) || !node_index.contains_key(root_id.as_str()) {
+        if !valid_id(root_id)
+            || !roots.insert(root_id.as_str())
+            || !node_index.contains_key(root_id.as_str())
+        {
             return invalid_graph(case, "required root is missing, empty or duplicated");
         }
     }
@@ -385,6 +398,35 @@ fn evaluate_case(case: &InvalidationCase) -> CaseResult {
     }
 }
 
+/// Evaluate a live dependency snapshot without requiring benchmark oracle answers.
+///
+/// The returned disposition and invalidation set are computed by the same graph
+/// algorithm used by the frozen corpus evaluator. This function does not grant
+/// authority and does not decide which physical tests are sufficient for a claim.
+pub fn evaluate_graph(graph: &DependencyGraph) -> DependencyEvaluation {
+    // Reuse the single canonical graph implementation. The synthetic expected
+    // fields are not used by the caller-facing result and are not returned.
+    let case = InvalidationCase {
+        case_id: graph.graph_id.clone(),
+        required_root_node_ids: graph.required_root_node_ids.clone(),
+        nodes: graph.nodes.clone(),
+        expected_disposition: "CURRENT".to_owned(),
+        expected_invalidated_node_ids: Vec::new(),
+    };
+    let result = evaluate_case(&case);
+    DependencyEvaluation {
+        graph_id: result.case_id,
+        disposition: result.disposition,
+        required_root_node_ids: result.required_root_node_ids,
+        invalidated_required_root_node_ids: result.invalidated_required_root_node_ids,
+        invalidated_node_ids: result.invalidated_node_ids,
+        current_node_count: result.current_node_count,
+        invalidated_node_count: result.invalidated_node_count,
+        nodes: result.nodes,
+        authority_granted: false,
+    }
+}
+
 pub fn evaluate(corpus: &Corpus) -> Result<Evaluation, String> {
     if corpus.schema != SCHEMA
         || corpus.evidence_class != "synthetic"
@@ -558,6 +600,52 @@ mod tests {
             serde_json::to_value(actual).expect("actual serializes"),
             serde_json::to_value(expected).expect("expected serializes")
         );
+    }
+
+    #[test]
+    fn runtime_graph_api_returns_affected_claims_without_benchmark_oracle() {
+        let corpus = fixture();
+        let case = corpus
+            .cases
+            .iter()
+            .find(|item| item.case_id == "domain_snapshot_changed")
+            .expect("domain-change case exists");
+        let graph = DependencyGraph {
+            graph_id: case.case_id.clone(),
+            required_root_node_ids: case.required_root_node_ids.clone(),
+            nodes: case.nodes.clone(),
+        };
+        let result = evaluate_graph(&graph);
+        assert_eq!(result.disposition, "REQUALIFICATION_REQUIRED");
+        assert_eq!(
+            result.invalidated_required_root_node_ids,
+            vec!["decision_frontier".to_owned()]
+        );
+        assert!(result.invalidated_node_ids.contains(&"calibration".to_owned()));
+        assert!(!result.authority_granted);
+    }
+
+    #[test]
+    fn runtime_graph_api_preserves_claim_for_unrelated_change() {
+        let corpus = fixture();
+        let case = corpus
+            .cases
+            .iter()
+            .find(|item| item.case_id == "unrelated_evidence_changed")
+            .expect("unrelated-change case exists");
+        let graph = DependencyGraph {
+            graph_id: case.case_id.clone(),
+            required_root_node_ids: case.required_root_node_ids.clone(),
+            nodes: case.nodes.clone(),
+        };
+        let result = evaluate_graph(&graph);
+        assert_eq!(result.disposition, "CURRENT");
+        assert_eq!(
+            result.invalidated_node_ids,
+            vec!["unrelated_campaign".to_owned()]
+        );
+        assert!(result.invalidated_required_root_node_ids.is_empty());
+        assert!(!result.authority_granted);
     }
 
     #[test]

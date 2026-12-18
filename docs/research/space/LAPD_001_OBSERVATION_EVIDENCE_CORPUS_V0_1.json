@@ -1,0 +1,2470 @@
+{
+  "$schema": "./LAPD_001_OBSERVATION_EVIDENCE_CORPUS_SCHEMA_V0_1.json",
+  "corpus_id": "LAPD-001-OBSERVATION-ASSURANCE",
+  "version": "0.1.0",
+  "evidence_class": "SYNTHETIC_ONLY",
+  "claim_ceiling": "synthetic-conformance-only",
+  "hash_semantics": "The raw and processed artifact declared_digest values are SHA-256 hashes of the exact structured JSON fixture bytes and byte_count values are measured byte lengths; the processed fixture also binds the raw parent's exact path, digest and byte count. Other digest-shaped values (certificate, configuration, firmware/model references, timing policy and processing pipeline) are synthetic sentinels only and are not signatures, authenticated certificates, hashes of source artifacts or proof of authority.",
+  "mutation_semantics": "Each case is applied independently to a deep copy of BASE-VALID-001 using RFC 6902 JSON Patch operations. A runner must reject unsupported operations and fail closed on unresolved paths. Every evidence case with a coherent temporal-input change rebinds the dedicated temporal_inputs source node and root dependency pin; NEG-040 intentionally leaves those pins stale to prove source-change invalidation.",
+  "base_fixtures": {
+    "BASE-VALID-001": {
+      "schema": "luminous.lapd.observation-evidence.v0.1",
+      "claim_id": "SYNTH-CLAIM-001",
+      "requested_claim": "bounded_multisensor_fusion",
+      "article": {
+        "article_id": "SYNTH-ARTICLE-001",
+        "serial": "ENG-0001",
+        "revision": "A"
+      },
+      "configuration": {
+        "configuration_id": "CFG-A",
+        "bom_revision": "BOM-A",
+        "pinned_bom_revision": "BOM-A",
+        "firmware_revision": "FW-A",
+        "tested_firmware_revision": "FW-A",
+        "configuration_digest": "014f13c58dce94c6a44c00b2467aef4c7b1a8575367e7b70fff2000d5db1a613",
+        "pinned_configuration_digest": "014f13c58dce94c6a44c00b2467aef4c7b1a8575367e7b70fff2000d5db1a613"
+      },
+      "measurand": {
+        "measurand_id": "temperature.channel-01",
+        "unit": "Cel",
+        "required_unit": "Cel",
+        "channel_id": "CH-01",
+        "reference_frame_id": "PAYLOAD-FRAME"
+      },
+      "acquisition": {
+        "acquisition_id": "ACQ-001",
+        "start_tai_ns": 1000000,
+        "end_tai_ns": 2000000,
+        "expected_packet_sequences": [
+          1,
+          2
+        ],
+        "received_packet_sequences": [
+          1,
+          2
+        ],
+        "samples": [
+          {
+            "sample_id": "S-001",
+            "sequence": 1,
+            "value": 20.1,
+            "unit": "Cel",
+            "quality": "VALID",
+            "frame_id": "PAYLOAD-FRAME",
+            "statistical_semantics": "OBSERVED",
+            "censoring": {
+              "type": "NONE",
+              "limit": null
+            },
+            "sequence_authenticated": true
+          },
+          {
+            "sample_id": "S-002",
+            "sequence": 2,
+            "value": 20.2,
+            "unit": "Cel",
+            "quality": "VALID",
+            "frame_id": "PAYLOAD-FRAME",
+            "statistical_semantics": "OBSERVED",
+            "censoring": {
+              "type": "NONE",
+              "limit": null
+            },
+            "sequence_authenticated": true
+          }
+        ],
+        "quality_disposition_ledger": [
+          {
+            "sample_id": "S-001",
+            "disposition": "ACCEPTED"
+          },
+          {
+            "sample_id": "S-002",
+            "disposition": "ACCEPTED"
+          }
+        ],
+        "acquisition_cycle_id": "CYCLE-001"
+      },
+      "calibration": {
+        "calibration_id": "CAL-001",
+        "channel_id": "CH-01",
+        "measurand_id": "temperature.channel-01",
+        "unit": "Cel",
+        "valid_from_tai_ns": 0,
+        "valid_until_tai_ns": 3000000,
+        "range_lower": -40,
+        "range_upper": 85,
+        "issuer_id": "LAB-001",
+        "issuer_status": "AUTHENTICATED",
+        "certificate_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "standard_uncertainty": 0.1
+      },
+      "raw_dataset": {
+        "artifact_id": "RAW-001",
+        "artifact_path": "tools/lapd-observation-assurance-bench/fixtures/raw-observation-001.json",
+        "declared_digest": "8009faa9ae3c75e40ca6f66ef7b5c769dbaaddb9255c485744b406e62fb4fa49",
+        "digest_algorithm": "sha256",
+        "byte_count": 742,
+        "representation": "RAW",
+        "preprocessing_pipeline_digest": null,
+        "raw_parent_artifact_id": null,
+        "raw_parent_path": null,
+        "raw_parent_digest": null,
+        "raw_parent_byte_count": null,
+        "sample_ids": [
+          "S-001",
+          "S-002"
+        ]
+      },
+      "uncertainty": {
+        "method_id": "UNCERTAINTY-BUDGET-001",
+        "standard_uncertainty": 0.15,
+        "covariance": [
+          [
+            0.01,
+            0
+          ],
+          [
+            0,
+            0.04
+          ]
+        ],
+        "covariance_sample_ids": [
+          "S-001",
+          "S-002"
+        ]
+      },
+      "timing": {
+        "owner": "tools/aeroweift-sensor-time-evidence",
+        "assessment_id": "TIME-ASSESSMENT-001",
+        "input_evidence_refs": [
+          "AEROWEFT-INPUT-A",
+          "AEROWEFT-INPUT-B"
+        ],
+        "policy": {
+          "evidence_class": "INDEPENDENT_HARDWARE_BOUNDED",
+          "policy_sha256": "a6955179dbda4afb64aa84da604f95526e66cdcede335b9257485ef5a49e196f",
+          "time_scale_id": "TAI",
+          "shared_clock_domain_id": null,
+          "shared_clock_profile_sha256": null,
+          "independent_hardware_reference_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+          "maximum_pairwise_skew_ns": 100,
+          "maximum_drift_ppb": 100
+        },
+        "sensor_captures": [
+          {
+            "sensor_id": "SENSOR-A",
+            "modality": "RF_RECEIVER",
+            "acquisition_cycle_id": "CYCLE-001",
+            "file_sequence": 1,
+            "representation": "RAW",
+            "preprocessing_sha256": null,
+            "calibration_profile_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "time_scale_id": "TAI",
+            "clock_domain_id": null,
+            "hardware_time_reference_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+            "clock_drift_bound_ppb": null,
+            "capture_window": {
+              "start": {
+                "lower_ns": 1000,
+                "upper_ns": 1000
+              },
+              "end": {
+                "lower_ns": 2000,
+                "upper_ns": 2000
+              }
+            },
+            "clock_profile_sha256": null
+          },
+          {
+            "sensor_id": "SENSOR-B",
+            "modality": "ELECTRO_OPTICAL_INFRARED",
+            "acquisition_cycle_id": "CYCLE-001",
+            "file_sequence": 2,
+            "representation": "RAW",
+            "preprocessing_sha256": null,
+            "calibration_profile_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "time_scale_id": "TAI",
+            "clock_domain_id": null,
+            "hardware_time_reference_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+            "clock_drift_bound_ppb": null,
+            "capture_window": {
+              "start": {
+                "lower_ns": 1010,
+                "upper_ns": 1010
+              },
+              "end": {
+                "lower_ns": 2010,
+                "upper_ns": 2010
+              }
+            },
+            "clock_profile_sha256": null
+          }
+        ]
+      },
+      "model": {
+        "model_id": "MODEL-001",
+        "prediction_digest": "5555555555555555555555555555555555555555555555555555555555555555",
+        "within_validity_domain": true,
+        "preregistered_before_holdout": true
+      },
+      "test_execution": {
+        "test_id": "TEST-001",
+        "article_serial": "ENG-0001",
+        "execution_state": "COMPLETED",
+        "reported_result": "PASS",
+        "procedure_id": "TEST-PROCEDURE-001",
+        "procedure_digest": "7777777777777777777777777777777777777777777777777777777777777777",
+        "environment_id": "TEST-ENV-001",
+        "environment_digest": "6666666666666666666666666666666666666666666666666666666666666666"
+      },
+      "anomalies": [],
+      "authority": {
+        "issuer_id": "LAB-001",
+        "status": "ACTIVE",
+        "evaluation_tai_ns": 2000000,
+        "revoked_at_tai_ns": null
+      },
+      "replay": {
+        "source_article_serial": "ENG-0001",
+        "target_article_serial": "ENG-0001",
+        "source_configuration_id": "CFG-A",
+        "target_configuration_id": "CFG-A",
+        "source_article_revision": "A",
+        "target_article_revision": "A"
+      },
+      "dependency_graph": {
+        "graph_id": "LAPD-CLAIM-001",
+        "required_root_node_ids": [
+          "observation_claim"
+        ],
+        "nodes": [
+          {
+            "node_id": "article",
+            "node_type": "source",
+            "content_sha256": "72b42c873e28623d800a3df6424d3353e691db145fed24e12ed97436f42ed0ac",
+            "current_content_sha256": "72b42c873e28623d800a3df6424d3353e691db145fed24e12ed97436f42ed0ac",
+            "scope_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "current_scope_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "dependencies": []
+          },
+          {
+            "node_id": "configuration",
+            "node_type": "source",
+            "content_sha256": "014f13c58dce94c6a44c00b2467aef4c7b1a8575367e7b70fff2000d5db1a613",
+            "current_content_sha256": "014f13c58dce94c6a44c00b2467aef4c7b1a8575367e7b70fff2000d5db1a613",
+            "scope_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "current_scope_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "dependencies": [
+              {
+                "node_id": "article",
+                "expected_content_sha256": "72b42c873e28623d800a3df6424d3353e691db145fed24e12ed97436f42ed0ac",
+                "expected_scope_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              }
+            ]
+          },
+          {
+            "node_id": "calibration",
+            "node_type": "source",
+            "content_sha256": "eb7688a986457356b759eedf0cb5908af3b8a27dc3406ea65cacd2b67631a36a",
+            "current_content_sha256": "eb7688a986457356b759eedf0cb5908af3b8a27dc3406ea65cacd2b67631a36a",
+            "scope_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "current_scope_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "dependencies": [
+              {
+                "node_id": "article",
+                "expected_content_sha256": "72b42c873e28623d800a3df6424d3353e691db145fed24e12ed97436f42ed0ac",
+                "expected_scope_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              },
+              {
+                "node_id": "configuration",
+                "expected_content_sha256": "014f13c58dce94c6a44c00b2467aef4c7b1a8575367e7b70fff2000d5db1a613",
+                "expected_scope_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              }
+            ]
+          },
+          {
+            "node_id": "raw_observation",
+            "node_type": "source",
+            "content_sha256": "e21962756f218d312fad7e4d3797e671314c9062318e5e670cc6dc00fb06fcf3",
+            "current_content_sha256": "e21962756f218d312fad7e4d3797e671314c9062318e5e670cc6dc00fb06fcf3",
+            "scope_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "current_scope_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "dependencies": [
+              {
+                "node_id": "configuration",
+                "expected_content_sha256": "014f13c58dce94c6a44c00b2467aef4c7b1a8575367e7b70fff2000d5db1a613",
+                "expected_scope_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "node_id": "calibration",
+                "expected_content_sha256": "eb7688a986457356b759eedf0cb5908af3b8a27dc3406ea65cacd2b67631a36a",
+                "expected_scope_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              }
+            ]
+          },
+          {
+            "node_id": "temporal_policy",
+            "node_type": "source",
+            "content_sha256": "a6955179dbda4afb64aa84da604f95526e66cdcede335b9257485ef5a49e196f",
+            "current_content_sha256": "a6955179dbda4afb64aa84da604f95526e66cdcede335b9257485ef5a49e196f",
+            "scope_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "current_scope_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "dependencies": [
+              {
+                "node_id": "raw_observation",
+                "expected_content_sha256": "e21962756f218d312fad7e4d3797e671314c9062318e5e670cc6dc00fb06fcf3",
+                "expected_scope_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ]
+          },
+          {
+            "node_id": "uncertainty",
+            "node_type": "source",
+            "content_sha256": "c0153ffccac73974cd8ffc9ff86d782c3499b5e1d28451d1d3df664761696f53",
+            "current_content_sha256": "c0153ffccac73974cd8ffc9ff86d782c3499b5e1d28451d1d3df664761696f53",
+            "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "current_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "dependencies": [
+              {
+                "node_id": "calibration",
+                "expected_content_sha256": "eb7688a986457356b759eedf0cb5908af3b8a27dc3406ea65cacd2b67631a36a",
+                "expected_scope_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "node_id": "raw_observation",
+                "expected_content_sha256": "e21962756f218d312fad7e4d3797e671314c9062318e5e670cc6dc00fb06fcf3",
+                "expected_scope_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ]
+          },
+          {
+            "node_id": "model",
+            "node_type": "source",
+            "content_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "current_content_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "scope_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+            "current_scope_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+            "dependencies": [
+              {
+                "node_id": "raw_observation",
+                "expected_content_sha256": "e21962756f218d312fad7e4d3797e671314c9062318e5e670cc6dc00fb06fcf3",
+                "expected_scope_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "node_id": "uncertainty",
+                "expected_content_sha256": "c0153ffccac73974cd8ffc9ff86d782c3499b5e1d28451d1d3df664761696f53",
+                "expected_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            ]
+          },
+          {
+            "node_id": "test_procedure",
+            "node_type": "source",
+            "content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+            "current_content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+            "scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+            "current_scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+            "dependencies": []
+          },
+          {
+            "node_id": "test_execution",
+            "node_type": "evidence",
+            "content_sha256": "1cd63df889fd6be9e744e52a7e1172aa710edba7ca81d958a293bb0ab70a880b",
+            "current_content_sha256": "1cd63df889fd6be9e744e52a7e1172aa710edba7ca81d958a293bb0ab70a880b",
+            "scope_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+            "current_scope_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+            "dependencies": [
+              {
+                "node_id": "article",
+                "expected_content_sha256": "72b42c873e28623d800a3df6424d3353e691db145fed24e12ed97436f42ed0ac",
+                "expected_scope_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              },
+              {
+                "node_id": "configuration",
+                "expected_content_sha256": "014f13c58dce94c6a44c00b2467aef4c7b1a8575367e7b70fff2000d5db1a613",
+                "expected_scope_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "node_id": "calibration",
+                "expected_content_sha256": "eb7688a986457356b759eedf0cb5908af3b8a27dc3406ea65cacd2b67631a36a",
+                "expected_scope_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "node_id": "raw_observation",
+                "expected_content_sha256": "e21962756f218d312fad7e4d3797e671314c9062318e5e670cc6dc00fb06fcf3",
+                "expected_scope_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "node_id": "test_procedure",
+                "expected_content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+                "expected_scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+              },
+              {
+                "node_id": "test_environment",
+                "expected_content_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+                "expected_scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+              }
+            ]
+          },
+          {
+            "node_id": "observation_claim",
+            "node_type": "claim",
+            "content_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+            "current_content_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+            "scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "current_scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "dependencies": [
+              {
+                "node_id": "article",
+                "expected_content_sha256": "72b42c873e28623d800a3df6424d3353e691db145fed24e12ed97436f42ed0ac",
+                "expected_scope_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              },
+              {
+                "node_id": "configuration",
+                "expected_content_sha256": "014f13c58dce94c6a44c00b2467aef4c7b1a8575367e7b70fff2000d5db1a613",
+                "expected_scope_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "node_id": "calibration",
+                "expected_content_sha256": "eb7688a986457356b759eedf0cb5908af3b8a27dc3406ea65cacd2b67631a36a",
+                "expected_scope_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "node_id": "raw_observation",
+                "expected_content_sha256": "e21962756f218d312fad7e4d3797e671314c9062318e5e670cc6dc00fb06fcf3",
+                "expected_scope_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "node_id": "temporal_policy",
+                "expected_content_sha256": "a6955179dbda4afb64aa84da604f95526e66cdcede335b9257485ef5a49e196f",
+                "expected_scope_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+              },
+              {
+                "node_id": "uncertainty",
+                "expected_content_sha256": "c0153ffccac73974cd8ffc9ff86d782c3499b5e1d28451d1d3df664761696f53",
+                "expected_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              {
+                "node_id": "model",
+                "expected_content_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+                "expected_scope_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+              },
+              {
+                "node_id": "test_execution",
+                "expected_content_sha256": "1cd63df889fd6be9e744e52a7e1172aa710edba7ca81d958a293bb0ab70a880b",
+                "expected_scope_sha256": "9999999999999999999999999999999999999999999999999999999999999999"
+              },
+              {
+                "node_id": "test_procedure",
+                "expected_content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+                "expected_scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+              },
+              {
+                "node_id": "test_environment",
+                "expected_content_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+                "expected_scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+              },
+              {
+                "node_id": "temporal_inputs",
+                "expected_content_sha256": "67647c9c9a256382ddfe86f3649d77b2d4d065c7202440be774045a667009c7a",
+                "expected_scope_sha256": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1"
+              }
+            ]
+          },
+          {
+            "node_id": "unrelated_lab_record",
+            "node_type": "source",
+            "content_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "current_content_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "current_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "dependencies": []
+          },
+          {
+            "node_id": "test_environment",
+            "node_type": "environment",
+            "content_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+            "current_content_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+            "scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "current_scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependencies": []
+          },
+          {
+            "node_id": "temporal_inputs",
+            "node_type": "source",
+            "content_sha256": "67647c9c9a256382ddfe86f3649d77b2d4d065c7202440be774045a667009c7a",
+            "current_content_sha256": "67647c9c9a256382ddfe86f3649d77b2d4d065c7202440be774045a667009c7a",
+            "scope_sha256": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+            "current_scope_sha256": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+            "dependencies": []
+          }
+        ]
+      }
+    }
+  },
+  "cases": [
+    {
+      "case_id": "POS-001",
+      "kind": "POSITIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [],
+      "expected": {
+        "admission": "ACCEPTED",
+        "allowed_claim": "bounded_multisensor_fusion"
+      },
+      "rationale": "All article, configuration, calibration, raw-data, uncertainty, timing, model, test and replay bindings agree."
+    },
+    {
+      "case_id": "POS-002",
+      "kind": "POSITIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/timing/policy/evidence_class",
+          "value": "SHARED_CLOCK_BOUNDED"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/shared_clock_domain_id",
+          "value": "CLOCK-A"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/shared_clock_profile_sha256",
+          "value": "7777777777777777777777777777777777777777777777777777777777777777"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/independent_hardware_reference_sha256",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/clock_domain_id",
+          "value": "CLOCK-A"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/clock_drift_bound_ppb",
+          "value": 10
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/clock_domain_id",
+          "value": "CLOCK-A"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/clock_drift_bound_ppb",
+          "value": 10
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/policy_sha256",
+          "value": "0f2d9d2d5c64ff7791897a438248d10eb19d78894f4d75f935e8485f20bcb4a3"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/4/content_sha256",
+          "value": "0f2d9d2d5c64ff7791897a438248d10eb19d78894f4d75f935e8485f20bcb4a3"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/4/current_content_sha256",
+          "value": "0f2d9d2d5c64ff7791897a438248d10eb19d78894f4d75f935e8485f20bcb4a3"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/4/expected_content_sha256",
+          "value": "0f2d9d2d5c64ff7791897a438248d10eb19d78894f4d75f935e8485f20bcb4a3"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/clock_profile_sha256",
+          "value": "7777777777777777777777777777777777777777777777777777777777777777"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/clock_profile_sha256",
+          "value": "7777777777777777777777777777777777777777777777777777777777777777"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/content_sha256",
+          "value": "cc0c8fd57a551d191c3ea0cc2db530be3642319ae7c1db99167852a4ad6601eb"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/current_content_sha256",
+          "value": "cc0c8fd57a551d191c3ea0cc2db530be3642319ae7c1db99167852a4ad6601eb"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/10/expected_content_sha256",
+          "value": "cc0c8fd57a551d191c3ea0cc2db530be3642319ae7c1db99167852a4ad6601eb"
+        }
+      ],
+      "expected": {
+        "admission": "ACCEPTED",
+        "allowed_claim": "bounded_multisensor_fusion"
+      },
+      "rationale": "The existing AERO-WEFT owner reports a bounded shared-clock assessment; LAPD binds the policy digest and exact input evidence references without reimplementing clock evaluation."
+    },
+    {
+      "case_id": "POS-003",
+      "kind": "POSITIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/requested_claim",
+          "value": "per_cycle_association"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/evidence_class",
+          "value": "SOFTWARE_CYCLE_ASSOCIATED"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/time_scale_id",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/independent_hardware_reference_sha256",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/time_scale_id",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/hardware_time_reference_sha256",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/capture_window",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/time_scale_id",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/hardware_time_reference_sha256",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/capture_window",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/policy_sha256",
+          "value": "cfc68fe27ed14f822a7f549ee18e994f3edc813836eb8df9e27616fa1d08bb61"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/4/content_sha256",
+          "value": "cfc68fe27ed14f822a7f549ee18e994f3edc813836eb8df9e27616fa1d08bb61"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/4/current_content_sha256",
+          "value": "cfc68fe27ed14f822a7f549ee18e994f3edc813836eb8df9e27616fa1d08bb61"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/4/expected_content_sha256",
+          "value": "cfc68fe27ed14f822a7f549ee18e994f3edc813836eb8df9e27616fa1d08bb61"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/content_sha256",
+          "value": "d96aaa090476ad84966a0bfca1b9db51e930e5c23355311ba84f0cb31ba95b2e"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/current_content_sha256",
+          "value": "d96aaa090476ad84966a0bfca1b9db51e930e5c23355311ba84f0cb31ba95b2e"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/10/expected_content_sha256",
+          "value": "d96aaa090476ad84966a0bfca1b9db51e930e5c23355311ba84f0cb31ba95b2e"
+        }
+      ],
+      "expected": {
+        "admission": "ACCEPTED",
+        "allowed_claim": "per_cycle_association"
+      },
+      "rationale": "A common software cycle supports batch association, not bounded simultaneity or fusion-time claims."
+    },
+    {
+      "case_id": "POS-004",
+      "kind": "POSITIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/requested_claim",
+          "value": "modality_specific_only"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/evidence_class",
+          "value": "ORDER_ONLY_OR_UNKNOWN"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/time_scale_id",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/independent_hardware_reference_sha256",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/time_scale_id",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/hardware_time_reference_sha256",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/capture_window",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/time_scale_id",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/hardware_time_reference_sha256",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/capture_window",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/policy_sha256",
+          "value": "329707bd5f65b9adac283423788e1917dc1b2543ef05e9df34d4428419691bce"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/4/content_sha256",
+          "value": "329707bd5f65b9adac283423788e1917dc1b2543ef05e9df34d4428419691bce"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/4/current_content_sha256",
+          "value": "329707bd5f65b9adac283423788e1917dc1b2543ef05e9df34d4428419691bce"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/4/expected_content_sha256",
+          "value": "329707bd5f65b9adac283423788e1917dc1b2543ef05e9df34d4428419691bce"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/content_sha256",
+          "value": "929ecfe946f36f440e3c988b7dd35c1cdd4228b2cda96321908694461762dfc5"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/current_content_sha256",
+          "value": "929ecfe946f36f440e3c988b7dd35c1cdd4228b2cda96321908694461762dfc5"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/10/expected_content_sha256",
+          "value": "929ecfe946f36f440e3c988b7dd35c1cdd4228b2cda96321908694461762dfc5"
+        }
+      ],
+      "expected": {
+        "admission": "ACCEPTED",
+        "allowed_claim": "modality_specific_only"
+      },
+      "rationale": "Order-only evidence remains usable for modality-specific claims, but cannot support temporal fusion."
+    },
+    {
+      "case_id": "POS-005",
+      "kind": "POSITIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/requested_claim",
+          "value": "partial_observation_with_exclusions"
+        },
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/1/quality",
+          "value": "SATURATED"
+        },
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/1/value",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/1/statistical_semantics",
+          "value": "CENSORED"
+        },
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/1/censoring",
+          "value": {
+            "type": "UPPER_CENSORED",
+            "limit": 85
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/acquisition/quality_disposition_ledger/1/disposition",
+          "value": "CENSORED_RETAINED"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/artifact_id",
+          "value": "RAW-SAT-001"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/artifact_path",
+          "value": "tools/lapd-observation-assurance-bench/fixtures/raw-saturated-observation-001.json"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/declared_digest",
+          "value": "5e544d5df859e746dc31ffb9d1821a9cef070522b50843f550c75b5ae7b20dee"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/byte_count",
+          "value": 758
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/3/content_sha256",
+          "value": "a1be158e3b5a4d001a48d09d2511022f241bbd01ebc600681653fe3dce9b7d2b"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/3/current_content_sha256",
+          "value": "a1be158e3b5a4d001a48d09d2511022f241bbd01ebc600681653fe3dce9b7d2b"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/4/dependencies/0/expected_content_sha256",
+          "value": "a1be158e3b5a4d001a48d09d2511022f241bbd01ebc600681653fe3dce9b7d2b"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/5/dependencies/1/expected_content_sha256",
+          "value": "a1be158e3b5a4d001a48d09d2511022f241bbd01ebc600681653fe3dce9b7d2b"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/6/dependencies/0/expected_content_sha256",
+          "value": "a1be158e3b5a4d001a48d09d2511022f241bbd01ebc600681653fe3dce9b7d2b"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/dependencies/3/expected_content_sha256",
+          "value": "a1be158e3b5a4d001a48d09d2511022f241bbd01ebc600681653fe3dce9b7d2b"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/3/expected_content_sha256",
+          "value": "a1be158e3b5a4d001a48d09d2511022f241bbd01ebc600681653fe3dce9b7d2b"
+        }
+      ],
+      "expected": {
+        "admission": "ACCEPTED",
+        "allowed_claim": "partial_observation_with_exclusions"
+      },
+      "rationale": "A saturated value is retained as an explicitly censored observation with a declared upper bound; downstream exact-value products may exclude it without erasing the evidence."
+    },
+    {
+      "case_id": "POS-006",
+      "kind": "POSITIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/raw_dataset/artifact_id",
+          "value": "PROC-001"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/artifact_path",
+          "value": "tools/lapd-observation-assurance-bench/fixtures/processed-observation-001.json"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/declared_digest",
+          "value": "0947f1d11df1499606fdb3ef5f6ba60f63766aa709d77a091ccad01454e7abed"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/byte_count",
+          "value": 543
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/representation",
+          "value": "PROCESSED"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/preprocessing_pipeline_digest",
+          "value": "6666666666666666666666666666666666666666666666666666666666666666"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/raw_parent_artifact_id",
+          "value": "RAW-001"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/raw_parent_path",
+          "value": "tools/lapd-observation-assurance-bench/fixtures/raw-observation-001.json"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/raw_parent_digest",
+          "value": "8009faa9ae3c75e40ca6f66ef7b5c769dbaaddb9255c485744b406e62fb4fa49"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/raw_parent_byte_count",
+          "value": 742
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/3/content_sha256",
+          "value": "4bd8c98f4d7f7693d8b2463138011bbe2042407589310e8c4fe26c66ea9018df"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/3/current_content_sha256",
+          "value": "4bd8c98f4d7f7693d8b2463138011bbe2042407589310e8c4fe26c66ea9018df"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/4/dependencies/0/expected_content_sha256",
+          "value": "4bd8c98f4d7f7693d8b2463138011bbe2042407589310e8c4fe26c66ea9018df"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/5/dependencies/1/expected_content_sha256",
+          "value": "4bd8c98f4d7f7693d8b2463138011bbe2042407589310e8c4fe26c66ea9018df"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/6/dependencies/0/expected_content_sha256",
+          "value": "4bd8c98f4d7f7693d8b2463138011bbe2042407589310e8c4fe26c66ea9018df"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/dependencies/3/expected_content_sha256",
+          "value": "4bd8c98f4d7f7693d8b2463138011bbe2042407589310e8c4fe26c66ea9018df"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/3/expected_content_sha256",
+          "value": "4bd8c98f4d7f7693d8b2463138011bbe2042407589310e8c4fe26c66ea9018df"
+        }
+      ],
+      "expected": {
+        "admission": "ACCEPTED",
+        "allowed_claim": "bounded_multisensor_fusion"
+      },
+      "rationale": "The processed artifact is hashed from its exact bytes and retains a verified parent raw artifact plus pipeline identity."
+    },
+    {
+      "case_id": "NEG-001",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/article/serial",
+          "value": "ENG-9999"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/0/content_sha256",
+          "value": "a7efc3150e7ec56727fd7b8b6cebcdcc4f5c9f1823d40eb3fa9a173dafcab55d"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/0/current_content_sha256",
+          "value": "a7efc3150e7ec56727fd7b8b6cebcdcc4f5c9f1823d40eb3fa9a173dafcab55d"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/1/dependencies/0/expected_content_sha256",
+          "value": "a7efc3150e7ec56727fd7b8b6cebcdcc4f5c9f1823d40eb3fa9a173dafcab55d"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/dependencies/0/expected_content_sha256",
+          "value": "a7efc3150e7ec56727fd7b8b6cebcdcc4f5c9f1823d40eb3fa9a173dafcab55d"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/dependencies/0/expected_content_sha256",
+          "value": "a7efc3150e7ec56727fd7b8b6cebcdcc4f5c9f1823d40eb3fa9a173dafcab55d"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/0/expected_content_sha256",
+          "value": "a7efc3150e7ec56727fd7b8b6cebcdcc4f5c9f1823d40eb3fa9a173dafcab55d"
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Observation and test evidence refer to a different physical article."
+    },
+    {
+      "case_id": "NEG-002",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/calibration/valid_until_tai_ns",
+          "value": 900000
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/content_sha256",
+          "value": "1470df60cc6d9611edb4092e821129fd0416814f6979a85e693d681ae3798bdd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/current_content_sha256",
+          "value": "1470df60cc6d9611edb4092e821129fd0416814f6979a85e693d681ae3798bdd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/3/dependencies/1/expected_content_sha256",
+          "value": "1470df60cc6d9611edb4092e821129fd0416814f6979a85e693d681ae3798bdd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/5/dependencies/0/expected_content_sha256",
+          "value": "1470df60cc6d9611edb4092e821129fd0416814f6979a85e693d681ae3798bdd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/dependencies/2/expected_content_sha256",
+          "value": "1470df60cc6d9611edb4092e821129fd0416814f6979a85e693d681ae3798bdd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/2/expected_content_sha256",
+          "value": "1470df60cc6d9611edb4092e821129fd0416814f6979a85e693d681ae3798bdd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/content_sha256",
+          "value": "d953f2dc57cd78cd6ad55e62d28c5517c2d77a4512b9ebd5ca98cb31db012efd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/current_content_sha256",
+          "value": "d953f2dc57cd78cd6ad55e62d28c5517c2d77a4512b9ebd5ca98cb31db012efd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/3/dependencies/1/expected_content_sha256",
+          "value": "d953f2dc57cd78cd6ad55e62d28c5517c2d77a4512b9ebd5ca98cb31db012efd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/5/dependencies/0/expected_content_sha256",
+          "value": "d953f2dc57cd78cd6ad55e62d28c5517c2d77a4512b9ebd5ca98cb31db012efd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/dependencies/2/expected_content_sha256",
+          "value": "d953f2dc57cd78cd6ad55e62d28c5517c2d77a4512b9ebd5ca98cb31db012efd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/2/expected_content_sha256",
+          "value": "d953f2dc57cd78cd6ad55e62d28c5517c2d77a4512b9ebd5ca98cb31db012efd"
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Calibration expires before acquisition begins."
+    },
+    {
+      "case_id": "NEG-003",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/calibration/valid_until_tai_ns",
+          "value": 1500000
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/content_sha256",
+          "value": "b38d9fa86fd8aad549082039e6e5fe3bffa5265482c080ae3e30e5faf75f9728"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/current_content_sha256",
+          "value": "b38d9fa86fd8aad549082039e6e5fe3bffa5265482c080ae3e30e5faf75f9728"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/3/dependencies/1/expected_content_sha256",
+          "value": "b38d9fa86fd8aad549082039e6e5fe3bffa5265482c080ae3e30e5faf75f9728"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/5/dependencies/0/expected_content_sha256",
+          "value": "b38d9fa86fd8aad549082039e6e5fe3bffa5265482c080ae3e30e5faf75f9728"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/dependencies/2/expected_content_sha256",
+          "value": "b38d9fa86fd8aad549082039e6e5fe3bffa5265482c080ae3e30e5faf75f9728"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/2/expected_content_sha256",
+          "value": "b38d9fa86fd8aad549082039e6e5fe3bffa5265482c080ae3e30e5faf75f9728"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/content_sha256",
+          "value": "ba0d60287d5a899063fd3e40a3cb11ae07ae0ac36d68576688ab1ae562298f57"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/current_content_sha256",
+          "value": "ba0d60287d5a899063fd3e40a3cb11ae07ae0ac36d68576688ab1ae562298f57"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/3/dependencies/1/expected_content_sha256",
+          "value": "ba0d60287d5a899063fd3e40a3cb11ae07ae0ac36d68576688ab1ae562298f57"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/5/dependencies/0/expected_content_sha256",
+          "value": "ba0d60287d5a899063fd3e40a3cb11ae07ae0ac36d68576688ab1ae562298f57"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/dependencies/2/expected_content_sha256",
+          "value": "ba0d60287d5a899063fd3e40a3cb11ae07ae0ac36d68576688ab1ae562298f57"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/2/expected_content_sha256",
+          "value": "ba0d60287d5a899063fd3e40a3cb11ae07ae0ac36d68576688ab1ae562298f57"
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "The acquisition interval crosses calibration expiry."
+    },
+    {
+      "case_id": "NEG-004",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/calibration/issuer_status",
+          "value": "UNVERIFIED"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/content_sha256",
+          "value": "fdbcdd836131437fa37117118d4632d1360c4734dbf06f9d725763694f1676d5"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/current_content_sha256",
+          "value": "fdbcdd836131437fa37117118d4632d1360c4734dbf06f9d725763694f1676d5"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/3/dependencies/1/expected_content_sha256",
+          "value": "fdbcdd836131437fa37117118d4632d1360c4734dbf06f9d725763694f1676d5"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/5/dependencies/0/expected_content_sha256",
+          "value": "fdbcdd836131437fa37117118d4632d1360c4734dbf06f9d725763694f1676d5"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/dependencies/2/expected_content_sha256",
+          "value": "fdbcdd836131437fa37117118d4632d1360c4734dbf06f9d725763694f1676d5"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/2/expected_content_sha256",
+          "value": "fdbcdd836131437fa37117118d4632d1360c4734dbf06f9d725763694f1676d5"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/content_sha256",
+          "value": "d60467aa8a617007a91249bfcfce05f80f52730bff87155339fbfd450d3b053e"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/current_content_sha256",
+          "value": "d60467aa8a617007a91249bfcfce05f80f52730bff87155339fbfd450d3b053e"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/3/dependencies/1/expected_content_sha256",
+          "value": "d60467aa8a617007a91249bfcfce05f80f52730bff87155339fbfd450d3b053e"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/5/dependencies/0/expected_content_sha256",
+          "value": "d60467aa8a617007a91249bfcfce05f80f52730bff87155339fbfd450d3b053e"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/dependencies/2/expected_content_sha256",
+          "value": "d60467aa8a617007a91249bfcfce05f80f52730bff87155339fbfd450d3b053e"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/2/expected_content_sha256",
+          "value": "d60467aa8a617007a91249bfcfce05f80f52730bff87155339fbfd450d3b053e"
+        }
+      ],
+      "expected": {
+        "admission": "INDETERMINATE",
+        "allowed_claim": "none"
+      },
+      "rationale": "A certificate digest does not authenticate issuer authority."
+    },
+    {
+      "case_id": "NEG-005",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/calibration/channel_id",
+          "value": "CH-99"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/content_sha256",
+          "value": "3173133ecd4e58f84c073f6339bead63eec6b4c8023b7ea8b52bbd4f2dec43cb"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/current_content_sha256",
+          "value": "3173133ecd4e58f84c073f6339bead63eec6b4c8023b7ea8b52bbd4f2dec43cb"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/3/dependencies/1/expected_content_sha256",
+          "value": "3173133ecd4e58f84c073f6339bead63eec6b4c8023b7ea8b52bbd4f2dec43cb"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/5/dependencies/0/expected_content_sha256",
+          "value": "3173133ecd4e58f84c073f6339bead63eec6b4c8023b7ea8b52bbd4f2dec43cb"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/dependencies/2/expected_content_sha256",
+          "value": "3173133ecd4e58f84c073f6339bead63eec6b4c8023b7ea8b52bbd4f2dec43cb"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/2/expected_content_sha256",
+          "value": "3173133ecd4e58f84c073f6339bead63eec6b4c8023b7ea8b52bbd4f2dec43cb"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/content_sha256",
+          "value": "77cc281e149631c97951416274895200d28e9a07665c24db9e6a49e2bea753a0"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/current_content_sha256",
+          "value": "77cc281e149631c97951416274895200d28e9a07665c24db9e6a49e2bea753a0"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/3/dependencies/1/expected_content_sha256",
+          "value": "77cc281e149631c97951416274895200d28e9a07665c24db9e6a49e2bea753a0"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/5/dependencies/0/expected_content_sha256",
+          "value": "77cc281e149631c97951416274895200d28e9a07665c24db9e6a49e2bea753a0"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/dependencies/2/expected_content_sha256",
+          "value": "77cc281e149631c97951416274895200d28e9a07665c24db9e6a49e2bea753a0"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/2/expected_content_sha256",
+          "value": "77cc281e149631c97951416274895200d28e9a07665c24db9e6a49e2bea753a0"
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Calibration is not applicable to the measured channel."
+    },
+    {
+      "case_id": "NEG-006",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/configuration/bom_revision",
+          "value": "BOM-B"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/1/content_sha256",
+          "value": "e1190182106d0957705b8bbdafe1c02d874928ec0c830b769aa456178d6d9199"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/1/current_content_sha256",
+          "value": "e1190182106d0957705b8bbdafe1c02d874928ec0c830b769aa456178d6d9199"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/dependencies/1/expected_content_sha256",
+          "value": "e1190182106d0957705b8bbdafe1c02d874928ec0c830b769aa456178d6d9199"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/3/dependencies/0/expected_content_sha256",
+          "value": "e1190182106d0957705b8bbdafe1c02d874928ec0c830b769aa456178d6d9199"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/dependencies/1/expected_content_sha256",
+          "value": "e1190182106d0957705b8bbdafe1c02d874928ec0c830b769aa456178d6d9199"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/1/expected_content_sha256",
+          "value": "e1190182106d0957705b8bbdafe1c02d874928ec0c830b769aa456178d6d9199"
+        },
+        {
+          "op": "replace",
+          "path": "/configuration/configuration_digest",
+          "value": "e1190182106d0957705b8bbdafe1c02d874928ec0c830b769aa456178d6d9199"
+        },
+        {
+          "op": "replace",
+          "path": "/configuration/pinned_configuration_digest",
+          "value": "e1190182106d0957705b8bbdafe1c02d874928ec0c830b769aa456178d6d9199"
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "BOM changes while the pinned configuration digest and revision remain unchanged."
+    },
+    {
+      "case_id": "NEG-007",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/configuration/firmware_revision",
+          "value": "FW-B"
+        }
+      ],
+      "expected": {
+        "admission": "STALE",
+        "allowed_claim": "none"
+      },
+      "rationale": "Firmware no longer matches the configuration actually tested."
+    },
+    {
+      "case_id": "NEG-008",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/0/unit",
+          "value": "mV"
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Sample unit conflicts with the declared measurand unit."
+    },
+    {
+      "case_id": "NEG-009",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/0/frame_id",
+          "value": "OTHER-FRAME"
+        }
+      ],
+      "expected": {
+        "admission": "INDETERMINATE",
+        "allowed_claim": "none"
+      },
+      "rationale": "Coordinate-frame mismatch has no authenticated transform."
+    },
+    {
+      "case_id": "NEG-010",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/capture_window",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/content_sha256",
+          "value": "59e5920b6c964661d314b323a068a39e1b97304471353feb7d37d483236b985d"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/current_content_sha256",
+          "value": "59e5920b6c964661d314b323a068a39e1b97304471353feb7d37d483236b985d"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/10/expected_content_sha256",
+          "value": "59e5920b6c964661d314b323a068a39e1b97304471353feb7d37d483236b985d"
+        }
+      ],
+      "expected": {
+        "admission": "INDETERMINATE",
+        "allowed_claim": "none"
+      },
+      "rationale": "Bounded timing is required for the requested fusion claim."
+    },
+    {
+      "case_id": "NEG-011",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/acquisition/received_packet_sequences",
+          "value": [
+            1
+          ]
+        }
+      ],
+      "expected": {
+        "admission": "INCOMPLETE",
+        "allowed_claim": "none"
+      },
+      "rationale": "Expected packet sequence 2 is absent and not dispositioned."
+    },
+    {
+      "case_id": "NEG-012",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/1/sample_id",
+          "value": "S-001"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/sample_ids",
+          "value": [
+            "S-001",
+            "S-001"
+          ]
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Duplicate sample identity would double-count one observation."
+    },
+    {
+      "case_id": "NEG-013",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/0/sequence",
+          "value": 2
+        },
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/1/sequence",
+          "value": 1
+        },
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/0/sequence_authenticated",
+          "value": false
+        },
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/1/sequence_authenticated",
+          "value": false
+        }
+      ],
+      "expected": {
+        "admission": "INDETERMINATE",
+        "allowed_claim": "none"
+      },
+      "rationale": "Sample order is inconsistent with the authenticated sequence metadata."
+    },
+    {
+      "case_id": "NEG-014",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/raw_dataset/declared_digest",
+          "value": "7777777777777777777777777777777777777777777777777777777777777777"
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Declared SHA-256 does not match the actual raw artifact bytes."
+    },
+    {
+      "case_id": "NEG-015",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/1/quality",
+          "value": "SATURATED"
+        },
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/1/value",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/1/statistical_semantics",
+          "value": "CENSORED"
+        },
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/1/censoring",
+          "value": {
+            "type": "UPPER_CENSORED",
+            "limit": 85
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/artifact_id",
+          "value": "RAW-SAT-001"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/artifact_path",
+          "value": "tools/lapd-observation-assurance-bench/fixtures/raw-saturated-observation-001.json"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/declared_digest",
+          "value": "5e544d5df859e746dc31ffb9d1821a9cef070522b50843f550c75b5ae7b20dee"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/byte_count",
+          "value": 758
+        },
+        {
+          "op": "replace",
+          "path": "/acquisition/quality_disposition_ledger",
+          "value": [
+            {
+              "sample_id": "S-001",
+              "disposition": "ACCEPTED"
+            }
+          ]
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/3/content_sha256",
+          "value": "a1be158e3b5a4d001a48d09d2511022f241bbd01ebc600681653fe3dce9b7d2b"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/3/current_content_sha256",
+          "value": "a1be158e3b5a4d001a48d09d2511022f241bbd01ebc600681653fe3dce9b7d2b"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/4/dependencies/0/expected_content_sha256",
+          "value": "a1be158e3b5a4d001a48d09d2511022f241bbd01ebc600681653fe3dce9b7d2b"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/5/dependencies/1/expected_content_sha256",
+          "value": "a1be158e3b5a4d001a48d09d2511022f241bbd01ebc600681653fe3dce9b7d2b"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/6/dependencies/0/expected_content_sha256",
+          "value": "a1be158e3b5a4d001a48d09d2511022f241bbd01ebc600681653fe3dce9b7d2b"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/dependencies/3/expected_content_sha256",
+          "value": "a1be158e3b5a4d001a48d09d2511022f241bbd01ebc600681653fe3dce9b7d2b"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/3/expected_content_sha256",
+          "value": "a1be158e3b5a4d001a48d09d2511022f241bbd01ebc600681653fe3dce9b7d2b"
+        }
+      ],
+      "expected": {
+        "admission": "INCOMPLETE",
+        "allowed_claim": "none"
+      },
+      "rationale": "A saturated sample is missing from the disposition ledger."
+    },
+    {
+      "case_id": "NEG-016",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/0/statistical_semantics",
+          "value": "MISSING"
+        },
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/0/censoring",
+          "value": {
+            "type": "UPPER_CENSORED",
+            "limit": 10
+          }
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "A censored value is misrepresented as ordinary missingness."
+    },
+    {
+      "case_id": "NEG-017",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/uncertainty/covariance",
+          "value": [
+            [
+              0.01,
+              0.02
+            ],
+            [
+              0.02,
+              0.01
+            ]
+          ]
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/5/content_sha256",
+          "value": "2585cee26c7d4966eb7b0d83bf6c6c79b9f589ad5670ac1e82194430c91a90c4"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/5/current_content_sha256",
+          "value": "2585cee26c7d4966eb7b0d83bf6c6c79b9f589ad5670ac1e82194430c91a90c4"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/6/dependencies/1/expected_content_sha256",
+          "value": "2585cee26c7d4966eb7b0d83bf6c6c79b9f589ad5670ac1e82194430c91a90c4"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/5/expected_content_sha256",
+          "value": "2585cee26c7d4966eb7b0d83bf6c6c79b9f589ad5670ac1e82194430c91a90c4"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/5/content_sha256",
+          "value": "2585cee26c7d4966eb7b0d83bf6c6c79b9f589ad5670ac1e82194430c91a90c4"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/5/current_content_sha256",
+          "value": "2585cee26c7d4966eb7b0d83bf6c6c79b9f589ad5670ac1e82194430c91a90c4"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/6/dependencies/1/expected_content_sha256",
+          "value": "2585cee26c7d4966eb7b0d83bf6c6c79b9f589ad5670ac1e82194430c91a90c4"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/5/expected_content_sha256",
+          "value": "2585cee26c7d4966eb7b0d83bf6c6c79b9f589ad5670ac1e82194430c91a90c4"
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Covariance matrix is not positive semidefinite."
+    },
+    {
+      "case_id": "NEG-018",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/model/within_validity_domain",
+          "value": false
+        }
+      ],
+      "expected": {
+        "admission": "INDETERMINATE",
+        "allowed_claim": "none"
+      },
+      "rationale": "Model prediction lies outside its declared validity domain."
+    },
+    {
+      "case_id": "NEG-019",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/model/preregistered_before_holdout",
+          "value": false
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Prediction was not frozen before held-out observations were disclosed."
+    },
+    {
+      "case_id": "NEG-020",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/test_execution/execution_state",
+          "value": "SKIPPED"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/content_sha256",
+          "value": "89b467c37d87d8c8bb112ee0e3bd396edb065db14b586b397b4dc0daf959c715"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/current_content_sha256",
+          "value": "89b467c37d87d8c8bb112ee0e3bd396edb065db14b586b397b4dc0daf959c715"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/7/expected_content_sha256",
+          "value": "89b467c37d87d8c8bb112ee0e3bd396edb065db14b586b397b4dc0daf959c715"
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "A skipped test cannot carry a PASS result."
+    },
+    {
+      "case_id": "NEG-021",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/test_execution/article_serial",
+          "value": "ENG-9999"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/content_sha256",
+          "value": "f1cd000d58b5b7551d22affdec43d0116f7b3b72ccba188a6b1c286d3500b050"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/current_content_sha256",
+          "value": "f1cd000d58b5b7551d22affdec43d0116f7b3b72ccba188a6b1c286d3500b050"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/7/expected_content_sha256",
+          "value": "f1cd000d58b5b7551d22affdec43d0116f7b3b72ccba188a6b1c286d3500b050"
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Test evidence belongs to another physical article."
+    },
+    {
+      "case_id": "NEG-022",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "add",
+          "path": "/anomalies/-",
+          "value": {
+            "anomaly_id": "ANOM-CRIT-001",
+            "severity": "CRITICAL",
+            "status": "OPEN"
+          }
+        }
+      ],
+      "expected": {
+        "admission": "BLOCKED",
+        "allowed_claim": "none"
+      },
+      "rationale": "An unresolved critical anomaly blocks claim promotion."
+    },
+    {
+      "case_id": "NEG-023",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/authority/status",
+          "value": "REVOKED"
+        },
+        {
+          "op": "replace",
+          "path": "/authority/revoked_at_tai_ns",
+          "value": 1500000
+        }
+      ],
+      "expected": {
+        "admission": "UNAUTHORIZED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Issuer authority is revoked before the selected evaluation cutoff."
+    },
+    {
+      "case_id": "NEG-024",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/replay/target_article_revision",
+          "value": "B"
+        }
+      ],
+      "expected": {
+        "admission": "STALE",
+        "allowed_claim": "none"
+      },
+      "rationale": "Replay targets another physical article revision, even though the serial and configuration IDs are unchanged."
+    },
+    {
+      "case_id": "NEG-025",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/timing/policy/evidence_class",
+          "value": "SHARED_CLOCK_BOUNDED"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/shared_clock_domain_id",
+          "value": "CLOCK-A"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/shared_clock_profile_sha256",
+          "value": "7777777777777777777777777777777777777777777777777777777777777777"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/independent_hardware_reference_sha256",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/clock_domain_id",
+          "value": "CLOCK-A"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/clock_drift_bound_ppb",
+          "value": 10
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/clock_drift_bound_ppb",
+          "value": 10
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/clock_domain_id",
+          "value": "CLOCK-B"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/policy_sha256",
+          "value": "0f2d9d2d5c64ff7791897a438248d10eb19d78894f4d75f935e8485f20bcb4a3"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/4/content_sha256",
+          "value": "0f2d9d2d5c64ff7791897a438248d10eb19d78894f4d75f935e8485f20bcb4a3"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/4/current_content_sha256",
+          "value": "0f2d9d2d5c64ff7791897a438248d10eb19d78894f4d75f935e8485f20bcb4a3"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/4/expected_content_sha256",
+          "value": "0f2d9d2d5c64ff7791897a438248d10eb19d78894f4d75f935e8485f20bcb4a3"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/clock_profile_sha256",
+          "value": "7777777777777777777777777777777777777777777777777777777777777777"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/clock_profile_sha256",
+          "value": "7777777777777777777777777777777777777777777777777777777777777777"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/content_sha256",
+          "value": "e68f5a73ab32585623390c8fc55d3a6ffe3ea7557d9471f4ac6ec8a3069c11ce"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/current_content_sha256",
+          "value": "e68f5a73ab32585623390c8fc55d3a6ffe3ea7557d9471f4ac6ec8a3069c11ce"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/10/expected_content_sha256",
+          "value": "e68f5a73ab32585623390c8fc55d3a6ffe3ea7557d9471f4ac6ec8a3069c11ce"
+        }
+      ],
+      "expected": {
+        "admission": "INDETERMINATE",
+        "allowed_claim": "none"
+      },
+      "rationale": "The second sensor declares a different clock domain from the shared-clock policy; AERO-WEFT must return INDETERMINATE."
+    },
+    {
+      "case_id": "NEG-026",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/capture_window/start/lower_ns",
+          "value": 5000
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/capture_window/start/upper_ns",
+          "value": 5000
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/capture_window/end/lower_ns",
+          "value": 6000
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/capture_window/end/upper_ns",
+          "value": 6000
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/content_sha256",
+          "value": "a7deb441187263046e7d169856027461159d642d020c1fb03b99cc4d1a7c9d81"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/current_content_sha256",
+          "value": "a7deb441187263046e7d169856027461159d642d020c1fb03b99cc4d1a7c9d81"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/10/expected_content_sha256",
+          "value": "a7deb441187263046e7d169856027461159d642d020c1fb03b99cc4d1a7c9d81"
+        }
+      ],
+      "expected": {
+        "admission": "INDETERMINATE",
+        "allowed_claim": "none"
+      },
+      "rationale": "The actual pairwise capture-window separation exceeds the frozen temporal policy bound."
+    },
+    {
+      "case_id": "NEG-027",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/capture_window/start/lower_ns",
+          "value": 3000
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/capture_window/start/upper_ns",
+          "value": 2000
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/content_sha256",
+          "value": "0773039cfc80e3e4ac97c85574a3e28044383d35589efd2ed35b801a52c379ef"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/current_content_sha256",
+          "value": "0773039cfc80e3e4ac97c85574a3e28044383d35589efd2ed35b801a52c379ef"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/10/expected_content_sha256",
+          "value": "0773039cfc80e3e4ac97c85574a3e28044383d35589efd2ed35b801a52c379ef"
+        }
+      ],
+      "expected": {
+        "admission": "INDETERMINATE",
+        "allowed_claim": "none"
+      },
+      "rationale": "The sensor capture interval is invalid because its lower bound exceeds its upper bound."
+    },
+    {
+      "case_id": "NEG-028",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/sensor_id",
+          "value": "SENSOR-A"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/content_sha256",
+          "value": "72a38f7007f4be6e3eef2e28c98e5ac01928f05e231f8b87c7499d979de02800"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/current_content_sha256",
+          "value": "72a38f7007f4be6e3eef2e28c98e5ac01928f05e231f8b87c7499d979de02800"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/10/expected_content_sha256",
+          "value": "72a38f7007f4be6e3eef2e28c98e5ac01928f05e231f8b87c7499d979de02800"
+        }
+      ],
+      "expected": {
+        "admission": "INDETERMINATE",
+        "allowed_claim": "none"
+      },
+      "rationale": "Duplicate sensor identities make the acquisition cycle ambiguous and must fail closed."
+    },
+    {
+      "case_id": "NEG-029",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/current_content_sha256",
+          "value": "9999999999999999999999999999999999999999999999999999999999999999"
+        }
+      ],
+      "expected": {
+        "admission": "STALE",
+        "allowed_claim": "none"
+      },
+      "rationale": "The calibration source changes after the observation claim was produced; the dependent claim must be invalidated by the existing dependency engine."
+    },
+    {
+      "case_id": "POS-007",
+      "kind": "POSITIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/10/current_content_sha256",
+          "value": "1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      ],
+      "expected": {
+        "admission": "ACCEPTED",
+        "allowed_claim": "bounded_multisensor_fusion"
+      },
+      "rationale": "An unrelated laboratory record changes, but it is not in the observation claim's dependency closure and must not force LAPD requalification."
+    },
+    {
+      "case_id": "NEG-031",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "add",
+          "path": "/dependency_graph/nodes/3/dependencies/-",
+          "value": {
+            "node_id": "missing_source",
+            "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "expected_scope_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        }
+      ],
+      "expected": {
+        "admission": "INDETERMINATE",
+        "allowed_claim": "none"
+      },
+      "rationale": "A required dependency edge points to an absent node; invalid dependency topology cannot be treated as a current claim."
+    },
+    {
+      "case_id": "NEG-032",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "add",
+          "path": "/dependency_graph/nodes/0/dependencies/-",
+          "value": {
+            "node_id": "observation_claim",
+            "expected_content_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+            "expected_scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        }
+      ],
+      "expected": {
+        "admission": "INDETERMINATE",
+        "allowed_claim": "none"
+      },
+      "rationale": "The dependency graph contains a cycle between article and observation claim; cyclic provenance must fail closed."
+    },
+    {
+      "case_id": "NEG-033",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/timing/policy/evidence_class",
+          "value": "SHARED_CLOCK_BOUNDED"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/shared_clock_domain_id",
+          "value": "CLOCK-A"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/shared_clock_profile_sha256",
+          "value": "7777777777777777777777777777777777777777777777777777777777777777"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/independent_hardware_reference_sha256",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/clock_domain_id",
+          "value": "CLOCK-A"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/clock_drift_bound_ppb",
+          "value": 10
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/clock_domain_id",
+          "value": "CLOCK-A"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/clock_drift_bound_ppb",
+          "value": 10
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/policy_sha256",
+          "value": "0f2d9d2d5c64ff7791897a438248d10eb19d78894f4d75f935e8485f20bcb4a3"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/4/content_sha256",
+          "value": "0f2d9d2d5c64ff7791897a438248d10eb19d78894f4d75f935e8485f20bcb4a3"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/4/current_content_sha256",
+          "value": "0f2d9d2d5c64ff7791897a438248d10eb19d78894f4d75f935e8485f20bcb4a3"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/4/expected_content_sha256",
+          "value": "0f2d9d2d5c64ff7791897a438248d10eb19d78894f4d75f935e8485f20bcb4a3"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/clock_profile_sha256",
+          "value": "7777777777777777777777777777777777777777777777777777777777777777"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/clock_profile_sha256",
+          "value": "7777777777777777777777777777777777777777777777777777777777777777"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/clock_profile_sha256",
+          "value": "8888888888888888888888888888888888888888888888888888888888888888"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/content_sha256",
+          "value": "cdec45c3fa7cb19da0ccbe6c60bafdbda599ed520d2428f00be53ff02df15529"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/current_content_sha256",
+          "value": "cdec45c3fa7cb19da0ccbe6c60bafdbda599ed520d2428f00be53ff02df15529"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/10/expected_content_sha256",
+          "value": "cdec45c3fa7cb19da0ccbe6c60bafdbda599ed520d2428f00be53ff02df15529"
+        }
+      ],
+      "expected": {
+        "admission": "INDETERMINATE",
+        "allowed_claim": "none"
+      },
+      "rationale": "Both sensors declare the same clock domain, but one sensor is bound to a different shared-clock profile digest; shared-clock timing must remain indeterminate."
+    },
+    {
+      "case_id": "NEG-034",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/timing/policy/maximum_pairwise_skew_ns",
+          "value": 101
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/content_sha256",
+          "value": "9af91a635af96010892d371b0a37cd88b56c1804ddfb6ed280e4a0ac9a298f13"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/current_content_sha256",
+          "value": "9af91a635af96010892d371b0a37cd88b56c1804ddfb6ed280e4a0ac9a298f13"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/10/expected_content_sha256",
+          "value": "9af91a635af96010892d371b0a37cd88b56c1804ddfb6ed280e4a0ac9a298f13"
+        }
+      ],
+      "expected": {
+        "admission": "INDETERMINATE",
+        "allowed_claim": "none"
+      },
+      "rationale": "A timing policy field changes while its canonical SHA-256 identity remains unchanged; the adapter must detect the stale policy digest before granting a temporal claim."
+    },
+    {
+      "case_id": "NEG-035",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/article/serial",
+          "value": "ENG-8888"
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Unchanged article graph digest after a typed article identity mutation must be rejected."
+    },
+    {
+      "case_id": "NEG-036",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/calibration/issuer_status",
+          "value": "UNVERIFIED"
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Unchanged calibration record digest after an issuer-state mutation must be rejected before interpreting the issuer status."
+    },
+    {
+      "case_id": "NEG-037",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/uncertainty/standard_uncertainty",
+          "value": 0.2
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Unchanged uncertainty digest after an uncertainty budget mutation must be rejected."
+    },
+    {
+      "case_id": "NEG-038",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/test_execution/environment_digest",
+          "value": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Unchanged test-execution digest after an environment reference mutation must be rejected."
+    },
+    {
+      "case_id": "NEG-039",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/configuration/tested_firmware_revision",
+          "value": "FW-C"
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Unchanged configuration digest after a tested-firmware identity mutation must be rejected."
+    },
+    {
+      "case_id": "NEG-040",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/current_content_sha256",
+          "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "expected": {
+        "admission": "STALE",
+        "allowed_claim": "none"
+      },
+      "rationale": "The live AERO-WEFT temporal input source changes after the observation claim was produced. The historical source digest and root pin remain unchanged, so the existing dependency owner must invalidate the observation claim as STALE."
+    }
+  ]
+}
