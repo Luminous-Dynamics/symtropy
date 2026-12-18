@@ -1,0 +1,2546 @@
+{
+  "schema_version": "0.1.0",
+  "cases": [
+    {
+      "case_id": "positive-independent-document",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "positive-independent-document-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "positive-independent-document-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                },
+                "observation_id": "positive-independent-document-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "positive-independent-document-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "positive-independent-document-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "positive-independent-document-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                },
+                "observation_id": "positive-independent-document-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "positive-independent-document-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "pass",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "essential-page-count-mismatch",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 11
+                },
+                "observation_id": "essential-page-count-mismatch-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "essential-page-count-mismatch-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                },
+                "observation_id": "essential-page-count-mismatch-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "essential-page-count-mismatch-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "essential-page-count-mismatch-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "essential-page-count-mismatch-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                },
+                "observation_id": "essential-page-count-mismatch-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "essential-page-count-mismatch-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "fail",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "normalized-text-drift",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "normalized-text-drift-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "normalized-text-drift-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                },
+                "observation_id": "normalized-text-drift-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "normalized-text-drift-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "normalized-text-drift-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                },
+                "observation_id": "normalized-text-drift-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                },
+                "observation_id": "normalized-text-drift-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "normalized-text-drift-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "fail",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "missing-essential-observation",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "missing-essential-observation-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "missing-essential-observation-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              }
+            ],
+            "reader_receipt_id": "missing-essential-observation-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "missing-essential-observation-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "missing-essential-observation-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                },
+                "observation_id": "missing-essential-observation-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "missing-essential-observation-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "incomplete",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "single-reader-only",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "single-reader-only-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "single-reader-only-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                },
+                "observation_id": "single-reader-only-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "single-reader-only-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "incomplete",
+        "observed_shared_dependency_ids": []
+      }
+    },
+    {
+      "case_id": "unassessed-shared-dependency",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a",
+              "hidden-library"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "unassessed-shared-dependency-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "unassessed-shared-dependency-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                },
+                "observation_id": "unassessed-shared-dependency-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "unassessed-shared-dependency-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b",
+              "hidden-library",
+              "hidden-library"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "unassessed-shared-dependency-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "unassessed-shared-dependency-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                },
+                "observation_id": "unassessed-shared-dependency-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "unassessed-shared-dependency-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "incomplete",
+        "observed_shared_dependency_ids": [
+          "hidden-library",
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "reader-agreement-within-declared-tolerance",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "reader-agreement-within-declared-tolerance-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "reader-agreement-within-declared-tolerance-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 2
+                },
+                "observation_id": "reader-agreement-within-declared-tolerance-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "reader-agreement-within-declared-tolerance-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "reader-agreement-within-declared-tolerance-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "reader-agreement-within-declared-tolerance-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 5
+                },
+                "observation_id": "reader-agreement-within-declared-tolerance-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "reader-agreement-within-declared-tolerance-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "pass",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "reader-differential-outside-tolerance",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "reader-differential-outside-tolerance-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "reader-differential-outside-tolerance-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                },
+                "observation_id": "reader-differential-outside-tolerance-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "reader-differential-outside-tolerance-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "reader-differential-outside-tolerance-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "reader-differential-outside-tolerance-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 9
+                },
+                "observation_id": "reader-differential-outside-tolerance-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "reader-differential-outside-tolerance-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "fail",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "independence-review-incomplete",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
+          }
+        ],
+        "independence_assessment": {
+          "status": "incomplete",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "independence-review-incomplete-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "independence-review-incomplete-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                },
+                "observation_id": "independence-review-incomplete-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "independence-review-incomplete-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "independence-review-incomplete-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "independence-review-incomplete-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                },
+                "observation_id": "independence-review-incomplete-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "independence-review-incomplete-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "incomplete",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "independence-review-failed",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
+          }
+        ],
+        "independence_assessment": {
+          "status": "fail",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "independence-review-failed-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "independence-review-failed-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                },
+                "observation_id": "independence-review-failed-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "independence-review-failed-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "independence-review-failed-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "independence-review-failed-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                },
+                "observation_id": "independence-review-failed-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "independence-review-failed-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "fail",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "not-run",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
+          }
+        ],
+        "independence_assessment": {
+          "status": "not_evaluated",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "not_evaluated",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "not_evaluated",
+                "value": null,
+                "observation_id": "not-run-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "not_evaluated",
+                "value": null,
+                "observation_id": "not-run-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "not_evaluated",
+                "value": null,
+                "observation_id": "not-run-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "not-run-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "not_evaluated",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "not_evaluated",
+                "value": null,
+                "observation_id": "not-run-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "not_evaluated",
+                "value": null,
+                "observation_id": "not-run-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "not_evaluated",
+                "value": null,
+                "observation_id": "not-run-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "not-run-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "not_evaluated",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "reader-path-failed",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "fail",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "reader-path-failed-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "reader-path-failed-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                },
+                "observation_id": "reader-path-failed-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "reader-path-failed-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "reader-path-failed-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "reader-path-failed-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                },
+                "observation_id": "reader-path-failed-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "reader-path-failed-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "fail",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "reader-path-incomplete",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "incomplete",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "reader-path-incomplete-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "reader-path-incomplete-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                },
+                "observation_id": "reader-path-incomplete-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "reader-path-incomplete-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "reader-path-incomplete-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "reader-path-incomplete-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                },
+                "observation_id": "reader-path-incomplete-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "reader-path-incomplete-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "incomplete",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "expected-value-tolerance-boundary",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "expected-value-tolerance-boundary-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "expected-value-tolerance-boundary-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 5
+                },
+                "observation_id": "expected-value-tolerance-boundary-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "expected-value-tolerance-boundary-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "expected-value-tolerance-boundary-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "expected-value-tolerance-boundary-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 5
+                },
+                "observation_id": "expected-value-tolerance-boundary-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "expected-value-tolerance-boundary-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "pass",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "expected-value-tolerance-exceeded",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "expected-value-tolerance-exceeded-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "expected-value-tolerance-exceeded-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 6
+                },
+                "observation_id": "expected-value-tolerance-exceeded-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "expected-value-tolerance-exceeded-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "expected-value-tolerance-exceeded-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "expected-value-tolerance-exceeded-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 6
+                },
+                "observation_id": "expected-value-tolerance-exceeded-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "expected-value-tolerance-exceeded-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "fail",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "same-implementation-is-not-independent",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "same-implementation-is-not-independent-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "same-implementation-is-not-independent-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                },
+                "observation_id": "same-implementation-is-not-independent-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "same-implementation-is-not-independent-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-a",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "same-implementation-is-not-independent-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "same-implementation-is-not-independent-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                },
+                "observation_id": "same-implementation-is-not-independent-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "same-implementation-is-not-independent-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "fail",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "same-reader-build-is-not-independent",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "same-reader-build-is-not-independent-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "same-reader-build-is-not-independent-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                },
+                "observation_id": "same-reader-build-is-not-independent-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "same-reader-build-is-not-independent-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                },
+                "observation_id": "same-reader-build-is-not-independent-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "observation_id": "same-reader-build-is-not-independent-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                },
+                "observation_id": "same-reader-build-is-not-independent-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "reader_receipt_id": "same-reader-build-is-not-independent-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "fail",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    }
+  ]
+}
