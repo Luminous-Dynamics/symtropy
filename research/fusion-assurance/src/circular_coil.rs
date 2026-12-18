@@ -6,7 +6,7 @@
 //! represented by a validated filament/volume integration or an upstream
 //! facility-specific field calculation.
 //!
-//! The flux convention is psi(R,Z) = 2*pi*R*A_phi, in webers.
+//! The EFIT convention is psi(R,Z) = R*A_phi, in webers per radian (Wb/rad).
 
 use crate::ModelError;
 use std::f64::consts::PI;
@@ -98,9 +98,10 @@ fn elliptic_k_e(m: f64) -> Result<(f64, f64), ModelError> {
 
 /// Flux from a single thin circular loop at one cylindrical point.
 ///
-/// Returns psi = 2*pi*R*A_phi in webers. The axis value is exactly zero.
+/// Returns psi = R*A_phi in Wb/rad, matching the FEC / Grad-Shafranov convention.
+/// The axis value is exactly zero.
 /// The result is signed and linear in current_a * turns.
-pub fn circular_loop_flux_wb(
+pub fn circular_loop_psi_wb_per_rad(
     radius_r_m: f64,
     z_m: f64,
     coil: CircularLoop,
@@ -146,12 +147,14 @@ pub fn circular_loop_flux_wb(
     };
 
     let filament_current = coil.current_a * f64::from(coil.turns);
-    let flux = MU0_H_PER_M * filament_current * (a * radius_r_m).sqrt()
-        * bracket / m.sqrt();
-    if !flux.is_finite() {
-        return Err(ModelError::InvalidValue("computed circular-loop flux overflowed"));
+    // EFIT stores psi = R*A_phi in Wb/rad. The equivalent total linked
+    // flux through the disk is 2*pi*psi, hence the required 1/(2*pi) factor.
+    let psi = MU0_H_PER_M / (2.0 * PI) * filament_current
+        * (a * radius_r_m).sqrt() * bracket / m.sqrt();
+    if !psi.is_finite() {
+        return Err(ModelError::InvalidValue("computed circular-loop psi overflowed"));
     }
-    Ok(flux)
+    Ok(psi)
 }
 
 /// Superpose circular-loop vacuum flux over a grid.
@@ -159,7 +162,7 @@ pub fn circular_loop_flux_wb(
 /// radii_m and heights_m are cylindrical coordinates in metres.
 /// The returned layout is [z_index][r_index], equivalent to a dense
 /// (n_z, n_r) array. All coils are validated before any point is evaluated.
-pub fn circular_coil_vacuum_flux_grid_wb(
+pub fn circular_coil_vacuum_psi_grid_wb_per_rad(
     coils: &[CircularLoop],
     radii_m: &[f64],
     heights_m: &[f64],
@@ -184,7 +187,7 @@ pub fn circular_coil_vacuum_flux_grid_wb(
         for &r in radii_m {
             let mut total = 0.0;
             for &coil in coils {
-                total += circular_loop_flux_wb(r, z, coil)?;
+                total += circular_loop_psi_wb_per_rad(r, z, coil)?;
             }
             if !total.is_finite() {
                 return Err(ModelError::InvalidValue("vacuum-flux superposition overflowed"));
@@ -222,7 +225,8 @@ mod tests {
         let r = 1.0e-5;
         let z = 0.2;
         let flux = circular_loop_flux_wb(r, z, coil).unwrap();
-        let inferred_bz = flux / (PI * r * r);
+        // For psi = R*A_phi (Wb/rad), Bz = (1/R) dpsi/dR.
+        let inferred_bz = 2.0 * flux / (r * r);
         let exact_axis_bz = MU0_H_PER_M * coil.current_a * coil.radius_m.powi(2)
             / (2.0 * (coil.radius_m.powi(2) + z.powi(2)).powf(1.5));
         let relative_error = (inferred_bz - exact_axis_bz).abs() / exact_axis_bz;
@@ -245,7 +249,7 @@ mod tests {
     fn coil_superposition_matches_single_coil_sum() {
         let first = unit_coil();
         let second = CircularLoop { radius_m: 0.6, z_m: 0.4, current_a: -40_000.0, turns: 3 };
-        let grid = circular_coil_vacuum_flux_grid_wb(&[first, second], &[0.2, 0.5], &[-0.1, 0.4]).unwrap();
+        let grid = circular_coil_vacuum_psi_grid_wb_per_rad(&[first, second], &[0.2, 0.5], &[-0.1, 0.4]).unwrap();
         let expected = circular_loop_flux_wb(0.5, 0.4, first).unwrap()
             + circular_loop_flux_wb(0.5, 0.4, second).unwrap();
         assert!((grid[1][1] - expected).abs() < 1e-12 * expected.abs().max(1.0));
