@@ -56,7 +56,11 @@ class CorridorPilotVerifierTests(unittest.TestCase):
         self.assertEqual(summary["attempt_count"], 2)
         self.assertEqual(summary["outcome_counts"]["failed"], 1)
         self.assertEqual(summary["outcome_counts"]["complete"], 1)
-        self.assertTrue(summary["all_attempts_terminal"])
+        self.assertTrue(summary["all_recorded_attempts_terminal"])
+        self.assertEqual(
+            summary["attempt_completeness"],
+            "UNATTESTED_WITHOUT_INDEPENDENT_CUSTODY",
+        )
         completed = summary["activity_ns_by_attempt"]["pilot-attempt-complete-002"]
         self.assertGreater(completed["waiting"], 0)
         self.assertEqual(sum(completed.values()), summary["elapsed_ns_by_attempt"]["pilot-attempt-complete-002"])
