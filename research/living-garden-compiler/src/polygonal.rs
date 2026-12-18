@@ -117,18 +117,9 @@ enum PointLocation {
 
 fn robust_orientation(a: MetricPoint, b: MetricPoint, c: MetricPoint) -> i8 {
     let determinant = orient2d(
-        RobustCoord {
-            x: a.x_m,
-            y: a.y_m,
-        },
-        RobustCoord {
-            x: b.x_m,
-            y: b.y_m,
-        },
-        RobustCoord {
-            x: c.x_m,
-            y: c.y_m,
-        },
+        RobustCoord { x: a.x_m, y: a.y_m },
+        RobustCoord { x: b.x_m, y: b.y_m },
+        RobustCoord { x: c.x_m, y: c.y_m },
     );
 
     if determinant > 0.0 {
@@ -164,12 +155,7 @@ fn segments_intersect(a: MetricPoint, b: MetricPoint, c: MetricPoint, d: MetricP
         || (o4 == 0 && point_on_segment(b, c, d))
 }
 
-fn segments_properly_cross(
-    a: MetricPoint,
-    b: MetricPoint,
-    c: MetricPoint,
-    d: MetricPoint,
-) -> bool {
+fn segments_properly_cross(a: MetricPoint, b: MetricPoint, c: MetricPoint, d: MetricPoint) -> bool {
     let o1 = robust_orientation(a, b, c);
     let o2 = robust_orientation(a, b, d);
     let o3 = robust_orientation(c, d, a);
@@ -183,15 +169,12 @@ fn ring_edges(ring: &PolygonRing) -> impl Iterator<Item = (MetricPoint, MetricPo
 }
 
 fn rings_intersect(a: &PolygonRing, b: &PolygonRing) -> bool {
-    ring_edges(a).any(|(a0, a1)| {
-        ring_edges(b).any(|(b0, b1)| segments_intersect(a0, a1, b0, b1))
-    })
+    ring_edges(a).any(|(a0, a1)| ring_edges(b).any(|(b0, b1)| segments_intersect(a0, a1, b0, b1)))
 }
 
 fn rings_properly_cross(a: &PolygonRing, b: &PolygonRing) -> bool {
-    ring_edges(a).any(|(a0, a1)| {
-        ring_edges(b).any(|(b0, b1)| segments_properly_cross(a0, a1, b0, b1))
-    })
+    ring_edges(a)
+        .any(|(a0, a1)| ring_edges(b).any(|(b0, b1)| segments_properly_cross(a0, a1, b0, b1)))
 }
 
 fn point_location(point: MetricPoint, ring: &PolygonRing) -> PointLocation {
@@ -336,10 +319,8 @@ fn polygon_interiors_intersect(a: &PolygonRing, b: &PolygonRing) -> bool {
     // This catches coincident boundaries and strict containment when no
     // vertices lie in the other ring. A point-on-surface is obtained from a
     // scanline between vertex levels, not from an unsafe polygon centroid.
-    ring_has_interior_point(a)
-        .is_some_and(|point| strict_point_in_polygon(point, b))
-        || ring_has_interior_point(b)
-            .is_some_and(|point| strict_point_in_polygon(point, a))
+    ring_has_interior_point(a).is_some_and(|point| strict_point_in_polygon(point, b))
+        || ring_has_interior_point(b).is_some_and(|point| strict_point_in_polygon(point, a))
 }
 
 fn validate_component(component: &PolygonComponent) -> Result<(), PolygonGeometryError> {
@@ -466,9 +447,7 @@ fn validate_layout(input: &PolygonLayoutInput) -> Result<(), PolygonGeometryErro
             return Err(PolygonGeometryError::EmptyFeatureId);
         }
         if !ids.insert(feature.id.as_str()) {
-            return Err(PolygonGeometryError::DuplicateFeatureId(
-                feature.id.clone(),
-            ));
+            return Err(PolygonGeometryError::DuplicateFeatureId(feature.id.clone()));
         }
         validate_ring(&feature.envelope)?;
     }
@@ -570,10 +549,7 @@ mod tests {
         PolygonRing {
             vertices: points
                 .iter()
-                .map(|(x, y)| MetricPoint {
-                    x_m: *x,
-                    y_m: *y,
-                })
+                .map(|(x, y)| MetricPoint { x_m: *x, y_m: *y })
                 .collect(),
         }
     }
@@ -641,11 +617,8 @@ mod tests {
             (0.5, 3.0),
             (0.5, 0.5),
         ]);
-        let result = evaluate_polygonal_layout(&input(
-            site,
-            vec![feature("bridge", bridging)],
-        ))
-        .expect("valid rings");
+        let result = evaluate_polygonal_layout(&input(site, vec![feature("bridge", bridging)]))
+            .expect("valid rings");
         assert_eq!(result.state, PolygonSpatialState::Blocked);
         assert_eq!(
             result.issues,
@@ -816,7 +789,9 @@ mod tests {
             },
             vec![feature("bed", rectangle(1.0, 1.0, 4.0, 4.0))],
         );
-        layout.keep_outs.push(feature("utility", rectangle(3.0, 3.0, 5.0, 5.0)));
+        layout
+            .keep_outs
+            .push(feature("utility", rectangle(3.0, 3.0, 5.0, 5.0)));
         let result = evaluate_polygonal_layout(&layout).expect("valid keep-out");
         assert_eq!(result.state, PolygonSpatialState::Blocked);
         assert!(result.issues.contains(&PolygonIssue::KeepOutIntrusion {
@@ -845,13 +820,7 @@ mod tests {
     fn self_intersecting_site_ring_is_rejected() {
         let site = PolygonalSite {
             components: vec![PolygonComponent {
-                exterior: ring(&[
-                    (0.0, 0.0),
-                    (4.0, 4.0),
-                    (0.0, 4.0),
-                    (4.0, 0.0),
-                    (0.0, 0.0),
-                ]),
+                exterior: ring(&[(0.0, 0.0), (4.0, 4.0), (0.0, 4.0), (4.0, 0.0), (0.0, 0.0)]),
                 holes: Vec::new(),
             }],
         };
@@ -911,12 +880,7 @@ mod tests {
     fn non_finite_coordinate_is_rejected() {
         let site = PolygonalSite {
             components: vec![PolygonComponent {
-                exterior: ring(&[
-                    (0.0, 0.0),
-                    (f64::NAN, 0.0),
-                    (1.0, 1.0),
-                    (0.0, 0.0),
-                ]),
+                exterior: ring(&[(0.0, 0.0), (f64::NAN, 0.0), (1.0, 1.0), (0.0, 0.0)]),
                 holes: Vec::new(),
             }],
         };
