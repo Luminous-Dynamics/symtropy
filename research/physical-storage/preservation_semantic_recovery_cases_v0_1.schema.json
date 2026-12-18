@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.github.io/symtropy/research/physical-storage/preservation_semantic_recovery_cases_v0_1.schema.json",
+  "title": "Preservation Semantic Recovery Cases v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "cases"],
+  "properties": {
+    "schema_version": { "const": "0.1.0" },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/case" }
+    }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "id": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[A-Za-z0-9._:/-]+$" },
+    "status": { "enum": ["pass", "fail", "incomplete", "not_evaluated"] },
+    "value": {
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["text"], "properties": { "text": { "type": "string" } } },
+        { "type": "object", "additionalProperties": false, "required": ["integer"], "properties": { "integer": { "type": "integer", "minimum": 0 } } },
+        { "type": "object", "additionalProperties": false, "required": ["boolean"], "properties": { "boolean": { "type": "boolean" } } },
+        { "type": "object", "additionalProperties": false, "required": ["sha256"], "properties": { "sha256": { "$ref": "#/$defs/digest" } } }
+      ]
+    },
+    "property": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["property_id", "unit", "comparator", "expected", "max_delta"],
+      "properties": {
+        "property_id": { "$ref": "#/$defs/id" },
+        "unit": { "type": "string", "minLength": 1 },
+        "comparator": { "enum": ["exact_text", "exact_integer", "exact_boolean", "sha256", "integer_absolute_tolerance"] },
+        "expected": { "$ref": "#/$defs/value" },
+        "max_delta": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "assessment_id", "assessment_sha256", "assessed_shared_dependency_ids"],
+      "properties": {
+        "status": { "$ref": "#/$defs/status" },
+        "assessment_id": { "$ref": "#/$defs/id" },
+        "assessment_sha256": { "$ref": "#/$defs/digest" },
+        "assessed_shared_dependency_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile_id", "profile_sha256", "format_identifier", "format_version", "designated_community_profile_id", "essential_properties", "independence_assessment"],
+      "properties": {
+        "profile_id": { "$ref": "#/$defs/id" },
+        "profile_sha256": { "$ref": "#/$defs/digest" },
+        "format_identifier": { "type": "string", "minLength": 1 },
+        "format_version": { "type": "string", "minLength": 1 },
+        "designated_community_profile_id": { "$ref": "#/$defs/id" },
+        "essential_properties": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/property" }
+        },
+        "independence_assessment": { "$ref": "#/$defs/assessment" }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["property_id", "status", "value"],
+      "properties": {
+        "property_id": { "$ref": "#/$defs/id" },
+        "status": { "$ref": "#/$defs/status" },
+        "value": { "oneOf": [{ "$ref": "#/$defs/value" }, { "type": "null" }] }
+      }
+    },
+    "reader": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reader_id", "implementation_id", "build_sha256", "dependency_ids", "evidence_status", "observations"],
+      "properties": {
+        "reader_id": { "$ref": "#/$defs/id" },
+        "implementation_id": { "$ref": "#/$defs/id" },
+        "build_sha256": { "$ref": "#/$defs/digest" },
+        "dependency_ids": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+        "evidence_status": { "$ref": "#/$defs/status" },
+        "observations": { "type": "array", "items": { "$ref": "#/$defs/observation" } }
+      }
+    },
+    "trial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["object_id", "object_sha256", "readers"],
+      "properties": {
+        "object_id": { "$ref": "#/$defs/id" },
+        "object_sha256": { "$ref": "#/$defs/digest" },
+        "readers": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/reader" } }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["case_id", "profile", "trial", "expected"],
+      "properties": {
+        "case_id": { "$ref": "#/$defs/id" },
+        "profile": { "$ref": "#/$defs/profile" },
+        "trial": { "$ref": "#/$defs/trial" },
+        "expected": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["disposition", "observed_shared_dependency_ids"],
+          "properties": {
+            "disposition": { "enum": ["pass", "fail", "incomplete", "not_evaluated"] },
+            "observed_shared_dependency_ids": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" } }
+          }
+        }
+      }
+    }
+  }
+}
