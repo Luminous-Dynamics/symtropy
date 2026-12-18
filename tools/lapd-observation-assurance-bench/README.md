@@ -8,6 +8,8 @@
 From the repository root:
 
 ```bash
+python -m pip install jsonschema==4.23.0
+python tools/lapd-observation-assurance-bench/validate_schema.py
 cargo fmt --manifest-path tools/lapd-observation-assurance-bench/Cargo.toml -- --check
 cargo test --manifest-path tools/lapd-observation-assurance-bench/Cargo.toml
 cargo run --manifest-path tools/lapd-observation-assurance-bench/Cargo.toml -- \
