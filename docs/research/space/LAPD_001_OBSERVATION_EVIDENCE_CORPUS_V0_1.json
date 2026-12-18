@@ -227,6 +227,236 @@
         "target_configuration_id": "CFG-A",
         "source_article_revision": "A",
         "target_article_revision": "A"
+      },
+      "dependency_graph": {
+        "graph_id": "LAPD-CLAIM-001",
+        "required_root_node_ids": [
+          "observation_claim"
+        ],
+        "nodes": [
+          {
+            "node_id": "article",
+            "node_type": "source",
+            "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "current_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "current_scope_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "dependencies": []
+          },
+          {
+            "node_id": "configuration",
+            "node_type": "source",
+            "content_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "current_content_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "scope_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "current_scope_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "dependencies": [
+              {
+                "node_id": "article",
+                "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "expected_scope_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              }
+            ]
+          },
+          {
+            "node_id": "calibration",
+            "node_type": "source",
+            "content_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "current_content_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "scope_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "current_scope_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "dependencies": [
+              {
+                "node_id": "article",
+                "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "expected_scope_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              },
+              {
+                "node_id": "configuration",
+                "expected_content_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+                "expected_scope_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              }
+            ]
+          },
+          {
+            "node_id": "raw_observation",
+            "node_type": "source",
+            "content_sha256": "860ef517d5aeb43911182c4a9df763133c662d4a6b7ed6ad6b530db852b3fb9c",
+            "current_content_sha256": "860ef517d5aeb43911182c4a9df763133c662d4a6b7ed6ad6b530db852b3fb9c",
+            "scope_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "current_scope_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "dependencies": [
+              {
+                "node_id": "configuration",
+                "expected_content_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+                "expected_scope_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "node_id": "calibration",
+                "expected_content_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+                "expected_scope_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              }
+            ]
+          },
+          {
+            "node_id": "temporal_policy",
+            "node_type": "source",
+            "content_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "current_content_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "scope_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "current_scope_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "dependencies": [
+              {
+                "node_id": "raw_observation",
+                "expected_content_sha256": "860ef517d5aeb43911182c4a9df763133c662d4a6b7ed6ad6b530db852b3fb9c",
+                "expected_scope_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ]
+          },
+          {
+            "node_id": "uncertainty",
+            "node_type": "source",
+            "content_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+            "current_content_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+            "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "current_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "dependencies": [
+              {
+                "node_id": "calibration",
+                "expected_content_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+                "expected_scope_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "node_id": "raw_observation",
+                "expected_content_sha256": "860ef517d5aeb43911182c4a9df763133c662d4a6b7ed6ad6b530db852b3fb9c",
+                "expected_scope_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ]
+          },
+          {
+            "node_id": "model",
+            "node_type": "source",
+            "content_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "current_content_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "scope_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+            "current_scope_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+            "dependencies": [
+              {
+                "node_id": "raw_observation",
+                "expected_content_sha256": "860ef517d5aeb43911182c4a9df763133c662d4a6b7ed6ad6b530db852b3fb9c",
+                "expected_scope_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "node_id": "uncertainty",
+                "expected_content_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+                "expected_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            ]
+          },
+          {
+            "node_id": "test_procedure",
+            "node_type": "source",
+            "content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+            "current_content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+            "scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+            "current_scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+            "dependencies": []
+          },
+          {
+            "node_id": "test_execution",
+            "node_type": "evidence",
+            "content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+            "current_content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+            "scope_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+            "current_scope_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+            "dependencies": [
+              {
+                "node_id": "article",
+                "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "expected_scope_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              },
+              {
+                "node_id": "configuration",
+                "expected_content_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+                "expected_scope_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "node_id": "calibration",
+                "expected_content_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+                "expected_scope_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "node_id": "raw_observation",
+                "expected_content_sha256": "860ef517d5aeb43911182c4a9df763133c662d4a6b7ed6ad6b530db852b3fb9c",
+                "expected_scope_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "node_id": "test_procedure",
+                "expected_content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+                "expected_scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+              }
+            ]
+          },
+          {
+            "node_id": "observation_claim",
+            "node_type": "claim",
+            "content_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+            "current_content_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+            "scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "current_scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "dependencies": [
+              {
+                "node_id": "article",
+                "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "expected_scope_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              },
+              {
+                "node_id": "configuration",
+                "expected_content_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+                "expected_scope_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              },
+              {
+                "node_id": "calibration",
+                "expected_content_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+                "expected_scope_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "node_id": "raw_observation",
+                "expected_content_sha256": "860ef517d5aeb43911182c4a9df763133c662d4a6b7ed6ad6b530db852b3fb9c",
+                "expected_scope_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "node_id": "temporal_policy",
+                "expected_content_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+                "expected_scope_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+              },
+              {
+                "node_id": "uncertainty",
+                "expected_content_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+                "expected_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              {
+                "node_id": "model",
+                "expected_content_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+                "expected_scope_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+              },
+              {
+                "node_id": "test_execution",
+                "expected_content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+                "expected_scope_sha256": "9999999999999999999999999999999999999999999999999999999999999999"
+              }
+            ]
+          },
+          {
+            "node_id": "unrelated_lab_record",
+            "node_type": "source",
+            "content_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "current_content_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "current_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "dependencies": []
+          }
+        ]
       }
     }
   },
@@ -465,6 +695,41 @@
           "op": "replace",
           "path": "/raw_dataset/byte_count",
           "value": 758
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/3/content_sha256",
+          "value": "10efdd6e68d2eeee3ed40f09b0e08560123437c4d5f03289adfdac2ab0ac9cdd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/3/current_content_sha256",
+          "value": "10efdd6e68d2eeee3ed40f09b0e08560123437c4d5f03289adfdac2ab0ac9cdd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/4/dependencies/0/expected_content_sha256",
+          "value": "10efdd6e68d2eeee3ed40f09b0e08560123437c4d5f03289adfdac2ab0ac9cdd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/5/dependencies/1/expected_content_sha256",
+          "value": "10efdd6e68d2eeee3ed40f09b0e08560123437c4d5f03289adfdac2ab0ac9cdd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/6/dependencies/0/expected_content_sha256",
+          "value": "10efdd6e68d2eeee3ed40f09b0e08560123437c4d5f03289adfdac2ab0ac9cdd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/dependencies/3/expected_content_sha256",
+          "value": "10efdd6e68d2eeee3ed40f09b0e08560123437c4d5f03289adfdac2ab0ac9cdd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/3/expected_content_sha256",
+          "value": "10efdd6e68d2eeee3ed40f09b0e08560123437c4d5f03289adfdac2ab0ac9cdd"
         }
       ],
       "expected": {
@@ -527,6 +792,41 @@
           "op": "replace",
           "path": "/raw_dataset/raw_parent_byte_count",
           "value": 742
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/3/content_sha256",
+          "value": "c7a53a88ad9eedef8b16f5eb774e20f178bbb033d3ce04032924753d421d19dd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/3/current_content_sha256",
+          "value": "c7a53a88ad9eedef8b16f5eb774e20f178bbb033d3ce04032924753d421d19dd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/4/dependencies/0/expected_content_sha256",
+          "value": "c7a53a88ad9eedef8b16f5eb774e20f178bbb033d3ce04032924753d421d19dd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/5/dependencies/1/expected_content_sha256",
+          "value": "c7a53a88ad9eedef8b16f5eb774e20f178bbb033d3ce04032924753d421d19dd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/6/dependencies/0/expected_content_sha256",
+          "value": "c7a53a88ad9eedef8b16f5eb774e20f178bbb033d3ce04032924753d421d19dd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/dependencies/3/expected_content_sha256",
+          "value": "c7a53a88ad9eedef8b16f5eb774e20f178bbb033d3ce04032924753d421d19dd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/3/expected_content_sha256",
+          "value": "c7a53a88ad9eedef8b16f5eb774e20f178bbb033d3ce04032924753d421d19dd"
         }
       ],
       "expected": {
@@ -1164,6 +1464,82 @@
         "allowed_claim": "none"
       },
       "rationale": "Duplicate sensor identities make the acquisition cycle ambiguous and must fail closed."
+    },
+    {
+      "case_id": "NEG-029",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/current_content_sha256",
+          "value": "9999999999999999999999999999999999999999999999999999999999999999"
+        }
+      ],
+      "expected": {
+        "admission": "STALE",
+        "allowed_claim": "none"
+      },
+      "rationale": "The calibration source changes after the observation claim was produced; the dependent claim must be invalidated by the existing dependency engine."
+    },
+    {
+      "case_id": "POS-007",
+      "kind": "POSITIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/10/current_content_sha256",
+          "value": "1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      ],
+      "expected": {
+        "admission": "ACCEPTED",
+        "allowed_claim": "bounded_multisensor_fusion"
+      },
+      "rationale": "An unrelated laboratory record changes, but it is not in the observation claim's dependency closure and must not force LAPD requalification."
+    },
+    {
+      "case_id": "NEG-031",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "add",
+          "path": "/dependency_graph/nodes/3/dependencies/-",
+          "value": {
+            "node_id": "missing_source",
+            "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "expected_scope_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        }
+      ],
+      "expected": {
+        "admission": "INDETERMINATE",
+        "allowed_claim": "none"
+      },
+      "rationale": "A required dependency edge points to an absent node; invalid dependency topology cannot be treated as a current claim."
+    },
+    {
+      "case_id": "NEG-032",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "add",
+          "path": "/dependency_graph/nodes/0/dependencies/-",
+          "value": {
+            "node_id": "observation_claim",
+            "expected_content_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+            "expected_scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        }
+      ],
+      "expected": {
+        "admission": "INDETERMINATE",
+        "allowed_claim": "none"
+      },
+      "rationale": "The dependency graph contains a cycle between article and observation claim; cyclic provenance must fail closed."
     }
   ]
 }
