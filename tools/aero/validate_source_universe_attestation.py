@@ -346,6 +346,16 @@ def main() -> int:
             print(f"SCHEMA FAIL /{'/'.join(map(str, error.absolute_path))}: {error.message}")
         return 1
 
+    for receipt_name in ("owner_receipt", "reconciliation"):
+        missing_digest = copy.deepcopy(source)
+        del missing_digest[receipt_name]["receipt_sha256"]
+        if not list(validator.iter_errors(missing_digest)):
+            raise SystemExit(f"FAIL: schema accepted missing {receipt_name}.receipt_sha256")
+        malformed_digest = copy.deepcopy(source)
+        malformed_digest[receipt_name]["receipt_sha256"] = "not-a-sha256"
+        if not list(validator.iter_errors(malformed_digest)):
+            raise SystemExit(f"FAIL: schema accepted malformed {receipt_name}.receipt_sha256")
+
     errors, result = evaluate(source)
     if errors or result != "BOUND_FOR_DECLARED_QUERY":
         for error in errors:
