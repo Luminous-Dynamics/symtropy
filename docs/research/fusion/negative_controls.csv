@@ -19,3 +19,7 @@ FA-NC-017,Zero facility duration,Reject experiment,EVSI/hour undefined
 FA-NC-018,Use beta-factor formula for three channels,Scope invariant violation,Do not extrapolate restricted method
 FA-NC-019,Interpret mission reliability as availability,Scope invariant violation,No repair is modelled
 FA-NC-020,Claim physics validation from synthetic fixtures,Scope invariant violation,Software tests do not validate fusion physics
+FA-NC-029,Computed annual energy overflow,Reject result,Finite inputs can still overflow during multiplication
+FA-NC-030,Cost-per-net-MWh quotient overflow,Reject result,Finite numerator and positive denominator can still overflow
+FA-NC-031,EVSI-per-facility-hour overflow,Reject result,Finite net EVSI and duration can yield an infinite rate
+FA-NC-032,Weighted scenario accumulation overflow,Reject ensemble,Finite individual weights and outcomes can overflow when accumulated
