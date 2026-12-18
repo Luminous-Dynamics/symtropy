@@ -710,6 +710,27 @@ mod tests {
     }
 
     #[test]
+    fn serde_rejects_duplicate_json_keys_and_u64_overflow() {
+        let input = sample();
+        let encoded = serde_json::to_string(&input).unwrap();
+
+        let duplicate_schema = encoded.replacen(
+            "\"schema\":\"AeroTransformationClosureV0_1\",",
+            "\"schema\":\"AeroTransformationClosureV0_1\",\"schema\":\"AeroTransformationClosureV0_1\",",
+            1,
+        );
+        assert_ne!(duplicate_schema, encoded);
+        assert!(serde_json::from_str::<Input>(&duplicate_schema).is_err());
+
+        let overflow_time = encoded.replace(
+            "\"completed_at_unix_ms\":200",
+            "\"completed_at_unix_ms\":18446744073709551616",
+        );
+        assert_ne!(overflow_time, encoded);
+        assert!(serde_json::from_str::<Input>(&overflow_time).is_err());
+    }
+
+    #[test]
     fn deserialization_rejects_unknown_top_level_run_and_row_fields() {
         let input = sample();
         let mut top = serde_json::to_value(&input).unwrap();
