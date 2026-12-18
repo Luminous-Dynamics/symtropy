@@ -161,7 +161,8 @@
                     "approach_localization",
                     "contact_grasp",
                     "motion_coordination",
-                    "placement"
+                    "placement",
+                    "unclassified"
                   ]
                 },
                 "oracle_utility": {
