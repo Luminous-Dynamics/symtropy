@@ -57,7 +57,7 @@ For every property, v0.1 records:
 A validator can supply a measurement, but cannot decide unilaterally that the measured property is meaningful, sufficient or acceptable to the Designated Community. Property selection and human-only judgements remain explicit governance inputs. A property that cannot be measured automatically must use an identified human review path; it must not be silently omitted or marked machine-PASS.
 
 References:
-- InSPECT methodology and final framework: https://significantproperties.kdl.king.ac.uk/methodology.html
+- InSPECT methodology and final framework: https://significantproperties.kdl.kcl.ac.uk/methodology.html
 - InSPECT framework report: https://significantproperties.kdl.kcl.ac.uk/inspect-framework.html
 - InSPECT data dictionary and testing reports: https://significantproperties.kdl.kcl.ac.uk/testingreports.html
 
@@ -109,7 +109,7 @@ Report false semantic acceptance, false rejection, incomplete/abstention rate, p
 Relevant current tool references:
 - JHOVE release information and capabilities: https://github.com/openpreserve/jhove
 - veraPDF validation profiles and rule descriptions: https://docs.verapdf.org/validation/
-- veraPDF release information: https://openpreservation.org/tools/verapdf/
+- veraPDF release information: https://logius.verapdf.org/tools/veraPDF
 - PRONOM format registry: https://pronom.nationalarchives.gov.uk/about
 
 ## 6. Standards mapping
@@ -152,7 +152,7 @@ After the document cohort is stable, add separate still-image and audio cohorts.
 For image preservation, the Metamorfoze Preservation Imaging Guidelines v2.0 (April 2025) provide a concrete technical-quality reference including file format, technical metadata, color space, bit depth, visual artefacts, color accuracy, sampling and geometric distortion. For audio, the InSPECT audio testing report is a useful significant-property starting point. Video, structured data, CAD and geospatial content follow only when a defensible property profile and independent reference method exist.
 
 References:
-- Metamorfoze Preservation Imaging Guidelines v2.0 (April 2025): https://www.metamorfoze.nl/preservation-imaging-guidelines
+- Metamorfoze Preservation Imaging Guidelines v2.0 (April 2025): https://www.metamorfoze.nl/sites/default/files/documents/Preservation%20Imaging%20Guidelines%20English%202.0%2C%20April%202025.pdf
 - InSPECT audio properties report: https://significantproperties.kdl.kcl.ac.uk/audio-testingreport.html
 - InSPECT structured-text properties report: https://significantproperties.kdl.kcl.ac.uk/structuredtext-testingreport.html
 
