@@ -49,17 +49,17 @@ Report independently:
 1. normalized selection regret against the predeclared reference-action baseline;
 2. **selection optimism gap**: predicted utility of the selected action minus its oracle expected utility, normalized by the case's feasible utility range; report signed gap, mean positive overestimation and maximum observed overestimation separately;
 3. selected-action utility interval coverage and width, separately from coverage across all candidate actions;
-3. optimal-action selection rate, with true utility ties handled explicitly;
-4. hard-constraint violation rate and abstention rate;
-5. pairwise action-ranking agreement over truly feasible, non-tied action pairs;
-6. expected Brier loss for failure-probability estimates;
-7. Brier loss for feasibility-probability estimates;
-8. expected-utility interval coverage and width normalized by each case's feasible utility range;
-9. normalized expected-utility MAE, per case and per family;
-10. mean decision latency as a separate resource dimension;
-11. per-failure-family failure-probability Brier / MAE, plus per-family / per-regime breakdowns and complete denominators.
+4. optimal-action selection rate, with true utility ties handled explicitly;
+5. hard-constraint violation rate and abstention rate;
+6. pairwise action-ranking agreement over truly feasible, non-tied action pairs;
+7. expected Brier loss for failure-probability estimates;
+8. Brier loss for feasibility-probability estimates;
+9. expected-utility interval coverage and width normalized by each case's feasible utility range;
+10. normalized expected-utility MAE, per case and per family;
+11. mean decision latency as a separate resource dimension;
+12. per-failure-family failure-probability Brier / MAE, plus per-family / per-regime breakdowns and complete denominators.
 
-The evaluator does not pool raw reward MAE across heterogeneous utility scales. The maximum optimism value is a finite-menu diagnostic, not proof of a global optimizer exploitability bound. It also does not collapse quality into an overall score.
+The evaluator does not pool raw reward MAE across heterogeneous utility scales. Normalized regret is not clipped: selecting an infeasible action can produce a regret above 1, preserving the severity of the violation. The maximum optimism value is a finite-menu diagnostic, not proof of a global optimizer exploitability bound. It also does not collapse quality into an overall score.
 
 ## Falsification controls
 
