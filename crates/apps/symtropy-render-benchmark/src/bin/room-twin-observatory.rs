@@ -614,19 +614,54 @@ fn required_display_string(
 fn validate_display_evidence_ref(value: &Value, label: &str) -> Result<(), String> {
     let artifact_id = required_display_string(value, "artifact_id", label, 128)?;
     let kind = required_display_string(value, "kind", label, 128)?;
+    let uri = required_display_string(value, "uri", label, 2048)?;
     let digest = required_display_string(value, "sha256", label, 64)?;
+    let media_type = required_display_string(value, "media_type", label, 128)?;
     let visibility = required_display_string(value, "visibility", label, 32)?;
-    if !matches!(kind.as_str(), "run_manifest" | "intervention" | "randomness_coupling" | "execution_trace" | "measurement" | "render_capture" | "simulation_output" | "action_prediction" | "other" | "evaluation_report") {
-        return Err(format!("{label} has an unsupported display evidence kind"));
+    if artifact_id.trim().is_empty() || uri.trim().is_empty() || media_type.trim().is_empty() {
+        return Err(format!("{label} has an empty required evidence field"));
     }
     if digest.len() != 64 || !digest.bytes().all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase()) {
         return Err(format!("{label} has a malformed SHA-256 display field"));
     }
-    if !matches!(visibility.as_str(), "evaluator_only" | "owner_internal" | "candidate_visible" | "public_metadata") {
+    if !matches!(
+        visibility.as_str(),
+        "evaluator_only" | "owner_internal" | "candidate_visible" | "public_metadata"
+    ) {
         return Err(format!("{label} has an unsupported display visibility"));
     }
-    if artifact_id.trim().is_empty() {
-        return Err(format!("{label} has an empty artifact identifier"));
+    if !matches!(
+        kind.as_str(),
+        "scenario"
+            | "initial_state"
+            | "checkpoint"
+            | "build"
+            | "physics_profile"
+            | "policy"
+            | "observation_profile"
+            | "action_prediction"
+            | "action_schema"
+            | "intervention"
+            | "causal_contract"
+            | "randomness_coupling"
+            | "randomness_draw_ledger"
+            | "fidelity_profile"
+            | "fidelity_domain"
+            | "budget_profile"
+            | "training_data"
+            | "resource_receipt"
+            | "execution_trace"
+            | "render_capture"
+            | "simulation_output"
+            | "measurement"
+            | "evaluation_report"
+            | "uncertainty"
+            | "other"
+            | "run_manifest"
+            | "toolchain_lock"
+            | "observation_schedule"
+    ) {
+        return Err(format!("{label} has an unsupported display evidence kind"));
     }
     Ok(())
 }
@@ -658,40 +693,54 @@ fn parse_comparator_report(
     let right_run_id = required_display_string(&report, "right_run_id", "report", 128)?;
     let auditor = report
         .get("auditor")
+        .filter(|value| value.is_object())
         .ok_or_else(|| format!("{source_label}: comparator auditor metadata is missing"))?;
     let auditor_name = required_display_string(auditor, "name", "auditor", 128)?;
     let auditor_version = required_display_string(auditor, "version", "auditor", 128)?;
     let build_digest = required_display_string(auditor, "build_digest", "auditor", 64)?;
-    if build_digest.len() != 64 || !build_digest.bytes().all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase()) {
+    if build_digest.len() != 64
+        || !build_digest
+            .bytes()
+            .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase())
+    {
         return Err(format!("{source_label}: auditor build_digest is malformed"));
     }
 
     let left_manifest = report
         .get("left_manifest_ref")
+        .filter(|value| value.is_object())
         .ok_or_else(|| format!("{source_label}: left manifest reference is missing"))?;
     validate_display_evidence_ref(left_manifest, "left_manifest_ref")?;
     if left_manifest.get("kind").and_then(Value::as_str) != Some("run_manifest")
-        || !matches!(left_manifest.get("visibility").and_then(Value::as_str), Some("evaluator_only" | "owner_internal"))
+        || !matches!(
+            left_manifest.get("visibility").and_then(Value::as_str),
+            Some("evaluator_only" | "owner_internal")
+        )
     {
         return Err(format!("{source_label}: left manifest reference has an invalid display access plane"));
     }
+
     let right_manifest = report
         .get("right_manifest_ref")
+        .filter(|value| value.is_object())
         .ok_or_else(|| format!("{source_label}: right manifest reference is missing"))?;
     validate_display_evidence_ref(right_manifest, "right_manifest_ref")?;
     if right_manifest.get("kind").and_then(Value::as_str) != Some("run_manifest")
-        || !matches!(right_manifest.get("visibility").and_then(Value::as_str), Some("evaluator_only" | "owner_internal"))
+        || !matches!(
+            right_manifest.get("visibility").and_then(Value::as_str),
+            Some("evaluator_only" | "owner_internal")
+        )
     {
         return Err(format!("{source_label}: right manifest reference has an invalid display access plane"));
     }
 
     let header = format!(
         "PRESENTATION ONLY · no comparator validation is rerun here\nComparison: {}\nRuns: {} ↔ {}\nAuditor: {} {} · build sha256:{}\nLeft: {}\nRight: {}",
-        comparison_id,
-        left_run_id,
-        right_run_id,
-        auditor_name,
-        auditor_version,
+        bounded_display_text(&comparison_id),
+        bounded_display_text(&left_run_id),
+        bounded_display_text(&right_run_id),
+        bounded_display_text(&auditor_name),
+        bounded_display_text(&auditor_version),
         &build_digest[..16],
         evidence_summary(left_manifest),
         evidence_summary(right_manifest),
@@ -712,8 +761,13 @@ fn parse_comparator_report(
         }
         let metric_id = required_display_string(metric, "metric_id", "metric", 128)?;
         let disposition = required_display_string(metric, "disposition", "metric", 32)?;
-        if !matches!(disposition.as_str(), "COMPARABLE" | "NON_COMPARABLE" | "INVALID" | "UNSUPPORTED") {
-            return Err(format!("{source_label}: metric {metric_id} has an unknown display disposition"));
+        if !matches!(
+            disposition.as_str(),
+            "COMPARABLE" | "NON_COMPARABLE" | "INVALID" | "UNSUPPORTED"
+        ) {
+            return Err(format!(
+                "{source_label}: metric {metric_id} has an unknown display disposition"
+            ));
         }
         let scope = required_display_string(metric, "scope", "metric", 64)?;
         let invariants = metric
@@ -729,107 +783,132 @@ fn parse_comparator_report(
             .and_then(Value::as_array)
             .ok_or_else(|| format!("{source_label}: metric {metric_id} reasons is not an array"))?;
         if reasons.iter().any(|reason| !reason.is_string()) {
-            return Err(format!("{source_label}: metric {metric_id} contains a non-string reason"));
+            return Err(format!(
+                "{source_label}: metric {metric_id} contains a non-string reason"
+            ));
         }
+
         for invariant in invariants {
-            if !invariant.is_object()
-                || required_display_string(invariant, "path", "invariant", 512).is_err()
-                || required_display_string(invariant, "status", "invariant", 32).is_err()
-                || required_display_string(invariant, "reason", "invariant", 2048).is_err()
-            {
-                return Err(format!("{source_label}: metric {metric_id} contains a malformed invariant display record"));
+            if !invariant.is_object() {
+                return Err(format!(
+                    "{source_label}: metric {metric_id} contains a malformed invariant display record"
+                ));
+            }
+            required_display_string(invariant, "path", "invariant", 512)?;
+            required_display_string(invariant, "reason", "invariant", 2048)?;
+            let status = required_display_string(invariant, "status", "invariant", 32)?;
+            if !matches!(status.as_str(), "match" | "mismatch" | "unknown" | "not_applicable") {
+                return Err(format!(
+                    "{source_label}: metric {metric_id} has an unknown invariant display status"
+                ));
             }
         }
+
         for delta in deltas {
-            if !delta.is_object()
-                || required_display_string(delta, "category", "causal_delta", 128).is_err()
-                || required_display_string(delta, "description", "causal_delta", 2048).is_err()
-            {
-                return Err(format!("{source_label}: metric {metric_id} contains a malformed causal_delta display record"));
+            if !delta.is_object() {
+                return Err(format!(
+                    "{source_label}: metric {metric_id} contains a malformed causal_delta display record"
+                ));
+            }
+            let category = required_display_string(delta, "category", "causal_delta", 128)?;
+            required_display_string(delta, "description", "causal_delta", 2048)?;
+            if !matches!(
+                category.as_str(),
+                "declared_intervention"
+                    | "recomputed_descendant"
+                    | "qualified_shared_exogenous"
+                    | "branch_local_exogenous"
+                    | "numerical_or_scheduling_variation"
+                    | "unknown"
+            ) {
+                return Err(format!(
+                    "{source_label}: metric {metric_id} has an unknown causal-delta display category"
+                ));
             }
             if let Some(reference) = delta.get("evidence_ref").filter(|value| !value.is_null()) {
-                if let Err(error) = validate_display_evidence_ref(reference, "causal_delta.evidence_ref") {
-                    return Err(format!("{source_label}: metric {metric_id}: {error}"));
-                }
+                validate_display_evidence_ref(reference, "causal_delta.evidence_ref")?;
             }
         }
 
-        let mut detail_lines = vec![format!("Scope: {}", bounded_display_text(&scope))];
+        let claim_ceiling = metric
+            .get("claim_ceiling")
+            .and_then(Value::as_str)
+            .map(bounded_display_text)
+            .unwrap_or_else(|| "not supplied".to_owned());
+        let mut detail_lines = vec![format!(
+            "Scope: {}",
+            bounded_display_text(&scope)
+        )];
 
-            if let Some(reasons) = metric.get("reasons").and_then(Value::as_array) {
-                detail_lines.push("Reasons:".to_owned());
-                if reasons.is_empty() {
-                    detail_lines.push("  None recorded.".to_owned());
-                } else {
-                    for reason in reasons.iter().take(12) {
-                        if let Some(reason) = reason.as_str() {
-                            detail_lines.push(format!("  • {reason}"));
-                        }
-                    }
-                    if reasons.len() > 12 {
-                        detail_lines.push(format!("  … and {} more", reasons.len() - 12));
-                    }
-                }
+        detail_lines.push("Reasons:".to_owned());
+        if reasons.is_empty() {
+            detail_lines.push("  None recorded.".to_owned());
+        } else {
+            for reason in reasons.iter().take(12).filter_map(Value::as_str) {
+                detail_lines.push(format!("  • {}", bounded_display_text(reason)));
             }
-
-            if let Some(invariants) = metric.get("invariants").and_then(Value::as_array) {
-                detail_lines.push("Field invariants:".to_owned());
-                if invariants.is_empty() {
-                    detail_lines.push("  None recorded.".to_owned());
-                } else {
-                    for invariant in invariants.iter().take(16) {
-                        detail_lines.push(format!(
-                            "  {} · {} — {}",
-                            display_field(invariant, "status"),
-                            display_field(invariant, "path"),
-                            display_field(invariant, "reason"),
-                        ));
-                    }
-                    if invariants.len() > 16 {
-                        detail_lines.push(format!("  … and {} more", invariants.len() - 16));
-                    }
-                }
+            if reasons.len() > 12 {
+                detail_lines.push(format!("  … and {} more", reasons.len() - 12));
             }
-
-            if let Some(deltas) = metric.get("causal_delta").and_then(Value::as_array) {
-                detail_lines.push("Declared causal-delta record:".to_owned());
-                if deltas.is_empty() {
-                    detail_lines.push("  None recorded.".to_owned());
-                } else {
-                    for delta in deltas.iter().take(8) {
-                        detail_lines.push(format!(
-                            "  {} — {}",
-                            display_field(delta, "category"),
-                            display_field(delta, "description"),
-                        ));
-                        if let Some(reference) = delta.get("evidence_ref").filter(|value| !value.is_null()) {
-                            detail_lines.push(format!("    Evidence: {}", evidence_summary(reference)));
-                        }
-                    }
-                    if deltas.len() > 8 {
-                        detail_lines.push(format!("  … and {} more", deltas.len() - 8));
-                    }
-                }
-            }
-
-            detail_lines.push(format!(
-                "Claim ceiling: {}",
-                metric
-                    .get("claim_ceiling")
-                    .and_then(Value::as_str)
-                    .unwrap_or("not supplied"),
-            ));
-            sections.push(MetricReportSection {
-                heading: format!("{metric_id} · {disposition}"),
-                details: detail_lines.join("\n"),
-            });
         }
+
+        detail_lines.push("Field invariants:".to_owned());
+        if invariants.is_empty() {
+            detail_lines.push("  None recorded.".to_owned());
+        } else {
+            for invariant in invariants.iter().take(16) {
+                detail_lines.push(format!(
+                    "  {} · {} — {}",
+                    display_field(invariant, "status"),
+                    display_field(invariant, "path"),
+                    display_field(invariant, "reason"),
+                ));
+            }
+            if invariants.len() > 16 {
+                detail_lines.push(format!("  … and {} more", invariants.len() - 16));
+            }
+        }
+
+        detail_lines.push("Declared causal-delta record:".to_owned());
+        if deltas.is_empty() {
+            detail_lines.push("  None recorded.".to_owned());
+        } else {
+            for delta in deltas.iter().take(8) {
+                detail_lines.push(format!(
+                    "  {} — {}",
+                    display_field(delta, "category"),
+                    display_field(delta, "description"),
+                ));
+                if let Some(reference) = delta.get("evidence_ref").filter(|value| !value.is_null()) {
+                    detail_lines.push(format!(
+                        "    Evidence: {}",
+                        evidence_summary(reference)
+                    ));
+                }
+            }
+            if deltas.len() > 8 {
+                detail_lines.push(format!("  … and {} more", deltas.len() - 8));
+            }
+        }
+
+        detail_lines.push(format!("Claim ceiling: {claim_ceiling}"));
+        sections.push(MetricReportSection {
+            heading: format!(
+                "{} · {}",
+                bounded_display_text(&metric_id),
+                disposition
+            ),
+            details: detail_lines.join("\n"),
+        });
     }
 
     if metrics.len() > MAX_DISPLAY_METRICS {
         sections.push(MetricReportSection {
             heading: "Additional metrics omitted from display".to_owned(),
-            details: format!("{} more metric records were omitted by the Observatory display limit. The source comparator report remains unchanged.", metrics.len() - MAX_DISPLAY_METRICS),
+            details: format!(
+                "{} more metric records were omitted by the Observatory display limit. The source comparator report remains unchanged.",
+                metrics.len() - MAX_DISPLAY_METRICS
+            ),
         });
     }
     Ok((header, sections))
