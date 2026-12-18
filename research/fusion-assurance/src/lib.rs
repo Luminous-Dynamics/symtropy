@@ -170,7 +170,7 @@ pub fn evaluate_annual_energy(
     let net_grid_export_mwh =
         grid_delivered_generation_mwh - total_electricity_consumed_mwh;
 
-    Ok(PlantEnergyResult {
+    let result = PlantEnergyResult {
         annual_attempts,
         expected_successful_attempts,
         conditional_target_gain,
@@ -185,7 +185,27 @@ pub fn evaluate_annual_energy(
         offline_auxiliary_electricity_mwh,
         total_electricity_consumed_mwh,
         net_grid_export_mwh,
-    })
+    };
+    let computed = [
+        result.annual_attempts,
+        result.expected_successful_attempts,
+        result.conditional_target_gain,
+        result.expected_target_gain_per_attempt,
+        result.gross_fusion_energy_mwh,
+        result.gross_electric_generation_mwh,
+        result.grid_delivered_generation_mwh,
+        result.driver_electricity_mwh,
+        result.target_factory_electricity_mwh,
+        result.other_process_electricity_mwh,
+        result.online_auxiliary_electricity_mwh,
+        result.offline_auxiliary_electricity_mwh,
+        result.total_electricity_consumed_mwh,
+        result.net_grid_export_mwh,
+    ];
+    if computed.iter().any(|value| !value.is_finite()) {
+        return Err(ModelError::InvalidValue("computed energy result overflowed"));
+    }
+    Ok(result)
 }
 
 /// Returns a cost-per-net-MWh quotient only for positive net export.
@@ -200,7 +220,11 @@ pub fn cost_per_net_mwh_usd(
     if net_grid_export_mwh <= 0.0 {
         return Ok(None);
     }
-    Ok(Some(annualized_total_cost_usd / net_grid_export_mwh))
+    let quotient = annualized_total_cost_usd / net_grid_export_mwh;
+    if !quotient.is_finite() {
+        return Err(ModelError::InvalidValue("cost-per-net-MWh quotient overflowed"));
+    }
+    Ok(Some(quotient))
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -246,6 +270,9 @@ pub fn evaluate_weighted_ensemble(
         if result.net_grid_export_mwh > 0.0 {
             positive_weight += scenario.weight;
         }
+        if !total_weight.is_finite() || !expected.is_finite() || !positive_weight.is_finite() {
+            return Err(ModelError::InvalidValue("weighted ensemble accumulation overflowed"));
+        }
         values.push((result.net_grid_export_mwh, scenario.weight));
     }
 
@@ -269,6 +296,9 @@ pub fn evaluate_weighted_ensemble(
     // Lower-tail CVaR averages exactly the worst 5% probability mass,
     // fractionally consuming the boundary scenario when necessary.
     let tail_weight = 0.05 * total_weight;
+    if tail_weight <= 0.0 || !tail_weight.is_finite() {
+        return Err(ModelError::InvalidProbabilityDistribution("lower-tail probability mass"));
+    }
     let mut remaining = tail_weight;
     let mut tail_sum = 0.0;
     for (value, weight) in &values {
@@ -469,6 +499,9 @@ pub fn evaluate_evsi(
             best_action(problem, &posterior);
         expected_post_experiment_utility +=
             outcome_probability * recommended_expected_utility;
+        if !expected_post_experiment_utility.is_finite() {
+            return Err(ModelError::InvalidValue("EVSI utility accumulation overflowed"));
+        }
 
         outcome_decisions.push(OutcomeDecision {
             label: outcome.label.clone(),
@@ -482,6 +515,13 @@ pub fn evaluate_evsi(
     let gross_evsi =
         (expected_post_experiment_utility - prior_best_expected_utility).max(0.0);
     let net_evsi = gross_evsi - experiment.cost;
+    if !gross_evsi.is_finite()
+        || !net_evsi.is_finite()
+        || !prior_best_expected_utility.is_finite()
+        || !expected_post_experiment_utility.is_finite()
+    {
+        return Err(ModelError::InvalidValue("EVSI result overflowed"));
+    }
 
     Ok(EvsiResult {
         prior_best_action_index,
