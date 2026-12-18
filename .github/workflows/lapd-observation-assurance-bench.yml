@@ -1,0 +1,48 @@
+name: LAPD-001 Observation Assurance Benchmark
+
+on:
+  pull_request:
+    paths:
+      - "tools/lapd-observation-assurance-bench/**"
+      - "docs/research/space/LAPD_001_OBSERVATION_EVIDENCE_*.json"
+      - ".github/workflows/lapd-observation-assurance-bench.yml"
+  push:
+    branches:
+      - "research/lapd-001-payload-engineering-unit-v0.1"
+    paths:
+      - "tools/lapd-observation-assurance-bench/**"
+      - "docs/research/space/LAPD_001_OBSERVATION_EVIDENCE_*.json"
+      - ".github/workflows/lapd-observation-assurance-bench.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lapd-observation-assurance-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  isolated-rust:
+    name: LAPD synthetic evidence conformance
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out exact revision
+        uses: actions/checkout@v4
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Formatting
+        run: cargo fmt --manifest-path tools/lapd-observation-assurance-bench/Cargo.toml -- --check
+      - name: Tests
+        run: cargo test --manifest-path tools/lapd-observation-assurance-bench/Cargo.toml --all-targets
+      - name: Clippy
+        run: cargo clippy --manifest-path tools/lapd-observation-assurance-bench/Cargo.toml --all-targets -- -D warnings
+      - name: Frozen corpus replay
+        env:
+          SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          cargo run --manifest-path tools/lapd-observation-assurance-bench/Cargo.toml -- \
+            --source-commit "$SOURCE_COMMIT" \
+            --corpus docs/research/space/LAPD_001_OBSERVATION_EVIDENCE_CORPUS_V0_1.json
