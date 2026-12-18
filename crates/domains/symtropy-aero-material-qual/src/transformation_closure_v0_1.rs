@@ -36,6 +36,7 @@ pub enum InputDisposition {
     Consumed { output_refs: Vec<String> },
     Excluded { policy_rule_ref: String, reason_code: String },
     Superseded { survivor_input_ref: String, policy_rule_ref: String },
+    OutOfScope { boundary_ref: String },
     Unknown { reason_code: String },
 }
 
@@ -150,6 +151,7 @@ pub struct Assessment {
     pub consumed_input_count: u64,
     pub excluded_input_count: u64,
     pub superseded_input_count: u64,
+    pub out_of_scope_input_count: u64,
     pub unknown_input_count: u64,
     pub input_manifest_sha256: String,
     pub output_manifest_sha256: String,
@@ -258,6 +260,7 @@ pub fn evaluate(input: &Input) -> Assessment {
         consumed_input_count: 0,
         excluded_input_count: 0,
         superseded_input_count: 0,
+        out_of_scope_input_count: 0,
         unknown_input_count: 0,
         input_manifest_sha256: String::new(),
         output_manifest_sha256: String::new(),
@@ -466,6 +469,13 @@ pub fn evaluate(input: &Input) -> Assessment {
                         push(&mut reasons, "SUPERSESSION_SURVIVOR_NOT_CONSUMED");
                     }
                     Some(_) => {}
+                }
+            }
+            InputDisposition::OutOfScope { boundary_ref } => {
+                report.out_of_scope_input_count += 1;
+                if !valid_id(boundary_ref) {
+                    rejected = true;
+                    push(&mut reasons, "INVALID_OUT_OF_SCOPE_BOUNDARY");
                 }
             }
             InputDisposition::Unknown { reason_code } => {
