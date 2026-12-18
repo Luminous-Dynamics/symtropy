@@ -47,3 +47,13 @@ FA-COIL-009,physics_kernel,Machine coil adapter,Every coil has source provenance
 FA-COIL-010,physics_kernel,Vacuum field holdout,Independent B_R/B_Z or flux reference agrees within declared uncertainty,external_reference_required,P0
 FA-COIL-011,equilibrium,Vacuum-plus-plasma residual,Residual operator improves held-out official composite over vacuum-only and starter baseline,benchmark_result_required,P1
 FA-COIL-012,equilibrium,MAST zero-shot transfer,Absolute MAST score improves with frozen source-machine floor,blind_holdout_required,P1
+FA-UQ-006,uncertainty,Shot-level calibration unit,Exactly one maximum residual score per complete discharge,protocol_requirement,P0
+FA-UQ-007,uncertainty,Finite-sample rank,Quantile uses ceil((n+1)*(1-alpha)) 1-based order statistic,analytic_golden_case,P0
+FA-UQ-008,uncertainty,Insufficient calibration sample,Return infinite quantile rather than false finite coverage claim,negative_control,P0
+FA-UQ-009,uncertainty,Simultaneous within-shot domain,Score maximizes standardized residual over all selected frames and output coordinates,protocol_requirement,P0
+FA-UQ-010,uncertainty,Prediction band application,Interval radius equals conformal quantile times predicted scale,analytic_golden_case,P0
+FA-UQ-011,uncertainty,Independent evaluation,Report empirical shot-level coverage and confidence interval on untouched shots,benchmark_result_required,P1
+FA-UQ-012,uncertainty,Sharpness versus coverage,Report coverage-versus-width curve and abstention rate,benchmark_result_required,P1
+FA-UQ-013,uncertainty,Machine-domain separation,Do not claim MAST coverage from DIII-D calibration without target-domain evidence,assurance_invariant,P0
+FA-UQ-014,uncertainty,Calibration split integrity,Calibration shots cannot be used to fit model or tune architecture,negative_control,P0
+FA-UQ-015,uncertainty,Regime conditional coverage,Report error and coverage by density shape current and operating regime,benchmark_result_required,P1
