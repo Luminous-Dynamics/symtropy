@@ -29,7 +29,10 @@ def evaluate(case):
     readers = trial["readers"]
     assessment = profile["independence_assessment"]
 
-    if len({r["implementation_id"] for r in readers}) != len(readers):
+    if (
+        len({r["implementation_id"] for r in readers}) != len(readers)
+        or len({r["build_sha256"] for r in readers}) != len(readers)
+    ):
         return "fail", observed_shared(readers)
 
     shared = observed_shared(readers)
