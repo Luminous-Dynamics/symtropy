@@ -72,9 +72,9 @@ impl RectangularCoil {
 /// Geometry row from the public FEC coil dictionary.
 ///
 /// Multiple conductor elements can share one input column. For MAST, rows
-/// represent individual turns; for DIII-D, a row generally represents a whole
-/// lumped winding pack. The adapter below divides the total ampere-turns equally
-/// over rows with the same input_column.
+/// represent individual conductor elements; for DIII-D, a row generally
+/// represents a whole lumped winding pack. Total kA-turn values require
+/// explicit per-element weights keyed by coil_name.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CoilGeometryElement {
     pub coil_name: String,
@@ -109,10 +109,12 @@ impl CoilGeometryElement {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CoilCurrentConvention {
     /// Signal is the total kA-turn value for all geometry rows sharing this column.
-    /// The value is converted to A-turn and divided equally over those rows.
+    /// The value is converted to A-turn and distributed using explicit per-element
+    /// weights keyed by coil_name; no equal split is inferred.
     TotalKiloampereTurns,
     /// Signal is kA of current per conductor turn. Each geometry row is one turn,
     /// so the same converted current is assigned to each row without division.
+    /// Use only when the source documentation explicitly supports this unit.
     KiloamperesPerTurn,
 }
 
