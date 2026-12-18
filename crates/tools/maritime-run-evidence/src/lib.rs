@@ -48,9 +48,10 @@ fn nonempty(value: &str, field: &'static str) -> Result<(), ValidationError> {
 }
 
 fn valid_identifier(value: &str) -> bool {
-    !value.is_empty()
+    let mut bytes = value.bytes();
+    matches!(bytes.next(), Some(b'a'..=b'z' | b'0'..=b'9'))
         && value.len() <= 128
-        && value.bytes().all(|byte| {
+        && bytes.all(|byte| {
             matches!(
                 byte,
                 b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b':'
@@ -95,6 +96,9 @@ impl ArtifactRef {
         }
         if self.path.starts_with('/')
             || self.path.contains('\\')
+            || !self.path.bytes().all(|byte| {
+                byte.is_ascii_alphanumeric() || matches!(byte, b'/' | b'.' | b'_' | b'-')
+            })
             || self
                 .path
                 .split('/')
