@@ -13,7 +13,7 @@ use crate::ModelError;
 /// Static Green-function response basis.
 ///
 /// Each source response is flattened in row-major [z_index][r_index] order
-/// and measured in webers per ampere-turn. The input current arrays supplied
+/// and measured in Wb/rad per ampere-turn. The input current arrays supplied
 /// to apply_one / apply_history must therefore be SI ampere-turn values.
 #[derive(Debug, Clone, PartialEq)]
 pub struct VacuumFluxBasis {
@@ -50,7 +50,7 @@ impl VacuumFluxBasis {
             let mut response = Vec::with_capacity(radii_m.len() * heights_m.len());
             for &z in heights_m {
                 for &r in radii_m {
-                    response.push(circular_loop_flux_wb(r, z, unit)?);
+                    response.push(circular_loop_psi_wb_per_rad(r, z, unit)?);
                 }
             }
             responses.push(response);
@@ -90,7 +90,7 @@ impl VacuumFluxBasis {
             let mut response = Vec::with_capacity(radii_m.len() * heights_m.len());
             for &z in heights_m {
                 for &r in radii_m {
-                    response.push(rectangular_coil_flux_wb(
+                    response.push(rectangular_coil_psi_wb_per_rad(
                         r,
                         z,
                         unit,
@@ -206,13 +206,13 @@ mod tests {
 
         for (zi, z) in heights.iter().enumerate() {
             for (ri, r) in radii.iter().enumerate() {
-                let direct = circular_loop_flux_wb(
+                let direct = circular_loop_psi_wb_per_rad(
                     *r,
                     *z,
                     CircularLoop { current_a: currents[0], turns: 1, ..coils[0] },
                 )
                 .unwrap()
-                    + circular_loop_flux_wb(
+                    + circular_loop_psi_wb_per_rad(
                         *r,
                         *z,
                         CircularLoop { current_a: currents[1], turns: 1, ..coils[1] },
@@ -241,7 +241,7 @@ mod tests {
 
         for (zi, z) in heights.iter().enumerate() {
             for (ri, r) in radii.iter().enumerate() {
-                let direct = rectangular_coil_flux_wb(
+                let direct = rectangular_coil_psi_wb_per_rad(
                     *r,
                     *z,
                     RectangularCoil { ampere_turns: 75_000.0, ..coil },
