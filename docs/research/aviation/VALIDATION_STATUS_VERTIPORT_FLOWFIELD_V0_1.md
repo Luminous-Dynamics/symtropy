@@ -5,8 +5,8 @@ Date: 2026-12-18
 ## Executed locally
 
 - Python standard-library compile check: passed.
-- Python unittest discovery: 13/13 passed.
-- JSON parsing: case schema, synthetic fixture and source register parsed successfully.
+- Python unittest discovery across both reference suites: 23/23 passed (13 flowfield scorer tests + 10 actuator-disk tests).
+- JSON parsing: case schema, synthetic fixture, analytic reference fixture and source register parsed successfully.
 - JSON Schema Draft 2020-12 validation of the synthetic fixture: passed in the authoring environment.
 - CLI negative-control execution: the case correctly reports hard_gate_pass=false with one false-safe threshold classification. The expected failing gate is the purpose of this negative-control fixture.
 - No physical dataset was scored. No CFD solver was executed.
@@ -31,7 +31,7 @@ The fixture is expected to fail its hard gate; it is a synthetic false-safe coun
 
 ## Follow-on analytic reference check
 
-- Ideal hover actuator-disk reference: 10/10 unit tests passed locally.
+- Ideal hover actuator-disk reference: 10/10 unit tests passed locally; both suites were also run together, with 23/23 tests passing.
 - Momentum balance and ideal far-wake kinetic-power balance close to floating-point precision for the synthetic input (500 N, 1.225 kg/m^3, 1 m radius).
 - This test does not add physical validation evidence and does not run CFD.
 - NASA MTB2 raw workbooks were identified as publicly linked on the NASA Ames site, but were not acquired, hashed or parsed in this authoring run; no MTB2 data are yet admitted.
