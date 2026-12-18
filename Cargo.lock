@@ -9421,6 +9421,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "symtropy-traversal"
+version = "0.1.0"
+dependencies = [
+ "nalgebra 0.34.2",
+ "serde",
+ "serde_json",
+ "sha2",
+ "symtropy-game-state",
+ "symtropy-math",
+ "symtropy-physics",
+]
+
+[[package]]
 name = "symtropy-web-gallery"
 version = "0.1.0"
 dependencies = [
