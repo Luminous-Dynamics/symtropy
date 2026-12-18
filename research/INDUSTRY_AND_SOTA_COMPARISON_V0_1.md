@@ -70,7 +70,7 @@ Run >=1,000 warm measurements for stable tail estimates. Separate query, export,
 
 ## Current evidence, not sales claims
 
-The Python 3.13.5 local prototype passes 37 tests. Four-record full verifier over 100 warm samples: p50 1.080 ms, p95 1.635 ms, p99 1.830 ms. Component single-pass path: 100 rows 6.148 ms, 1,000 rows 42.380 ms, 10,000 rows 517.750 ms, 100,000 rows 4,212.538 ms. These are not matched vendor baselines, and the 100k figure is not full certificate end-to-end p95. No SOTA victory is established.
+The Python 3.13.5 local prototype passes 46 adversarial tests. Four-record full verifier over 100 warm samples: p50 1.345 ms, p95 2.923 ms, p99 4.782 ms. Component single-pass path: 100 rows 5.616 ms, 1,000 rows 60.390 ms, 10,000 rows 547.992 ms, 100,000 rows 5,103.256 ms. The separate 100,000-leaf streaming Merkle-only primitive measured 4,858 ms with 2,934 bytes traced peak allocation. This does not include certificate parsing or upstream sorting. These are not matched vendor baselines, and the 100k component figure is not full certificate end-to-end p95. No SOTA victory is established.
 
 ## Biggest near-term risks
 

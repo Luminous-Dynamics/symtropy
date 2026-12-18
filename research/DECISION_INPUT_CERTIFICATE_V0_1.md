@@ -44,7 +44,7 @@ The prototype uses two role-separated Ed25519 signers:
 - snapshot provider signs snapshot metadata and manifest root;
 - policy runner signs decision, policy build, query/schema digests, snapshot token, run identity, execution time and ordered input root.
 
-This separation prevents one signature from silently standing in for both database visibility and policy consumption. The supplied trust store remains an external trust anchor. Signatures establish that an accepted key made a statement; they do not establish that the statement is true unless key custody, authorization, runtime integrity and operational controls are independently qualified.
+This separation prevents one signature from silently standing in for both database visibility and policy consumption. The certificate pins the exact trust-store version and digest used by the verifier; this detects substitution during verification but does not authenticate the trust-store distribution. The trust store remains an external trust anchor. Signatures establish that an accepted key made a statement; they do not establish that the statement is true unless key custody, authorization, runtime integrity and operational controls are independently qualified.
 
 ### 2.5 From “unknown” to safe abstention
 
@@ -82,11 +82,11 @@ Ed25519 uses the RFC 8032 EdDSA construction. <https://www.rfc-editor.org/rfc/rf
 
 ### 4.2 Merkle manifest
 
-The manifest root uses the Certificate Transparency style domain separation: `H(0x00 || leaf)` and `H(0x01 || left || right)`. Inclusion proof generation/verification is tested on small trees. RFC 9162 defines inclusion proofs for membership and consistency proofs for append-only history. <https://datatracker.ietf.org/doc/html/rfc9162>
+The manifest root now uses a streaming stack with O(log n) auxiliary memory for the Merkle fold, after rows have been placed in canonical order. The complete certificate verifier still parses/retains its JSON input and row assessments, so this does not imply O(log n) end-to-end memory. The manifest root uses Certificate Transparency style domain separation: `H(0x00 || leaf)` and `H(0x01 || left || right)`. Inclusion proof generation/verification is tested on small trees. RFC 9162 defines inclusion proofs for membership and consistency proofs for append-only history. <https://datatracker.ietf.org/doc/html/rfc9162>
 
 ### 4.3 Canonicalization caveat
 
-The current code uses a restricted Symtropy canonical JSON profile: ASCII property names, NFC value strings, integer-only numbers, sorted keys and UTF-8. It is explicitly **not** RFC 8785 JCS. RFC 8785 defines canonical JSON through I-JSON constraints and deterministic serialization/sorting. <https://www.rfc-editor.org/rfc/rfc8785.html> A production/cross-language profile must use a compliant implementation and conformance vectors, or choose a standardized deterministic binary encoding.
+The current code uses a restricted Symtropy canonical JSON profile: ASCII property names, NFC strings, integer-only numbers bounded to the interoperable safe-integer interval [-9007199254740991, 9007199254740991], strict RFC 3339 timestamp syntax, sorted keys and UTF-8. It is explicitly **not** RFC 8785 JCS. RFC 8785 defines canonical JSON through I-JSON constraints and deterministic serialization/sorting. <https://www.rfc-editor.org/rfc/rfc8785.html> A production/cross-language profile must use a compliant implementation and conformance vectors, or choose a standardized deterministic binary encoding.
 
 ### 4.4 Transparency services
 
@@ -154,9 +154,9 @@ Measure p50/p95/p99 over >=1,000 warm runs when feasible, cold-start time, peak 
 
 ### 7.3 Local prototype measurements
 
-On Python 3.13.5, a four-record synthetic end-to-end certificate was verified over 100 warm samples: p50 1.080 ms, p95 1.635 ms, p99 1.830 ms. Single-pass scale path measured canonical record hashing + sorting + Merkle manifest root + capped policy root: 100 rows 6.148 ms; 1,000 42.380 ms; 10,000 517.750 ms; 100,000 4,212.538 ms.
+On Python 3.13.5, a four-record synthetic end-to-end certificate was verified over 100 warm samples: p50 1.345 ms, p95 2.923 ms, p99 4.782 ms. Single-pass scale path measured canonical record hashing + sorting + Merkle manifest root + capped policy root: 100 rows 7.609 ms; 1,000 59.339 ms; 10,000 561.690 ms; 100,000 6,195.124 ms.
 
-These component timings are not full-verifier p95; no live XTDB/Datomic/SQL service, remote signatures, network, concurrency or vendor baseline was included. Do not claim SOTA superiority.
+The 100,000-leaf streaming Merkle-only fold measured 4,858 ms and 2,934 bytes of traced peak allocation for the fold primitive; this excludes the certificate parser and upstream sorting. The separate 100,000-leaf streaming Merkle-only fold measured 4,858 ms and 2,934 bytes of traced peak allocation for the fold primitive, excluding upstream sorting and certificate parsing. These component timings are not full-verifier p95; no live XTDB/Datomic/SQL service, remote signatures, network, concurrency or vendor baseline was included. Do not claim SOTA superiority.
 
 ## 8. Next experiments
 

@@ -15,7 +15,7 @@ import sys
 import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
@@ -24,6 +24,8 @@ CERT_VERSION = "symtropy-decision-input-certificate/0.1"
 SNAPSHOT_DOMAIN = b"SYMTROPY-SNAPSHOT-MANIFEST-V0.1\n"
 POLICY_DOMAIN = b"SYMTROPY-POLICY-INPUT-RECEIPT-V0.1\n"
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
+RFC3339_TIME = re.compile(r"^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:[Zz]|[+-]\d{2}:\d{2})$")
+MAX_SAFE_INTEGER = (1 << 53) - 1
 KEY_ID = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 
 
@@ -41,7 +43,11 @@ def _check_string(value: str, path: str) -> None:
 def _canonical_value(value: Any, path: str = "$", depth: int = 0) -> Any:
     if depth > 64:
         raise CertificateError("MAX_CANONICAL_DEPTH_EXCEEDED")
-    if value is None or isinstance(value, bool) or isinstance(value, int):
+    if value is None or isinstance(value, bool):
+        return value
+    if isinstance(value, int):
+        if abs(value) > MAX_SAFE_INTEGER:
+            raise CertificateError(f"UNSAFE_JSON_INTEGER:{path}")
         return value
     if isinstance(value, float):
         raise CertificateError(f"FLOAT_FORBIDDEN:{path}")
@@ -106,6 +112,8 @@ def load_json(path: str | Path) -> Any:
 
 
 def _required(obj: dict, key: str, path: str) -> Any:
+    if not isinstance(obj, dict):
+        raise CertificateError(f"INVALID_OBJECT:{path}")
     if key not in obj:
         raise CertificateError(f"MISSING_FIELD:{path}.{key}")
     return obj[key]
@@ -120,8 +128,11 @@ def _require_digest(value: Any, path: str) -> str:
 def _parse_time(value: Any, path: str) -> datetime:
     if not isinstance(value, str) or not value:
         raise CertificateError(f"TIME_UNRESOLVED:{path}")
+    if not RFC3339_TIME.fullmatch(value):
+        raise CertificateError(f"INVALID_RFC3339_TIME:{path}")
+    normalized = value[:-1] + "+00:00" if value[-1:].lower() == "z" else value
     try:
-        dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        dt = datetime.fromisoformat(normalized)
     except ValueError as exc:
         raise CertificateError(f"INVALID_RFC3339_TIME:{path}") from exc
     if dt.tzinfo is None or dt.utcoffset() is None:
@@ -134,9 +145,13 @@ def _verify_key_signature(
 ) -> None:
     if not isinstance(key_id, str) or not KEY_ID.fullmatch(key_id):
         raise CertificateError("INVALID_KEY_ID")
+    if not isinstance(trust_store, dict):
+        raise CertificateError("INVALID_TRUST_STORE")
     keys = trust_store.get("keys")
     if not isinstance(keys, list):
         raise CertificateError("TRUST_STORE_KEYS_MISSING")
+    if not all(isinstance(k, dict) for k in keys):
+        raise CertificateError("INVALID_TRUST_STORE_KEY_ENTRY")
     matches = [k for k in keys if k.get("key_id") == key_id]
     if len(matches) != 1:
         raise CertificateError("UNKNOWN_OR_DUPLICATE_KEY")
@@ -146,7 +161,8 @@ def _verify_key_signature(
     at = _parse_time(signed_at, "signature.signed_at")
     not_before = _parse_time(_required(key, "not_before", "trust_key"), "trust_key.not_before")
     not_after = _parse_time(_required(key, "not_after", "trust_key"), "trust_key.not_after")
-    if at < not_before or at > not_after:
+    # Validity is [not_before, not_after); the upper boundary is exclusive.
+    if at < not_before or at >= not_after:
         raise CertificateError("KEY_OUTSIDE_VALIDITY_WINDOW")
     revoked_at = key.get("revoked_at")
     if revoked_at is not None and at >= _parse_time(revoked_at, "trust_key.revoked_at"):
@@ -167,26 +183,36 @@ def _verify_key_signature(
 
 def _manifest_root(rows: list[dict]) -> str:
     ordered = sorted(rows, key=lambda r: r["record_id"])
-    leaves = [canonical_bytes({"record_id": r["record_id"], "record_sha256": r["record_sha256"]}) for r in ordered]
+    leaves = (canonical_bytes({"record_id": r["record_id"], "record_sha256": r["record_sha256"]}) for r in ordered)
     return merkle_root(leaves).hex()
 
 
-def merkle_root(leaves: list[bytes]) -> bytes:
-    """RFC 9162-style Merkle Tree Hash (0x00 leaf, 0x01 node prefixes)."""
-    if not leaves:
+def merkle_root(leaves: Iterable[bytes]) -> bytes:
+    """RFC 9162-style Merkle Tree Hash with O(log n) auxiliary memory.
+
+    Uses the CT leaf/node domain separators (0x00 / 0x01). The iterator must
+    already be in the committed order; it is consumed exactly once.
+    """
+    stack: list[tuple[int, bytes]] = []
+    count = 0
+    for leaf in leaves:
+        count += 1
+        node = hashlib.sha256(b"\x00" + leaf).digest()
+        level = 0
+        while stack and stack[-1][0] == level:
+            _, left = stack.pop()
+            node = hashlib.sha256(b"\x01" + left + node).digest()
+            level += 1
+        stack.append((level, node))
+    if count == 0:
         return hashlib.sha256(b"").digest()
-    level = [hashlib.sha256(b"\x00" + leaf).digest() for leaf in leaves]
-    while len(level) > 1:
-        nxt = []
-        i = 0
-        while i < len(level):
-            if i + 1 < len(level):
-                nxt.append(hashlib.sha256(b"\x01" + level[i] + level[i + 1]).digest())
-            else:
-                nxt.append(level[i])
-            i += 2
-        level = nxt
-    return level[0]
+    # The stack contains the binary decomposition of the tree. Fold right to
+    # left, preserving RFC 9162's largest-power-of-two recursive split.
+    node = stack.pop()[1]
+    while stack:
+        _, left = stack.pop()
+        node = hashlib.sha256(b"\x01" + left + node).digest()
+    return node
 
 
 def merkle_inclusion_proof(leaves: list[bytes], index: int) -> list[str]:
@@ -308,7 +334,7 @@ def verify_certificate(certificate: dict, trust_store: dict) -> dict:
     """Verify canonical digest, snapshot attestation, policy receipt, roots and claims."""
     if certificate.get("schema_version") != CERT_VERSION:
         raise CertificateError("UNSUPPORTED_CERTIFICATE_VERSION")
-    required_top = ("certificate_id", "decision", "query", "snapshot", "policy_run", "evidence_records", "record_assessments", "certificate_digest_sha256")
+    required_top = ("certificate_id", "trust_context", "decision", "query", "snapshot", "policy_run", "evidence_records", "record_assessments", "certificate_digest_sha256")
     for key in required_top:
         _required(certificate, key, "certificate")
     decision = certificate["decision"]
@@ -318,6 +344,14 @@ def verify_certificate(certificate: dict, trust_store: dict) -> dict:
     evidence = certificate["evidence_records"]
     if not all(isinstance(x, dict) for x in (decision, query, snapshot, policy_run)) or not isinstance(evidence, list):
         raise CertificateError("INVALID_CERTIFICATE_SHAPE")
+
+    # Bind the certificate to the exact caller-supplied trust bundle. This does
+    # not authenticate the bundle's distribution; that remains an external root.
+    trust_context = certificate["trust_context"]
+    if trust_context.get("trust_store_version") != trust_store.get("trust_store_version"):
+        raise CertificateError("TRUST_STORE_VERSION_MISMATCH")
+    if trust_context.get("trust_store_sha256") != digest_object(trust_store):
+        raise CertificateError("TRUST_STORE_DIGEST_MISMATCH")
 
     # Canonical digest protects the complete certificate representation.
     digest_body = {k: v for k, v in certificate.items() if k != "certificate_digest_sha256"}
@@ -353,8 +387,12 @@ def verify_certificate(certificate: dict, trust_store: dict) -> dict:
     if not isinstance(manifest, list):
         raise CertificateError("INVALID_SNAPSHOT_MANIFEST")
     manifest_by_id = {}
-    for row in manifest:
-        rid = _required(row, "record_id", "snapshot.manifest_records")
+    for i, row in enumerate(manifest):
+        if not isinstance(row, dict):
+            raise CertificateError("INVALID_SNAPSHOT_MANIFEST_ROW")
+        rid = _required(row, "record_id", f"snapshot.manifest_records[{i}]")
+        if not isinstance(rid, str) or not rid:
+            raise CertificateError("INVALID_SNAPSHOT_RECORD_ID")
         rd = _require_digest(_required(row, "record_sha256", "snapshot.manifest_records"), "snapshot.manifest_records.record_sha256")
         if rid in manifest_by_id:
             raise CertificateError("DUPLICATE_SNAPSHOT_RECORD_ID")
@@ -382,7 +420,9 @@ def verify_certificate(certificate: dict, trust_store: dict) -> dict:
     if snapshot_read_at > executed_at:
         raise CertificateError("SNAPSHOT_READ_AFTER_POLICY_EXECUTION")
     input_ids = _required(policy_run, "input_record_ids", "policy_run")
-    if not isinstance(input_ids, list) or len(input_ids) != len(set(input_ids)):
+    if (not isinstance(input_ids, list) or
+        not all(isinstance(rid, str) and rid for rid in input_ids) or
+        len(input_ids) != len(set(input_ids))):
         raise CertificateError("DUPLICATE_OR_INVALID_POLICY_INPUT_IDS")
     for rid in input_ids:
         if rid not in record_digests or rid not in manifest_by_id:
@@ -425,6 +465,7 @@ def verify_certificate(certificate: dict, trust_store: dict) -> dict:
         "verified": True,
         "verification_profile": "SIGNED_SNAPSHOT_AND_POLICY_RECEIPTS_VERIFIED",
         "certificate_digest_sha256": actual_certificate_digest,
+        "trust_store_sha256": digest_object(trust_store),
         "snapshot_manifest_root_sha256": root,
         "policy_input_root_sha256": input_root,
         "evidence_record_count": len(evidence),

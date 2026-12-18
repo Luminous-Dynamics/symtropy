@@ -24,6 +24,11 @@ def rehash(cert):
     return cert
 
 
+def rebind_trust(cert, trust):
+    cert["trust_context"] = {"trust_store_version": trust["trust_store_version"], "trust_store_sha256": digest_object(trust)}
+    rehash(cert)
+
+
 def resign_snapshot(cert):
     key=Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
     payload=SNAPSHOT_DOMAIN+canonical_bytes(_snapshot_payload(cert["snapshot"]))
@@ -110,15 +115,33 @@ class CertificateVerificationTests(unittest.TestCase):
 
     def test_snapshot_key_wrong_role_rejected(self):
         self.trust["keys"][0]["role"] = "policy_runner"
+        rebind_trust(self.cert, self.trust)
         self.assertRejected("KEY_ROLE_MISMATCH")
 
     def test_expired_snapshot_key_rejected(self):
         self.trust["keys"][0]["not_after"] = "2026-09-01T00:00:00Z"
+        rebind_trust(self.cert, self.trust)
+        self.assertRejected("KEY_OUTSIDE_VALIDITY_WINDOW")
+
+    def test_not_after_boundary_is_exclusive(self):
+        self.trust["keys"][0]["not_after"] = "2026-09-29T12:00:04+02:00"
+        rebind_trust(self.cert, self.trust)
         self.assertRejected("KEY_OUTSIDE_VALIDITY_WINDOW")
 
     def test_revoked_snapshot_key_rejected(self):
         self.trust["keys"][0]["revoked_at"] = "2026-09-29T12:00:03+02:00"
+        rebind_trust(self.cert, self.trust)
         self.assertRejected("KEY_REVOKED_AT_SIGNING_TIME")
+
+    def test_trust_store_tampering_without_rebinding_rejected(self):
+        self.trust["keys"][0]["role"] = "policy_runner"
+        self.assertRejected("TRUST_STORE_DIGEST_MISMATCH")
+
+    def test_trust_store_version_mismatch_rejected(self):
+        self.trust["trust_store_version"] = "other-version"
+        self.cert["trust_context"]["trust_store_sha256"] = digest_object(self.trust)
+        rehash(self.cert)
+        self.assertRejected("TRUST_STORE_VERSION_MISMATCH")
 
     def test_invalid_snapshot_signature_rejected(self):
         import base64
@@ -228,6 +251,21 @@ class CertificateVerificationTests(unittest.TestCase):
                 set(self.cert["policy_run"]["input_record_ids"]))
 
 
+    def test_malformed_manifest_row_returns_certificate_error(self):
+        self.cert["snapshot"]["manifest_records"][0] = ["not", "an", "object"]
+        rehash(self.cert)
+        self.assertRejected("INVALID_SNAPSHOT_MANIFEST_ROW")
+
+    def test_malformed_trust_store_entry_returns_certificate_error(self):
+        self.trust["keys"][0] = "not-an-object"
+        rebind_trust(self.cert, self.trust)
+        self.assertRejected("INVALID_TRUST_STORE_KEY_ENTRY")
+
+    def test_unhashable_policy_input_id_returns_certificate_error(self):
+        self.cert["policy_run"]["input_record_ids"] = [["nested"]]
+        rehash(self.cert)
+        self.assertRejected("DUPLICATE_OR_INVALID_POLICY_INPUT_IDS")
+
 class CanonicalizationAndMerkleTests(unittest.TestCase):
     def test_canonical_json_is_order_invariant_for_objects(self):
         self.assertEqual(canonical_bytes({"z":1,"a":{"b":2}}), canonical_bytes({"a":{"b":2},"z":1}))
@@ -235,6 +273,15 @@ class CanonicalizationAndMerkleTests(unittest.TestCase):
     def test_floats_are_rejected(self):
         with self.assertRaisesRegex(CertificateError, "FLOAT_FORBIDDEN"):
             canonical_bytes({"x": 1.5})
+
+    def test_integer_outside_interoperable_safe_range_is_rejected(self):
+        with self.assertRaisesRegex(CertificateError, "UNSAFE_JSON_INTEGER"):
+            canonical_bytes({"x": 9007199254740992})
+
+    def test_non_rfc3339_timestamp_syntax_is_rejected(self):
+        from decision_input_certificate import _parse_time
+        with self.assertRaisesRegex(CertificateError, "INVALID_RFC3339_TIME"):
+            _parse_time("2026-09-29 12:00:00+02:00", "test")
 
     def test_non_nfc_strings_are_rejected(self):
         with self.assertRaisesRegex(CertificateError, "NON_NFC_STRING"):
@@ -259,6 +306,11 @@ class CanonicalizationAndMerkleTests(unittest.TestCase):
             for index, leaf in enumerate(leaves):
                 proof=merkle_inclusion_proof(leaves,index)
                 self.assertTrue(verify_merkle_inclusion(leaf,index,size,proof,root),(size,index))
+
+    def test_merkle_root_consumes_one_shot_iterator(self):
+        leaves=(f"one-shot-{i}".encode() for i in range(37))
+        expected=independent_rfc9162_tree_hash([f"one-shot-{i}".encode() for i in range(37)])
+        self.assertEqual(merkle_root(leaves), expected)
 
     def test_invalid_merkle_proof_rejected(self):
         leaves=[b"a",b"b",b"c"]

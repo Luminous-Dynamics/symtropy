@@ -25,7 +25,7 @@ python tools/decision_input_certificate.py \
 python -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
-The deterministic signing keys used by `build_synthetic_fixture.py` are test-only public material. Never use them for real evidence. The trust store is an out-of-band input: this prototype does not authenticate the trust-store distribution or provision keys.
+The deterministic signing keys used by `build_synthetic_fixture.py` are test-only public material. Never use them for real evidence. The verifier pins the exact trust-store version and canonical digest inside the certificate and rejects silent substitution. The trust store remains an out-of-band root of trust: this prototype does not authenticate its distribution or provision keys.
 
 ## Certificate boundaries
 
@@ -38,13 +38,14 @@ The certificate binds:
 - evidence candidate records, with occurrence / collector observation / durable commit times;
 - ordered policy input record IDs and digest root;
 - Ed25519 policy-run receipt over decision, policy build, query/schema, snapshot token, run ID, execution time and input root;
-- canonical certificate digest and independently recomputed per-record assessments.
+- canonical certificate digest and independently recomputed per-record assessments;
+- the exact trust-store version and canonical digest used by the verifier.
 
 The snapshot clock time must equal the decision time for this fixture profile; the snapshot must have been read no later than policy execution; and the policy execution time must equal the decision time. A future backend adapter may define different clock semantics, but it must specify and test them rather than silently relaxing these gates.
 
 ## Canonicalization profile
 
-`canonical_bytes` implements a deliberately restricted Symtropy JSON profile: ASCII object keys, NFC strings, integers/booleans/null only, sorted object keys, UTF-8, no insignificant whitespace, duplicate JSON keys rejected at load time. This is **not a full RFC 8785 JCS implementation**. The profile is versioned and hashed as part of the certificate semantics. Cross-language interoperability must wait for a full RFC 8785 implementation or another formally standardized canonical encoding and published test vectors.
+`canonical_bytes` implements a deliberately restricted Symtropy JSON profile: ASCII object keys, NFC strings, safe-range integers (±(2^53−1))/booleans/null only, strict RFC 3339 timestamps, sorted object keys, UTF-8, no insignificant whitespace, duplicate JSON keys rejected at load time. This is **not a full RFC 8785 JCS implementation**. The profile is versioned and hashed as part of the certificate semantics. Cross-language interoperability must wait for a full RFC 8785 implementation or another formally standardized canonical encoding and published test vectors.
 
 ## Verification claim ceiling
 
@@ -61,15 +62,15 @@ It does **not** independently query XTDB, prove a token's semantics, prove a sig
 
 ## Local results — 18 December 2026
 
-- 37 unit tests pass.
+- 46 adversarial unit tests pass.
 - Synthetic certificate CLI verification passes.
 - Ed25519 invalid signature, unknown key, wrong role, expired key and revoked-key cases reject.
 - Snapshot-token, manifest, row payload, policy-input root and assessment tampering reject.
 - Merkle inclusion proofs cross-check across small trees.
-- 100 warm runs on a four-record synthetic certificate: p50 1.080 ms, p95 1.635 ms, p99 1.830 ms.
-- Component scale-path single pass: 100 records 6.148 ms; 1,000 42.380 ms; 10,000 517.750 ms; 100,000 4,212.538 ms.
+- 100 warm runs on a four-record synthetic certificate: p50 1.345 ms, p95 2.923 ms, p99 4.782 ms.
+- Component scale-path single pass: 100 records 5.616 ms; 1,000 60.390 ms; 10,000 547.992 ms; 100,000 5,103.256 ms.
 
-The 100-sample latency distribution is only for the four-record end-to-end synthetic certificate. Scale figures are one-pass canonical record hashing, sorting, Merkle-root construction and a capped 100-record policy-root sample. They are not end-to-end p95 measurements and are not compared against a live database or commercial platform. See `benchmarks/LOCAL_BENCHMARK_2026-12-18.json`.
+The 100-sample latency distribution is only for the four-record end-to-end synthetic certificate. Scale figures are one-pass canonical record hashing, sorting, Merkle-root construction and a capped 100-record policy-root sample. A separate generated-leaf test measured 100,000 Merkle leaves in 4,858 ms with 2,934 bytes traced peak allocation for the fold primitive alone. The complete verifier still parses/retains its input document and is not O(log n) memory. These are not end-to-end p95 measurements and are not compared against a live database or commercial platform. See `benchmarks/LOCAL_BENCHMARK_2026-12-18.json`.
 
 ## Next qualification work
 
