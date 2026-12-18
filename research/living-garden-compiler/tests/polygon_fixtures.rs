@@ -170,7 +170,6 @@ fn static_polygon_corpus_matches_rust_kernel_or_expected_validation_errors() {
     }
 }
 
-
 #[test]
 fn seeded_random_polygon_corpus_matches_rust_kernel() {
     let corpus: Corpus =
@@ -181,7 +180,10 @@ fn seeded_random_polygon_corpus_matches_rust_kernel() {
 
     for case in corpus.cases {
         let (id, input, expected_error, expected_state, expected_issues) = layout(case);
-        assert!(expected_error.is_none(), "random fixture {id} must be valid input");
+        assert!(
+            expected_error.is_none(),
+            "random fixture {id} must be valid input"
+        );
         let actual = evaluate_polygonal_layout(&input)
             .unwrap_or_else(|error| panic!("random polygon fixture {id}: {error:?}"));
         assert_eq!(
