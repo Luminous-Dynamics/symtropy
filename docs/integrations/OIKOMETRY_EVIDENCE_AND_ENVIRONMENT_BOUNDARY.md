@@ -113,16 +113,16 @@ Reference: https://doi.org/10.3390/buildings16214263
 
 The independent Oikometry v0.10.0 workbench adds a disk-backed NDJSON evaluator and incremental stream verifier. It writes an ordered entity manifest, one evaluation row per entity-rule pair, hard-gate blocker rows, a manifest, and a hash-chained run/batch event file.
 
-The streaming verifier reads events and result rows incrementally. It reconstructs the entity × rule sequence, checks the full Cartesian coverage, validates canonical result/batch digests, re-computes verdict/fact-coverage/per-rule summaries, and rejects tampered/trailing rows, path traversal, and symlinked stream artifacts. It preserves the same canonical JSON-array result digest as the in-memory evaluator.
+The streaming verifier reads events and result rows incrementally. It reconstructs the entity × rule sequence, checks the full Cartesian coverage, validates canonical result/batch digests, re-computes verdict/fact-coverage/per-rule summaries, and rejects tampered/trailing rows, path traversal, and symlinked stream artifacts. The manifest distinguishes `results_sha256` (canonical JSON-array result digest, identical to the in-memory evaluator) from `evaluations_file_sha256` (SHA-256 of the literal NDJSON bytes); both are bound into the completion event.
 
 Synthetic matched fixture:
 - 5,994 indexed STEP-like records × 15 rules = 89,910 pairs.
-- In-memory median evaluate+verify: 2.191 seconds; streaming: 2.013 seconds, in two timed runs after warm-up.
+- In-memory median evaluate+verify: 2.265 seconds; streaming: 2.188 seconds, in two timed runs after warm-up.
 - Traced evaluator allocation: 114,383,789 bytes in-memory versus 41,483 bytes streaming, approximately 99.964% lower in this fixture.
 - Identical result digest; both modes independently verified; zero dropped pairs.
 
 The timing and allocation values are local synthetic microbenchmark results, not production IFC performance or accuracy claims. The traced memory figure excludes the shared in-memory semantic index and measures evaluator allocation only; Oikometry does not yet stream IFC parsing/indexing from disk. The stream hash chain is unsigned.
 
-The v0.10.0 workbench records 66 passing Python tests. IFC geometry extraction, official buildingSMART/IDS validation, physical room and occupant trials, and matched OMPL/RVG comparisons remain unexecuted.
+The v0.10.0 workbench records 69 passing Python tests. IFC geometry extraction, official buildingSMART/IDS validation, physical room and occupant trials, and matched OMPL/RVG comparisons remain unexecuted.
 
 The independent workbench release package is available from the conversation artifact; no Oikometry source code or runtime dependency is added to Symtropy by this documentation PR.
