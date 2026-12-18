@@ -356,7 +356,8 @@
         "maximum_pairwise_skew_ns",
         "sensor_ids",
         "gaps",
-        "input_evidence_refs"
+        "input_evidence_refs",
+        "allowed_pairwise_skew_ns"
       ],
       "properties": {
         "owner": {
@@ -431,6 +432,10 @@
             "$ref": "#/$defs/id"
           },
           "minItems": 1
+        },
+        "allowed_pairwise_skew_ns": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     },
@@ -601,7 +606,8 @@
         "quality",
         "frame_id",
         "statistical_semantics",
-        "censoring"
+        "censoring",
+        "sequence_authenticated"
       ],
       "properties": {
         "sample_id": {
@@ -660,6 +666,9 @@
               ]
             }
           }
+        },
+        "sequence_authenticated": {
+          "type": "boolean"
         }
       }
     }
