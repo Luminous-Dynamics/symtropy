@@ -69,7 +69,20 @@ The contract must make explicit:
 
 "Exactly once" is not an acceptable unqualified label. Specify the observed semantics over the declared cut and failure/retry model. Unsupported or unobservable behavior yields UNKNOWN/UNVERIFIED/INCOMPLETE.
 
-## 5. Independent verification
+## 5. Existing physical-observation and metrology owners
+
+Transformation closure must preserve—not replace—the physical measurement chain when its inputs originate in test or inspection systems:
+
+- [#4213 AERO Measurement Operator](https://github.com/Luminous-Dynamics/symtropy/issues/4213) owns sensor observation compatibility before fusion. [#4238](https://github.com/Luminous-Dynamics/symtropy/issues/4238) implements the typed observation-operator contract and synthetic hostile corpus, including calibration, masks, spatial/temporal support, bandwidth and synchronization.
+- [#8256 LAPD-WP06](https://github.com/Luminous-Dynamics/symtropy/issues/8256) owns PTB Digital Calibration Certificate ingestion, schema pinning, signer authenticity, lab-scope evidence and calibration applicability. DCC schema conformance is not issuer authenticity or accreditation.
+- [#7396 AERO Physical Correlation](https://github.com/Luminous-Dynamics/symtropy/issues/7396) owns the rights-cleared non-flight-critical material/NDE physical evidence pilot and the specimen/lot/process dependence design.
+- [#4190 AERO Response VVUQ](https://github.com/Luminous-Dynamics/symtropy/issues/4190) owns covariance-aware model-to-measurement response discrepancy; the transform adapter must not calculate or substitute for that diagnostic.
+
+For physical observations, the upstream input cut should bind the exact raw bytes, instrument/channel identity, measurand/unit/frame, acquisition time, calibration certificate and validity-at-acquisition result, uncertainty budget, observation-operator identity, mask/registration, processing lineage and claim/configuration. If any mandatory upstream qualification is absent, the transformation output may be internally consistent while the physical-evidence claim remains UNVERIFIED or INCOMPLETE.
+
+Do not turn a self-declared calibration or boundary reference in a transformation manifest into an authenticated calibration result. The present evaluator only checks that a boundary or policy reference is a well-formed identifier; the owner-specific adapters and responsible authorities must prove its contents and applicability.
+
+## 6. Independent verification
 
 The verifier must be implementation-diverse from the transform under test. It must not share the same production parser, ORM, query builder, code generator, mapping tables or lineage compiler where that would produce a common-mode failure.
 
@@ -93,7 +106,7 @@ Report separately:
 
 A separate container, process or service namespace does not automatically create an independent failure domain.
 
-## 6. Disposition algebra
+## 7. Disposition algebra
 
 | State | Meaning |
 |---|---|
@@ -105,7 +118,7 @@ A separate container, process or service namespace does not automatically create
 
 No disposition grants engineering acceptance, certification, physical truth, physical work or global data completeness.
 
-## 7. Adversarial corpus
+## 8. Adversarial corpus
 
 Freeze independently adjudicated episodes covering:
 - required input dropped by a changed filter;
@@ -128,7 +141,7 @@ Freeze independently adjudicated episodes covering:
 
 Generated mutants are regression controls, not independent statistical episodes.
 
-## 8. Proposed targets
+## 9. Proposed targets
 
 - zero unaccounted in-scope inputs in any positive closure result;
 - zero outputs with missing or ambiguous lineage;
@@ -141,7 +154,7 @@ Generated mutants are regression controls, not independent statistical episodes.
 
 Report false rejection and abstention separately, plus p50/p95/p99 latency, throughput, storage/lineage overhead and operational burden only after correctness gates pass. Use independently adjudicated root-cause episodes and exact one-sided 95% confidence bounds; do not treat thousands of generated row mutations as independent.
 
-## 9. Integration sequence
+## 10. Integration sequence
 
 1. Extend the restricted PostgreSQL adapter profile in #8020 to expose exact source cuts, query execution and schema identity.
 2. Define one bounded transformation type, its schema and execution receipt.
@@ -151,7 +164,7 @@ Report false rejection and abstention separately, plus p50/p95/p99 latency, thro
 6. Compose only with #7994 source closure, #8017 receipt authentication and #8022 independence evidence when each exact requirement is satisfied.
 7. Add a future IAB arm before collection; do not edit a frozen corpus after results are observed.
 
-## 10. Executable reference prototype
+## 11. Executable reference prototype
 
 The first bounded implementation is in `crates/domains/symtropy-aero-material-qual/src/transformation_closure_v0_1.rs`. It verifies:
 
@@ -173,7 +186,7 @@ This evaluator checks reciprocal consistency only inside the manifests it receiv
 
 Tests are authored but not executed in this authoring session. No exact-head CI pass, production connector, independent operational episode or source-owner qualification is claimed.
 
-## 11. Interoperability and reuse
+## 12. Interoperability and reuse
 
 Do not invent a proprietary replacement for lineage or build provenance. Use existing producer formats where they preserve the needed semantics, and add AERO-specific assurance receipts as versioned extensions only for gaps that cannot be represented upstream.
 
@@ -184,6 +197,6 @@ Do not invent a proprietary replacement for lineage or build provenance. Use exi
 
 AERO should preserve native identifiers and immutable schema references, carry unknown extensions losslessly, and disclose which upstream fields are source-authored, runtime-observed, independently re-derived or merely asserted. An OpenLineage edge or SLSA attestation is input evidence to the assurance evaluation; neither is by itself a transformation-closure verdict.
 
-## 12. Non-goals
+## 13. Non-goals
 
 No generic ETL engine, message bus, warehouse, data lake, PLM/ALM replacement, global provenance registry, business-rule approval, physical measurement claim or certification credit.
