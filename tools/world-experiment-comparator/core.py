@@ -14,6 +14,7 @@ import os
 import re
 import stat
 import sys
+from functools import lru_cache
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any, Iterable
 from urllib.parse import urlsplit
@@ -24,6 +25,8 @@ ROOT = Path(__file__).resolve().parents[2]
 CONTRACT = ROOT / "benchmarks" / "experiment-contracts"
 MANIFEST_SCHEMA = CONTRACT / "schemas" / "world-experiment-manifest.v0.1.schema.json"
 PAIR_SCHEMA = CONTRACT / "schemas" / "world-experiment-pair-comparison.v0.1.schema.json"
+ACTION_PREDICTION_SCHEMA = ROOT / "benchmarks" / "action-utility" / "schemas" / "candidate-action-prediction.v0.1.schema.json"
+MAX_ACTION_PREDICTION_BYTES = 16 * 1024 * 1024
 MAX_MANIFEST_BYTES = 16 * 1024 * 1024
 MAX_EVIDENCE_BYTES = 1024 * 1024 * 1024
 MAX_TOTAL_EVIDENCE_BYTES = 2 * 1024 * 1024 * 1024
@@ -333,7 +336,12 @@ def verify_manifest_evidence(manifest: dict[str, Any], root: Path) -> tuple[list
             remaining_bytes = MAX_TOTAL_EVIDENCE_BYTES - total_bytes
             if remaining_bytes < 0:
                 raise ComparatorError(f"manifest evidence exceeds total byte budget ({MAX_TOTAL_EVIDENCE_BYTES})")
-            actual, verified_bytes = sha256_file(path, min(MAX_EVIDENCE_BYTES, remaining_bytes), root)
+            if ref.get("kind") == "action_prediction":
+                raw = read_verified_file(path, root, min(MAX_ACTION_PREDICTION_BYTES, remaining_bytes))
+                actual, verified_bytes = hashlib.sha256(raw).hexdigest(), len(raw)
+            else:
+                raw = None
+                actual, verified_bytes = sha256_file(path, min(MAX_EVIDENCE_BYTES, remaining_bytes), root)
             total_bytes += verified_bytes
         except NotImplementedError as exc:
             unsupported.append(str(exc))
@@ -343,6 +351,29 @@ def verify_manifest_evidence(manifest: dict[str, Any], root: Path) -> tuple[list
             continue
         if actual != ref["sha256"]:
             invalid.append(f"SHA-256 mismatch for artifact {artifact_id!r}: expected {ref['sha256']}, got {actual}")
+            continue
+        if ref.get("kind") == "action_prediction":
+            try:
+                if ref.get("media_type") != "application/json":
+                    raise ComparatorError(f"action_prediction artifact {artifact_id!r} must use application/json")
+                payload = json.loads(
+                    raw.decode("utf-8"),
+                    object_pairs_hook=_unique_json_object,
+                    parse_constant=_reject_non_json_constant,
+                )
+                validate_document(
+                    load_action_prediction_validator(),
+                    payload,
+                    f"action_prediction artifact {artifact_id!r}",
+                )
+                if payload.get("run_id") != manifest.get("run_id"):
+                    raise ComparatorError(f"action_prediction artifact {artifact_id!r} is bound to a different run_id")
+                action_space = manifest.get("intervention", {}).get("action_space_ref")
+                if not isinstance(action_space, dict) or payload.get("action_space_digest") != action_space.get("sha256"):
+                    raise ComparatorError(f"action_prediction artifact {artifact_id!r} does not bind the manifest action-space digest")
+            except (UnicodeDecodeError, json.JSONDecodeError, ComparatorError) as exc:
+                invalid.append(str(exc))
+                continue
     # Bind key identity fields to the exact bytes of one typed evidence artifact.
     # Matching caller-declared digests alone is insufficient: both manifests
     # could repeat the same stale or fabricated value.
@@ -414,6 +445,7 @@ def comparator_build_digest() -> str:
         Path(__file__).with_name("compare.py").resolve(),
         MANIFEST_SCHEMA.resolve(),
         PAIR_SCHEMA.resolve(),
+        ACTION_PREDICTION_SCHEMA.resolve(),
     ]
     digest = hashlib.sha256()
     for path in sorted(paths, key=lambda item: item.relative_to(ROOT).as_posix()):
@@ -425,6 +457,20 @@ def comparator_build_digest() -> str:
         digest.update(path.read_bytes())
         digest.update(b"\\0")
     return digest.hexdigest()
+
+
+@lru_cache(maxsize=1)
+def load_action_prediction_validator() -> Draft202012Validator:
+    try:
+        schema = json.loads(
+            ACTION_PREDICTION_SCHEMA.read_text(encoding="utf-8"),
+            object_pairs_hook=_unique_json_object,
+            parse_constant=_reject_non_json_constant,
+        )
+    except (OSError, json.JSONDecodeError, ComparatorError) as exc:
+        raise ComparatorError(f"cannot load action-prediction schema: {exc}") from exc
+    Draft202012Validator.check_schema(schema)
+    return Draft202012Validator(schema, format_checker=FormatChecker())
 
 
 def load_validators() -> tuple[Draft202012Validator, Draft202012Validator]:
