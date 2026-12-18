@@ -41,17 +41,18 @@ A blocker must carry:
 
 Categories include MISSING, INCOMPLETE, REJECTED, UNVERIFIED, OUT_OF_SCOPE, CONTRADICTORY, STALE, UNSUPPORTED and INVALIDATED_BY_CHANGE. These remain distinct; a rejected artifact is not an ordinary missing item.
 
-## 4. Minimal blocker cutsets
+## 4. Minimal blocker cutsets and proof-completion sets
 
-For a bounded, acyclic AND/OR graph:
-- compute the antichain of minimal unresolved blocker sets that prevent every admissible proof path;
-- distinguish necessary blockers from alternative cutsets;
-- preserve a witness showing which AND/OR expansion produced each cutset;
-- identify common-cause roots once, rather than count dependent leaves as independent blockers;
-- preserve rejected evidence and defeaters even if another branch is available;
-- compute exact minimal sets only for the supported bounded subset; otherwise return a sound lower/upper bound or ABSTAIN.
+For a bounded, acyclic, monotone AND/OR graph, compute two mathematically distinct dual antichains:
 
-A cutset is not merely the list of all failed nodes. It is a minimal set of unresolved conditions whose resolution would make at least one admissible proof path available under the registered composition rules. It does not grant readiness; all relevant evidence must subsequently be acquired, admitted and evaluated.
+1. **Minimal proof-completion sets:** the minimal unresolved obligation/evidence sets that, when all are satisfied along one admissible proof path, make the root proposition provable.
+2. **Minimal blocker cutsets:** the minimal hitting sets that intersect every admissible proof path. They identify the irreducible ways the current unresolved conditions block all paths.
+
+For (A AND B) OR (C AND D), the minimal proof-completion sets are {A,B} and {C,D}; the minimal blocker cutsets are {A,C}, {A,D}, {B,C} and {B,D}. These families are dual under minimal hitting-set construction.
+
+Use cutsets to explain why no proof path is closed and identify common barriers. Use completion sets—not a cutset treated as one action bundle—to plan acquisitions capable of opening a proof path. An acquisition sequence must satisfy every blocker in at least one completion set. Each resulting artifact must still be separately authenticated, admitted and evaluated.
+
+A blocker cutset is not a set of actions to execute. Resolving one member of a cutset does not establish the claim; at least one complete admissible proof path must become satisfied. Preserve common-cause roots once, contradictions and defeaters even if another path exists, and witnesses for both dual families. Compute exact sets only for supported bounded graphs; unsupported cycles, non-monotone operators, incomplete graph scope or computational limits require a sound bound or ABSTAIN.
 
 ## 5. Action mapping and robust EVSI
 
