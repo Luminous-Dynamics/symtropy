@@ -414,6 +414,23 @@ def main() -> int:
         "corpus envelope and all evidence fixtures",
     )
 
+    dcc_reference = load_json(
+        ROOT / "tools/lapd-observation-assurance-bench/fixtures/dcc-reference-001.json"
+    )
+    report_errors(
+        Draft202012Validator(dcc_reference_schema),
+        dcc_reference,
+        "synthetic DCC certificate reference",
+    )
+    if (
+        dcc_reference["artifact_integrity"]["status"] != "NOT_CHECKED"
+        or dcc_reference["xsd_validation"]["status"] != "NOT_CHECKED"
+        or dcc_reference["signature_validation"]["status"] != "NOT_CHECKED"
+        or dcc_reference["accreditation_evidence"]["scope_status"] != "NOT_VERIFIED"
+    ):
+        raise SystemExit("FAIL synthetic DCC fixture must not claim unperformed verification")
+    print("PASS synthetic DCC fixture retains NOT_CHECKED / NOT_VERIFIED assurance states")
+
     raw_artifact_validator = Draft202012Validator(raw_artifact_schema)
     processed_artifact_validator = Draft202012Validator(processed_artifact_schema)
     report_errors(
