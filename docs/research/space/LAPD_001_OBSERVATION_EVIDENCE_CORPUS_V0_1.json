@@ -1,0 +1,811 @@
+{
+  "$schema": "./LAPD_001_OBSERVATION_EVIDENCE_CORPUS_SCHEMA_V0_1.json",
+  "corpus_id": "LAPD-001-OBSERVATION-ASSURANCE",
+  "version": "0.1.0",
+  "evidence_class": "SYNTHETIC_ONLY",
+  "claim_ceiling": "synthetic-conformance-only",
+  "hash_semantics": "The 64-character digests are syntactic sentinels for fixture shape only. They are not hashes of source bytes, certificates, firmware, models, or physical articles. Digest verification is represented by equality/mismatch mutations and must be replaced by byte-backed fixtures in implementation.",
+  "mutation_semantics": "Each case is applied independently to a deep copy of BASE-VALID-001 using RFC 6902 JSON Patch operations. A runner must reject unsupported operations and fail closed on unresolved paths.",
+  "base_fixtures": {
+    "BASE-VALID-001": {
+      "schema": "luminous.lapd.observation-evidence.v0.1",
+      "claim_id": "SYNTH-CLAIM-001",
+      "requested_claim": "bounded_multisensor_fusion",
+      "article": {
+        "article_id": "SYNTH-ARTICLE-001",
+        "serial": "ENG-0001",
+        "revision": "A"
+      },
+      "configuration": {
+        "configuration_id": "CFG-A",
+        "bom_revision": "BOM-A",
+        "pinned_bom_revision": "BOM-A",
+        "firmware_revision": "FW-A",
+        "tested_firmware_revision": "FW-A",
+        "configuration_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "pinned_configuration_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "measurand": {
+        "measurand_id": "temperature.channel-01",
+        "unit": "Cel",
+        "required_unit": "Cel",
+        "channel_id": "CH-01",
+        "reference_frame_id": "PAYLOAD-FRAME"
+      },
+      "acquisition": {
+        "acquisition_id": "ACQ-001",
+        "start_tai_ns": 1000000,
+        "end_tai_ns": 2000000,
+        "expected_packet_sequences": [
+          1,
+          2
+        ],
+        "received_packet_sequences": [
+          1,
+          2
+        ],
+        "samples": [
+          {
+            "sample_id": "S-001",
+            "sequence": 1,
+            "value": 20.1,
+            "unit": "Cel",
+            "quality": "VALID",
+            "frame_id": "PAYLOAD-FRAME",
+            "statistical_semantics": "OBSERVED",
+            "censoring": {
+              "type": "NONE",
+              "limit": null
+            }
+          },
+          {
+            "sample_id": "S-002",
+            "sequence": 2,
+            "value": 20.2,
+            "unit": "Cel",
+            "quality": "VALID",
+            "frame_id": "PAYLOAD-FRAME",
+            "statistical_semantics": "OBSERVED",
+            "censoring": {
+              "type": "NONE",
+              "limit": null
+            }
+          }
+        ],
+        "quality_disposition_ledger": [
+          {
+            "sample_id": "S-001",
+            "disposition": "ACCEPTED"
+          },
+          {
+            "sample_id": "S-002",
+            "disposition": "ACCEPTED"
+          }
+        ]
+      },
+      "calibration": {
+        "calibration_id": "CAL-001",
+        "channel_id": "CH-01",
+        "measurand_id": "temperature.channel-01",
+        "unit": "Cel",
+        "valid_from_tai_ns": 0,
+        "valid_until_tai_ns": 3000000,
+        "range_lower": -40,
+        "range_upper": 85,
+        "issuer_id": "LAB-001",
+        "issuer_status": "AUTHENTICATED",
+        "certificate_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "standard_uncertainty": 0.1
+      },
+      "raw_dataset": {
+        "artifact_id": "RAW-001",
+        "declared_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observed_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "digest_algorithm": "sha256",
+        "byte_count": 2048,
+        "representation": "RAW",
+        "preprocessing_pipeline_digest": null,
+        "raw_parent_artifact_id": null,
+        "sample_ids": [
+          "S-001",
+          "S-002"
+        ]
+      },
+      "uncertainty": {
+        "method_id": "UNCERTAINTY-BUDGET-001",
+        "standard_uncertainty": 0.15,
+        "covariance": [
+          [
+            0.01,
+            0
+          ],
+          [
+            0,
+            0.04
+          ]
+        ]
+      },
+      "timing": {
+        "evidence_class": "INDEPENDENT_HARDWARE_BOUNDED",
+        "bounded": true,
+        "time_scale_id": "TAI",
+        "clock_domain_id": "CLOCK-A",
+        "reference_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "clock_uncertainty_ns": 5,
+        "maximum_pairwise_skew_ns": 20,
+        "allowed_pairwise_skew_ns": 100,
+        "cycle_ids": [
+          "CYCLE-001",
+          "CYCLE-001"
+        ]
+      },
+      "model": {
+        "model_id": "MODEL-001",
+        "prediction_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "within_validity_domain": true,
+        "preregistered_before_holdout": true
+      },
+      "test_execution": {
+        "test_id": "TEST-001",
+        "article_serial": "ENG-0001",
+        "execution_state": "COMPLETED",
+        "reported_result": "PASS"
+      },
+      "anomalies": [],
+      "authority": {
+        "issuer_id": "LAB-001",
+        "status": "ACTIVE",
+        "evaluation_tai_ns": 2000000,
+        "revoked_at_tai_ns": null
+      },
+      "replay": {
+        "source_article_serial": "ENG-0001",
+        "target_article_serial": "ENG-0001",
+        "source_configuration_id": "CFG-A",
+        "target_configuration_id": "CFG-A"
+      }
+    }
+  },
+  "cases": [
+    {
+      "case_id": "POS-001",
+      "kind": "POSITIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [],
+      "expected": {
+        "admission": "ACCEPTED",
+        "allowed_claim": "bounded_multisensor_fusion"
+      },
+      "rationale": "All article, configuration, calibration, raw-data, uncertainty, timing, model, test and replay bindings agree."
+    },
+    {
+      "case_id": "POS-002",
+      "kind": "POSITIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/timing/evidence_class",
+          "value": "SHARED_CLOCK_BOUNDED"
+        }
+      ],
+      "expected": {
+        "admission": "ACCEPTED",
+        "allowed_claim": "bounded_multisensor_fusion"
+      },
+      "rationale": "A shared-clock profile with bounded drift, scale, domain and reference is explicitly represented."
+    },
+    {
+      "case_id": "POS-003",
+      "kind": "POSITIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/requested_claim",
+          "value": "per_cycle_association"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/evidence_class",
+          "value": "SOFTWARE_CYCLE_ASSOCIATED"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/bounded",
+          "value": false
+        },
+        {
+          "op": "replace",
+          "path": "/timing/time_scale_id",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/reference_digest",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/clock_uncertainty_ns",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/maximum_pairwise_skew_ns",
+          "value": null
+        }
+      ],
+      "expected": {
+        "admission": "ACCEPTED",
+        "allowed_claim": "per_cycle_association"
+      },
+      "rationale": "A common software cycle supports batch association, not bounded simultaneity or fusion-time claims."
+    },
+    {
+      "case_id": "POS-004",
+      "kind": "POSITIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/requested_claim",
+          "value": "modality_specific_only"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/evidence_class",
+          "value": "ORDER_ONLY_OR_UNKNOWN"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/bounded",
+          "value": false
+        },
+        {
+          "op": "replace",
+          "path": "/timing/time_scale_id",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/reference_digest",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/clock_uncertainty_ns",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/maximum_pairwise_skew_ns",
+          "value": null
+        }
+      ],
+      "expected": {
+        "admission": "ACCEPTED",
+        "allowed_claim": "modality_specific_only"
+      },
+      "rationale": "Order-only evidence remains usable for modality-specific claims, but cannot support temporal fusion."
+    },
+    {
+      "case_id": "POS-005",
+      "kind": "POSITIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/requested_claim",
+          "value": "partial_observation_with_exclusions"
+        },
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/1/quality",
+          "value": "SATURATED"
+        },
+        {
+          "op": "replace",
+          "path": "/acquisition/quality_disposition_ledger/1/disposition",
+          "value": "SATURATED_EXCLUDED"
+        }
+      ],
+      "expected": {
+        "admission": "ACCEPTED",
+        "allowed_claim": "partial_observation_with_exclusions"
+      },
+      "rationale": "The saturated sample is retained in the accounting ledger and explicitly excluded rather than silently dropped."
+    },
+    {
+      "case_id": "POS-006",
+      "kind": "POSITIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/raw_dataset/representation",
+          "value": "PROCESSED"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/preprocessing_pipeline_digest",
+          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/raw_parent_artifact_id",
+          "value": "RAW-001-PARENT"
+        }
+      ],
+      "expected": {
+        "admission": "ACCEPTED",
+        "allowed_claim": "bounded_multisensor_fusion"
+      },
+      "rationale": "Processed data remain linked to an exact preprocessing identity and retained raw parent."
+    },
+    {
+      "case_id": "NEG-001",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/article/serial",
+          "value": "ENG-9999"
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Observation and test evidence refer to a different physical article."
+    },
+    {
+      "case_id": "NEG-002",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/calibration/valid_until_tai_ns",
+          "value": 900000
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Calibration expires before acquisition begins."
+    },
+    {
+      "case_id": "NEG-003",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/calibration/valid_until_tai_ns",
+          "value": 1500000
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "The acquisition interval crosses calibration expiry."
+    },
+    {
+      "case_id": "NEG-004",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/calibration/issuer_status",
+          "value": "UNVERIFIED"
+        }
+      ],
+      "expected": {
+        "admission": "INDETERMINATE",
+        "allowed_claim": "none"
+      },
+      "rationale": "A certificate digest does not authenticate issuer authority."
+    },
+    {
+      "case_id": "NEG-005",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/calibration/channel_id",
+          "value": "CH-99"
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Calibration is not applicable to the measured channel."
+    },
+    {
+      "case_id": "NEG-006",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/configuration/bom_revision",
+          "value": "BOM-B"
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "BOM changes while the pinned configuration digest and revision remain unchanged."
+    },
+    {
+      "case_id": "NEG-007",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/configuration/firmware_revision",
+          "value": "FW-B"
+        }
+      ],
+      "expected": {
+        "admission": "STALE",
+        "allowed_claim": "none"
+      },
+      "rationale": "Firmware no longer matches the configuration actually tested."
+    },
+    {
+      "case_id": "NEG-008",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/0/unit",
+          "value": "mV"
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Sample unit conflicts with the declared measurand unit."
+    },
+    {
+      "case_id": "NEG-009",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/0/frame_id",
+          "value": "OTHER-FRAME"
+        }
+      ],
+      "expected": {
+        "admission": "INDETERMINATE",
+        "allowed_claim": "none"
+      },
+      "rationale": "Coordinate-frame mismatch has no authenticated transform."
+    },
+    {
+      "case_id": "NEG-010",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/timing/bounded",
+          "value": false
+        },
+        {
+          "op": "replace",
+          "path": "/timing/clock_uncertainty_ns",
+          "value": null
+        }
+      ],
+      "expected": {
+        "admission": "INDETERMINATE",
+        "allowed_claim": "none"
+      },
+      "rationale": "Bounded timing is required for the requested fusion claim."
+    },
+    {
+      "case_id": "NEG-011",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/acquisition/received_packet_sequences",
+          "value": [
+            1
+          ]
+        }
+      ],
+      "expected": {
+        "admission": "INCOMPLETE",
+        "allowed_claim": "none"
+      },
+      "rationale": "Expected packet sequence 2 is absent and not dispositioned."
+    },
+    {
+      "case_id": "NEG-012",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/1/sample_id",
+          "value": "S-001"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/sample_ids",
+          "value": [
+            "S-001",
+            "S-001"
+          ]
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Duplicate sample identity would double-count one observation."
+    },
+    {
+      "case_id": "NEG-013",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/0/sequence",
+          "value": 2
+        },
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/1/sequence",
+          "value": 1
+        }
+      ],
+      "expected": {
+        "admission": "INDETERMINATE",
+        "allowed_claim": "none"
+      },
+      "rationale": "Sample order is inconsistent with the authenticated sequence metadata."
+    },
+    {
+      "case_id": "NEG-014",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/raw_dataset/observed_digest",
+          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Observed raw bytes do not match the declared artifact digest."
+    },
+    {
+      "case_id": "NEG-015",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/1/quality",
+          "value": "SATURATED"
+        },
+        {
+          "op": "replace",
+          "path": "/acquisition/quality_disposition_ledger",
+          "value": [
+            {
+              "sample_id": "S-001",
+              "disposition": "ACCEPTED"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "admission": "INCOMPLETE",
+        "allowed_claim": "none"
+      },
+      "rationale": "A saturated sample is missing from the disposition ledger."
+    },
+    {
+      "case_id": "NEG-016",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/0/statistical_semantics",
+          "value": "MISSING"
+        },
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/0/censoring",
+          "value": {
+            "type": "UPPER_CENSORED",
+            "limit": 10
+          }
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "A censored value is misrepresented as ordinary missingness."
+    },
+    {
+      "case_id": "NEG-017",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/uncertainty/covariance",
+          "value": [
+            [
+              0.01,
+              0.02
+            ],
+            [
+              0.02,
+              0.01
+            ]
+          ]
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Covariance matrix is not positive semidefinite."
+    },
+    {
+      "case_id": "NEG-018",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/model/within_validity_domain",
+          "value": false
+        }
+      ],
+      "expected": {
+        "admission": "INDETERMINATE",
+        "allowed_claim": "none"
+      },
+      "rationale": "Model prediction lies outside its declared validity domain."
+    },
+    {
+      "case_id": "NEG-019",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/model/preregistered_before_holdout",
+          "value": false
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Prediction was not frozen before held-out observations were disclosed."
+    },
+    {
+      "case_id": "NEG-020",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/test_execution/execution_state",
+          "value": "SKIPPED"
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "A skipped test cannot carry a PASS result."
+    },
+    {
+      "case_id": "NEG-021",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/test_execution/article_serial",
+          "value": "ENG-9999"
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Test evidence belongs to another physical article."
+    },
+    {
+      "case_id": "NEG-022",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "add",
+          "path": "/anomalies/-",
+          "value": {
+            "anomaly_id": "ANOM-CRIT-001",
+            "severity": "CRITICAL",
+            "status": "OPEN"
+          }
+        }
+      ],
+      "expected": {
+        "admission": "BLOCKED",
+        "allowed_claim": "none"
+      },
+      "rationale": "An unresolved critical anomaly blocks claim promotion."
+    },
+    {
+      "case_id": "NEG-023",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/authority/status",
+          "value": "REVOKED"
+        },
+        {
+          "op": "replace",
+          "path": "/authority/revoked_at_tai_ns",
+          "value": 1500000
+        }
+      ],
+      "expected": {
+        "admission": "UNAUTHORIZED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Issuer authority is revoked before the selected evaluation cutoff."
+    },
+    {
+      "case_id": "NEG-024",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/replay/target_article_serial",
+          "value": "ENG-0002"
+        }
+      ],
+      "expected": {
+        "admission": "STALE",
+        "allowed_claim": "none"
+      },
+      "rationale": "Replay target differs from the exact article/configuration bound by source evidence."
+    }
+  ]
+}
