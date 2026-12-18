@@ -53,5 +53,8 @@ jobs:
       - name: Run standalone Rust crate and frozen fixtures
         run: cargo test --locked --manifest-path research/living-garden-compiler/Cargo.toml --all-targets
 
-      - name: Verify static and randomized corpora against GEOS
+      - name: Verify static and randomized rectangle corpora against GEOS
         run: python tools/living-garden-compiler/verify_spatial_oracle.py
+
+      - name: Verify polygonal corpus against GEOS
+        run: python tools/living-garden-compiler/verify_polygonal_oracle.py
