@@ -9,21 +9,23 @@ Date: 18 December 2026
 - Synthetic contract without the opt-in: rejected as a production basis (expected exit code 2).
 - Synthetic candidate interval comparison: INCOMPARABLE; `selection_authorized=false`.
 - JSON parsing: all 7 local JSON records parsed.
-- JSON Schema validation: 3 intentionally incomplete draft templates pass the draft schema; the synthetic frozen fixture passes the frozen schema condition.
+- JSON Schema: Draft 2020-12 meta-schema check passed; three draft templates and the synthetic frozen fixture passed conditional validation.
 - Benchmark catalogue: 32 unique IDs and consistent six-column structure.
-- Archive integrity: final local ZIP passed `unzip -t`; SHA-256 is recorded in the downloadable workpack receipt.
+- Local workflow YAML structural parse: passed with PyYAML.
+- ZIP archive integrity: passed.
 
 ## GitHub branch
 
 - Repository: `Luminous-Dynamics/symtropy`
 - Branch: `research/nereid-r13-first-four-lab`
+- Branch head at last check: `9b03b79deaf386754ca0cb684d491708fde1fef6`
 - Draft PR: https://github.com/Luminous-Dynamics/symtropy/pull/8216
 - PR state: open, draft, unmerged.
-- The branch contains 19 authored Python unit/adversarial test methods and an isolated GitHub Actions reference workflow. The last observed NEREID workflow and repository CI runs were pending. A queued or pending run is not a pass; inspect the run conclusion separately.
+- The branch contains 19 authored Python unit/adversarial test methods and an isolated GitHub Actions workflow. NEREID workflow run 20 (https://github.com/Luminous-Dynamics/symtropy/actions/runs/50188689197) was pending at the last check. Pending is not a pass; inspect the final workflow conclusion separately.
 
 ## Rust
 
-A standalone no-dependency Rust domain prototype and tests are included in the local R1.3 package. Cargo and rustc are unavailable in the authoring runtime. Rust compilation, formatting and tests were NOT run. Authored tests must not be represented as passed.
+A standalone no-dependency Rust domain prototype and tests are included in the local R1.3 package. `cargo` and `rustc` are unavailable in the authoring runtime. Rust compilation, formatting and tests were NOT run. Authored tests must not be represented as passed.
 
 ## Engineering validation not performed
 
@@ -31,4 +33,4 @@ No H0–H3 hull geometry generation, hydrostatics, intact/damage stability, CFD,
 
 ## Interpretation
 
-The Python checks validate data contracts and arithmetic invariants only. Synthetic fixtures are not vessel design data and must not be reused as dimensions, payloads, route forecasts, energy predictions or safety evidence. Software PASS is not naval-engineering validity or regulatory approval.
+The Python checks validate data contracts, schema structure and arithmetic invariants only. Synthetic fixtures are not vessel design data and must not be reused as dimensions, payloads, route forecasts, energy predictions or safety evidence. Software PASS is not naval-engineering validity or regulatory approval.
