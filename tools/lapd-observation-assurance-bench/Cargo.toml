@@ -1,0 +1,14 @@
+[package]
+name = "lapd-observation-assurance-bench"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Synthetic conformance oracle for LAPD-001 payload observation evidence"
+
+# Keep this engineering benchmark isolated from the Symtropy application workspace.
+[workspace]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
