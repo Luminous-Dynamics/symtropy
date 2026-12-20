@@ -1,0 +1,93 @@
+{
+  "schema_version": "0.1.0",
+  "programme": "LITHOS-FORM-001",
+  "status": "proposed_targets_not_results",
+  "suites": [
+    {
+      "id": "grammar_correctness",
+      "metric": "silent_invalid_rule_acceptance",
+      "target": 0,
+      "unit": "cases"
+    },
+    {
+      "id": "reproducibility",
+      "metric": "same_frozen_input_seed_toolchain",
+      "target": "identical_hash_or_declared_tolerance",
+      "unit": "result"
+    },
+    {
+      "id": "hard_constraints",
+      "metric": "violations_in_accepted_candidates",
+      "target": 0,
+      "unit": "cases"
+    },
+    {
+      "id": "design_diversity",
+      "metric": "distinct_viable_design_families",
+      "target": 3,
+      "unit": "families"
+    },
+    {
+      "id": "tradeoff_transparency",
+      "metric": "finalists_with_pareto_sensitivity_and_rank_reversal_report",
+      "target": 1,
+      "unit": "all_finalists"
+    },
+    {
+      "id": "programme_fit",
+      "metric": "critical_room_and_adjacency_requirements",
+      "target": 1,
+      "unit": "all_pass_or_explicit_waiver"
+    },
+    {
+      "id": "accessibility",
+      "metric": "principal_public_functions_with_qualified_equivalent_access",
+      "target": 1,
+      "unit": "fraction"
+    },
+    {
+      "id": "symbolic_legibility",
+      "metric": "participant_interpretation_by_subgroup",
+      "target": "measure_no_universal_cutoff",
+      "unit": "study"
+    },
+    {
+      "id": "cultural_legitimacy",
+      "metric": "required_reviews_completed_before_motif_adoption",
+      "target": 1,
+      "unit": "fraction"
+    },
+    {
+      "id": "material_provenance",
+      "metric": "principal_materials_with_verified_records",
+      "target": 1,
+      "unit": "fraction"
+    },
+    {
+      "id": "disassembly",
+      "metric": "components_with_safe_removal_and_reuse_route",
+      "target": "baseline_then_improve",
+      "unit": "mass_and_value"
+    },
+    {
+      "id": "operational_gap",
+      "metric": "predicted_vs_measured_energy_water_and_comfort",
+      "target": "publish_after_12_months",
+      "unit": "post_occupancy"
+    }
+  ],
+  "comparison_arms": [
+    "architect_led_reference",
+    "parametric_performance_driven",
+    "lithos_grammar_assisted",
+    "reuse_first_material_aware"
+  ],
+  "anti_gaming": [
+    "no_hidden_hard_gate_failures",
+    "same_site_programme_climate_and_cost_basis",
+    "version_metrics_and_weights",
+    "retain_failed_candidates",
+    "no_render_as_buildability_evidence",
+    "no_simulation_as_measurement"
+  ]
+}
