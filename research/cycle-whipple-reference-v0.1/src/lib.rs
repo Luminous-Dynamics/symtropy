@@ -1,3 +1,5 @@
+pub mod load_composition;
+
 // Copyright (C) 2026 Luminous Dynamics
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 //! Independent state-space and characteristic-polynomial reference for the
@@ -142,6 +144,8 @@ pub enum ModelError {
     Negative(&'static str),
     SingularMassMatrix,
     InvalidInertia(&'static str),
+    EmptyBodyId,
+    DuplicateBodyId(String),
 }
 
 impl fmt::Display for ModelError {
@@ -156,6 +160,8 @@ impl fmt::Display for ModelError {
             Self::InvalidInertia(field) => {
                 write!(f, "{field} inertia tensor is not positive semidefinite")
             }
+            Self::EmptyBodyId => write!(f, "fixed rear-frame body ID must not be empty"),
+            Self::DuplicateBodyId(id) => write!(f, "duplicate fixed rear-frame body ID: {id}"),
         }
     }
 }
