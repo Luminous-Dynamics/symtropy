@@ -946,6 +946,9 @@ fn validate_case(case: &Value) -> Result<(), String> {
     if required_u64(case, "horizon_epochs")? < HORIZON_EPOCHS {
         return Err(fail("case_horizon_below_minimum"));
     }
+    if required_u64(case, "ticks_per_epoch")? != 8 {
+        return Err(fail("ticks_per_epoch_invalid"));
+    }
     let jobs = required_array(case, "jobs")?;
     let machines = required_array(case, "machines")?;
     let workers = required_array(case, "workers")?;
@@ -956,34 +959,94 @@ fn validate_case(case: &Value) -> Result<(), String> {
         ));
     }
 
+    let mut job_ids = HashSet::new();
+    let mut job_operations: HashMap<&str, HashSet<&str>> = HashMap::new();
+    for job in jobs {
+        let job_id = required_string(job, "job_id")?;
+        if !job_ids.insert(job_id) {
+            return Err(fail("duplicate_job_id"));
+        }
+        let mut operation_ids = HashSet::new();
+        for operation_id in required_array(job, "operation_ids")? {
+            let operation_id = operation_id
+                .as_str()
+                .ok_or_else(|| fail("job_operation_id_not_string"))?;
+            if !operation_ids.insert(operation_id) {
+                return Err(fail("duplicate_job_operation_id"));
+            }
+        }
+        if operation_ids.len() < 3 {
+            return Err(fail("job_has_fewer_than_three_operations"));
+        }
+        job_operations.insert(job_id, operation_ids);
+    }
+
     let mut machine_caps: HashMap<&str, HashSet<&str>> = HashMap::new();
+    let mut machine_setup_families: HashMap<&str, HashSet<&str>> = HashMap::new();
     for machine in machines {
         let id = required_string(machine, "resource_id")?;
         let caps = required_array(machine, "capabilities")?
             .iter()
             .filter_map(Value::as_str)
             .collect();
-        if machine_caps.insert(id, caps).is_some() {
+        let setup_families: HashSet<&str> = required_array(machine, "setup_family_ids")?
+            .iter()
+            .filter_map(Value::as_str)
+            .collect();
+        if machine_caps.insert(id, caps).is_some()
+            || machine_setup_families.insert(id, setup_families).is_some()
+        {
             return Err(fail("duplicate_machine_id"));
+        }
+        if required_array(machine, "capacity_ticks_by_epoch")?.len() != HORIZON_EPOCHS as usize {
+            return Err(fail("machine_capacity_calendar_length_invalid"));
         }
     }
 
     let mut worker_skills_map: HashMap<&str, HashSet<&str>> = HashMap::new();
+    let mut worker_pools: HashMap<&str, HashSet<&str>> = HashMap::new();
     for worker in workers {
         let id = required_string(worker, "worker_id")?;
         let skills = required_array(worker, "skills")?
             .iter()
             .filter_map(Value::as_str)
             .collect();
-        if worker_skills_map.insert(id, skills).is_some() {
+        let pools = required_array(worker, "eligible_pools")?
+            .iter()
+            .filter_map(Value::as_str)
+            .collect();
+        if worker_skills_map.insert(id, skills).is_some()
+            || worker_pools.insert(id, pools).is_some()
+        {
             return Err(fail("duplicate_worker_id"));
+        }
+        if required_array(worker, "shift_ticks_by_epoch")?.len() != HORIZON_EPOCHS as usize {
+            return Err(fail("worker_shift_calendar_length_invalid"));
         }
     }
 
+    let mut operation_states = HashMap::new();
     for operation in operations {
+        let operation_id = required_string(operation, "operation_id")?;
+        let job_id = required_string(operation, "job_id")?;
+        if !job_ids.contains(job_id)
+            || !job_operations
+                .get(job_id)
+                .is_some_and(|declared| declared.contains(operation_id))
+        {
+            return Err(fail("operation_not_declared_by_its_job"));
+        }
+        operation_states.insert(operation_id, required_string(operation, "state")?);
+
         let op_type = required_string(operation, "operation_type")?;
         let capability = optional_string(operation, "required_capability");
         let skill = optional_string(operation, "required_skill_id");
+        match op_type {
+            "MACHINE_ONLY" if capability.is_some() && skill.is_none() => {}
+            "WORKER_ONLY" if capability.is_none() && skill.is_some() => {}
+            "MACHINE_AND_WORKER" if capability.is_some() && skill.is_some() => {}
+            _ => return Err(fail("operation_required_capability_skill_mismatch")),
+        }
         let modes = required_array(operation, "modes")?;
         if modes.is_empty() {
             return Err(fail("operation_has_no_eligible_modes"));
@@ -1019,9 +1082,93 @@ fn validate_case(case: &Value) -> Result<(), String> {
                 }
             }
         }
+        if required_string(operation, "state")? == "IN_PROCESS" {
+            if required_u64(operation, "remaining_work_ticks")? == 0 {
+                return Err(fail("in_process_operation_requires_remaining_work"));
+            }
+        }
     }
 
     validate_operation_graph(case)?;
+
+    let mut machine_setup_keys = HashSet::new();
+    for row in required_array(case, "machine_setup_times")? {
+        let machine_id = required_string(row, "machine_id")?;
+        let from = required_string(row, "from_setup_family_id")?;
+        let to = required_string(row, "to_setup_family_id")?;
+        if !machine_setup_families
+            .get(machine_id)
+            .is_some_and(|families| families.contains(from) && families.contains(to))
+        {
+            return Err(fail("machine_setup_references_unknown_machine_or_family"));
+        }
+        if !machine_setup_keys.insert((machine_id, from, to)) {
+            return Err(fail("duplicate_machine_setup_transition"));
+        }
+    }
+    for (machine_id, families) in &machine_setup_families {
+        if machine_setup_keys.iter().filter(|(id, _, _)| id == machine_id).count()
+            != families.len() * families.len()
+        {
+            return Err(fail("machine_setup_matrix_incomplete"));
+        }
+    }
+
+    let mut worker_transition_keys = HashSet::new();
+    for row in required_array(case, "worker_transition_times")? {
+        let worker_id = required_string(row, "worker_id")?;
+        let from = required_string(row, "from_pool_id")?;
+        let to = required_string(row, "to_pool_id")?;
+        if !worker_pools
+            .get(worker_id)
+            .is_some_and(|pools| pools.contains(from) && pools.contains(to))
+        {
+            return Err(fail("worker_transition_references_unknown_worker_or_pool"));
+        }
+        if !worker_transition_keys.insert((worker_id, from, to)) {
+            return Err(fail("duplicate_worker_transition"));
+        }
+    }
+    for (worker_id, pools) in &worker_pools {
+        if worker_transition_keys
+            .iter()
+            .filter(|(id, _, _)| id == worker_id)
+            .count()
+            != pools.len() * pools.len()
+        {
+            return Err(fail("worker_transition_matrix_incomplete"));
+        }
+    }
+
+    for reservation in required_array(case, "initial_reservations")? {
+        let resource_type = required_string(reservation, "resource_type")?;
+        let resource_id = required_string(reservation, "resource_id")?;
+        let operation_id = required_string(reservation, "operation_id")?;
+        if !matches!(resource_type, "MACHINE" | "WORKER")
+            || (resource_type == "MACHINE" && !machine_caps.contains_key(resource_id))
+            || (resource_type == "WORKER" && !worker_skills_map.contains_key(resource_id))
+            || operation_states.get(operation_id).copied() != Some("IN_PROCESS")
+        {
+            return Err(fail("initial_reservation_not_bound_to_in_process_operation"));
+        }
+    }
+
+    for action in required_array(case, "inspection_actions")? {
+        let machine_id = required_string(action, "machine_id")?;
+        let worker_id = required_string(action, "worker_id")?;
+        let required_skill = required_string(action, "required_skill_id")?;
+        let subject_operation = required_string(action, "subject_operation_id")?;
+        if !machine_caps
+            .get(machine_id)
+            .is_some_and(|caps| caps.contains("CAP-INSPECTION"))
+            || !worker_skills_map
+                .get(worker_id)
+                .is_some_and(|skills| skills.contains(required_skill))
+            || !operation_states.contains_key(subject_operation)
+        {
+            return Err(fail("inspection_action_machine_worker_or_subject_invalid"));
+        }
+    }
 
     let mut direct_edges = HashSet::new();
     for operation in operations {
@@ -1111,7 +1258,6 @@ fn validate_case(case: &Value) -> Result<(), String> {
     }
     Ok(())
 }
-
 fn validate_corpus(corpus: &Value) -> Result<(), String> {
     if required_string(corpus, "schema_id")?
         != "https://luminousdynamics.io/schemas/mfg-policy-hardness-cases-v0.2"
