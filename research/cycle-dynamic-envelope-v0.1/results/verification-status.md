@@ -12,7 +12,7 @@
 - Downhill potential-energy allocation.
 - Mission energy per successfully completed task, retaining all attempt energy.
 - Deterministic finite scenario aggregator with separate evidence metadata, worst-margin scenario IDs and all-scenarios hard gate.
-- 18 base unit tests plus 8 scenario-envelope tests authored.
+- 32 Rust unit tests authored: 20 original analytic-core tests, 3 mass-point-to-braking integration tests, and 9 finite-scenario-envelope tests.
 - Frozen synthetic known-answer CSV and independent Python calculation verifier.
 - Benchmark protocol, standards/industry map and scenario stress methodology.
 
@@ -21,7 +21,7 @@
 - Three frozen analytic braking vectors were reproduced with a separate Python calculation.
 - Downhill/uphill static load-transfer directions were checked.
 - Rear-contact zero-load boundary was checked.
-- Input-order invariance and failure-retention contracts are covered by authored Rust tests; their execution still depends on Cargo CI.
+- Input-order invariance, per-segment CG recomputation, evidence references and failure-retention contracts are covered by authored Rust tests; their execution still depends on Cargo CI.
 
 ## Not established
 
