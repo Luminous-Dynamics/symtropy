@@ -1,0 +1,248 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/research/lithos-form-002/crates/domains/symtropy-architecture/schema/programme_graph.schema.json",
+  "title": "LITHOS Spatial Programme Graph",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "programme",
+    "title",
+    "status",
+    "dimensions",
+    "zone_codes",
+    "spaces",
+    "relationships",
+    "forbidden_relationships",
+    "circulation_systems",
+    "unknowns_to_resolve"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "programme": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dimensions": {
+      "type": "string",
+      "minLength": 1
+    },
+    "zone_codes": {
+      "$ref": "#/$defs/zoneCodes"
+    },
+    "spaces": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/space"
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/relationship"
+      }
+    },
+    "forbidden_relationships": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/forbiddenRelationship"
+      }
+    },
+    "circulation_systems": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/circulationSystem"
+      }
+    },
+    "unknowns_to_resolve": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "$defs": {
+    "zoneCodes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "P",
+        "R",
+        "C",
+        "S",
+        "L",
+        "O"
+      ],
+      "properties": {
+        "P": {
+          "type": "string",
+          "minLength": 1
+        },
+        "R": {
+          "type": "string",
+          "minLength": 1
+        },
+        "C": {
+          "type": "string",
+          "minLength": 1
+        },
+        "S": {
+          "type": "string",
+          "minLength": 1
+        },
+        "L": {
+          "type": "string",
+          "minLength": 1
+        },
+        "O": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "space": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "zone",
+        "purpose",
+        "requirements"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "zone": {
+          "enum": [
+            "P",
+            "R",
+            "C",
+            "S",
+            "L",
+            "O"
+          ]
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "relationship": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to",
+        "type",
+        "priority"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "priority": {
+          "enum": [
+            "required",
+            "preferred"
+          ]
+        }
+      }
+    },
+    "forbiddenRelationship": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to",
+        "type",
+        "reason"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "circulationSystem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "access_class",
+        "sequence",
+        "rule"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "access_class": {
+          "enum": [
+            "public",
+            "controlled_research",
+            "collections",
+            "staff",
+            "emergency"
+          ]
+        },
+        "sequence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "rule": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}
