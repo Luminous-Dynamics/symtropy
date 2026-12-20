@@ -1,0 +1,80 @@
+{
+  "passport_version": "0.1",
+  "status": "template",
+  "specimen": {
+    "specimen_id": null,
+    "product_family": null,
+    "configuration_id": null,
+    "revision": null,
+    "evidence_class": "SYNTHETIC",
+    "description": null
+  },
+  "geometry_si": {
+    "width_m": null,
+    "height_m": null,
+    "thickness_m": null,
+    "pivot_x_from_left_m": null,
+    "pivot_y_from_front_m": null,
+    "handle_radius_m": null,
+    "opening_angle_deg": null
+  },
+  "mass_properties": {
+    "moving_mass_kg": null,
+    "centre_of_gravity_m": null,
+    "payload_map": [],
+    "measurement_method": null
+  },
+  "mechanism": {
+    "type": null,
+    "manufacturer": null,
+    "model": null,
+    "serial_or_batch": null,
+    "latch_state": null,
+    "seal_configuration": null,
+    "closer_state": null
+  },
+  "test_conditions": {
+    "temperature_c": null,
+    "relative_humidity_pct": null,
+    "pressure_difference_pa": null,
+    "conditioning_history": null,
+    "cycle_count_before_test": null,
+    "installation_substrate": null
+  },
+  "instrumentation": [],
+  "measurement_files": [],
+  "results": {
+    "torque_angle_trace": null,
+    "angle_time_trace": null,
+    "operating_force_distribution": null,
+    "alignment_reveal_map": null,
+    "mechanism_noise": null,
+    "structural_deflection": null
+  },
+  "uncertainty": {
+    "budget_reference": null,
+    "expanded_uncertainty": null,
+    "coverage_factor": null,
+    "limitations": []
+  },
+  "evidence": {
+    "method_and_edition": null,
+    "laboratory": null,
+    "accreditation_scope_reference": null,
+    "report_digest": null,
+    "raw_data_digest": null,
+    "reviewer": null
+  },
+  "claim_boundary": {
+    "permitted_claim": "No performance claim until required fields, test method, uncertainty and independent review are complete.",
+    "excluded_claims": [
+      "certification",
+      "fire_resistance",
+      "burglary_resistance",
+      "structural adequacy",
+      "accessibility compliance",
+      "weather resistance",
+      "industry superiority"
+    ]
+  }
+}
