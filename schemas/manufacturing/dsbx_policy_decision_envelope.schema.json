@@ -25,7 +25,7 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["job_id", "operation", "machine_group", "process_time", "remaining_work", "remaining_work_after_current", "remaining_ops", "flexibility", "priority", "release_time", "arrival_time"],
+            "required": ["job_id", "operation", "machine_group", "process_time", "remaining_work", "remaining_work_after_current", "remaining_ops", "flexibility", "priority", "release_time", "arrival_time", "is_emergency"],
             "properties": {
               "job_id": {"type": "string", "minLength": 1},
               "operation": {"type": "integer", "minimum": 0},
@@ -37,7 +37,8 @@
               "flexibility": {"type": "integer", "minimum": 1},
               "priority": {"type": "number"},
               "release_time": {"type": "number", "minimum": 0},
-              "arrival_time": {"type": "number", "minimum": 0}
+              "arrival_time": {"type": "number", "minimum": 0},
+              "is_emergency": {"type": "boolean"}
             }
           }
         },
