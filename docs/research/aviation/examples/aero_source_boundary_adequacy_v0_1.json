@@ -58,8 +58,8 @@
       "SUBSCRIPTION",
       "RLS_POLICY"
     ],
-    "expected_boundary_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-    "receipt_boundary_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    "expected_boundary_sha256": "5e57adb9dc324a0d8c9b7a00aa1bfeb67254a0e2f2841c81b68d8a5ba03dbe41",
+    "receipt_boundary_sha256": "5e57adb9dc324a0d8c9b7a00aa1bfeb67254a0e2f2841c81b68d8a5ba03dbe41"
   },
   "boundary_derivations": {
     "architecture": {
@@ -78,7 +78,7 @@
         "domain:architecture-index",
         "domain:sysml-import"
       ],
-      "manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      "manifest_sha256": "07b3ed9930c6e48339e54d5824d144b349409ddb7e1d190a02a5f78e51111c39"
     },
     "claim_obligations": {
       "basis_ref": "basis:claim-obligation-profile-v1",
@@ -96,7 +96,7 @@
         "domain:claim-profile-engine",
         "domain:requirement-registry"
       ],
-      "manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      "manifest_sha256": "29bd95a3fbd22d2e9246f8dceb06d2607c82315664f78b28bd20c4b02c9a5383"
     }
   },
   "owner_census": {
@@ -136,7 +136,7 @@
       "domain:owner-identity-provider",
       "domain:owner-metadata-cache"
     ],
-    "manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    "manifest_sha256": "32035154af712feca25f6aeba61e9365ae1868f0cf62f535e7ab7626084582b1"
   },
   "observer_census": {
     "census_ref": "census:observer:001",
@@ -175,7 +175,7 @@
       "domain:observer-identity-provider",
       "domain:observer-metadata-cache"
     ],
-    "manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    "manifest_sha256": "df6d3bcf6b4c9fbda5bb5b41f8c9e281a4fddaede8ffcc8019357e4cb6252a73"
   },
   "approved_exclusions": [],
   "independence_policy": {
