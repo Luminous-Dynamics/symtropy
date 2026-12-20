@@ -80,6 +80,10 @@ struct Report {
     measurement_frame: String,
     measurement_intervals_per_orbit: usize,
     integration_substeps_per_measurement_interval: usize,
+    window_stride_measurements: usize,
+    window_lengths: Vec<usize>,
+    rank_relative_tolerance_multiplier: f64,
+    state_transition_method: String,
     spectrum_method: String,
     scenarios: Vec<ScenarioReceipt>,
     passed: bool,
@@ -129,7 +133,9 @@ struct WindowSummary {
 
 #[derive(Debug, Serialize, PartialEq)]
 struct WindowReceipt {
-    start_measurement_index: usize,
+    reference_epoch_index: usize,
+    first_measurement_index: usize,
+    last_measurement_index: usize,
     rank: usize,
     singular_values: [f64; STATE_DIM],
     condition_number: f64,
@@ -676,7 +682,9 @@ fn summarize_windows(
         };
         max_condition_number = max_condition_number.max(condition);
         windows.push(WindowReceipt {
-            start_measurement_index: start,
+            reference_epoch_index: start,
+            first_measurement_index: start + 1,
+            last_measurement_index: start + window_length,
             rank,
             singular_values: singular,
             condition_number: condition,
@@ -862,6 +870,10 @@ fn evaluate(fixture: &Fixture) -> Result<Report, String> {
         integration_substeps_per_measurement_interval: fixture
             .numerical
             .integration_substeps_per_measurement_interval,
+        window_stride_measurements: fixture.numerical.window_stride_measurements,
+        window_lengths: fixture.numerical.window_lengths.clone(),
+        rank_relative_tolerance_multiplier: fixture.numerical.rank_relative_tolerance_multiplier,
+        state_transition_method: "analytic CR3BP variational matrix integrated with fixed-step RK4; identity STM reset at each window reference epoch".into(),
         spectrum_method: "direct one-sided Jacobi SVD of window-stacked, noise-whitened bearing sensitivity; no Gramian eigendecomposition".into(),
         scenarios,
         passed,
