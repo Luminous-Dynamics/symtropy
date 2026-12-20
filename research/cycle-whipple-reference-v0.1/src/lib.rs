@@ -282,14 +282,24 @@ impl WhippleBenchmarkParameters24 {
         if self.steer_axis_tilt_rad <= 0.0
             || self.steer_axis_tilt_rad >= std::f64::consts::FRAC_PI_2
         {
-            return Err(ModelError::NonPositive("steer_axis_tilt_rad_in_valid_interval"));
+            return Err(ModelError::NonPositive(
+                "steer_axis_tilt_rad_in_valid_interval",
+            ));
         }
 
         for (ixx, ixz, izz, name) in [
-            (self.rear_frame_ixx_kg_m2, self.rear_frame_ixz_kg_m2,
-             self.rear_frame_izz_kg_m2, "rear_frame"),
-            (self.front_assembly_ixx_kg_m2, self.front_assembly_ixz_kg_m2,
-             self.front_assembly_izz_kg_m2, "front_assembly"),
+            (
+                self.rear_frame_ixx_kg_m2,
+                self.rear_frame_ixz_kg_m2,
+                self.rear_frame_izz_kg_m2,
+                "rear_frame",
+            ),
+            (
+                self.front_assembly_ixx_kg_m2,
+                self.front_assembly_ixz_kg_m2,
+                self.front_assembly_izz_kg_m2,
+                "front_assembly",
+            ),
         ] {
             if ixx * izz < ixz * ixz {
                 return Err(ModelError::InvalidInertia(name));
@@ -307,59 +317,73 @@ impl WhippleBenchmarkParameters24 {
     pub fn to_canonical_matrices(self) -> Result<CanonicalMatrices, ModelError> {
         self.validate()?;
 
-        let m_t = self.rear_wheel_mass_kg + self.rear_frame_mass_kg
-            + self.front_assembly_mass_kg + self.front_wheel_mass_kg;
+        let m_t = self.rear_wheel_mass_kg
+            + self.rear_frame_mass_kg
+            + self.front_assembly_mass_kg
+            + self.front_wheel_mass_kg;
         let x_t = (self.rear_frame_com_x_m * self.rear_frame_mass_kg
             + self.front_assembly_com_x_m * self.front_assembly_mass_kg
-            + self.wheelbase_m * self.front_wheel_mass_kg) / m_t;
+            + self.wheelbase_m * self.front_wheel_mass_kg)
+            / m_t;
         let z_t = (-self.rear_wheel_radius_m * self.rear_wheel_mass_kg
             + self.rear_frame_com_z_m * self.rear_frame_mass_kg
             + self.front_assembly_com_z_m * self.front_assembly_mass_kg
-            - self.front_wheel_radius_m * self.front_wheel_mass_kg) / m_t;
+            - self.front_wheel_radius_m * self.front_wheel_mass_kg)
+            / m_t;
 
-        let i_t_xx = self.rear_wheel_ixx_kg_m2 + self.rear_frame_ixx_kg_m2
-            + self.front_assembly_ixx_kg_m2 + self.front_wheel_ixx_kg_m2
+        let i_t_xx = self.rear_wheel_ixx_kg_m2
+            + self.rear_frame_ixx_kg_m2
+            + self.front_assembly_ixx_kg_m2
+            + self.front_wheel_ixx_kg_m2
             + self.rear_wheel_mass_kg * self.rear_wheel_radius_m.powi(2)
             + self.rear_frame_mass_kg * self.rear_frame_com_z_m.powi(2)
             + self.front_assembly_mass_kg * self.front_assembly_com_z_m.powi(2)
             + self.front_wheel_mass_kg * self.front_wheel_radius_m.powi(2);
         let i_t_xz = self.rear_frame_ixz_kg_m2 + self.front_assembly_ixz_kg_m2
             - self.rear_frame_mass_kg * self.rear_frame_com_x_m * self.rear_frame_com_z_m
-            - self.front_assembly_mass_kg * self.front_assembly_com_x_m
+            - self.front_assembly_mass_kg
+                * self.front_assembly_com_x_m
                 * self.front_assembly_com_z_m
             + self.front_wheel_mass_kg * self.wheelbase_m * self.front_wheel_radius_m;
-        let i_t_zz = self.rear_wheel_ixx_kg_m2 + self.rear_frame_izz_kg_m2
-            + self.front_assembly_izz_kg_m2 + self.front_wheel_ixx_kg_m2
+        let i_t_zz = self.rear_wheel_ixx_kg_m2
+            + self.rear_frame_izz_kg_m2
+            + self.front_assembly_izz_kg_m2
+            + self.front_wheel_ixx_kg_m2
             + self.rear_frame_mass_kg * self.rear_frame_com_x_m.powi(2)
             + self.front_assembly_mass_kg * self.front_assembly_com_x_m.powi(2)
             + self.front_wheel_mass_kg * self.wheelbase_m.powi(2);
 
         let m_a = self.front_assembly_mass_kg + self.front_wheel_mass_kg;
         let x_a = (self.front_assembly_com_x_m * self.front_assembly_mass_kg
-            + self.wheelbase_m * self.front_wheel_mass_kg) / m_a;
+            + self.wheelbase_m * self.front_wheel_mass_kg)
+            / m_a;
         let z_a = (self.front_assembly_com_z_m * self.front_assembly_mass_kg
-            - self.front_wheel_radius_m * self.front_wheel_mass_kg) / m_a;
+            - self.front_wheel_radius_m * self.front_wheel_mass_kg)
+            / m_a;
 
-        let i_a_xx = self.front_assembly_ixx_kg_m2 + self.front_wheel_ixx_kg_m2
-            + self.front_assembly_mass_kg
-                * (self.front_assembly_com_z_m - z_a).powi(2)
+        let i_a_xx = self.front_assembly_ixx_kg_m2
+            + self.front_wheel_ixx_kg_m2
+            + self.front_assembly_mass_kg * (self.front_assembly_com_z_m - z_a).powi(2)
             + self.front_wheel_mass_kg * (self.front_wheel_radius_m + z_a).powi(2);
         let i_a_xz = self.front_assembly_ixz_kg_m2
             - self.front_assembly_mass_kg
                 * (self.front_assembly_com_x_m - x_a)
                 * (self.front_assembly_com_z_m - z_a)
-            + self.front_wheel_mass_kg * (self.wheelbase_m - x_a)
+            + self.front_wheel_mass_kg
+                * (self.wheelbase_m - x_a)
                 * (self.front_wheel_radius_m + z_a);
-        let i_a_zz = self.front_assembly_izz_kg_m2 + self.front_wheel_ixx_kg_m2
-            + self.front_assembly_mass_kg
-                * (self.front_assembly_com_x_m - x_a).powi(2)
+        let i_a_zz = self.front_assembly_izz_kg_m2
+            + self.front_wheel_ixx_kg_m2
+            + self.front_assembly_mass_kg * (self.front_assembly_com_x_m - x_a).powi(2)
             + self.front_wheel_mass_kg * (self.wheelbase_m - x_a).powi(2);
 
         let sin_lam = self.steer_axis_tilt_rad.sin();
         let cos_lam = self.steer_axis_tilt_rad.cos();
         let u_a = (x_a - self.wheelbase_m - self.trail_m) * cos_lam - z_a * sin_lam;
-        let i_a_ll = m_a * u_a.powi(2) + i_a_xx * sin_lam.powi(2)
-            + 2.0 * i_a_xz * sin_lam * cos_lam + i_a_zz * cos_lam.powi(2);
+        let i_a_ll = m_a * u_a.powi(2)
+            + i_a_xx * sin_lam.powi(2)
+            + 2.0 * i_a_xz * sin_lam * cos_lam
+            + i_a_zz * cos_lam.powi(2);
         let i_a_lx = -m_a * u_a * z_a + i_a_xx * sin_lam + i_a_xz * cos_lam;
         let i_a_lz = m_a * u_a * x_a + i_a_xz * sin_lam + i_a_zz * cos_lam;
 
@@ -371,13 +395,12 @@ impl WhippleBenchmarkParameters24 {
 
         let mass = Matrix2::new([
             [i_t_xx, i_a_lx + mu * i_t_xz],
-            [i_a_lx + mu * i_t_xz,
-                i_a_ll + 2.0 * mu * i_a_lz + mu.powi(2) * i_t_zz],
+            [
+                i_a_lx + mu * i_t_xz,
+                i_a_ll + 2.0 * mu * i_a_lz + mu.powi(2) * i_t_zz,
+            ],
         ]);
-        let gravity_stiffness = Matrix2::new([
-            [m_t * z_t, -s_a],
-            [-s_a, -s_a * sin_lam],
-        ]);
+        let gravity_stiffness = Matrix2::new([[m_t * z_t, -s_a], [-s_a, -s_a * sin_lam]]);
         let speed_stiffness = Matrix2::new([
             [0.0, (s_t - m_t * z_t) / self.wheelbase_m * cos_lam],
             [0.0, (s_a + s_f * sin_lam) / self.wheelbase_m * cos_lam],
@@ -385,10 +408,15 @@ impl WhippleBenchmarkParameters24 {
 
         let damping_factor = mu * s_t + s_f * cos_lam;
         let damping = Matrix2::new([
-            [0.0, damping_factor + i_t_xz / self.wheelbase_m * cos_lam
-                - mu * m_t * z_t],
-            [-damping_factor, i_a_lz / self.wheelbase_m * cos_lam
-                + mu * (s_a + i_t_zz / self.wheelbase_m * cos_lam)],
+            [
+                0.0,
+                damping_factor + i_t_xz / self.wheelbase_m * cos_lam - mu * m_t * z_t,
+            ],
+            [
+                -damping_factor,
+                i_a_lz / self.wheelbase_m * cos_lam
+                    + mu * (s_a + i_t_zz / self.wheelbase_m * cos_lam),
+            ],
         ]);
 
         let matrices = CanonicalMatrices {
@@ -593,11 +621,7 @@ mod tests {
                 [[-80.950, -2.600], [-2.600, -0.803]],
                 "K0",
             ),
-            (
-                model.speed_stiffness,
-                [[0.0, 76.597], [0.0, 2.654]],
-                "K2",
-            ),
+            (model.speed_stiffness, [[0.0, 76.597], [0.0, 2.654]], "K2"),
         ] {
             for row in 0..2 {
                 for column in 0..2 {
