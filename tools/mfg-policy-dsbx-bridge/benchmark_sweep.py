@@ -110,6 +110,64 @@ def build_event_stream(model_path: Path) -> tuple[list[Any], str, int]:
     return events, canonical_digest(payload), seed
 
 
+class PublicSnapshotOnlyAgentView:
+    """Expose only the public snapshot interface to the native PDR comparator.
+
+    DynaSchedEnv also exposes get_light_state(); the upstream PDRAgent prefers
+    that path and then inspects env._sim for per-machine processing-time maps.
+    This view intentionally hides both so the comparator uses the same public
+    snapshot information boundary as the Symtropy bridge.
+    """
+
+    def __init__(self, environment: Any) -> None:
+        self.__environment = environment
+
+    def get_snapshot(self) -> Any:
+        snapshot = self.__environment.get_snapshot()
+        from types import SimpleNamespace
+
+        jobs = []
+        for job in snapshot.jobs:
+            operations = [
+                SimpleNamespace(
+                    index=operation.index,
+                    machine_group=operation.machine_group,
+                    proc_time_nominal=operation.proc_time_nominal,
+                    proc_time_realized=operation.proc_time_realized,
+                )
+                for operation in job.ops
+            ]
+            jobs.append(
+                SimpleNamespace(
+                    job_id=job.job_id,
+                    release_time=job.release_time,
+                    due_date=job.due_date,
+                    total_ops=job.total_ops,
+                    total_work_content=job.total_work_content,
+                    remaining_work_content=job.remaining_work_content,
+                    priority=job.priority,
+                    current_op_index=job.current_op_index,
+                    ops=operations,
+                )
+            )
+
+        machines = []
+        for machine in snapshot.machines:
+            segments = [
+                SimpleNamespace(start=segment.start, end=segment.end)
+                for segment in machine.schedule_segments
+            ]
+            machines.append(
+                SimpleNamespace(
+                    machine_id=machine.machine_id,
+                    available_from=machine.available_from,
+                    speed=machine.speed,
+                    schedule_segments=segments,
+                )
+            )
+        return SimpleNamespace(time=snapshot.time, jobs=jobs, machines=machines)
+
+
 def run_episode(
     agent: Any,
     model_path: Path,
@@ -118,6 +176,7 @@ def run_episode(
     max_decisions: int,
     trajectory_path: Path,
     native_tie_seed: int | None = None,
+    snapshot_only_agent_view: bool = False,
 ) -> tuple[dict[str, Any], int, str]:
     model = load_input_model(model_path)
     env = DynaSchedEnv(model, events=copy.deepcopy(events))
@@ -155,7 +214,10 @@ def run_episode(
             observation = env.advance_if_idle()
             continue
 
-        action = agent.act(observation, legal_actions, env)
+        agent_environment = (
+            PublicSnapshotOnlyAgentView(env) if snapshot_only_agent_view else env
+        )
+        action = agent.act(observation, legal_actions, agent_environment)
         if action is None:
             raise AssertionError("agent returned no action for a non-empty legal-action set")
         is_legal = any(
@@ -286,6 +348,7 @@ def run_sweep(args: argparse.Namespace) -> None:
                         max_decisions=args.max_decisions,
                         trajectory_path=native_path,
                         native_tie_seed=args.native_tie_seed,
+                        snapshot_only_agent_view=True,
                     )
 
                     for profile in profiles:
@@ -312,6 +375,7 @@ def run_sweep(args: argparse.Namespace) -> None:
                             max_decisions=args.max_decisions,
                             trajectory_path=bridge_path,
                             native_tie_seed=None,
+                            snapshot_only_agent_view=False,
                         )
 
                         deltas: dict[str, float | None] = {}
@@ -336,6 +400,7 @@ def run_sweep(args: argparse.Namespace) -> None:
                             "operation_rule": operation_rule,
                             "machine_rule": machine_rule,
                             "observation_profile": profile,
+                            "native_baseline_interface": "PUBLIC_SNAPSHOT_ONLY_PDRAgent",
                             "native_tie_protocol": "UPSTREAM_PYTHON_RANDOM_CHOICE_SEEDED",
                             "native_tie_seed": args.native_tie_seed,
                             "symtropy_tie_protocol": (
@@ -419,6 +484,7 @@ def run_sweep(args: argparse.Namespace) -> None:
         "observation_profiles": profiles,
         "seeds": seeds,
         "native_tie_seed": args.native_tie_seed,
+        "native_baseline_interface": "PUBLIC_SNAPSHOT_ONLY_PDRAgent",
         "primary_metrics": list(METRICS),
         "raw_episodes": results_path.name,
         "summary": summary_path.name,
