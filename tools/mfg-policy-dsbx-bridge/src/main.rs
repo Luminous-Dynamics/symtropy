@@ -157,7 +157,7 @@ struct ReadyOperation {
     remaining_ops: u64,
     flexibility: u64,
     priority: f64,
-    arrival_time: f64,
+    release_time: f64,
 }
 
 #[derive(Debug, Clone)]
@@ -250,7 +250,7 @@ fn parse_ready_operations(
             remaining_ops: required_u64(item, "remaining_ops", "ready_operation")?,
             flexibility: required_u64(item, "flexibility", "ready_operation")?,
             priority: required_f64(item, "priority", "ready_operation")?,
-            arrival_time: required_f64(item, "arrival_time", "ready_operation")?,
+            release_time: required_f64(item, "release_time", "ready_operation")?,
         };
         if operation.process_time <= 0.0
             || operation.flexibility == 0
@@ -358,8 +358,8 @@ fn operation_score(
         Policy::ScarcityFirst => Ok(machine_count as f64),
         Policy::ValueDensity => Ok(-(weight()? / remaining_work)),
         Policy::PriorityFirst => Ok(operation.priority),
-        Policy::Fifo => Ok(operation.arrival_time),
-        Policy::Lifo => Ok(-operation.arrival_time),
+        Policy::Fifo => Ok(operation.release_time),
+        Policy::Lifo => Ok(-operation.release_time),
         Policy::Lpt => Ok(-operation_processing),
         Policy::Mopnr => Ok(-(operation.remaining_ops as f64)),
         Policy::Lopnr => Ok(operation.remaining_ops as f64),
@@ -733,12 +733,23 @@ mod tests {
     }
 
     #[test]
-    fn native_lwkr_and_lifo_rules_are_available() {
-        let input = envelope("L1");
-        let lwkr = rank(Policy::Lwkr, MachineRule::Lit, &input).unwrap();
-        assert_eq!(lwkr.selected_action.as_ref().unwrap().job_id, "JOB-2");
+    fn native_fifo_and_lifo_use_release_time_not_arrival_time() {
+        let mut input = envelope("L1");
+        input["observation"]["ready_ops"][0]["arrival_time"] = Value::from(100.0);
+        input["observation"]["ready_ops"][1]["arrival_time"] = Value::from(0.0);
+        let fifo = rank(Policy::Fifo, MachineRule::Lit, &input).unwrap();
+        assert_eq!(fifo.selected_action.as_ref().unwrap().job_id, "JOB-1");
         let lifo = rank(Policy::Lifo, MachineRule::Lit, &input).unwrap();
         assert_eq!(lifo.selected_action.as_ref().unwrap().job_id, "JOB-2");
+    }
+
+    #[test]
+    fn native_mwkr_and_lwkr_use_work_after_current_operation() {
+        let input = envelope("L1");
+        let mwkr = rank(Policy::Mwkr, MachineRule::Lit, &input).unwrap();
+        assert_eq!(mwkr.selected_action.as_ref().unwrap().job_id, "JOB-1");
+        let lwkr = rank(Policy::Lwkr, MachineRule::Lit, &input).unwrap();
+        assert_eq!(lwkr.selected_action.as_ref().unwrap().job_id, "JOB-2");
     }
 
     #[test]
