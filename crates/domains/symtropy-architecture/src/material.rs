@@ -1,0 +1,596 @@
+// Copyright (C) 2024-2026 Tristan Stoltz / Luminous Dynamics
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
+//! Geological and recovered-material passport records.
+//!
+//! A passport records identity, provenance, geometry, condition, tests and
+//! lifecycle facts. It does not certify structural suitability, ethical sourcing,
+//! environmental benefit or code compliance.
+
+use crate::{ArtifactDigest, EvidenceStatus};
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeSet;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MaterialRecordKind {
+    MaterialFamily,
+    SourceLot,
+    Specimen,
+    Component,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MaterialLifecycleState {
+    Proposed,
+    Available,
+    Reserved,
+    Processed,
+    Installed,
+    InService,
+    Removed,
+    Recovered,
+    Unknown,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MaterialSourceType {
+    Quarry,
+    Supplier,
+    PreviousAsset,
+    SalvageYard,
+    ReclaimedStock,
+    Unknown,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FieldEvidenceState {
+    Verified,
+    Declared,
+    Inferred,
+    Unknown,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MaterialLengthUnit {
+    Meter,
+}
+
+/// Reference to a scan, report, certificate, drawing or other immutable artifact.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MaterialArtifactRef {
+    pub id: String,
+    pub media_type: String,
+    pub digest: ArtifactDigest,
+}
+
+impl MaterialArtifactRef {
+    pub fn validate(&self) -> Result<(), MaterialValidationIssue> {
+        if self.id.trim().is_empty() || self.media_type.trim().is_empty() {
+            return Err(MaterialValidationIssue::new(
+                "invalid_material_artifact_ref",
+                "artifact",
+                "artifact ID and media type must be non-empty",
+            ));
+        }
+        self.digest
+            .validate()
+            .map_err(|_| MaterialValidationIssue::new(
+                "invalid_material_artifact_digest",
+                "artifact.digest",
+                "artifact digest must be a valid SHA-256 value",
+            ))
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MaterialIdentity {
+    pub material_name: String,
+    pub geological_classification: Option<String>,
+    pub petrographic_report_ref: Option<MaterialArtifactRef>,
+    pub source_lot_id: Option<String>,
+    pub classification_state: FieldEvidenceState,
+}
+
+impl MaterialIdentity {
+    fn validate(&self) -> Result<(), MaterialValidationIssue> {
+        if self.material_name.trim().is_empty() {
+            return Err(MaterialValidationIssue::new(
+                "missing_material_name",
+                "identity.material_name",
+                "material name must not be empty",
+            ));
+        }
+
+        if let Some(report) = &self.petrographic_report_ref {
+            report.validate()?;
+        }
+
+        if self.classification_state == FieldEvidenceState::Verified
+            && (self.geological_classification.is_none()
+                || self.petrographic_report_ref.is_none())
+        {
+            return Err(MaterialValidationIssue::new(
+                "unsubstantiated_verified_classification",
+                "identity.classification_state",
+                "verified geological classification requires a classification and petrographic report",
+            ));
+        }
+
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MaterialProvenance {
+    pub source_type: MaterialSourceType,
+    pub source_reference: Option<String>,
+    pub chain_of_custody_ref: Option<MaterialArtifactRef>,
+    pub location_reference: Option<String>,
+    pub acquisition_date: Option<String>,
+}
+
+impl MaterialProvenance {
+    fn validate(&self) -> Result<(), MaterialValidationIssue> {
+        if self.source_type != MaterialSourceType::Unknown
+            && self.source_reference.as_deref().is_none_or(str::is_empty)
+        {
+            return Err(MaterialValidationIssue::new(
+                "missing_material_source_reference",
+                "provenance.source_reference",
+                "a known source type requires an explicit source reference",
+            ));
+        }
+
+        if let Some(reference) = &self.chain_of_custody_ref {
+            reference.validate()?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum GeometryRepresentation {
+    PointCloud,
+    Mesh,
+    Brep,
+    SurfaceModel,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MaterialGeometryDerivative {
+    pub representation: GeometryRepresentation,
+    pub artifact: MaterialArtifactRef,
+    pub processing_method: String,
+    pub tolerance_m: Option<f64>,
+}
+
+impl MaterialGeometryDerivative {
+    fn validate(&self) -> Result<(), MaterialValidationIssue> {
+        self.artifact.validate()?;
+        if self.processing_method.trim().is_empty() {
+            return Err(MaterialValidationIssue::new(
+                "missing_geometry_processing_method",
+                "geometry.derived_geometry.processing_method",
+                "derived geometry must identify its processing method",
+            ));
+        }
+        if let Some(tolerance) = self.tolerance_m {
+            if !tolerance.is_finite() || tolerance <= 0.0 {
+                return Err(MaterialValidationIssue::new(
+                    "invalid_geometry_tolerance",
+                    "geometry.derived_geometry.tolerance_m",
+                    "geometry tolerance must be finite and greater than zero",
+                ));
+            }
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MaterialGeometry {
+    pub units: MaterialLengthUnit,
+    pub coordinate_frame: String,
+    pub raw_scan: Option<MaterialArtifactRef>,
+    pub derived_geometry: Vec<MaterialGeometryDerivative>,
+    pub registration_error_m: Option<f64>,
+}
+
+impl MaterialGeometry {
+    fn validate(&self) -> Result<(), MaterialValidationIssue> {
+        if self.coordinate_frame.trim().is_empty() {
+            return Err(MaterialValidationIssue::new(
+                "missing_material_coordinate_frame",
+                "geometry.coordinate_frame",
+                "material geometry requires a named coordinate frame",
+            ));
+        }
+
+        if let Some(scan) = &self.raw_scan {
+            scan.validate()?;
+        }
+        if let Some(error) = self.registration_error_m {
+            if !error.is_finite() || error < 0.0 {
+                return Err(MaterialValidationIssue::new(
+                    "invalid_scan_registration_error",
+                    "geometry.registration_error_m",
+                    "registration error must be finite and non-negative",
+                ));
+            }
+        }
+        for derivative in &self.derived_geometry {
+            derivative.validate()?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MaterialPropertyBasis {
+    ComponentTest,
+    RepresentativeSpecimenTest,
+    LotTest,
+    SupplierDeclaration,
+    GenericDatabase,
+    Inferred,
+    Unknown,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MaterialProperty {
+    pub name: String,
+    pub value: Option<f64>,
+    pub unit: Option<String>,
+    pub basis: MaterialPropertyBasis,
+    pub evidence_ref: Option<MaterialArtifactRef>,
+}
+
+impl MaterialProperty {
+    fn validate(&self) -> Result<(), MaterialValidationIssue> {
+        if self.name.trim().is_empty() {
+            return Err(MaterialValidationIssue::new(
+                "missing_material_property_name",
+                "properties.name",
+                "material property name must not be empty",
+            ));
+        }
+        if self.value.is_some_and(|value| !value.is_finite()) {
+            return Err(MaterialValidationIssue::new(
+                "non_finite_material_property",
+                "properties.value",
+                "material property values must be finite",
+            ));
+        }
+        if self.value.is_some() && self.unit.as_deref().is_none_or(str::is_empty) {
+            return Err(MaterialValidationIssue::new(
+                "missing_material_property_unit",
+                "properties.unit",
+                "numeric material property values require an explicit unit",
+            ));
+        }
+        if self.basis == MaterialPropertyBasis::Unknown && self.value.is_some() {
+            return Err(MaterialValidationIssue::new(
+                "unknown_basis_with_value",
+                "properties.basis",
+                "unknown property basis cannot substantiate a numeric value",
+            ));
+        }
+        if self.basis != MaterialPropertyBasis::Unknown && self.value.is_some()
+            && self.evidence_ref.is_none()
+        {
+            return Err(MaterialValidationIssue::new(
+                "missing_material_property_evidence",
+                "properties.evidence_ref",
+                "declared, inferred or tested values require a supporting artifact reference",
+            ));
+        }
+        if let Some(reference) = &self.evidence_ref {
+            reference.validate()?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MaterialTestRecord {
+    pub id: String,
+    pub method: String,
+    pub standard: Option<String>,
+    pub specimen_or_component_id: String,
+    pub laboratory: String,
+    pub accreditation_ref: Option<MaterialArtifactRef>,
+    pub result_artifact: Option<MaterialArtifactRef>,
+    pub status: EvidenceStatus,
+}
+
+impl MaterialTestRecord {
+    fn validate(&self) -> Result<(), MaterialValidationIssue> {
+        if self.id.trim().is_empty()
+            || self.method.trim().is_empty()
+            || self.specimen_or_component_id.trim().is_empty()
+            || self.laboratory.trim().is_empty()
+        {
+            return Err(MaterialValidationIssue::new(
+                "incomplete_material_test_record",
+                "tests",
+                "test ID, method, specimen/component ID and laboratory are required",
+            ));
+        }
+
+        if matches!(self.status, EvidenceStatus::Pass | EvidenceStatus::Fail)
+            && self.result_artifact.is_none()
+        {
+            return Err(MaterialValidationIssue::new(
+                "missing_material_test_result",
+                "tests.result_artifact",
+                "PASS and FAIL test records must include a result artifact",
+            ));
+        }
+        if let Some(reference) = &self.accreditation_ref {
+            reference.validate()?;
+        }
+        if let Some(reference) = &self.result_artifact {
+            reference.validate()?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum InspectionState {
+    Inspected,
+    PartiallyInspected,
+    NotInspected,
+    Unknown,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DefectSeverity {
+    Informational,
+    Monitor,
+    RestrictedUse,
+    RejectPendingReview,
+    Unknown,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MaterialDefect {
+    pub id: String,
+    pub kind: String,
+    pub severity: DefectSeverity,
+    pub location_reference: Option<String>,
+    pub evidence_ref: Option<MaterialArtifactRef>,
+}
+
+impl MaterialDefect {
+    fn validate(&self) -> Result<(), MaterialValidationIssue> {
+        if self.id.trim().is_empty() || self.kind.trim().is_empty() {
+            return Err(MaterialValidationIssue::new(
+                "incomplete_material_defect",
+                "condition.defects",
+                "defect ID and kind must be non-empty",
+            ));
+        }
+        if let Some(reference) = &self.evidence_ref {
+            reference.validate()?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MaterialCondition {
+    pub inspection_state: InspectionState,
+    pub defects: Vec<MaterialDefect>,
+    pub no_cut_regions_ref: Option<MaterialArtifactRef>,
+}
+
+impl MaterialCondition {
+    fn validate(&self) -> Result<(), MaterialValidationIssue> {
+        let mut ids = BTreeSet::new();
+        for defect in &self.defects {
+            if !ids.insert(defect.id.as_str()) {
+                return Err(MaterialValidationIssue::new(
+                    "duplicate_material_defect_id",
+                    "condition.defects",
+                    "defect IDs must be unique within a component",
+                ));
+            }
+            defect.validate()?;
+        }
+        if let Some(reference) = &self.no_cut_regions_ref {
+            reference.validate()?;
+        }
+        Ok(())
+    }
+}
+
+/// A material passport preserves data quality per field and never implies design approval.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MaterialPassport {
+    pub schema_version: String,
+    pub record_id: String,
+    pub record_kind: MaterialRecordKind,
+    pub lifecycle_state: MaterialLifecycleState,
+    pub identity: MaterialIdentity,
+    pub provenance: Option<MaterialProvenance>,
+    pub geometry: MaterialGeometry,
+    pub condition: Option<MaterialCondition>,
+    pub properties: Vec<MaterialProperty>,
+    pub tests: Vec<MaterialTestRecord>,
+    pub evidence_state: FieldEvidenceState,
+}
+
+impl MaterialPassport {
+    pub fn validate(&self) -> Result<(), MaterialValidationIssue> {
+        if self.schema_version.trim().is_empty() || self.record_id.trim().is_empty() {
+            return Err(MaterialValidationIssue::new(
+                "missing_material_passport_identity",
+                "passport",
+                "schema version and record ID must be non-empty",
+            ));
+        }
+
+        self.identity.validate()?;
+        self.geometry.validate()?;
+
+        if let Some(provenance) = &self.provenance {
+            provenance.validate()?;
+        }
+        if let Some(condition) = &self.condition {
+            condition.validate()?;
+        }
+
+        let mut property_names = BTreeSet::new();
+        for property in &self.properties {
+            if !property_names.insert(property.name.as_str()) {
+                return Err(MaterialValidationIssue::new(
+                    "duplicate_material_property",
+                    "properties",
+                    "material property names must be unique within a passport",
+                ));
+            }
+            property.validate()?;
+        }
+
+        let mut test_ids = BTreeSet::new();
+        for test in &self.tests {
+            if !test_ids.insert(test.id.as_str()) {
+                return Err(MaterialValidationIssue::new(
+                    "duplicate_material_test_id",
+                    "tests",
+                    "material test IDs must be unique within a passport",
+                ));
+            }
+            test.validate()?;
+        }
+
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct MaterialValidationIssue {
+    pub code: &'static str,
+    pub path: &'static str,
+    pub message: &'static str,
+}
+
+impl MaterialValidationIssue {
+    fn new(code: &'static str, path: &'static str, message: &'static str) -> Self {
+        Self { code, path, message }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn unknown_fixture() -> MaterialPassport {
+        MaterialPassport {
+            schema_version: "0.1.0".to_owned(),
+            record_id: "MAT-FIXTURE-001".to_owned(),
+            record_kind: MaterialRecordKind::Component,
+            lifecycle_state: MaterialLifecycleState::Unknown,
+            identity: MaterialIdentity {
+                material_name: "unidentified natural stone fixture".to_owned(),
+                geological_classification: None,
+                petrographic_report_ref: None,
+                source_lot_id: None,
+                classification_state: FieldEvidenceState::Unknown,
+            },
+            provenance: None,
+            geometry: MaterialGeometry {
+                units: MaterialLengthUnit::Meter,
+                coordinate_frame: "component-local-unknown".to_owned(),
+                raw_scan: None,
+                derived_geometry: Vec::new(),
+                registration_error_m: None,
+            },
+            condition: Some(MaterialCondition {
+                inspection_state: InspectionState::NotInspected,
+                defects: Vec::new(),
+                no_cut_regions_ref: None,
+            }),
+            properties: Vec::new(),
+            tests: Vec::new(),
+            evidence_state: FieldEvidenceState::Unknown,
+        }
+    }
+
+    #[test]
+    fn unknown_material_record_is_valid_without_invented_measurements() {
+        assert!(unknown_fixture().validate().is_ok());
+    }
+
+    #[test]
+    fn verified_geology_requires_petrographic_evidence() {
+        let mut passport = unknown_fixture();
+        passport.identity.classification_state = FieldEvidenceState::Verified;
+        passport.identity.geological_classification = Some("granite".to_owned());
+
+        let issue = passport.validate().expect_err("missing petrography must fail");
+        assert_eq!(issue.code, "unsubstantiated_verified_classification");
+    }
+
+    #[test]
+    fn numeric_property_requires_units_and_evidence() {
+        let mut passport = unknown_fixture();
+        passport.properties.push(MaterialProperty {
+            name: "apparent_density".to_owned(),
+            value: Some(2700.0),
+            unit: Some("kg/m3".to_owned()),
+            basis: MaterialPropertyBasis::ComponentTest,
+            evidence_ref: None,
+        });
+
+        let issue = passport.validate().expect_err("missing evidence must fail");
+        assert_eq!(issue.code, "missing_material_property_evidence");
+    }
+
+    #[test]
+    fn passing_material_test_requires_result_artifact() {
+        let mut passport = unknown_fixture();
+        passport.tests.push(MaterialTestRecord {
+            id: "test-001".to_owned(),
+            method: "uniaxial_compression".to_owned(),
+            standard: Some("project_selected_standard".to_owned()),
+            specimen_or_component_id: "specimen-001".to_owned(),
+            laboratory: "laboratory-unknown".to_owned(),
+            accreditation_ref: None,
+            result_artifact: None,
+            status: EvidenceStatus::Pass,
+        });
+
+        let issue = passport.validate().expect_err("missing report must fail");
+        assert_eq!(issue.code, "missing_material_test_result");
+    }
+
+    #[test]
+    fn negative_scan_registration_error_is_rejected() {
+        let mut passport = unknown_fixture();
+        passport.geometry.registration_error_m = Some(-0.001);
+
+        let issue = passport.validate().expect_err("negative error must fail");
+        assert_eq!(issue.code, "invalid_scan_registration_error");
+    }
+}
