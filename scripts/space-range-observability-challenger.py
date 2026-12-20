@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
 #!/usr/bin/env python3
 """Independent pure-Python challenger for the CFI-Space bearing-FIM fixtures."""
 
