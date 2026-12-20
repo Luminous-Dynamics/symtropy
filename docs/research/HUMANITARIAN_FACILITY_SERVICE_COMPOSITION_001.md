@@ -295,7 +295,7 @@ Consequences for the profile:
 - The cold-chain threshold and qualified envelope remain NOT_SET / UNKNOWN until the exact programme/use profile and appliance output are pinned. No generic 2–8 °C threshold is inferred by T0.
 - A WHO PQS E003/E006 reference is normative/device context only. It does not substitute for exact as-installed equipment identity, commissioning/temperature mapping, sensor calibration, current logger evidence, or competent vaccine/programme disposition.
 - The cold-chain service owner in T0 is the service-trajectory composer (#3894), not the power-federation owner. The actual specialist refrigeration evidence provider remains an explicit owner gap.
-- Communications service delivery likewise remains UNKNOWN in T0; #6214 owns federation/authority scope, not a validated telecom-availability model. #3894 can consume an owner-supplied communication trace but cannot create one.
+- Communications delivery remains UNKNOWN in T0; #6214 owns local-first telecom service continuity, partition behaviour and federation scope, but no exact owner output receipt is attached. Lower-level radio/access-network physical performance is not inferred.
 - T0 physical electricity outputs reference #3418, which owns grid/island/black-start and critical-load qualification. Owner bindings remain REFERENCE_ONLY with no output receipts or physical claims.
 
 
