@@ -1,0 +1,327 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/research/lithos-form-002/docs/research/lithos-form-002/material_passport.schema.json",
+  "title": "LITHOS Material Passport",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_id",
+    "record_kind",
+    "lifecycle_state",
+    "identity",
+    "geometry",
+    "evidence_state"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "record_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "record_kind": {
+      "enum": [
+        "material_family",
+        "source_lot",
+        "specimen",
+        "component"
+      ]
+    },
+    "lifecycle_state": {
+      "enum": [
+        "proposed",
+        "available",
+        "reserved",
+        "processed",
+        "installed",
+        "in_service",
+        "removed",
+        "recovered",
+        "unknown"
+      ]
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "material_name",
+        "classification_status"
+      ],
+      "properties": {
+        "material_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "geological_classification": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "petrographic_report_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_lot_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "classification_status": {
+          "enum": [
+            "verified",
+            "declared",
+            "inferred",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "provenance": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "source_type": {
+          "enum": [
+            "quarry",
+            "supplier",
+            "previous_asset",
+            "salvage_yard",
+            "reclaimed_stock",
+            "unknown"
+          ]
+        },
+        "source_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "chain_of_custody_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "location_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "capture_or_acquisition_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        }
+      }
+    },
+    "geometry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "units",
+        "coordinate_frame",
+        "raw_scan_ref",
+        "derived_geometry"
+      ],
+      "properties": {
+        "units": {
+          "const": "m"
+        },
+        "coordinate_frame": {
+          "type": "string",
+          "minLength": 1
+        },
+        "raw_scan_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "derived_geometry": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "representation",
+              "artifact_ref",
+              "processing_method",
+              "tolerance_m"
+            ],
+            "properties": {
+              "representation": {
+                "enum": [
+                  "point_cloud",
+                  "mesh",
+                  "brep",
+                  "surface_model"
+                ]
+              },
+              "artifact_ref": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "processing_method": {
+                "type": "string"
+              },
+              "tolerance_m": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "exclusiveMinimum": 0
+              }
+            }
+          }
+        },
+        "registration_error_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "occlusion_report_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "condition": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "inspection_status": {
+          "enum": [
+            "inspected",
+            "partially_inspected",
+            "not_inspected",
+            "unknown"
+          ]
+        },
+        "defects": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "no_cut_regions_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "properties": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "value",
+          "unit",
+          "basis",
+          "evidence_ref"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "basis": {
+            "enum": [
+              "component_test",
+              "representative_specimen_test",
+              "lot_test",
+              "supplier_declaration",
+              "generic_database",
+              "inferred",
+              "unknown"
+            ]
+          },
+          "evidence_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "processing_events": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "assembly_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "environmental_evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "lifecycle_event_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence_state": {
+      "enum": [
+        "verified",
+        "partially_verified",
+        "declared_only",
+        "unknown"
+      ]
+    }
+  }
+}
