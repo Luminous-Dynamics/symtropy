@@ -75,7 +75,7 @@ jobs:
               assert r['owner_output_references_present'] is False
               assert r['composition_disposition'] == 'INCOMPLETE_NEEDS_OWNER_OUTPUTS_OR_CORRECTION'
               for service_id, disposition in r['service_dispositions'].items():
-                  if service_id in {'drinking-water', 'hygiene-water'}:
+                  if service_id in {'drinking-water', 'sanitation-water'}:
                       assert disposition == 'ZERO_CREDIT_QUALITY_NOT_ADMITTED_OR_UNKNOWN'
           PY
       - name: Upload synthetic profile receipts
