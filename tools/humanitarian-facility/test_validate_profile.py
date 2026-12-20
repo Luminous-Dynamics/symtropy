@@ -269,5 +269,20 @@ class HumanitarianFacilityProfileTests(unittest.TestCase):
         self.assertFalse(result["valid"])
         self.assertTrue(any("schema/services" in e for e in result["errors"]))
 
+    def test_unhashable_water_evidence_state_rejected_without_crashing(self):
+        p = copy.deepcopy(self.fixture)
+        water = next(s for s in p["services"] if s["service_id"] == "drinking-water")
+        water["evidence_state"] = ["OBSERVED"]
+        water["quality_admission"] = {
+            "disposition": "ADMITTED_FOR_DECLARED_USE",
+            "assessment_ref": "urn:synthetic:assessment:untrusted",
+            "standard_profile_ref": "urn:synthetic:standard:profile",
+            "intended_use_ref": water["intended_use_ref"],
+        }
+        result = validate_profile(p, self.schema)
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("schema/services" in e for e in result["errors"]))
+        self.assertTrue(any("cannot claim admitted quality from non-observed evidence" in e for e in result["errors"]))
+
 if __name__ == "__main__":
     unittest.main()
