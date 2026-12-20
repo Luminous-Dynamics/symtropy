@@ -1107,7 +1107,10 @@ fn validate_case(case: &Value) -> Result<(), String> {
         }
     }
     for (machine_id, families) in &machine_setup_families {
-        if machine_setup_keys.iter().filter(|(id, _, _)| id == machine_id).count()
+        if machine_setup_keys
+            .iter()
+            .filter(|(id, _, _)| id == machine_id)
+            .count()
             != families.len() * families.len()
         {
             return Err(fail("machine_setup_matrix_incomplete"));
@@ -1149,7 +1152,9 @@ fn validate_case(case: &Value) -> Result<(), String> {
             || (resource_type == "WORKER" && !worker_skills_map.contains_key(resource_id))
             || operation_states.get(operation_id).copied() != Some("IN_PROCESS")
         {
-            return Err(fail("initial_reservation_not_bound_to_in_process_operation"));
+            return Err(fail(
+                "initial_reservation_not_bound_to_in_process_operation",
+            ));
         }
     }
 
@@ -1593,16 +1598,20 @@ mod tests {
             .iter()
             .find(|case| case["scenario_family_id"] == "setup_cleaning_dominant")
             .unwrap();
-        assert!(case["machine_setup_times"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|row| row["duration_ticks"].as_u64().unwrap() >= 3));
-        assert!(case["worker_transition_times"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|row| row["cleaning_ticks"].as_u64().unwrap() >= 2));
+        assert!(
+            case["machine_setup_times"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|row| row["duration_ticks"].as_u64().unwrap() >= 3)
+        );
+        assert!(
+            case["worker_transition_times"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|row| row["cleaning_ticks"].as_u64().unwrap() >= 2)
+        );
     }
 
     #[test]
