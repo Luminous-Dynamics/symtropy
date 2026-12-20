@@ -1,0 +1,40 @@
+name: transport-resource-aware-search-reference
+
+on:
+  pull_request:
+    branches:
+      - feat/transport-batch-resource-admission-v1
+    paths:
+      - "research/transport-resource-aware-search-v0.1/**"
+      - "docs/tech/RESOURCE_AWARE_BATCH_SEARCH_V0_1.md"
+      - ".github/workflows/transport-resource-aware-search-reference.yml"
+  push:
+    branches:
+      - research/transport-resource-aware-search-v0-1
+    paths:
+      - "research/transport-resource-aware-search-v0.1/**"
+      - "docs/tech/RESOURCE_AWARE_BATCH_SEARCH_V0_1.md"
+      - ".github/workflows/transport-resource-aware-search-reference.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python-reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile reference and tests
+        run: python -m compileall -q research/transport-resource-aware-search-v0.1
+      - name: Run adversarial and oracle-differential tests
+        working-directory: research/transport-resource-aware-search-v0.1
+        env:
+          PYTHONWARNINGS: error::ResourceWarning
+        run: python -m unittest discover -s . -p 'test_*.py' -v
+      - name: Run synthetic scaling benchmark
+        working-directory: research/transport-resource-aware-search-v0.1
+        run: python benchmark_resource_aware_search.py

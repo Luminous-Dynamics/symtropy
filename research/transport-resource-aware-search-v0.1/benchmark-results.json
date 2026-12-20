@@ -1,0 +1,15 @@
+{
+  "benchmark": "synthetic-resource-aware-search-v0.1",
+  "python": "3.13.5",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "repetitions_per_case": 7,
+  "note": "Local synthetic screening only; not a production or SOTA comparison.",
+  "results": [
+    {"demand_count":3,"routes_per_demand":4,"cartesian_combinations":64,"median_ms":0.302,"p95_ms_nearest_rank":0.427,"search_steps":63,"capacity_prunes":7,"bound_prunes":27,"selected_total_cost":7},
+    {"demand_count":4,"routes_per_demand":4,"cartesian_combinations":256,"median_ms":0.959,"p95_ms_nearest_rank":1.001,"search_steps":184,"capacity_prunes":25,"bound_prunes":80,"selected_total_cost":10},
+    {"demand_count":5,"routes_per_demand":4,"cartesian_combinations":1024,"median_ms":2.708,"p95_ms_nearest_rank":2.98,"search_steps":495,"capacity_prunes":74,"bound_prunes":216,"selected_total_cost":13},
+    {"demand_count":6,"routes_per_demand":4,"cartesian_combinations":4096,"median_ms":7.558,"p95_ms_nearest_rank":7.789,"search_steps":1350,"capacity_prunes":164,"bound_prunes":623,"selected_total_cost":14},
+    {"demand_count":7,"routes_per_demand":4,"cartesian_combinations":16384,"median_ms":25.404,"p95_ms_nearest_rank":26.359,"search_steps":3911,"capacity_prunes":519,"bound_prunes":1795,"selected_total_cost":17},
+    {"demand_count":8,"routes_per_demand":4,"cartesian_combinations":65536,"median_ms":80.647,"p95_ms_nearest_rank":83.713,"search_steps":10838,"capacity_prunes":1525,"bound_prunes":4934,"selected_total_cost":20}
+  ]
+}
