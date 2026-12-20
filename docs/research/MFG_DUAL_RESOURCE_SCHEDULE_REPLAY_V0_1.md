@@ -36,15 +36,28 @@ Expected replay: three operations, makespan 7, machine setup 1 tick, worker setu
 
 This first package is intentionally narrower than #8322: it does not yet verify all 120 generated cases, arbitrary machine/worker sequences, carry-in WIP, whole-epoch capacity utilization, skill expiry events, or the tiny exact optimizer. Those are subsequent gates.
 
+## Tiny exhaustive oracle result
+
+The current executable also enumerates every mode/start-time combination in the bounded three-operation case. For this fixture the operation modes are fixed and the horizon has 16 ticks, giving **3,600 candidate mode/start assignments**. The oracle derives setup/cleaning intervals from the case transition matrices, then submits every completed candidate to the independent replay verifier.
+
+Frozen result:
+- Candidate certificate makespan: **7 ticks**.
+- Best feasible schedule makespan found by exhaustive search: **5 ticks**.
+- Candidate makespan regret: **2 ticks**.
+- Candidate combinations enumerated: **3,600**.
+- Feasible schedules accepted by independent replay: **528**.
+
+This is a tiny exactness/correctness envelope and an example of a nonoptimal candidate. It is not evidence of superiority over a production scheduler, large-instance optimization, or real manufacturing performance. The exhaustive oracle is not used as its own verifier: it derives candidate intervals, then each candidate is checked by the independent replay path.
+
 ## Negative controls
 
 The test suite mutates the candidate certificate to test duplicate/missing operations, resource overlap, precedence, process aging window, omitted machine setup and omitted worker cleaning. The report always sets physical schedule verification, product release and machine-command flags false.
 
 ## Next increments
 
-1. Add explicit worker qualification evidence and cutoff-bound eligibility.
-2. Add carry-in reservations and in-process operations.
-3. Generalize schedule replay to multiple jobs/machines/workers and all generated cases.
-4. Implement a separate exhaustive tiny exact enumerator; compare every candidate result with independent known answers.
+1. Add explicit worker qualification evidence and cutoff-bound eligibility via #8326/#8327.
+2. Add carry-in reservations and in-process operation replay.
+3. Generalize schedule replay to multiple jobs/machines/workers and all generated cases from #8323.
+4. Extend the tiny oracle objective beyond makespan to the declared tardiness/setup/cleaning vector while keeping independently frozen answers.
 5. Compose schedule outcome with #7223 accepted-output metrics and #7191 source-visible decision histories.
 
