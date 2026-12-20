@@ -505,7 +505,7 @@ fn rank(
                 "ready_operation_flexibility_disagrees_with_legal_candidates",
             ));
         }
-        let operation_processing = operation_priority_processing(policy, operation, candidates)?;
+        let operation_processing = operation_priority_processing(operation);
         let attributes = job_attributes.get(job_id);
         let primary_score = operation_score(
             policy,
