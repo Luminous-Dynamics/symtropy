@@ -1,18 +1,16 @@
 use jsonschema::draft202012;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::process::ExitCode;
 
-const MANIFEST_JSON: &str = include_str!(
-    "../../../fixtures/manufacturing/mfg_dual_resource_policy_manifest_v0_2.json"
-);
+const MANIFEST_JSON: &str =
+    include_str!("../../../fixtures/manufacturing/mfg_dual_resource_policy_manifest_v0_2.json");
 const MANIFEST_SCHEMA_JSON: &str = include_str!(
     "../../../schemas/manufacturing/mfg_dual_resource_policy_manifest_v0_2.schema.json"
 );
-const CORPUS_SCHEMA_JSON: &str = include_str!(
-    "../../../schemas/manufacturing/mfg_dual_resource_policy_cases_v0_2.schema.json"
-);
+const CORPUS_SCHEMA_JSON: &str =
+    include_str!("../../../schemas/manufacturing/mfg_dual_resource_policy_cases_v0_2.schema.json");
 const PROBABILITY_DENOMINATOR: u64 = 1_000_000;
 const EXPECTED_FAMILIES: usize = 6;
 const SEEDS_PER_FAMILY: usize = 20;
@@ -458,11 +456,7 @@ fn hidden_quality_outcomes(
     outcomes
 }
 
-fn make_scenarios(
-    family_id: &str,
-    seed: u64,
-    family_index: u64,
-) -> Vec<Value> {
+fn make_scenarios(family_id: &str, seed: u64, family_index: u64) -> Vec<Value> {
     let ids = [
         ("LEAF-NOMINAL", 400_000_u64),
         ("LEAF-LOCAL-DISTURBANCE", 300_000_u64),
@@ -519,7 +513,10 @@ fn make_workers(family_id: &str) -> Vec<Value> {
     let entries = [
         ("WORKER-0", vec!["SKILL-ASSEMBLE", "SKILL-INSPECT"]),
         ("WORKER-1", vec!["SKILL-ASSEMBLE", "SKILL-TEST"]),
-        ("WORKER-2", vec!["SKILL-TEST", "SKILL-REWORK", "SKILL-INSPECT"]),
+        (
+            "WORKER-2",
+            vec!["SKILL-TEST", "SKILL-REWORK", "SKILL-INSPECT"],
+        ),
     ];
     entries
         .iter()
@@ -541,7 +538,12 @@ fn make_workers(family_id: &str) -> Vec<Value> {
 
 fn make_machine_setup_times(seed: u64, family_index: u64) -> Vec<Value> {
     let machines = ["MACHINE-0", "MACHINE-1", "MACHINE-2"];
-    let families = ["SETUP-ROUGH", "SETUP-ASSEMBLY", "SETUP-TEST", "SETUP-INSPECT"];
+    let families = [
+        "SETUP-ROUGH",
+        "SETUP-ASSEMBLY",
+        "SETUP-TEST",
+        "SETUP-INSPECT",
+    ];
     let mut rows = Vec::new();
     for (machine_index, machine_id) in machines.iter().enumerate() {
         for from in &families {
@@ -549,7 +551,12 @@ fn make_machine_setup_times(seed: u64, family_index: u64) -> Vec<Value> {
                 let duration = if from == to {
                     0
                 } else {
-                    1 + (draw(seed, family_index, machine_index as u64, (from.len() + to.len()) as u64) % 3)
+                    1 + (draw(
+                        seed,
+                        family_index,
+                        machine_index as u64,
+                        (from.len() + to.len()) as u64,
+                    ) % 3)
                 };
                 rows.push(json!({
                     "machine_id": machine_id,
@@ -571,7 +578,12 @@ fn make_worker_transitions(seed: u64, family_index: u64) -> Vec<Value> {
         for from in &pools {
             for to in &pools {
                 let changed = from != to;
-                let sample = draw(seed, family_index, worker_index as u64, (from.len() * 17 + to.len()) as u64);
+                let sample = draw(
+                    seed,
+                    family_index,
+                    worker_index as u64,
+                    (from.len() * 17 + to.len()) as u64,
+                );
                 rows.push(json!({
                     "worker_id": worker_id,
                     "from_pool_id": from,
@@ -586,7 +598,9 @@ fn make_worker_transitions(seed: u64, family_index: u64) -> Vec<Value> {
 }
 
 fn make_case(family: &Value, seed: u64, master_seed: u64, family_index: u64) -> Value {
-    let family_id = family["scenario_family_id"].as_str().unwrap_or("invalid-family");
+    let family_id = family["scenario_family_id"]
+        .as_str()
+        .unwrap_or("invalid-family");
     let split = family["split"].as_str().unwrap_or("development");
     let due_a = 2 + (draw(master_seed, family_index, seed, 101) % 3);
     let due_b = 2 + (draw(master_seed, family_index, seed, 102) % 3);
@@ -633,49 +647,139 @@ fn make_case(family: &Value, seed: u64, master_seed: u64, family_index: u64) -> 
 
     let operations = vec![
         make_operation(
-            "JOB-A-OP-0", "JOB-A", &[], "MACHINE_ONLY", Some("CAP-MACHINING"), None,
-            Some("SETUP-ROUGH"), "CLEAN-ROUGH", "IN_PROCESS", Some(1 + (seed % 2)),
-            seed, family_index, 0,
+            "JOB-A-OP-0",
+            "JOB-A",
+            &[],
+            "MACHINE_ONLY",
+            Some("CAP-MACHINING"),
+            None,
+            Some("SETUP-ROUGH"),
+            "CLEAN-ROUGH",
+            "IN_PROCESS",
+            Some(1 + (seed % 2)),
+            seed,
+            family_index,
+            0,
         ),
         make_operation(
-            "JOB-A-OP-1", "JOB-A", &["JOB-A-OP-0"], "MACHINE_AND_WORKER",
-            Some("CAP-ASSEMBLY"), Some("SKILL-ASSEMBLE"), Some("SETUP-ASSEMBLY"),
-            "CLEAN-ASSEMBLY", "NOT_RELEASED", None, seed, family_index, 1,
+            "JOB-A-OP-1",
+            "JOB-A",
+            &["JOB-A-OP-0"],
+            "MACHINE_AND_WORKER",
+            Some("CAP-ASSEMBLY"),
+            Some("SKILL-ASSEMBLE"),
+            Some("SETUP-ASSEMBLY"),
+            "CLEAN-ASSEMBLY",
+            "NOT_RELEASED",
+            None,
+            seed,
+            family_index,
+            1,
         ),
         make_operation(
-            "JOB-A-OP-2", "JOB-A", &["JOB-A-OP-1"], "MACHINE_AND_WORKER",
-            Some("CAP-TEST"), Some("SKILL-TEST"), Some("SETUP-TEST"),
-            "CLEAN-TEST", "NOT_RELEASED", None, seed, family_index, 2,
+            "JOB-A-OP-2",
+            "JOB-A",
+            &["JOB-A-OP-1"],
+            "MACHINE_AND_WORKER",
+            Some("CAP-TEST"),
+            Some("SKILL-TEST"),
+            Some("SETUP-TEST"),
+            "CLEAN-TEST",
+            "NOT_RELEASED",
+            None,
+            seed,
+            family_index,
+            2,
         ),
         make_operation(
-            "JOB-B-OP-0", "JOB-B", &[], "WORKER_ONLY", None, Some("SKILL-INSPECT"),
-            None, "CLEAN-INSPECT", "READY", None, seed, family_index, 3,
+            "JOB-B-OP-0",
+            "JOB-B",
+            &[],
+            "WORKER_ONLY",
+            None,
+            Some("SKILL-INSPECT"),
+            None,
+            "CLEAN-INSPECT",
+            "READY",
+            None,
+            seed,
+            family_index,
+            3,
         ),
         make_operation(
-            "JOB-B-OP-1", "JOB-B", &["JOB-B-OP-0"], "MACHINE_AND_WORKER",
-            Some("CAP-INSPECTION"), Some("SKILL-INSPECT"), Some("SETUP-INSPECT"),
-            "CLEAN-INSPECT", "NOT_RELEASED", None, seed, family_index, 4,
+            "JOB-B-OP-1",
+            "JOB-B",
+            &["JOB-B-OP-0"],
+            "MACHINE_AND_WORKER",
+            Some("CAP-INSPECTION"),
+            Some("SKILL-INSPECT"),
+            Some("SETUP-INSPECT"),
+            "CLEAN-INSPECT",
+            "NOT_RELEASED",
+            None,
+            seed,
+            family_index,
+            4,
         ),
         make_operation(
-            "JOB-B-OP-2", "JOB-B", &["JOB-B-OP-1"], "MACHINE_ONLY",
-            Some("CAP-TEST"), None, Some("SETUP-TEST"), "CLEAN-TEST",
-            "NOT_RELEASED", None, seed, family_index, 5,
+            "JOB-B-OP-2",
+            "JOB-B",
+            &["JOB-B-OP-1"],
+            "MACHINE_ONLY",
+            Some("CAP-TEST"),
+            None,
+            Some("SETUP-TEST"),
+            "CLEAN-TEST",
+            "NOT_RELEASED",
+            None,
+            seed,
+            family_index,
+            5,
         ),
         make_operation(
-            "JOB-C-OP-0", "JOB-C", &[], "MACHINE_AND_WORKER",
-            Some("CAP-ASSEMBLY"), Some("SKILL-ASSEMBLE"), Some("SETUP-ASSEMBLY"),
-            "CLEAN-ASSEMBLY", "READY", None, seed, family_index, 6,
+            "JOB-C-OP-0",
+            "JOB-C",
+            &[],
+            "MACHINE_AND_WORKER",
+            Some("CAP-ASSEMBLY"),
+            Some("SKILL-ASSEMBLE"),
+            Some("SETUP-ASSEMBLY"),
+            "CLEAN-ASSEMBLY",
+            "READY",
+            None,
+            seed,
+            family_index,
+            6,
         ),
         make_operation(
-            "JOB-C-OP-1", "JOB-C", &["JOB-C-OP-0"], "WORKER_ONLY", None,
-            Some("SKILL-REWORK"), None, "CLEAN-REWORK", "NOT_RELEASED", None,
-            seed, family_index, 7,
+            "JOB-C-OP-1",
+            "JOB-C",
+            &["JOB-C-OP-0"],
+            "WORKER_ONLY",
+            None,
+            Some("SKILL-REWORK"),
+            None,
+            "CLEAN-REWORK",
+            "NOT_RELEASED",
+            None,
+            seed,
+            family_index,
+            7,
         ),
         make_operation(
-            "JOB-C-OP-2", "JOB-C", &["JOB-C-OP-0", "JOB-C-OP-1"],
-            "MACHINE_AND_WORKER", Some("CAP-TEST"), Some("SKILL-TEST"),
-            Some("SETUP-TEST"), "CLEAN-TEST", "NOT_RELEASED", None,
-            seed, family_index, 8,
+            "JOB-C-OP-2",
+            "JOB-C",
+            &["JOB-C-OP-0", "JOB-C-OP-1"],
+            "MACHINE_AND_WORKER",
+            Some("CAP-TEST"),
+            Some("SKILL-TEST"),
+            Some("SETUP-TEST"),
+            "CLEAN-TEST",
+            "NOT_RELEASED",
+            None,
+            seed,
+            family_index,
+            8,
         ),
     ];
 
@@ -783,7 +887,9 @@ fn validate_case(case: &Value) -> Result<(), String> {
     let workers = required_array(case, "workers")?;
     let operations = required_array(case, "operations")?;
     if jobs.len() < 3 || machines.len() < 3 || workers.len() < 3 || operations.len() < 9 {
-        return Err(fail("case_below_minimum_jobs_machines_workers_or_operations"));
+        return Err(fail(
+            "case_below_minimum_jobs_machines_workers_or_operations",
+        ));
     }
 
     let mut machine_caps: HashMap<&str, HashSet<&str>> = HashMap::new();
@@ -880,7 +986,9 @@ fn validate_case(case: &Value) -> Result<(), String> {
         }
         for event in receipts {
             if let Some(supersedes) = optional_string(event, "supersedes_event_id") {
-                if !event_ids.contains(supersedes) || supersedes == optional_string(event, "event_id").unwrap_or("") {
+                if !event_ids.contains(supersedes)
+                    || supersedes == optional_string(event, "event_id").unwrap_or("")
+                {
                     return Err(fail("event_correction_target_missing_or_self_referential"));
                 }
             }
@@ -983,12 +1091,7 @@ fn generate_corpus(manifest: &Value) -> Result<Value, String> {
             let seed = seed_value
                 .as_u64()
                 .ok_or_else(|| fail("manifest_seed_not_unsigned_integer"))?;
-            cases.push(make_case(
-                family,
-                seed,
-                master_seed,
-                family_index as u64,
-            ));
+            cases.push(make_case(family, seed, master_seed, family_index as u64));
         }
         family_manifest.push(json!({
             "scenario_family_id": family_id,
@@ -1014,8 +1117,8 @@ fn generate_corpus(manifest: &Value) -> Result<Value, String> {
 }
 
 fn build() -> Result<(Value, String), String> {
-    let manifest: Value =
-        serde_json::from_str(MANIFEST_JSON).map_err(|error| fail(format!("manifest_parse:{error}")))?;
+    let manifest: Value = serde_json::from_str(MANIFEST_JSON)
+        .map_err(|error| fail(format!("manifest_parse:{error}")))?;
     validate_schema(&manifest, MANIFEST_SCHEMA_JSON)?;
     if required_string(&manifest, "schema_id")?
         != "https://luminousdynamics.io/schemas/mfg-policy-hardness-manifest-v0.2"
@@ -1035,21 +1138,25 @@ fn build() -> Result<(Value, String), String> {
         }
         expected_seed += 1;
     }
-    let development_count = families.iter().filter(|family| {
-        family.get("split").and_then(Value::as_str) == Some("development")
-    }).count();
-    let held_out_count = families.iter().filter(|family| {
-        family.get("split").and_then(Value::as_str) == Some("held_out")
-    }).count();
+    let development_count = families
+        .iter()
+        .filter(|family| family.get("split").and_then(Value::as_str) == Some("development"))
+        .count();
+    let held_out_count = families
+        .iter()
+        .filter(|family| family.get("split").and_then(Value::as_str) == Some("held_out"))
+        .count();
     if development_count != 3 || held_out_count != 3 {
-        return Err(fail("manifest_requires_three_development_and_three_held_out_families"));
+        return Err(fail(
+            "manifest_requires_three_development_and_three_held_out_families",
+        ));
     }
 
     let corpus = generate_corpus(&manifest)?;
     validate_schema(&corpus, CORPUS_SCHEMA_JSON)?;
     validate_corpus(&corpus)?;
-    let bytes = serde_json::to_vec(&corpus)
-        .map_err(|error| fail(format!("corpus_serialize:{error}")))?;
+    let bytes =
+        serde_json::to_vec(&corpus).map_err(|error| fail(format!("corpus_serialize:{error}")))?;
     Ok((corpus, hash_hex(&bytes)))
 }
 
@@ -1074,7 +1181,10 @@ fn main() -> ExitCode {
                     "hidden_quality_separated": true,
                     "physical_evidence_claimed": false,
                 });
-                println!("{}", serde_json::to_string_pretty(&summary).unwrap_or_default());
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&summary).unwrap_or_default()
+                );
             } else {
                 println!(
                     "{}",
@@ -1095,7 +1205,9 @@ mod tests {
     use super::*;
 
     fn corpus() -> Value {
-        build().expect("manifest and generated corpus must validate").0
+        build()
+            .expect("manifest and generated corpus must validate")
+            .0
     }
 
     #[test]
@@ -1147,20 +1259,24 @@ mod tests {
     fn operation_graphs_include_joins_and_in_process_commitments() {
         let generated = corpus();
         for case in generated["cases"].as_array().unwrap() {
-            assert!(case["operations"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .any(|operation| operation["predecessor_operation_ids"]
+            assert!(
+                case["operations"]
                     .as_array()
                     .unwrap()
-                    .len()
-                    >= 2));
-            assert!(case["operations"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .any(|operation| operation["state"] == "IN_PROCESS"));
+                    .iter()
+                    .any(|operation| operation["predecessor_operation_ids"]
+                        .as_array()
+                        .unwrap()
+                        .len()
+                        >= 2)
+            );
+            assert!(
+                case["operations"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|operation| operation["state"] == "IN_PROCESS")
+            );
             validate_operation_graph(case).expect("DAG and join contract");
         }
     }
