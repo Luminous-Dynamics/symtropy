@@ -46,6 +46,7 @@ def build_decision_envelope(
     observation_profile: str,
     upstream_package_version: str,
     upstream_commit_sha: str,
+    emergency_job_ids: set[str] | None = None,
 ) -> dict[str, Any]:
     """Build a strictly minimized policy input from the public DSBX snapshot.
 
@@ -66,6 +67,7 @@ def build_decision_envelope(
 
     ready_ops: list[dict[str, Any]] = []
     ready_job_ids: set[str] = set()
+    emergency_ids = {str(job_id) for job_id in (emergency_job_ids or set())}
     for item in ready_raw:
         op = _require_mapping(item, "ready operation")
         job_id = str(op["job_id"])
@@ -106,6 +108,7 @@ def build_decision_envelope(
             "priority": float(op["priority"]),
             "release_time": float(op["release_time"]),
             "arrival_time": float(op["arrival_time"]),
+            "is_emergency": job_id in emergency_ids,
         }
         ready_ops.append(projection)
 
@@ -230,11 +233,19 @@ class SymtropyDynaSchedAgent:
         self.episode_id = episode_id
         self.timeout_seconds = timeout_seconds
         self.decision_index = 0
+        self.emergency_job_ids: set[str] = set()
 
     def reset(self, scenario_info: dict[str, Any] | None = None) -> None:
         self.decision_index = 0
-        if isinstance(scenario_info, dict) and scenario_info.get("episode_id"):
-            self.episode_id = str(scenario_info["episode_id"])
+        if isinstance(scenario_info, dict):
+            if scenario_info.get("episode_id"):
+                self.episode_id = str(scenario_info["episode_id"])
+            raw_emergency_jobs = scenario_info.get("emergency_jobs", [])
+            if not isinstance(raw_emergency_jobs, (list, tuple, set)):
+                raise TypeError("scenario_info.emergency_jobs must be a list")
+            self.emergency_job_ids = {str(job_id) for job_id in raw_emergency_jobs}
+        else:
+            self.emergency_job_ids = set()
 
     def act(
         self,
@@ -257,6 +268,7 @@ class SymtropyDynaSchedAgent:
             observation_profile=self.observation_profile,
             upstream_package_version=self.upstream_package_version,
             upstream_commit_sha=self.upstream_commit_sha,
+            emergency_job_ids=self.emergency_job_ids,
         )
         self.decision_index += 1
 
