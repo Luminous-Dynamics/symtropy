@@ -178,6 +178,10 @@ The T0 corpus now includes three separate, generalized synthetic facility classe
 
 - `humanitarian_clinic_synthetic_v0.1.json` — primary-care clinic with critical power, potable drinking water, cold chain, sanitation and communications.
 - `humanitarian_community_water_point_synthetic_v0.1.json` — pump/auxiliary power, drinking water at a declared collection point, local communications and repair support.
-- `humanitarian_temporary_shelter_synthetic_v0.1.json` — critical electricity, drinking water, separate personal-hygiene water, sanitation, communications, environmental support and repair support.
+- `humanitarian_temporary_shelter_synthetic_v0.1.json` — critical electricity, drinking water, separate drinking and toilet-flushing water services, sanitation, communications, environmental support and repair support.
 
 Each water service remains use-specific and receives zero credit while quality admission is unknown. Shelter sanitation, environmental support and repair capability remain separate outcomes. The companion profiles are synthetic structural fixtures only; they do not establish population needs, safety thresholds, service capacity, shelter suitability, repair availability or operational readiness. The T0 workflow validates and uploads one deterministic receipt per facility profile.
+
+### T0 companion-profile semantic review
+
+The community water-point and temporary-shelter fixtures use service-floor units that match their declared metric dimensions (fractions for availability/service fractions, hours for repair-support duration, occupant-hours for protected occupancy). The shelter's sanitation dependency is explicitly linked to a separate non-potable toilet-flushing water service; personal-hygiene water is not used as a proxy for sanitation functionality. Both toilet-flushing water and sanitation remain independently uncredited while their respective use-quality and downstream-disposition evidence is unknown.
