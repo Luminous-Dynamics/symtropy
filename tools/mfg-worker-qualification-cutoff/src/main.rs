@@ -454,9 +454,9 @@ mod tests {
     #[test]
     fn strict_schemas_and_frozen_answers_pass() {
         let report = build_report().expect("frozen qualification results");
-        assert_eq!(report.request_count, 10);
-        assert_eq!(report.eligible_request_count, 4);
-        assert_eq!(report.ineligible_request_count, 6);
+        assert_eq!(report.request_count, 12);
+        assert_eq!(report.eligible_request_count, 5);
+        assert_eq!(report.ineligible_request_count, 7);
         assert!(!report.real_worker_credentials_verified);
         assert!(!report.production_release_authorized);
         assert!(!report.machine_commands_issued);
