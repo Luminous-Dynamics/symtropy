@@ -609,10 +609,7 @@ mod tests {
             .unwrap();
         let result = evaluate_request(request, &case.receipts);
         assert!(result.eligible);
-        assert_eq!(
-            result.supporting_receipt_ids,
-            vec!["Q-C-VALID".to_owned()]
-        );
+        assert_eq!(result.supporting_receipt_ids, vec!["Q-C-VALID".to_owned()]);
         assert_eq!(result.active_receipt_ids.len(), 2);
     }
 
