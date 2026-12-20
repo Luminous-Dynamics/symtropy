@@ -1,0 +1,59 @@
+{
+  "schema_version": "0.1.0",
+  "fixture_status": "schema_example_only",
+  "operation": {
+    "id": "op-fixture-001",
+    "name": "boolean_union",
+    "request_version": "0.1.0"
+  },
+  "backend": {
+    "name": "contract-example-not-a-kernel",
+    "version": "0.0.0",
+    "build_digest": {
+      "algorithm": "sha256",
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  "adapter": {
+    "name": "contract-example-adapter",
+    "version": "0.0.0",
+    "build_digest": {
+      "algorithm": "sha256",
+      "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  },
+  "input_artifacts": [
+    {
+      "id": "input-box-a",
+      "digest": {
+        "algorithm": "sha256",
+        "value": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      }
+    },
+    {
+      "id": "input-box-b",
+      "digest": {
+        "algorithm": "sha256",
+        "value": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
+    }
+  ],
+  "input_units": "m",
+  "output_units": "m",
+  "coordinate_frame": "fixture-world",
+  "kernel_tolerance_mm": 1e-7,
+  "requested_approximation_tolerance_mm": 0.00001,
+  "diagnostics": [],
+  "elapsed_ms": 0,
+  "record_id": "GEOM-RESULT-PASS-EXAMPLE",
+  "output_artifact": {
+    "id": "synthetic-output-not-backend-data",
+    "digest": {
+      "algorithm": "sha256",
+      "value": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    }
+  },
+  "topology_validity": "valid",
+  "unsupported_feature_ids": [],
+  "status": "pass"
+}
