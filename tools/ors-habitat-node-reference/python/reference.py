@@ -17,6 +17,8 @@ class NodeInput:
     geocentric_latitude_deg: float
     payload_mass_kg: float
     minimum_elevation_deg: float
+    epoch_tai_ns: int
+    local_basis_id: str
 
 
 @dataclass(frozen=True)
@@ -34,6 +36,15 @@ class NodeResult:
     horizon_central_angle_rad: float
     ground_arc_distance_m: float
     slant_range_m: float
+    epoch_tai_ns: int
+    local_basis_id: str
+
+
+@dataclass(frozen=True)
+class VelocityInput:
+    epoch_tai_ns: int
+    local_basis_id: str
+    velocity_enu_m_s: tuple[float, float, float]
 
 
 @dataclass(frozen=True)
@@ -73,6 +84,10 @@ def evaluate_node(x: NodeInput) -> NodeResult:
         ("minimum_elevation_deg", x.minimum_elevation_deg),
     ):
         finite(name, value)
+    if not isinstance(x.epoch_tai_ns, int) or isinstance(x.epoch_tai_ns, bool):
+        raise ValueError("epoch_tai_ns must be an integer TAI nanosecond epoch")
+    if not isinstance(x.local_basis_id, str) or not x.local_basis_id or x.local_basis_id.strip() != x.local_basis_id:
+        raise ValueError("local_basis_id must be non-empty and trimmed")
     if x.altitude_m < 0:
         raise ValueError("altitude_m must be >= 0")
     if not -90 <= x.geocentric_latitude_deg <= 90:
@@ -117,17 +132,26 @@ def evaluate_node(x: NodeInput) -> NodeResult:
         r, gravity, centrifugal, apparent, apparent_g,
         apparent_g / STANDARD_GRAVITY_M_S2, support, reaction,
         (platform_east, 0.0, 0.0), circular_speed, angle, ground_arc, slant,
+        x.epoch_tai_ns, x.local_basis_id,
     )
 
 
 def relative_velocity_enu_m_s(
-    object_velocity_enu_m_s: Sequence[float], node: NodeResult
+    object_velocity: VelocityInput, node: NodeResult
 ) -> tuple[float, float, float]:
-    if len(object_velocity_enu_m_s) != 3:
+    if not isinstance(object_velocity.epoch_tai_ns, int) or isinstance(object_velocity.epoch_tai_ns, bool):
+        raise ValueError("object epoch_tai_ns must be an integer")
+    if not isinstance(object_velocity.local_basis_id, str) or not object_velocity.local_basis_id or object_velocity.local_basis_id.strip() != object_velocity.local_basis_id:
+        raise ValueError("object local_basis_id must be non-empty and trimmed")
+    if object_velocity.epoch_tai_ns != node.epoch_tai_ns:
+        raise ValueError("object/node epoch mismatch")
+    if object_velocity.local_basis_id != node.local_basis_id:
+        raise ValueError("object/node local ENU basis mismatch")
+    if len(object_velocity.velocity_enu_m_s) != 3:
         raise ValueError("object velocity must contain three ENU components")
     if len(node.earth_fixed_velocity_enu_m_s) != 3:
         raise ValueError("node velocity must contain three ENU components")
-    obj = tuple(float(x) for x in object_velocity_enu_m_s)
+    obj = tuple(float(x) for x in object_velocity.velocity_enu_m_s)
     for i, value in enumerate(obj):
         finite(f"object_velocity[{i}]", value)
     for i, value in enumerate(node.earth_fixed_velocity_enu_m_s):
@@ -182,7 +206,7 @@ def aggregate_payload_loads(items: Sequence[PayloadItem], node: NodeResult) -> A
 
 def equatorial_circular_traffic_reference(altitude_m: float) -> dict[str, float]:
     """Synthetic relative-velocity challenge cases, not debris flux."""
-    node = evaluate_node(NodeInput(altitude_m, 0.0, 0.0, 10.0))
+    node = evaluate_node(NodeInput(altitude_m, 0.0, 0.0, 10.0, 1_798_000_000_000_000_000, "traffic-enu"))
     vc = node.circular_orbit_speed_m_s
     vp = node.earth_fixed_velocity_enu_m_s[0]
     velocities = {
@@ -191,7 +215,9 @@ def equatorial_circular_traffic_reference(altitude_m: float) -> dict[str, float]
         "coplanar_retrograde": (-vc, 0.0, 0.0),
     }
     result = {
-        name: norm3(relative_velocity_enu_m_s(v, node))
+        name: norm3(relative_velocity_enu_m_s(
+            VelocityInput(node.epoch_tai_ns, node.local_basis_id, v), node
+        ))
         for name, v in velocities.items()
     }
     result["platform_speed"] = vp

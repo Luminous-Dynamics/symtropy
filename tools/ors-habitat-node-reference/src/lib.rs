@@ -18,18 +18,27 @@ pub enum InputError {
     ElevationOutOfRange,
     EmptyPayloadId,
     DuplicatePayloadId,
+    EmptyBasisId,
+    BasisMismatch,
+    EpochMismatch,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct NodeInput {
     pub altitude_m: f64,
     pub geocentric_latitude_deg: f64,
     pub payload_mass_kg: f64,
     pub minimum_elevation_deg: f64,
+    /// TAI nanoseconds at which the local ENU basis is defined.
+    pub epoch_tai_ns: i64,
+    /// Stable caller-defined identity for the local geocentric ENU basis.
+    pub local_basis_id: String,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct NodeResult {
+    pub epoch_tai_ns: i64,
+    pub local_basis_id: String,
     pub radius_m: f64,
     pub gravitational_acceleration_m_s2: f64,
     pub centrifugal_enu_m_s2: [f64; 3],
@@ -43,6 +52,13 @@ pub struct NodeResult {
     pub horizon_central_angle_rad: f64,
     pub ground_arc_distance_m: f64,
     pub slant_range_m: f64,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct VelocityInput {
+    pub epoch_tai_ns: i64,
+    pub local_basis_id: String,
+    pub velocity_enu_m_s: [f64; 3],
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -80,6 +96,9 @@ pub fn evaluate_node(input: NodeInput) -> Result<NodeResult, InputError> {
     ];
     if raw.iter().any(|value| !finite(*value)) {
         return Err(InputError::NonFinite);
+    }
+    if input.local_basis_id.is_empty() || input.local_basis_id.trim() != input.local_basis_id.as_str() {
+        return Err(InputError::EmptyBasisId);
     }
     if input.altitude_m < 0.0 {
         return Err(InputError::NegativeAltitude);
@@ -134,6 +153,8 @@ pub fn evaluate_node(input: NodeInput) -> Result<NodeResult, InputError> {
     let slant_range = slant_squared.max(0.0).sqrt();
 
     let result = NodeResult {
+        epoch_tai_ns: input.epoch_tai_ns,
+        local_basis_id: input.local_basis_id.clone(),
         radius_m: radius,
         gravitational_acceleration_m_s2: gravity,
         centrifugal_enu_m_s2: centrifugal,
@@ -178,11 +199,25 @@ pub fn evaluate_node(input: NodeInput) -> Result<NodeResult, InputError> {
 }
 
 /// Return object-minus-node inertial velocity in one local ENU basis and epoch.
+/// Relative velocity is valid only when the supplied object velocity has already
+/// been transformed into the node's local ENU basis at the exact same TAI epoch.
+/// This function checks identity metadata; it does not perform Earth-orientation transforms.
 pub fn relative_velocity_enu_m_s(
-    object_velocity_enu_m_s: [f64; 3],
+    object_velocity: &VelocityInput,
     node: &NodeResult,
 ) -> Result<[f64; 3], InputError> {
-    if object_velocity_enu_m_s.iter().any(|value| !finite(*value))
+    if object_velocity.local_basis_id.is_empty()
+        || object_velocity.local_basis_id.trim() != object_velocity.local_basis_id.as_str()
+    {
+        return Err(InputError::EmptyBasisId);
+    }
+    if object_velocity.epoch_tai_ns != node.epoch_tai_ns {
+        return Err(InputError::EpochMismatch);
+    }
+    if object_velocity.local_basis_id != node.local_basis_id {
+        return Err(InputError::BasisMismatch);
+    }
+    if object_velocity.velocity_enu_m_s.iter().any(|value| !finite(*value))
         || node
             .earth_fixed_velocity_enu_m_s
             .iter()
@@ -191,9 +226,9 @@ pub fn relative_velocity_enu_m_s(
         return Err(InputError::NonFinite);
     }
     let relative = [
-        object_velocity_enu_m_s[0] - node.earth_fixed_velocity_enu_m_s[0],
-        object_velocity_enu_m_s[1] - node.earth_fixed_velocity_enu_m_s[1],
-        object_velocity_enu_m_s[2] - node.earth_fixed_velocity_enu_m_s[2],
+        object_velocity.velocity_enu_m_s[0] - node.earth_fixed_velocity_enu_m_s[0],
+        object_velocity.velocity_enu_m_s[1] - node.earth_fixed_velocity_enu_m_s[1],
+        object_velocity.velocity_enu_m_s[2] - node.earth_fixed_velocity_enu_m_s[2],
     ];
     if relative.iter().any(|value| !finite(*value)) {
         return Err(InputError::NonFinite);
@@ -293,6 +328,8 @@ mod tests {
             geocentric_latitude_deg: latitude_deg,
             payload_mass_kg: mass_kg,
             minimum_elevation_deg: 10.0,
+            epoch_tai_ns: 1_798_000_000_000_000_000,
+            local_basis_id: "node-enu-test".into(),
         }
     }
 
@@ -381,6 +418,13 @@ mod tests {
             }),
             Err(InputError::NonFinite)
         );
+        assert_eq!(
+            evaluate_node(NodeInput {
+                local_basis_id: " ".into(),
+                ..input(0.0, 0.0)
+            }),
+            Err(InputError::EmptyBasisId)
+        );
 
         let node = evaluate_node(input(0.0, 0.0)).unwrap();
         let duplicate = [
@@ -408,5 +452,26 @@ mod tests {
             aggregate_payload_loads(&overflow, &node),
             Err(InputError::NonFinite)
         );
+    }
+
+    #[test]
+    fn relative_velocity_requires_matching_epoch_and_basis() {
+        let node = evaluate_node(input(0.0, 0.0)).unwrap();
+        let valid = VelocityInput {
+            epoch_tai_ns: node.epoch_tai_ns,
+            local_basis_id: node.local_basis_id.clone(),
+            velocity_enu_m_s: [7_000.0, 100.0, 20.0],
+        };
+        let relative = relative_velocity_enu_m_s(&valid, &node).unwrap();
+        assert!((relative[0] - (7_000.0 - node.earth_fixed_velocity_enu_m_s[0])).abs() < 1.0e-12);
+        assert_eq!(relative[1], 100.0);
+        assert_eq!(relative[2], 20.0);
+
+        let wrong_epoch = VelocityInput { epoch_tai_ns: valid.epoch_tai_ns + 1, ..valid.clone() };
+        assert_eq!(relative_velocity_enu_m_s(&wrong_epoch, &node), Err(InputError::EpochMismatch));
+        let wrong_basis = VelocityInput { local_basis_id: "different-enu".into(), ..valid.clone() };
+        assert_eq!(relative_velocity_enu_m_s(&wrong_basis, &node), Err(InputError::BasisMismatch));
+        let non_finite = VelocityInput { velocity_enu_m_s: [f64::NAN, 0.0, 0.0], ..valid };
+        assert_eq!(relative_velocity_enu_m_s(&non_finite, &node), Err(InputError::NonFinite));
     }
 }

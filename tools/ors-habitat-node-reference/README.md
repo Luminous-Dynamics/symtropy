@@ -64,3 +64,8 @@ python3 -m unittest discover -s python -v
 ## Claim ceiling
 
 A software pass qualifies only the declared spherical point-mass / rigid-rotation kinematic boundary and static point-payload aggregation. It does not establish a physically realizable Earth-fixed platform, orbital-ring feasibility, a safe or habitable node, debris survival, human suitability, structural integrity or economic viability.
+
+
+## Typed relative-velocity identity
+
+Node and object velocity records carry an integer TAI epoch (nanoseconds) and a stable caller-defined local geocentric ENU basis ID. Relative-velocity subtraction rejects epoch or basis mismatches. The caller is still responsible for transforming object inertial velocity into that declared local ENU basis using an independently qualified Earth-orientation/coordinate transform; this reference does not perform that transformation.
