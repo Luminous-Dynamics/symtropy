@@ -301,6 +301,8 @@ Consequences for the profile:
 
 ## T1 cold-chain service qualification protocol (proposed)
 
+Follow-on adapter/benchmark work is tracked in [HEALTH-COLD-CHAIN-SERVICE-ADAPTER-001 #8298](https://github.com/Luminous-Dynamics/symtropy/issues/8298). This facility PR supplies only the T0 negative/unknown semantics; #8298 owns the bounded T1 input/output contract and qualification corpus.
+
 ### Normative/product references are not measured service evidence
 
 WHO IMD-PQS E003 covers vaccine refrigerators/freezers and their distinct appliance technologies, energy sources and holdover characteristics. E006 covers temperature monitoring devices, event loggers and equipment-monitoring systems. The current E006 page states that all vaccine refrigerators require at least Level 1 equipment monitoring; its 2026 transition calls for EMS across all vaccine refrigerators. These are device/product requirements and monitoring conventions, not proof that a particular installed unit has been commissioned correctly or maintained within range.
