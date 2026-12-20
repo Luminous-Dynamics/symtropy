@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from jsonschema import Draft202012Validator
+
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = ROOT / "schema" / "structural-qualification-record.schema.json"
 EXAMPLE = ROOT / "fixtures" / "synthetic-case.example.json"
@@ -44,6 +46,16 @@ def main() -> int:
     schema = load(SCHEMA)
     example = load(EXAMPLE)
     paper = load(PAPER)
+    Draft202012Validator.check_schema(schema)
+    errors = sorted(
+        Draft202012Validator(schema).iter_errors(example),
+        key=lambda error: (list(error.absolute_path), error.message),
+    )
+    if errors:
+        details = "\\n".join(
+            f"{list(error.absolute_path)}: {error.message}" for error in errors
+        )
+        raise AssertionError(f"synthetic example violates schema:\\n{details}")
     assert schema["$schema"] == "https://json-schema.org/draft/2020-12/schema"
     assert schema["properties"]["evidence_class"]["enum"] == [
         "synthetic", "analyst_assumption", "publicly_reported", "measured", "independent_test"

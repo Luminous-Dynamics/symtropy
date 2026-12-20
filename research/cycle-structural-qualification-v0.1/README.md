@@ -36,3 +36,8 @@ The validator uses only the Python standard library. It checks semantic boundari
 ## Claim ceiling
 
 This package is a reproducible programme and evidence contract. It does not contain a validated Luminous frame model, certified test setup, physical test result or product superiority claim.
+
+
+## Evidence-contract checks
+
+The JSON Schema uses Draft 2020-12. The CI workflow installs the pinned `jsonschema` version and validates both the schema itself and the synthetic example record. The public-paper anchor is checked separately because its record structure is intentionally distinct from a Luminous test record.
