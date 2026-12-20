@@ -32,3 +32,8 @@ Not a multibody bicycle simulator, tire model, brake thermal/fade model, fatigue
 ## Route-segment load-state rule
 
 For multi-stop missions, create a fresh mass-point layout for every materially different segment after a delivery or pickup. Feed that exact layout to `braking_screen_from_mass_points`; do not reuse one mission-average CG across all stops. The finite scenario aggregator can then retain the segment identity in each scenario ID and report the binding loaded-braking state. This remains an analytic screen, not a dynamic handling or physical braking result.
+
+
+## Industry comparison
+
+See Cargo-Cycle Industry Baseline and Superiority Protocol (docs/industry-baseline-2026-12-20.md) for current public-source competitor baselines, fixed-mission versus capacity-frontier separation, benchmark outputs and superiority claim rules.
