@@ -117,6 +117,8 @@ struct ProcessWindow {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Case {
+    #[serde(rename = "$schema")]
+    json_schema: String,
     schema_id: String,
     case_id: String,
     horizon_ticks: u64,
@@ -159,6 +161,8 @@ struct ResourceTransition {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct ScheduleCertificate {
+    #[serde(rename = "$schema")]
+    json_schema: String,
     schema_id: String,
     certificate_id: String,
     case_id: String,
@@ -206,7 +210,8 @@ fn fits_one_availability_interval(interval: &Interval, start: u64, end: u64) -> 
 }
 
 fn validate_case(case: &Case) -> Result<(), String> {
-    if case.schema_id != "mfg-dual-resource-schedule-case-v0.1"
+    if case.json_schema != "https://json-schema.org/draft/2020-12/schema"
+        || case.schema_id != "mfg-dual-resource-schedule-case-v0.1"
         || case.case_id.trim().is_empty()
         || case.horizon_ticks == 0
     {
@@ -371,7 +376,8 @@ fn validate_certificate(
     certificate: &ScheduleCertificate,
 ) -> Result<ReplayReport, String> {
     validate_case(case)?;
-    if certificate.schema_id != "mfg-dual-resource-schedule-certificate-v0.1"
+    if certificate.json_schema != "https://json-schema.org/draft/2020-12/schema"
+        || certificate.schema_id != "mfg-dual-resource-schedule-certificate-v0.1"
         || certificate.case_id != case.case_id
         || certificate.certificate_id.trim().is_empty()
     {
