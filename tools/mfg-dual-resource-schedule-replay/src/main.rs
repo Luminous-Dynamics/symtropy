@@ -788,7 +788,9 @@ fn derive_resource_transitions(
                     .then_some((assignment, operation))
             })
             .collect();
-        sequence.sort_by_key(|(assignment, _)| (assignment.start_tick, assignment.operation_id.as_str()));
+        sequence.sort_by_key(|(assignment, _)| {
+            (assignment.start_tick, assignment.operation_id.as_str())
+        });
 
         let mut previous_family = machine.initial_setup_family_id.as_str();
         let mut previous_end_tick = 0_u64;
@@ -858,8 +860,7 @@ fn derive_resource_transitions(
                 .transitions
                 .iter()
                 .find(|transition| {
-                    transition.from_pool_id == previous_pool
-                        && transition.to_pool_id == next_pool
+                    transition.from_pool_id == previous_pool && transition.to_pool_id == next_pool
                 })
                 .ok_or_else(|| fail("oracle_worker_pool_transition_missing"))?;
             let total_transition_ticks = required
@@ -938,7 +939,9 @@ fn enumerate_tiny_schedules(
             outcome.best_makespan_ticks = Some(
                 outcome
                     .best_makespan_ticks
-                    .map_or(report.makespan_ticks, |best| best.min(report.makespan_ticks)),
+                    .map_or(report.makespan_ticks, |best| {
+                        best.min(report.makespan_ticks)
+                    }),
             );
         }
         return;
