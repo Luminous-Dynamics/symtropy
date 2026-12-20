@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "benchmark_id": "cfi-space-nonlinear-curvature-v0.1",
+  "measurement_model": "single scalar nonlinear observation h(x) = a*x + b*x^2 with additive Gaussian noise",
+  "sigma_point_parameters": {
+    "alpha": 1,
+    "beta": 2,
+    "kappa": 0
+  },
+  "quantization": {
+    "response_per_unit": 1000000,
+    "sensitivity_per_unit": 1000000000,
+    "epsilon_per_unit": 1000000,
+    "ratio_per_unit": 1000000000
+  },
+  "scenarios": [
+    {
+      "scenario_id": "pure-even-curvature-at-symmetric-mean",
+      "mean": 0,
+      "variance": 0.25,
+      "linear_coefficient": 0,
+      "quadratic_coefficient": 1,
+      "measurement_sigma": 0.01,
+      "gamma": 3,
+      "alias_probe_x": 0.7,
+      "expected": {
+        "first_order_disposition": "FIRST_ORDER_NULL",
+        "curvature_disposition": "SECOND_ORDER_INFORMATIVE",
+        "epsilon_star_disposition": "ZERO",
+        "quadratic_alias_pair": true,
+        "first_order_response_micro": 0,
+        "sigma_point_sensitivity_nano": 0,
+        "second_order_response_micro": 200000000,
+        "epsilon_star_micro": 0
+      }
+    },
+    {
+      "scenario_id": "belief-conditioned-mixed-curvature",
+      "mean": 1,
+      "variance": 0.04,
+      "linear_coefficient": 1,
+      "quadratic_coefficient": 0.2,
+      "measurement_sigma": 0.01,
+      "gamma": 2,
+      "alias_probe_x": 1,
+      "expected": {
+        "first_order_disposition": "LINEARLY_INFORMATIVE",
+        "curvature_disposition": "SECOND_ORDER_INFORMATIVE",
+        "epsilon_star_disposition": "FINITE",
+        "quadratic_alias_pair": true,
+        "first_order_response_micro": 140000000,
+        "sigma_point_sensitivity_nano": 1400000000,
+        "second_order_response_micro": 40000000,
+        "epsilon_star_micro": 7000000
+      }
+    },
+    {
+      "scenario_id": "linear-no-curvature",
+      "mean": 0.2,
+      "variance": 0.09,
+      "linear_coefficient": 1,
+      "quadratic_coefficient": 0,
+      "measurement_sigma": 0.02,
+      "gamma": 3,
+      "alias_probe_x": 1,
+      "expected": {
+        "first_order_disposition": "LINEARLY_INFORMATIVE",
+        "curvature_disposition": "NO_SECOND_ORDER_RESPONSE",
+        "epsilon_star_disposition": "UNBOUNDED",
+        "quadratic_alias_pair": false,
+        "first_order_response_micro": 50000000,
+        "sigma_point_sensitivity_nano": 1000000000,
+        "second_order_response_micro": 0,
+        "epsilon_star_micro": null
+      }
+    },
+    {
+      "scenario_id": "stationary-vertex-with-curvature",
+      "mean": 0.2,
+      "variance": 0.01,
+      "linear_coefficient": -0.4,
+      "quadratic_coefficient": 1,
+      "measurement_sigma": 0.02,
+      "gamma": 2,
+      "alias_probe_x": 1,
+      "expected": {
+        "first_order_disposition": "FIRST_ORDER_NULL",
+        "curvature_disposition": "SECOND_ORDER_INFORMATIVE",
+        "epsilon_star_disposition": "ZERO",
+        "quadratic_alias_pair": true,
+        "first_order_response_micro": 0,
+        "sigma_point_sensitivity_nano": 0,
+        "second_order_response_micro": 100000000,
+        "epsilon_star_micro": 0
+      }
+    }
+  ]
+}
