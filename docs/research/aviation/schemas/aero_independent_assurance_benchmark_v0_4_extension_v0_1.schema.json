@@ -1,0 +1,304 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/aero-independent-assurance-benchmark-v0.4-extension-v0.1.schema.json",
+  "title": "AERO Independent Assurance Benchmark v0.4 Extension v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "protocol_status",
+    "claim_ceiling",
+    "frozen_baseline",
+    "challenge_families",
+    "hard_gates",
+    "efficiency_targets",
+    "statistical_confidence_targets",
+    "industry_baselines",
+    "evaluation_rules"
+  ],
+  "properties": {
+    "schema": {
+      "const": "AeroIndependentAssuranceBenchmarkV0_4ExtensionV0_1"
+    },
+    "protocol_status": {
+      "const": "PROPOSED_NOT_EXECUTED"
+    },
+    "claim_ceiling": {
+      "const": "BENCHMARK_PROTOCOL_ONLY_NO_CERTIFICATION_OR_ENGINEERING_ACCEPTANCE"
+    },
+    "frozen_baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_id",
+        "mutable",
+        "registry_path",
+        "challenge_path",
+        "rule"
+      ],
+      "properties": {
+        "protocol_id": {
+          "const": "AERO-IAB-v0.3"
+        },
+        "mutable": {
+          "const": false
+        },
+        "registry_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "challenge_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rule": {
+          "type": "string",
+          "minLength": 30
+        }
+      }
+    },
+    "challenge_families": {
+      "type": "array",
+      "minItems": 15,
+      "maxItems": 15,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "family_id",
+          "name",
+          "description",
+          "domain",
+          "seeded_modes",
+          "hard_outcomes",
+          "minimum_independent_root_cause_episodes"
+        ],
+        "properties": {
+          "family_id": {
+            "type": "string",
+            "pattern": "^A[0-9]{2}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 20
+          },
+          "domain": {
+            "type": "string",
+            "minLength": 1
+          },
+          "seeded_modes": {
+            "type": "array",
+            "minItems": 3,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "hard_outcomes": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "minimum_independent_root_cause_episodes": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "hard_gates": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metric_id",
+          "operator",
+          "threshold",
+          "definition"
+        ],
+        "properties": {
+          "metric_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "operator": {
+            "enum": [
+              "equals",
+              "less_than_or_equal",
+              "greater_than_or_equal"
+            ]
+          },
+          "threshold": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "definition": {
+            "type": "string",
+            "minLength": 20
+          }
+        }
+      }
+    },
+    "efficiency_targets": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metric_id",
+          "operator",
+          "threshold",
+          "definition",
+          "activation"
+        ],
+        "properties": {
+          "metric_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "operator": {
+            "enum": [
+              "equals",
+              "less_than_or_equal",
+              "greater_than_or_equal"
+            ]
+          },
+          "threshold": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "definition": {
+            "type": "string",
+            "minLength": 20
+          },
+          "activation": {
+            "const": "ONLY_AFTER_ALL_HARD_GATES_PASS"
+          }
+        }
+      }
+    },
+    "statistical_confidence_targets": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "confidence_level_ppm",
+          "independent_zero_failure_episodes",
+          "one_sided_upper_failure_bound_bps",
+          "label"
+        ],
+        "properties": {
+          "confidence_level_ppm": {
+            "const": 950000
+          },
+          "independent_zero_failure_episodes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "one_sided_upper_failure_bound_bps": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "industry_baselines": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "baseline_id",
+          "description",
+          "measures"
+        ],
+        "properties": {
+          "baseline_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10
+          },
+          "measures": {
+            "type": "string",
+            "minLength": 20
+          }
+        }
+      }
+    },
+    "evaluation_rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "independent_unit",
+        "synthetic_variants_are_independent",
+        "count_each_root_cause_family_once_for_independence",
+        "skipped_queued_or_not_run_is_a_pass",
+        "worst_stratum_reporting_required",
+        "false_acceptance_root_cause_reporting_required",
+        "independent_adjudication_required",
+        "efficiency_scoring_requires_all_hard_gates",
+        "sealed_holdout_rules_frozen_before_evaluation",
+        "results_status"
+      ],
+      "properties": {
+        "independent_unit": {
+          "type": "string",
+          "minLength": 30
+        },
+        "synthetic_variants_are_independent": {
+          "const": false
+        },
+        "count_each_root_cause_family_once_for_independence": {
+          "const": true
+        },
+        "skipped_queued_or_not_run_is_a_pass": {
+          "const": false
+        },
+        "worst_stratum_reporting_required": {
+          "const": true
+        },
+        "false_acceptance_root_cause_reporting_required": {
+          "const": true
+        },
+        "independent_adjudication_required": {
+          "const": true
+        },
+        "efficiency_scoring_requires_all_hard_gates": {
+          "const": true
+        },
+        "sealed_holdout_rules_frozen_before_evaluation": {
+          "const": true
+        },
+        "results_status": {
+          "const": "NOT_RUN"
+        }
+      }
+    }
+  }
+}
