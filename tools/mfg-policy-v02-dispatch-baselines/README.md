@@ -2,7 +2,7 @@
 
 **Package:** `mfg-policy-v02-dispatch-baselines/0.1.0`  
 **Benchmark:** `MFG-POLICY-V02-CHALLENGE-001`  
-**Related:** [challenge corpus PR #7279](https://github.com/Luminous-Dynamics/symtropy/pull/7279), [prefix gateway PR #7286](https://github.com/Luminous-Dynamics/symtropy/pull/7286), [action admission PR #7331](https://github.com/Luminous-Dynamics/symtropy/pull/7331), [hardness issue #7189](https://github.com/Luminous-Dynamics/symtropy/issues/7189)
+**Related:** [challenge corpus PR #7279](https://github.com/Luminous-Dynamics/symtropy/pull/7279), [prefix gateway PR #7286](https://github.com/Luminous-Dynamics/symtropy/pull/7286), [action admission PR #7331](https://github.com/Luminous-Dynamics/symtropy/pull/7331), [hardness issue #7189](https://github.com/Luminous-Dynamics/symtropy/issues/7189), [competitive benchmark plan](../../../docs/research/MFG_POLICY_V02_COMPETITIVE_BENCHMARK_PLAN.md)
 
 ## Purpose
 
@@ -55,6 +55,6 @@ Output contains a deterministic candidate list and a proposal for each candidate
 
 ## Qualification
 
-The focused workflow runs Rust formatting, eight unit tests, schema checks through the CLI tests, and strict Clippy. A separate integration smoke uses the challenge generator plus prefix gateway to produce a real decision frame, ranks it, and verifies that the top proposal is bound to the exact frame digest.
+The focused workflow runs Rust formatting, nine unit tests, schema checks through the CLI tests, and strict Clippy. Its integration smoke generates the 120-case corpus and scenario sidecar, projects the real CROSSED-BOTTLENECKS-01 epoch-0 decision frame through the prefix gateway, runs all eight policy rankers, and passes each top-ranked proposal through the independent action-admission CLI. This confirms that the emitted proposals are bound to the exact frame and are individually admissible on the smoke fixture; it is not a schedule-level performance test.
 
 Passing these tests is component qualification only. No throughput, makespan, stability, value-of-information, optimality, held-out advantage, industrial performance, or SOTA claim is made.
