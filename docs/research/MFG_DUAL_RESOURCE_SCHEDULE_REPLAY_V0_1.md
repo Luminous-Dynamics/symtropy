@@ -38,12 +38,12 @@ This first package is intentionally narrower than #8322: it does not yet verify 
 
 ## Tiny exhaustive oracle result
 
-The executable enumerates every mode/start-time combination for the two non-carry-in operations in the bounded three-operation case. JOB-A-OP-0 is fixed by the initial MACHINE-0 reservation at [0,2); JOB-A-OP-1 has two machine modes, and JOB-B-OP-0 has one worker-only mode. With a 16-tick horizon and operation durations of two and one ticks, this produces **480 candidate mode/start assignments**. For each candidate, the oracle derives setup/cleaning intervals from the case transition matrices, then submits the full certificate to the independent replay verifier.
+The executable enumerates every mode/start-time combination for the two non-carry-in operations in the bounded three-operation case. JOB-A-OP-0 is fixed by the initial MACHINE-0 reservation at [0,2); JOB-A-OP-1 has two machine modes, and JOB-B-OP-0 has one worker-only mode. With a 16-tick horizon and operation durations of two and one ticks, this produces **480 candidate mode/start assignments** after fixing the in-process predecessor. For each candidate, the oracle derives setup/cleaning intervals from the case transition matrices, permits those transitions to be staged without violating resource availability, then submits the full certificate to the independent replay verifier.
 
 Frozen result:
 - Candidate certificate makespan: **7 ticks**.
-- Best feasible schedule makespan found by exhaustive search: **5 ticks**.
-- Candidate makespan regret: **2 ticks**.
+- Best feasible schedule makespan found by exhaustive search: **4 ticks**.
+- Candidate makespan regret: **3 ticks**.
 - Candidate combinations enumerated: **480**.
 - Feasible schedules accepted by independent replay: **to be recorded from the current exact-head run**.
 
