@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "benchmark_id": "cfi-space-cislunar-cr3bp-observability-v0.1",
+  "source": {
+    "title": "Observability Considerations for Cislunar Angles-Only Relative Navigation",
+    "url": "https://hanspeterschaub.info/Papers/Lopez2026.pdf",
+    "reconstruction_kind": "paper-parameter reconstruction from published Table 2/3; not exact replay of the JPL periodic-orbit database or author software"
+  },
+  "units": {
+    "length_unit_km": 389703,
+    "time_unit_s": 382981,
+    "mass_parameter": 0.01215058560962404
+  },
+  "numerical": {
+    "measurement_intervals_per_orbit": 1000,
+    "integration_substeps_per_measurement_interval": 20,
+    "measurement_sigma_rad": 0.0001,
+    "window_stride_measurements": 10,
+    "window_lengths": [
+      3,
+      4,
+      5
+    ],
+    "rank_relative_tolerance_multiplier": 1,
+    "measurement_frame": "instantaneous observer Moon-centred inertial RTN"
+  },
+  "scenarios": [
+    {
+      "scenario_id": "northern-butterfly",
+      "observer_initial_state": [
+        0.9375794205582276,
+        0,
+        0.15321507174956706,
+        0,
+        -0.18261821484292484,
+        0
+      ],
+      "relative_initial_state": [
+        -0.00011226420899801415,
+        -0.004720003492731605,
+        -0.00020539462721458346,
+        -0.008676418138965032,
+        0.0004083469239579973,
+        -0.01588169195074546
+      ],
+      "period_tu": 5.173114,
+      "expected_jacobi_constant": 3.0501307061,
+      "expected_rank_deficient_windows": {
+        "3": 0,
+        "4": 0,
+        "5": 0
+      }
+    },
+    {
+      "scenario_id": "distant-retrograde-orbit",
+      "observer_initial_state": [
+        0.9115899420466983,
+        0,
+        0,
+        0,
+        0.4882158943627189,
+        0
+      ],
+      "relative_initial_state": [
+        0.000039216244273165834,
+        0.002574568046259692,
+        0,
+        0.01486887968451635,
+        -0.0002661737667469234,
+        0
+      ],
+      "period_tu": 1.054876,
+      "expected_jacobi_constant": 3.0501085628,
+      "expected_rank_deficient_windows": {
+        "3": 100,
+        "4": 0,
+        "5": 0
+      }
+    }
+  ]
+}
