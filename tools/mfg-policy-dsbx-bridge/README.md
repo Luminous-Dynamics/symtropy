@@ -94,6 +94,7 @@ Example from the bridge package directory:
       --operation-rules SPT,MWKR,FIFO \
       --machine-rules LIT,LWL,SPT \
       --profiles L1,L2,L3 \
+      --native-tie-seed 424242 \
       --output-dir results/dsbx-paired-sweep
 
 For a full native PDR grid, use SPT,LPT,MWKR,LWKR,MOPNR,LOPNR,FIFO,LIFO. Keep the generated manifest, events, JSONL episode results, paired summary and raw trajectories with any reported result.
