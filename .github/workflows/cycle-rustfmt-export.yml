@@ -6,10 +6,10 @@ on:
       - research/cycle-dynamic-braking-envelope-v0.1
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
-  group: cycle-rustfmt-export-${{ github.ref }}
+  group: cycle-rustfmt-export-\${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -24,10 +24,14 @@ jobs:
           components: rustfmt
       - name: Apply canonical rustfmt formatting
         run: cargo fmt --manifest-path research/cycle-dynamic-envelope-v0.1/Cargo.toml
-      - name: Export formatted Rust source
-        uses: actions/upload-artifact@v4
-        with:
-          name: cycle-rustfmt-src-${{ github.sha }}
-          path: research/cycle-dynamic-envelope-v0.1/src/lib.rs
-          if-no-files-found: error
-          retention-days: 1
+      - name: Commit formatter output to this research branch
+        run: |
+          git add research/cycle-dynamic-envelope-v0.1/src/lib.rs
+          if git diff --cached --quiet; then
+            echo "rustfmt produced no changes"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "style(cycle): apply Rust 1.96 rustfmt to analytic envelope"
+          git push origin "HEAD:\${GITHUB_REF_NAME}"
