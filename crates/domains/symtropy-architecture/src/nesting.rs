@@ -561,6 +561,35 @@ mod tests {
                     .as_u64()
                     .expect("expected maximum")
             );
+
+            let margin = stock.edge_margin_mm;
+            let interior = NestingRect {
+                x_mm: margin,
+                y_mm: margin,
+                width_mm: stock.width_mm - 2.0 * margin,
+                height_mm: stock.height_mm - 2.0 * margin,
+            };
+            let excluded_area: f64 = candidate
+                .no_cut_zones
+                .iter()
+                .map(|zone| {
+                    let left = zone.x_mm.max(interior.x_mm);
+                    let bottom = zone.y_mm.max(interior.y_mm);
+                    let right = zone.right().min(interior.right());
+                    let top = zone.top().min(interior.top());
+                    (right - left).max(0.0) * (top - bottom).max(0.0)
+                })
+                .sum();
+            let usable_area =
+                interior.width_mm * interior.height_mm - excluded_area;
+            let target_area = target_width * target_height;
+            let area_upper_bound = (usable_area / target_area).floor() as u64;
+            assert_eq!(
+                area_upper_bound,
+                case["expected_max_placed_count"]
+                    .as_u64()
+                    .expect("expected maximum")
+            );
         }
     }
 
