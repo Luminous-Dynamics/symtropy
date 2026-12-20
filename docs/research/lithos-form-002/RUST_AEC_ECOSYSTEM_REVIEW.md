@@ -24,8 +24,40 @@ The projects are new and their published feature lists are primarily project/ven
 | AECR / aecr-axp | Modular Rust AEC system covering architecture and adjacent cost, code, drawing, civil, view and synchronization domains | Direct adjacent platform to monitor; compare feature coverage and consider interoperability rather than duplicating commodity AEC functionality |
 | IfcOpenShell | Established open-source IFC library/toolkit with geometry processing and model workflows | Mature external reference implementation for IFC parsing and interoperability testing |
 | Open CASCADE Technology | Established C++ geometric modeling kernel, B-rep operations, curves/surfaces and exchange formats | Mature reference/fallback geometry backend for comparative robustness testing |
-| buildingSMART IFC 4.3 | Open exchange standard for built-asset information | Exchange boundary; not LITHOS's internal grammar |
-| buildingSMART IDS 1.0 | Machine-readable requirements for checking information in IFC models | Use for supported property/classification requirements; supplement for geometric, dynamic, external-data and evidence checks |
+| buildingSMART IFC 4.3.2.0 (ISO 16739-1:2024) | Current official IFC exchange baseline; IFC 4.4 and IFC 5 remain in development | Pin IFC 4.3.2.0 for the first conformance corpus; monitor draft schema changes separately |
+| buildingSMART IDS 1.0 | Official machine-readable requirements for IFC objects, classifications, materials, properties and values | Use for supported information requirements; supplement for geometry, external evidence, dynamic checks and lifecycle claims |
+| EnergyPlus 26.2.0 | Current DOE building-energy simulation release in the December 2026 snapshot | Pin solver versions and models; do not compare uncalibrated simulations as measured performance |
+
+## 2A. Independent B-rep benchmark landscape — 2026-12-20 snapshot
+
+A new independent benchmark is directly relevant to the geometry-adapter decision: **B-rep Conformance 3.1.0** publishes a common corpus of 5,217 cases and evaluates kernels at a strict geometric tolerance of 1e-7 mm. The suite covers construction, Boolean and query behavior; its adapter contract requires the adapter to declare what it supports and to report unsupported/refused/failing cases instead of silently manufacturing results.
+
+The published leaderboard snapshot retrieved on 2026-12-20 showed:
+
+| Kernel listed by suite | Version in snapshot | Pass at 1e-7 mm | Suite-reported speed |
+|---|---:|---:|---:|
+| next.BREP | 0.40.0 | 99.6% | 45.9 ms |
+| springrep | 2.4.0 | 99.0% | 11.3 ms |
+| kentron | 0.24.1 | 94.1% | 16.5 ms |
+| cadrs | 0.2.12 | 90.6% | 9.38 ms |
+| Open CASCADE | 8.0.2 | 71.5% | 67.7 ms |
+| SolidCraft | 0.67.1 | 70.8% | 526 ms |
+
+This is a point-in-time report from an independently published suite, not a LITHOS result, production endorsement or proof that the listed adapters implement identical feature subsets. “Speed” is reproduced as the suite's displayed field; LITHOS should not infer a general application-level latency or throughput guarantee from it.
+
+**Do not conflate similarly named projects:**
+- `cadr` is a separate pure-Rust kernel published as version 0.6.5 on 2026-12-10. Its crates.io/docs.rs release describes exact predicates, Radial-Edge B-rep, NURBS, constraints and analytic hidden-line removal.
+- `cadrs` is a distinct project shown as version 0.2.12 on the B-rep suite leaderboard. It is not the same crate or codebase as `cadr`.
+
+The 1e-7 mm suite tolerance is a numerical conformance test, not a stone-cutting, survey, metrology or construction tolerance. LITHOS must keep at least three tolerance concepts separate: kernel numerical tolerance, source-scan/registration uncertainty, and use-specific fabrication/installation tolerance.
+
+**Consequence:** LITHOS should not build a second general-purpose B-rep engine. Define a small `GeometryKernelAdapter`, qualify supported operations against the independent suite, compare at least two backends on high-risk fixtures, and keep unsupported geometry explicitly unsupported.
+
+Public references:
+- B-rep Conformance 3.1.0: https://springcraft-ai.github.io/brep-conformance/
+- Suite contract and tolerance: https://springcraft-ai.github.io/brep-conformance/docs/
+- `cadr` 0.6.5: https://crates.io/crates/cadr
+- `cadrs` project: https://github.com/netrondev/cadrs
 
 ## 3. Existing Symtropy substrate — exact boundary
 
