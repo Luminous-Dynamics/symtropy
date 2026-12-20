@@ -99,6 +99,7 @@ def fixture_snapshot() -> dict[str, Any]:
                 "status": "busy",
                 "available_from": 12.0,
                 "speed": 1.0,
+                "busy_time": 4.0,
                 "queue": [{"job_id": "FUTURE-JOB"}],
             },
             {
@@ -107,6 +108,7 @@ def fixture_snapshot() -> dict[str, Any]:
                 "status": "idle",
                 "available_from": 10.0,
                 "speed": 1.0,
+                "busy_time": 0.0,
                 "queue": [],
             },
         ],
