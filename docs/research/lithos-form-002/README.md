@@ -88,6 +88,7 @@ This creates a 3 × 3 concept matrix before any integrated selection. It makes t
 - [Nesting benchmark schema](material_nesting_benchmark.schema.json) — machine-readable contract for the four exact synthetic cases.
 - [Rectangular nesting validator](../../../crates/domains/symtropy-architecture/src/nesting.rs) — deterministic low-fidelity slab placement and negative-control validation, not a production optimizer.
 - [Geometry adapter conformance v0.2](GEOMETRY_ADAPTER_CONFORMANCE_v0.2.md) and [benchmark manifest](geometry_adapter_manifest_v0.1.json) — independent B-rep kernel comparison, support declaration and tolerance boundaries.
+- [Rust AEC ecosystem review](RUST_AEC_ECOSYSTEM_REVIEW.md) — current CADR/IFCR/AECR landscape, B-rep benchmark, IFC 4.3.2.0/4.4 development and IDS 1.0.
 - [Material passport schema](material_passport.schema.json) and [unknown-data fixture](material_passport_fixture_unknown.json) — machine-readable material records without invented measurements.
 - [Climate morphology](LIGHT-001_CLIMATE_MORPHOLOGY.md) — room-specific daylight, glare, thermal, ventilation, water and resilience requirements.
 - [Living symbolism and cultural governance](CULTURE-001_LIVING_SYMBOLISM.md) — attribution, permissions, restricted knowledge, plural interpretation and dissent.
