@@ -10,8 +10,8 @@
 //! oracle, not a production-scale cutting-stock optimizer.
 
 use crate::nesting::{
-    bottom_left_search, NestingCandidate, NestingPart, NestingRect, NestingRotation,
-    NestingStock, PlacedNestingPart,
+    NestingCandidate, NestingPart, NestingRect, NestingRotation, NestingStock, PlacedNestingPart,
+    bottom_left_search,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
