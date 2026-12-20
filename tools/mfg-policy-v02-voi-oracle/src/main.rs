@@ -583,6 +583,8 @@ mod tests {
     #[test]
     fn exact_perfect_information_query_matches_evpi_and_subtracts_cost() {
         let receipt = evaluate_problem(&problem()).unwrap();
+        let receipt_value = serde_json::to_value(&receipt).unwrap();
+        validate_schema(&receipt_value, RECEIPT_SCHEMA_JSON, "voi_receipt").unwrap();
         assert_eq!(receipt.prior_best_action, "A");
         assert_eq!(receipt.prior_expected_utility_numerator, "2500000");
         assert_eq!(receipt.perfect_information_gain_numerator, "7500000");
