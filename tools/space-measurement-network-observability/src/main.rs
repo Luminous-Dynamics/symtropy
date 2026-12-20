@@ -8,9 +8,7 @@ const N: usize = 4;
 const MAX_SVD_SWEEPS: usize = 1024;
 const SVD_RELATIVE_TOLERANCE: f64 = 1.0e-14;
 
-type State = [f64; N];
 type Vector2 = [f64; 2];
-type Matrix4 = [[f64; N]; N];
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -225,7 +223,7 @@ fn build_sensitivity(
     let mut rows = Vec::new();
     for time in scenario.observation_times.iter().take(observation_prefix) {
         let position = [
-            scenario.initial_relative_position[0] + scenario.initial_relative_velocity[0] * time,
+            scenario.initial_relative_position[0] + scenario.initial_relative_velocity[0] * *time,
             scenario.initial_relative_position[1] + scenario.initial_relative_velocity[1] * time,
         ];
         let velocity = scenario.initial_relative_velocity;
