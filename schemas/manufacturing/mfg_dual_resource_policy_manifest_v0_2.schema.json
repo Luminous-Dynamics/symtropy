@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/mfg_dual_resource_policy_manifest_v0_2.schema.json",
+  "title": "Dual-resource manufacturing policy corpus manifest v0.2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "schema_id", "benchmark_id", "generator_version", "master_seed", "seeds", "families", "claim_ceiling"],
+  "properties": {
+    "$schema": {"const": "https://json-schema.org/draft/2020-12/schema"},
+    "schema_id": {"const": "https://luminousdynamics.io/schemas/mfg-dual-resource-policy-manifest-v0.2"},
+    "benchmark_id": {"const": "MFG-POLICY-HARDNESS-002"},
+    "generator_version": {"type": "string", "minLength": 1},
+    "master_seed": {"type": "integer", "minimum": 0},
+    "seeds": {"type": "array", "minItems": 20, "maxItems": 20, "items": {"type": "integer", "minimum": 1}, "uniqueItems": true},
+    "families": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["scenario_family_id", "split", "design_intent"],
+        "properties": {
+          "scenario_family_id": {"type": "string", "minLength": 1},
+          "split": {"enum": ["development", "held_out"]},
+          "design_intent": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "claim_ceiling": {"type": "string", "minLength": 1}
+  }
+}
