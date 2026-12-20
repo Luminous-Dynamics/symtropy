@@ -19,6 +19,8 @@ pub mod programme;
 pub use programme::{ProgrammeValidationIssue, SpatialProgrammeGraph};
 pub mod nesting;
 pub use nesting::{NestingCandidate, NestingValidationIssue};
+pub mod geometry;
+pub use geometry::{GeometryAdapterResult, GeometryResultValidationIssue};
 pub mod decision;
 pub use decision::{EvaluationQuery, EvaluationSelectionReceipt, DecisionValidationIssue, select_next_evaluation};
 
