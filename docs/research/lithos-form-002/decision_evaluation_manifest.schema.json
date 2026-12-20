@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/research/lithos-form-002/docs/research/lithos-form-002/decision_evaluation_manifest.schema.json",
+  "title": "LITHOS Decision Value-of-Information Evaluation Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "programme",
+    "status",
+    "decision_target",
+    "evaluation_query",
+    "acquisition_policy",
+    "comparator_set",
+    "proposed_targets",
+    "metrics",
+    "anti_gaming"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "programme": {
+      "const": "LITHOS-DECISION-001"
+    },
+    "status": {
+      "const": "proposed_query_policy_not_implemented_or_benchmarked"
+    },
+    "decision_target": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evaluation_query": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_fields",
+        "independent_query_types",
+        "result_statuses"
+      ],
+      "properties": {
+        "required_fields": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "independent_query_types": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "result_statuses": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "pass",
+              "fail",
+              "unknown",
+              "not_run",
+              "unsupported",
+              "timeout"
+            ]
+          }
+        }
+      }
+    },
+    "acquisition_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "stages",
+        "single_weighted_scalar_verdict",
+        "low_fidelity_can_satisfy_high_consequence_hard_gate"
+      ],
+      "properties": {
+        "type": {
+          "const": "lexicographic_then_pareto"
+        },
+        "stages": {
+          "type": "array",
+          "minItems": 4,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "single_weighted_scalar_verdict": {
+          "const": false
+        },
+        "low_fidelity_can_satisfy_high_consequence_hard_gate": {
+          "const": false
+        }
+      }
+    },
+    "comparator_set": {
+      "type": "array",
+      "minItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "proposed_targets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "false_acceptance_of_known_hard_failures",
+        "unknown_or_not_run_hard_claims_promoted_to_pass",
+        "epsilon_pareto_recall_exact_fixtures",
+        "total_evaluation_cost_reduction_vs_matched_constrained_MOBO",
+        "stochastic_seeds_minimum",
+        "presented_finalists_high_fidelity_verification_fraction"
+      ],
+      "properties": {
+        "false_acceptance_of_known_hard_failures": {
+          "const": 0
+        },
+        "unknown_or_not_run_hard_claims_promoted_to_pass": {
+          "const": 0
+        },
+        "epsilon_pareto_recall_exact_fixtures": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "total_evaluation_cost_reduction_vs_matched_constrained_MOBO": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "stochastic_seeds_minimum": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "presented_finalists_high_fidelity_verification_fraction": {
+          "const": 1
+        }
+      }
+    },
+    "metrics": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "anti_gaming": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}
