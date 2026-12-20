@@ -83,8 +83,8 @@ def compare(rust: dict[str, Any], python: dict[str, Any]) -> None:
     ):
         scalar_close(f"CI {key}", rust_ci[key], python_ci[key])
 
-    if len(rust["local_posteriors"]) != len(python["local_posteriors"]) != 4:
-        raise AssertionError("local posterior count differs")
+    if len(rust["local_posteriors"]) != 4 or len(python["local_posteriors"]) != 4:
+        raise AssertionError("expected exactly four local posteriors")
     for rust_local, python_local in zip(
         rust["local_posteriors"], python["local_posteriors"], strict=True
     ):
