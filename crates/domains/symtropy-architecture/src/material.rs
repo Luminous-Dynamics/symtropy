@@ -108,12 +108,25 @@ impl MaterialIdentity {
             ));
         }
 
+        if let Some(source_lot_id) = &self.source_lot_id {
+            if source_lot_id.trim().is_empty() {
+                return Err(MaterialValidationIssue::new(
+                    "empty_source_lot_id",
+                    "identity.source_lot_id",
+                    "source lot ID must not be empty when supplied",
+                ));
+            }
+        }
+
         if let Some(report) = &self.petrographic_report_ref {
             report.validate()?;
         }
 
         if self.classification_state == FieldEvidenceState::Verified
-            && (self.geological_classification.is_none()
+            && (self
+                .geological_classification
+                .as_deref()
+                .is_none_or(|value| value.trim().is_empty())
                 || self.petrographic_report_ref.is_none())
         {
             return Err(MaterialValidationIssue::new(
@@ -140,7 +153,10 @@ pub struct MaterialProvenance {
 impl MaterialProvenance {
     fn validate(&self) -> Result<(), MaterialValidationIssue> {
         if self.source_type != MaterialSourceType::Unknown
-            && self.source_reference.as_deref().is_none_or(str::is_empty)
+            && self
+                .source_reference
+                .as_deref()
+                .is_none_or(|value| value.trim().is_empty())
         {
             return Err(MaterialValidationIssue::new(
                 "missing_material_source_reference",
@@ -391,6 +407,17 @@ impl MaterialDefect {
                 "defect ID and kind must be non-empty",
             ));
         }
+        if matches!(
+            self.severity,
+            DefectSeverity::RestrictedUse | DefectSeverity::RejectPendingReview
+        ) && self.evidence_ref.is_none()
+        {
+            return Err(MaterialValidationIssue::new(
+                "missing_restricted_defect_evidence",
+                "condition.defects.evidence_ref",
+                "restricted-use and reject-pending-review defects require a supporting artifact",
+            ));
+        }
         if let Some(reference) = &self.evidence_ref {
             reference.validate()?;
         }
@@ -609,6 +636,33 @@ mod tests {
     #[test]
     fn unknown_material_record_is_valid_without_invented_measurements() {
         assert!(unknown_fixture().validate().is_ok());
+    }
+
+    #[test]
+    fn verified_classification_rejects_empty_geological_name() {
+        let mut passport = unknown_fixture();
+        passport.identity.classification_state = FieldEvidenceState::Verified;
+        passport.identity.geological_classification = Some("  ".to_owned());
+        passport.identity.petrographic_report_ref =
+            Some(material_artifact("petrographic-report", 'a'));
+
+        let issue = passport.validate().expect_err("empty classification must fail");
+        assert_eq!(issue.code, "unsubstantiated_verified_classification");
+    }
+
+    #[test]
+    fn restricted_use_defect_requires_evidence() {
+        let mut passport = unknown_fixture();
+        passport.condition.as_mut().expect("condition exists").defects.push(MaterialDefect {
+            id: "defect-001".to_owned(),
+            kind: "fracture".to_owned(),
+            severity: DefectSeverity::RestrictedUse,
+            location_reference: Some("local-coordinate-1".to_owned()),
+            evidence_ref: None,
+        });
+
+        let issue = passport.validate().expect_err("restricted defect needs evidence");
+        assert_eq!(issue.code, "missing_restricted_defect_evidence");
     }
 
     #[test]
