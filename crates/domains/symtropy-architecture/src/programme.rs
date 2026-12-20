@@ -128,7 +128,7 @@ impl SpatialProgrammeGraph {
                     "space ID and purpose must be non-empty",
                 ));
             }
-            if !spaces_by_id.insert(space.id.as_str(), space).is_none() {
+            if spaces_by_id.insert(space.id.clone(), space.zone).is_some() {
                 return Err(ProgrammeValidationIssue::new(
                     "duplicate_programme_space_id",
                     "spaces",
@@ -173,8 +173,8 @@ impl SpatialProgrammeGraph {
                 ));
             }
 
-            let from_zone = spaces_by_id[relationship.from.as_str()].zone;
-            let to_zone = spaces_by_id[relationship.to.as_str()].zone;
+            let from_zone = spaces_by_id[relationship.from.as_str()];
+            let to_zone = spaces_by_id[relationship.to.as_str()];
             if matches!(
                 (from_zone, to_zone),
                 (SpaceZone::Public, SpaceZone::ProtectedCollections)
@@ -245,7 +245,7 @@ impl SpatialProgrammeGraph {
                         "circulation sequences may reference only declared programme spaces",
                     ));
                 }
-                let zone = spaces_by_id[space_id.as_str()].zone;
+                let zone = spaces_by_id[space_id.as_str()];
                 if !Self::zone_allowed(system.access_class, zone) {
                     return Err(ProgrammeValidationIssue::new(
                         "circulation_access_class_violation",
@@ -271,7 +271,7 @@ impl SpatialProgrammeGraph {
 
             if system.access_class == CirculationAccessClass::Collections
                 && !system.sequence.iter().any(|space_id| {
-                    spaces_by_id[space_id.as_str()].zone == SpaceZone::ProtectedCollections
+                    spaces_by_id[space_id.as_str()] == SpaceZone::ProtectedCollections
                 })
             {
                 return Err(ProgrammeValidationIssue::new(
@@ -378,7 +378,7 @@ mod tests {
             .iter_mut()
             .find(|system| system.access_class == CirculationAccessClass::Public)
             .expect("public route exists");
-        public.sequence = vec!["forecourt".to_owned(), "secure_collections".to_owned()];
+        public.sequence = vec!["forecourt".to_owned(), "public_amenities".to_owned()];
 
         let issue = graph.validate().expect_err("disconnected public route must fail");
         assert_eq!(issue.code, "circulation_access_class_violation");
