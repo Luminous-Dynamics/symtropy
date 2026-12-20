@@ -1269,7 +1269,7 @@ pub(crate) mod tests {
             acquisition_time_latest_unix_ms: spec.validity.effective_from_unix_ms + 10,
             as_known_at_unix_ms: CUTOFF,
             source_scope_manifest_sha256: "2".repeat(64),
-            evidence_knowledge_cut_sha256: owner_cut_sha,
+            evidence_knowledge_cut_sha256: owner_cut_sha.clone(),
             trust_policy_sha256: owner_cut.trust_policy_sha256.clone(),
             claim_specification_sha256: semantic_sha.clone(),
             required_evidence_manifest_sha256: required_manifest.clone(),
