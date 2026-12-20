@@ -278,3 +278,22 @@ Report a per-service, per-zone and per-facility outcome vector. Never collapse a
 ### SOTA boundary
 
 CRF should not claim to outperform WNTR on hydraulics, REopt on energy optimization, WASH FIT on its normative quality-improvement role, Sphere on humanitarian standards, SensorThings on observation interoperability, or ISO 37123 on city indicator definitions. Its testable differentiator is the **evidence-qualified, non-compensatory composition of owner-native service outcomes through time**, including repair, distribution, uncertainty, governance and change invalidation. T0 validates only synthetic profile/contract conformance; T1/T2/T3/T4 gates remain separate.
+
+
+## Cold-chain and critical-power evidence boundary
+
+The clinic cold-chain service is a **service-trajectory consumer**, not a new refrigeration model. It is linked to Symtropy #3894 only for time-dependent service consequence composition. Electrical service outputs are linked to Symtropy #3418; federation/authority coordination remains with #6214. The repository search did not identify a dedicated, qualified vaccine-refrigeration/medical-cold-chain dynamic model owner. Do not silently assign that role to Power Fabric or create a duplicate cold-chain solver inside this profile.
+
+External normative/device references:
+- WHO IMD-PQS E003 refrigerators/freezers: https://extranet.who.int/prequal/immunization-devices/e003-refrigerators-and-freezers
+- WHO IMD-PQS E006 temperature-monitoring devices: https://extranet.who.int/prequal/immunization-devices/e006-temperature-monitoring-devices
+
+E003 distinguishes appliance technologies and power-interruption holdover. Its current reference describes some non-lined compression units as maintaining below +8°C for at least four hours under specified hot-zone conditions, while many ice-lined refrigerators can maintain acceptable temperature for at least 20 hours without power; other designs differ. These are product-category descriptions, not generic guarantees for an arbitrary refrigerator. E006 describes monitoring/logging devices; an alarm or a device listing is not a commissioned temperature record.
+
+Consequences for the profile:
+- A grid/power outage is a dependency event, not an automatic cold-chain service failure. The actual trajectory depends on exact appliance model/revision, validated load/storage configuration, ambient envelope, power history, holdover state, sensor placement/temperature mapping, continuous logger record, freeze exposure, calibration/applicability and approved product-specific excursion procedure.
+- The cold-chain threshold and qualified envelope remain NOT_SET / UNKNOWN until the exact programme/use profile and appliance output are pinned. No generic 2–8 °C threshold is inferred by T0.
+- A WHO PQS E003/E006 reference is normative/device context only. It does not substitute for exact as-installed equipment identity, commissioning/temperature mapping, sensor calibration, current logger evidence, or competent vaccine/programme disposition.
+- The cold-chain service owner in T0 is the service-trajectory composer (#3894), not the power-federation owner. The actual specialist refrigeration evidence provider remains an explicit owner gap.
+- Communications service delivery likewise remains UNKNOWN in T0; #6214 owns federation/authority scope, not a validated telecom-availability model. #3894 can consume an owner-supplied communication trace but cannot create one.
+- T0 physical electricity outputs reference #3418, which owns grid/island/black-start and critical-load qualification. Owner bindings remain REFERENCE_ONLY with no output receipts or physical claims.
