@@ -23,6 +23,7 @@ enum Policy {
     Spt,
     Edd,
     Mwkr,
+    Lwkr,
     LeastSlack,
     CriticalRatio,
     ScarcityFirst,
@@ -32,6 +33,7 @@ enum Policy {
     Lpt,
     Mopnr,
     Lopnr,
+    Lifo,
 }
 
 impl Policy {
@@ -40,6 +42,7 @@ impl Policy {
             "spt" => Ok(Self::Spt),
             "edd" => Ok(Self::Edd),
             "mwkr" => Ok(Self::Mwkr),
+            "lwkr" => Ok(Self::Lwkr),
             "least-slack" => Ok(Self::LeastSlack),
             "critical-ratio" => Ok(Self::CriticalRatio),
             "scarcity-first" => Ok(Self::ScarcityFirst),
@@ -49,6 +52,7 @@ impl Policy {
             "lpt" => Ok(Self::Lpt),
             "mopnr" => Ok(Self::Mopnr),
             "lopnr" => Ok(Self::Lopnr),
+            "lifo" => Ok(Self::Lifo),
             _ => Err(format!("unsupported_policy:{value}")),
         }
     }
@@ -58,6 +62,7 @@ impl Policy {
             Self::Spt => "SPT",
             Self::Edd => "EDD",
             Self::Mwkr => "MWKR",
+            Self::Lwkr => "LWKR",
             Self::LeastSlack => "LEAST_SLACK",
             Self::CriticalRatio => "CRITICAL_RATIO",
             Self::ScarcityFirst => "SCARCITY_FIRST",
@@ -67,9 +72,39 @@ impl Policy {
             Self::Lpt => "LPT",
             Self::Mopnr => "MOPNR",
             Self::Lopnr => "LOPNR",
+            Self::Lifo => "LIFO",
         }
     }
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum MachineRule {
+    Lit,
+    Lwl,
+    Spt,
+}
+
+impl MachineRule {
+    fn parse(value: &str) -> Result<Self, String> {
+        match value.to_ascii_uppercase().as_str() {
+            "LIT" => Ok(Self::Lit),
+            "LWL" => Ok(Self::Lwl),
+            "SPT" => Ok(Self::Spt),
+            _ => Err(format!("unsupported_machine_rule:{value}")),
+        }
+    }
+
+    fn id(self) -> &'static str {
+        match self {
+            Self::Lit => "LIT",
+            Self::Lwl => "LWL",
+            Self::Spt => "SPT",
+        }
+    }
+}
+
+const TIE_BREAK_POLICY: &str =
+    "DETERMINISTIC_OPERATION_ID_THEN_LEGAL_MACHINE_CANDIDATE_ORDER";
 
 #[derive(Debug, Clone, Serialize)]
 struct SelectedAction {
@@ -82,13 +117,14 @@ struct SelectedAction {
 struct RankedAction {
     rank: usize,
     primary_score: f64,
-    secondary_score: f64,
+    machine_selection_score: f64,
     job_id: String,
     machine_group: String,
     machine_id: String,
     operation_index: u64,
     machine_status: String,
     machine_available_from: f64,
+    machine_busy_time: f64,
     effective_processing_time: f64,
 }
 
@@ -101,6 +137,8 @@ struct SelectionOutput {
     decision_index: u64,
     observation_profile: String,
     policy_id: &'static str,
+    machine_rule_id: &'static str,
+    tie_break_policy: &'static str,
     decision_envelope_digest: String,
     status: String,
     candidate_count: usize,
@@ -136,6 +174,7 @@ struct MachineState {
     status: String,
     available_from: f64,
     speed: f64,
+    busy_time: f64,
 }
 
 #[derive(Debug, Clone)]
@@ -143,11 +182,13 @@ struct Draft {
     job_id: String,
     machine_group: String,
     machine_id: String,
+    operation_index: u64,
     machine_status: String,
     machine_available_from: f64,
+    machine_busy_time: f64,
     effective_processing_time: f64,
     primary_score: f64,
-    secondary_score: f64,
+    machine_selection_score: f64,
 }
 
 
@@ -306,6 +347,7 @@ fn parse_machines(envelope: &Value) -> Result<BTreeMap<String, MachineState>, St
             status,
             available_from: required_f64(item, "available_from", "machine_state")?,
             speed: required_f64(item, "speed", "machine_state")?,
+            busy_time: required_f64(item, "busy_time", "machine_state")?,
         };
         if machines.insert(machine_id, state).is_some() {
             return Err(fail("machine_id_duplicate"));
@@ -314,11 +356,34 @@ fn parse_machines(envelope: &Value) -> Result<BTreeMap<String, MachineState>, St
     Ok(machines)
 }
 
+fn operation_priority_processing(
+    policy: Policy,
+    operation: &ReadyOperation,
+    candidates: &[Value],
+) -> Result<f64, String> {
+    if matches!(policy, Policy::Spt | Policy::Lpt) {
+        let mut processing = Vec::new();
+        for candidate in candidates {
+            let machine_id = candidate
+                .as_str()
+                .filter(|value| !value.trim().is_empty())
+                .ok_or_else(|| fail("legal_action_machine_candidate_invalid"))?;
+            if let Some(value) = operation.processing_by_machine.get(machine_id) {
+                processing.push(*value);
+            }
+        }
+        if let Some(minimum) = processing.into_iter().min_by(f64::total_cmp) {
+            return Ok(minimum);
+        }
+    }
+    Ok(operation.process_time)
+}
+
 fn operation_score(
     policy: Policy,
     operation: &ReadyOperation,
     job: Option<&JobAttributes>,
-    machine_specific_processing: f64,
+    operation_processing: f64,
     current_time: f64,
     machine_count: usize,
 ) -> Result<f64, String> {
@@ -333,23 +398,77 @@ fn operation_score(
     };
 
     match policy {
-        Policy::Spt => Ok(machine_specific_processing),
+        Policy::Spt => Ok(operation_processing),
         Policy::Edd => due_date(),
         Policy::Mwkr => Ok(-operation.remaining_work),
+        Policy::Lwkr => Ok(operation.remaining_work),
         Policy::LeastSlack => Ok(due_date()? - current_time - operation.remaining_work),
         Policy::CriticalRatio => Ok((due_date()? - current_time) / remaining_work),
         Policy::ScarcityFirst => Ok(machine_count as f64),
         Policy::ValueDensity => Ok(-(weight()? / remaining_work)),
         Policy::PriorityFirst => Ok(operation.priority),
         Policy::Fifo => Ok(operation.arrival_time),
-        Policy::Lpt => Ok(-machine_specific_processing),
+        Policy::Lifo => Ok(-operation.arrival_time),
+        Policy::Lpt => Ok(-operation_processing),
         Policy::Mopnr => Ok(-(operation.remaining_ops as f64)),
         Policy::Lopnr => Ok(operation.remaining_ops as f64),
     }
 }
 
+fn select_machine(
+    rule: MachineRule,
+    operation: &ReadyOperation,
+    candidates: &[Value],
+    machines: &BTreeMap<String, MachineState>,
+) -> Result<(String, f64, f64, f64, f64, String), String> {
+    let mut best: Option<(String, f64, f64, f64, f64, String)> = None;
+    for candidate in candidates {
+        let machine_id = candidate
+            .as_str()
+            .filter(|value| !value.trim().is_empty())
+            .ok_or_else(|| fail("legal_action_machine_candidate_invalid"))?;
+        let machine = machines
+            .get(machine_id)
+            .ok_or_else(|| fail("legal_action_machine_missing_from_snapshot"))?;
+        if machine.group != operation.machine_group {
+            return Err(fail("legal_action_machine_group_mismatch"));
+        }
+
+        let raw_time = operation
+            .processing_by_machine
+            .get(machine_id)
+            .copied()
+            .unwrap_or(operation.process_time);
+        let effective_time = if operation.processing_by_machine.contains_key(machine_id) {
+            raw_time
+        } else {
+            raw_time / machine.speed
+        };
+        let score = match rule {
+            MachineRule::Lit => machine.available_from,
+            MachineRule::Lwl => machine.busy_time,
+            MachineRule::Spt => effective_time,
+        };
+
+        let candidate_tuple = (
+            machine_id.to_string(),
+            score,
+            machine.available_from,
+            machine.busy_time,
+            effective_time,
+            machine.status.clone(),
+        );
+        // Preserve the simulator's legal machine-candidate order for ties.
+        if best.as_ref().is_none_or(|current| score < current.1) {
+            best = Some(candidate_tuple);
+        }
+    }
+    best.ok_or_else(|| fail("legal_action_set_produced_no_machine_candidates"))
+}
+
 fn rank(
     policy: Policy,
+    machine_rule: MachineRule,
     envelope: &Value,
 ) -> Result<SelectionOutput, String> {
     validate_schema(envelope, ENVELOPE_SCHEMA_JSON, "decision_envelope")?;
@@ -398,6 +517,8 @@ fn rank(
             decision_index,
             observation_profile,
             policy_id: policy.id(),
+            machine_rule_id: machine_rule.id(),
+            tie_break_policy: TIE_BREAK_POLICY,
             decision_envelope_digest: digest_value(envelope)?,
             status: "NO_ACTION".to_string(),
             candidate_count: 0,
@@ -409,7 +530,7 @@ fn rank(
     }
 
     let mut seen_legal_actions = BTreeSet::new();
-    let mut drafts = Vec::new();
+    let mut ranked_actions = Vec::new();
     for legal_action in legal_actions {
         let job_id = required_string(legal_action, "job_id", "legal_action")?;
         let machine_group = required_string(legal_action, "machine_group", "legal_action")?;
@@ -419,7 +540,6 @@ fn rank(
         let operation = operations
             .get(&(job_id.to_string(), machine_group.to_string()))
             .ok_or_else(|| fail("legal_action_has_no_matching_ready_operation"))?;
-
         let candidates = required_array(
             legal_action,
             "machine_candidates",
@@ -429,82 +549,54 @@ fn rank(
         if operation.flexibility as usize != machine_count {
             return Err(fail("ready_operation_flexibility_disagrees_with_legal_candidates"));
         }
-        for candidate in candidates {
-            let machine_id = candidate
-                .as_str()
-                .filter(|text| !text.trim().is_empty())
-                .ok_or_else(|| fail("legal_action_machine_candidate_invalid"))?;
-            let machine = machines
-                .get(machine_id)
-                .ok_or_else(|| fail("legal_action_machine_missing_from_snapshot"))?;
-            if machine.group != machine_group {
-                return Err(fail("legal_action_machine_group_mismatch"));
-            }
-            let raw_processing_time = operation
-                .processing_by_machine
-                .get(machine_id)
-                .copied()
-                .unwrap_or(operation.process_time);
-            let effective_processing_time = raw_processing_time / machine.speed;
-            let attributes = job_attributes.get(job_id);
-            let primary_score = operation_score(
-                policy,
-                operation,
-                attributes,
-                effective_processing_time,
-                current_time,
-                machine_count,
-            )?;
-            // The machine-level tie-break follows DynaSchedBench's LIT convention:
-            // earliest available_from, then machine ID. Speed is already reflected
-            // in the machine-specific processing duration.
-            let secondary_score = machine.available_from.max(current_time);
-            drafts.push(Draft {
-                job_id: job_id.to_string(),
-                machine_group: machine_group.to_string(),
-                machine_id: machine_id.to_string(),
-                operation_index: operation.operation,
-                machine_status: machine.status.clone(),
-                machine_available_from: machine.available_from,
-                effective_processing_time,
-                primary_score,
-                secondary_score,
-            });
-        }
+        let operation_processing =
+            operation_priority_processing(policy, operation, candidates)?;
+        let attributes = job_attributes.get(job_id);
+        let primary_score = operation_score(
+            policy,
+            operation,
+            attributes,
+            operation_processing,
+            current_time,
+            machine_count,
+        )?;
+        let (
+            machine_id,
+            machine_selection_score,
+            machine_available_from,
+            machine_busy_time,
+            effective_processing_time,
+            machine_status,
+        ) = select_machine(machine_rule, operation, candidates, &machines)?;
+
+        ranked_actions.push(RankedAction {
+            rank: 0,
+            primary_score,
+            machine_selection_score,
+            job_id: job_id.to_string(),
+            machine_group: machine_group.to_string(),
+            machine_id,
+            operation_index: operation.operation,
+            machine_status,
+            machine_available_from,
+            machine_busy_time,
+            effective_processing_time,
+        });
     }
 
-    if drafts.is_empty() {
-        return Err(fail("legal_action_set_produced_no_machine_candidates"));
+    if ranked_actions.is_empty() {
+        return Err(fail("legal_action_set_produced_no_candidates"));
     }
 
-    drafts.sort_by(|left, right| {
+    ranked_actions.sort_by(|left, right| {
         left.primary_score
             .total_cmp(&right.primary_score)
-            .then_with(|| left.secondary_score.total_cmp(&right.secondary_score))
             .then_with(|| left.job_id.cmp(&right.job_id))
+            .then_with(|| left.operation_index.cmp(&right.operation_index))
             .then_with(|| left.machine_group.cmp(&right.machine_group))
-            .then_with(|| left.machine_id.cmp(&right.machine_id))
     });
-
-    // Deduplicate a job/group action: the first machine is its LIT selection.
-    let mut seen_operations = BTreeSet::new();
-    let mut ranked_actions = Vec::new();
-    for draft in drafts {
-        if !seen_operations.insert((draft.job_id.clone(), draft.machine_group.clone())) {
-            continue;
-        }
-        ranked_actions.push(RankedAction {
-            rank: ranked_actions.len() + 1,
-            primary_score: draft.primary_score,
-            secondary_score: draft.secondary_score,
-            job_id: draft.job_id,
-            machine_group: draft.machine_group,
-            machine_id: draft.machine_id,
-            operation_index: draft.operation_index,
-            machine_status: draft.machine_status,
-            machine_available_from: draft.machine_available_from,
-            effective_processing_time: draft.effective_processing_time,
-        });
+    for (index, action) in ranked_actions.iter_mut().enumerate() {
+        action.rank = index + 1;
     }
 
     let first = ranked_actions
@@ -516,7 +608,6 @@ fn rank(
         machine_id: first.machine_id.clone(),
     };
 
-    // Re-check the exact (job, group, machine) tuple against the input legal set.
     let selected_is_legal = legal_actions.iter().any(|item| {
         item.get("job_id").and_then(Value::as_str) == Some(selected.job_id.as_str())
             && item.get("machine_group").and_then(Value::as_str)
@@ -542,6 +633,8 @@ fn rank(
         decision_index,
         observation_profile,
         policy_id: policy.id(),
+        machine_rule_id: machine_rule.id(),
+        tie_break_policy: TIE_BREAK_POLICY,
         decision_envelope_digest: digest_value(envelope)?,
         status: "SELECTED".to_string(),
         candidate_count: ranked_actions.len(),
@@ -552,20 +645,22 @@ fn rank(
     })
 }
 
+
 fn run() -> Result<(), String> {
     let args: Vec<String> = std::env::args().collect();
-    if args.len() != 3 {
+    if args.len() != 4 {
         return Err(
-            "usage: mfg-policy-dsbx-bridge <spt|edd|mwkr|least-slack|critical-ratio|scarcity-first|value-density|priority|fifo|lpt|mopnr|lopnr> <decision-envelope.json>"
+            "usage: mfg-policy-dsbx-bridge <operation-rule> <LIT|LWL|SPT> <decision-envelope.json>"
                 .into(),
         );
     }
     let policy = Policy::parse(&args[1])?;
+    let machine_rule = MachineRule::parse(&args[2])?;
     let bytes =
-        std::fs::read(&args[2]).map_err(|error| fail(format!("decision_envelope_read:{error}")))?;
+        std::fs::read(&args[3]).map_err(|error| fail(format!("decision_envelope_read:{error}")))?;
     let envelope: Value = serde_json::from_slice(&bytes)
         .map_err(|error| fail(format!("decision_envelope_json:{error}")))?;
-    let output = rank(policy, &envelope)?;
+    let output = rank(policy, machine_rule, &envelope)?;
     let output_value = serde_json::to_value(&output)
         .map_err(|error| fail(format!("policy_selection_serialize:{error}")))?;
     validate_schema(&output_value, SELECTION_SCHEMA_JSON, "policy_selection")?;
