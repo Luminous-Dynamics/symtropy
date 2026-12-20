@@ -15,6 +15,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub mod material;
 pub use material::{MaterialPassport, MaterialValidationIssue};
+pub mod programme;
+pub use programme::{ProgrammeValidationIssue, SpatialProgrammeGraph};
 
 /// Content-digest algorithm used to identify an immutable artifact.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
