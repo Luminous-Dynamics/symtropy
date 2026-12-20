@@ -1,0 +1,47 @@
+name: Cycle Whipple Fixed-Frame Load Composition
+
+on:
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - "research/cycle-whipple-reference-v0.1/**"
+      - ".github/workflows/cycle-whipple-fixed-frame-load-composition.yml"
+  push:
+    branches:
+      - research/cycle-whipple-fixed-frame-load-composition-v0.1
+    paths:
+      - "research/cycle-whipple-reference-v0.1/**"
+      - ".github/workflows/cycle-whipple-fixed-frame-load-composition.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cycle-whipple-load-composition-\${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qualification:
+    name: Fixed rear-frame body composition
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install repository Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.96.0
+          components: clippy, rustfmt
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Check Rust formatting
+        run: cargo fmt --manifest-path research/cycle-whipple-reference-v0.1/Cargo.toml -- --check
+      - name: Run Rust unit tests
+        run: cargo test --manifest-path research/cycle-whipple-reference-v0.1/Cargo.toml --locked
+      - name: Run Clippy
+        run: cargo clippy --manifest-path research/cycle-whipple-reference-v0.1/Cargo.toml --all-targets --locked -- -D warnings
+      - name: Verify independent parallel-axis vector
+        run: python3 research/cycle-whipple-reference-v0.1/tools/verify_fixed_body_composition.py
