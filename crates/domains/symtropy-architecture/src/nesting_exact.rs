@@ -208,7 +208,7 @@ fn search_grid(
     let choices = remaining.clone();
     let mut seen_shapes = BTreeSet::new();
     for index in choices {
-        let part = &state.parts[index];
+        let part = state.parts[index].clone();
         let (short_side, long_side) = if part.width_mm <= part.height_mm {
             (part.width_mm, part.height_mm)
         } else {
@@ -449,15 +449,19 @@ mod tests {
 
         assert_eq!(report.placed.len(), 1);
         assert!(report.grid_optimum_proven);
-        assert!(report
-            .placed
-            .iter()
-            .all(|item| !item.bounds().intersects(NestingRect {
-                x_mm: 4.0,
-                y_mm: 0.0,
-                width_mm: 2.0,
-                height_mm: 10.0,
-            })));
+        let zone = NestingRect {
+            x_mm: 4.0,
+            y_mm: 0.0,
+            width_mm: 2.0,
+            height_mm: 10.0,
+        };
+        assert!(report.placed.iter().all(|item| {
+            let bounds = item.bounds();
+            bounds.x_mm + bounds.width_mm <= zone.x_mm
+                || bounds.x_mm >= zone.x_mm + zone.width_mm
+                || bounds.y_mm + bounds.height_mm <= zone.y_mm
+                || bounds.y_mm >= zone.y_mm + zone.height_mm
+        }));
     }
 
     #[test]
