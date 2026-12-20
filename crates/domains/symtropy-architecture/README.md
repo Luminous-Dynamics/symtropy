@@ -51,6 +51,8 @@ Research-level material fixtures and benchmarks:
 - [Material passport schema](../../../docs/research/lithos-form-002/material_passport.schema.json)
 - [Synthetic rectangular nesting benchmark schema](../../../docs/research/lithos-form-002/material_nesting_benchmark.schema.json)
 - [Synthetic rectangular nesting benchmark data](../../../docs/research/lithos-form-002/material_nesting_benchmark_v0.1.json)
+- [Geometry adapter conformance protocol](../../../docs/research/lithos-form-002/GEOMETRY_ADAPTER_CONFORMANCE_v0.2.md) and manifest/schema.
+- [Decision value-of-information protocol](../../../docs/research/lithos-form-002/DECISION-001_VALUE_OF_INFORMATION.md) and query manifest/schema.
 
 The source currently contains 54 authored unit tests across grammar/evidence, material passports, spatial programmes and rectangular stock-layout validation. **They have not been executed.** A JSON fixture being committed or fetched is not a substitute for a Cargo test run.
 
