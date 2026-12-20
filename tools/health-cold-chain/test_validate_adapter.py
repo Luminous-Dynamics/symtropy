@@ -228,7 +228,7 @@ class ColdChainAdapterT0Tests(unittest.TestCase):
         self.assertFalse(result["valid"])
         self.assertFalse(result["deployment_authorized"])
 
-    def test_all_thirty_frozen_adversarial_mutations_are_rejected(self):
+    def test_all_thirty_four_frozen_adversarial_mutations_are_rejected(self):
         self.assertEqual(self.corpus["expected_case_count"], 34)
         self.assertEqual(len(self.corpus["cases"]), 34)
         ids = [case["case_id"] for case in self.corpus["cases"]]
