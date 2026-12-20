@@ -149,7 +149,8 @@ impl NestingCandidate {
         let max_x = stock.width_mm - stock.edge_margin_mm;
         let max_y = stock.height_mm - stock.edge_margin_mm;
 
-        let mut placed_bounds = Vec::with_capacity(self.placements.len());
+        let mut placed_bounds: Vec<NestingRect> =
+            Vec::with_capacity(self.placements.len());
         for placement in &self.placements {
             if placement.part.id.trim().is_empty() || !part_ids.insert(placement.part.id.as_str()) {
                 return Err(NestingValidationIssue::new(
