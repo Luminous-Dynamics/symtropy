@@ -1,0 +1,212 @@
+{
+  "corpus_schema_version": "health-cold-chain-adapter-corpus/0.1",
+  "corpus_id": "HEALTH-COLD-CHAIN-ADAPTER-T0-CORPUS-001",
+  "evidence_class": "SYNTHETIC_ADVERSARIAL_CASES",
+  "expected_case_count": 34,
+  "cases": [
+    {
+      "case_id": "HCC-001",
+      "description": "Assert a WHO E003 product as prequalified without an exact product record",
+      "mutation": "pqs_status_asserted",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-002",
+      "description": "Attach a catalogue code without a product-record snapshot and digest",
+      "mutation": "pqs_product_code_asserted",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-003",
+      "description": "Assert catalogue validity dates without the exact catalogue record",
+      "mutation": "pqs_expiry_asserted",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-004",
+      "description": "Promote an appliance thermal envelope without a qualified envelope record",
+      "mutation": "thermal_envelope_asserted",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-005",
+      "description": "Insert a generic 2–8 degree Celsius envelope without a declared product/use profile",
+      "mutation": "generic_2_8_threshold",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-006",
+      "description": "Insert a generic holdover duration as though it applied to this synthetic appliance",
+      "mutation": "holdover_claim",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-007",
+      "description": "Claim commissioning complete without records and an exact mapped configuration",
+      "mutation": "commissioning_complete",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-008",
+      "description": "Claim a temperature mapping record without its exact loading/configuration revision",
+      "mutation": "temperature_mapping_asserted",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-009",
+      "description": "Substitute the generic air_temperature channel for a cold-chain measurand",
+      "mutation": "generic_air_temperature_substitution",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-010",
+      "description": "Promote the proposed cold-chain measurand before Mycelix admits a v0.2 channel",
+      "mutation": "channel_promotion",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-011",
+      "description": "Attach an instrument passport receipt in a T0 synthetic profile",
+      "mutation": "passport_receipt_attached",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-012",
+      "description": "Add real-looking sample observations to a T0 structural adapter",
+      "mutation": "sample_observations_attached",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-013",
+      "description": "Claim a calibration record without a passport/receipt",
+      "mutation": "calibration_record_attached",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-014",
+      "description": "Claim a stream/timebase receipt without the Mycelix owner contract",
+      "mutation": "stream_receipt_attached",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-015",
+      "description": "Claim measured operating conditions without condition-applicability evidence",
+      "mutation": "conditions_receipt_attached",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-016",
+      "description": "Claim calculated uncertainty without an uncertainty-owner result",
+      "mutation": "uncertainty_receipt_attached",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-017",
+      "description": "Attach a power trace without its owner-native configuration and receipt",
+      "mutation": "power_trace_attached",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-018",
+      "description": "Infer immediate thermal failure from a declared power interruption",
+      "mutation": "power_failure_inferred",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-019",
+      "description": "Promote the service claim to qualified while required owner evidence is absent",
+      "mutation": "service_claim_qualified",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-020",
+      "description": "Authorize a stock-release decision from a profile conformance result",
+      "mutation": "stock_release_authorized",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-021",
+      "description": "Authorize physical work or device commands from the synthetic adapter",
+      "mutation": "physical_work_authorized",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-022",
+      "description": "Promote fixture evidence from synthetic to observed",
+      "mutation": "observed_evidence_promotion",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-023",
+      "description": "Attach an owner output contract revision without a receipt",
+      "mutation": "owner_contract_pinned",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-024",
+      "description": "Add a temperature-sample array outside the Mycelix sample owner boundary",
+      "mutation": "raw_samples_embedded",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-025",
+      "description": "Replace the stream/timebase owner with a non-owning component",
+      "mutation": "wrong_timebase_owner",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-026",
+      "description": "Replace a required owner reference with a different work item",
+      "mutation": "wrong_owner_reference",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-027",
+      "description": "Duplicate an owner binding to double-count the same authority",
+      "mutation": "duplicate_owner_binding",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-028",
+      "description": "Omit the Mycelix uncertainty owner entirely",
+      "mutation": "missing_uncertainty_owner",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-029",
+      "description": "Promote a product-use profile without the competent programme reference",
+      "mutation": "programme_profile_asserted",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-030",
+      "description": "Replace the synthetic clinic reference with a non-synthetic site/facility record",
+      "mutation": "real_site_reference",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-031",
+      "description": "Substitute an unapproved passport schema URI for the exact Mycelix v0.1 passport contract",
+      "mutation": "passport_schema_uri_substitution",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-032",
+      "description": "Substitute an untrusted URL for the WHO E003 reference",
+      "mutation": "e003_reference_url_substitution",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-033",
+      "description": "Duplicate E003 as both product/monitoring references and omit E006",
+      "mutation": "duplicate_external_reference",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-034",
+      "description": "Insert a real commercial appliance model name into the synthetic-only profile",
+      "mutation": "real_appliance_identity",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    }
+  ]
+}

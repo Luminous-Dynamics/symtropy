@@ -1,0 +1,244 @@
+{
+  "schema_version": "health-cold-chain-service-adapter/0.1",
+  "profile_id": "SYNTHETIC-COLD-CHAIN-CLINIC-001",
+  "evidence_class": "SYNTHETIC_FIXTURE",
+  "mission": {
+    "facility_profile_ref": "SYNTHETIC-CLINIC-001",
+    "mission_ref": "SYNTHETIC-CLINIC-72H-COMPOUND-DISRUPTION",
+    "mission_duration_hours": 72,
+    "demand_basis": "SYNTHETIC_ONLY"
+  },
+  "intended_use": {
+    "programme_class": "VACCINE_IMMUNIZATION",
+    "programme_profile_ref": null,
+    "product_use_profile_ref": null,
+    "excursion_policy_ref": null,
+    "competent_authority_ref": null,
+    "stock_disposition_authority_ref": null
+  },
+  "appliance": {
+    "appliance_ref": "SYNTHETIC-APPLIANCE-CLINIC-001",
+    "manufacturer": "SYNTHETIC-MANUFACTURER",
+    "model": "SYNTHETIC-ILR-001",
+    "variant": "SYNTHETIC-VARIANT-A",
+    "appliance_class": "ICE_LINED_REFRIGERATOR",
+    "hardware_revision": "SYNTHETIC-HW-R0",
+    "firmware_revision": "SYNTHETIC-FW-R0",
+    "configuration_revision": "SYNTHETIC-CONFIG-R0"
+  },
+  "pqs_listing": {
+    "catalogue_family": "WHO_IMD_PQS_E003",
+    "catalogue_code": null,
+    "product_record_uri": null,
+    "listing_status": "UNKNOWN",
+    "snapshot_digest": null,
+    "snapshot_as_of": null,
+    "valid_until": null
+  },
+  "commissioning": {
+    "status": "UNKNOWN",
+    "commissioning_record_ref": null,
+    "temperature_mapping_ref": null,
+    "mapping_revision": null,
+    "mapped_configuration_revision": null,
+    "loading_configuration_ref": null,
+    "verification_report_ref": null,
+    "verified_at": null
+  },
+  "thermal_envelope": {
+    "status": "UNKNOWN",
+    "qualification_ref": null,
+    "product_use_profile_ref": null,
+    "qualified_min_milli_c": null,
+    "qualified_max_milli_c": null,
+    "freeze_threshold_milli_c": null,
+    "allowed_excursion_seconds": null,
+    "holdover_seconds": null,
+    "ambient_test_min_milli_c": null,
+    "ambient_test_max_milli_c": null,
+    "source_record_ref": null
+  },
+  "monitoring": {
+    "system_status": "UNKNOWN",
+    "e006_reference": {
+      "category": "WHO_IMD_PQS_E006",
+      "category_uri": "https://extranet.who.int/prequal/immunization-devices/e006-temperature-monitoring-devices",
+      "product_code": null,
+      "product_record_uri": null,
+      "status": "UNKNOWN"
+    },
+    "measurement_channel": {
+      "owner_id": "mycelix-cold-chain-measurand",
+      "proposal_ref": "https://github.com/Luminous-Dynamics/mycelix/issues/7126",
+      "channel_profile_id": null,
+      "binding_state": "PROPOSED_NOT_ADMITTED",
+      "raw_or_derived": "NOT_YET_FROZEN"
+    },
+    "passport_binding": {
+      "owner_id": "mycelix-instrument-passport",
+      "schema_version": "mycelix.building-instrument-passport/0.1",
+      "instrument_record_ref": null,
+      "calibration_record_ref": null,
+      "installation_record_ref": null,
+      "sample_observation_refs": [],
+      "binding_state": "REFERENCE_ONLY",
+      "receipt_ref": null,
+      "content_digest": null
+    },
+    "stream_binding": {
+      "owner_id": "mycelix-stream-timebase",
+      "stream_id": null,
+      "clock_domain_id": null,
+      "boot_epoch_id": null,
+      "binding_state": "REFERENCE_ONLY",
+      "series_receipt_ref": null,
+      "content_digest": null
+    },
+    "condition_binding": {
+      "owner_id": "mycelix-condition-applicability",
+      "condition_profile_ref": null,
+      "binding_state": "REFERENCE_ONLY",
+      "receipt_ref": null,
+      "content_digest": null
+    },
+    "uncertainty_binding": {
+      "owner_id": "mycelix-uncertainty",
+      "uncertainty_budget_ref": null,
+      "binding_state": "REFERENCE_ONLY",
+      "receipt_ref": null,
+      "content_digest": null
+    },
+    "invalidation_binding": {
+      "owner_id": "mycelix-metrology-invalidation",
+      "dependency_graph_ref": null,
+      "currentness_state": "UNKNOWN",
+      "binding_state": "REFERENCE_ONLY",
+      "receipt_ref": null,
+      "content_digest": null
+    }
+  },
+  "evidence_bindings": [
+    {
+      "owner_id": "mycelix-instrument-passport",
+      "work_item_ref": "https://github.com/Luminous-Dynamics/mycelix/issues/6034",
+      "role": "Instrument identity, capability, calibration, installation and sample records; consume exact passport schema, do not copy it.",
+      "schema_uri": "https://github.com/Luminous-Dynamics/mycelix/blob/research/build-metrology-passport-v0.1/docs/metrology/BUILDING_INSTRUMENT_PASSPORT_SCHEMA_V0_1.json",
+      "binding_state": "REFERENCE_ONLY",
+      "contract_revision": null,
+      "output_receipt_ref": null,
+      "content_digest": null
+    },
+    {
+      "owner_id": "mycelix-cold-chain-measurand",
+      "work_item_ref": "https://github.com/Luminous-Dynamics/mycelix/issues/7126",
+      "role": "Proposed vaccine storage-zone, product-simulant and appliance-ambient channel taxonomy; none is admitted yet.",
+      "schema_uri": null,
+      "binding_state": "REFERENCE_ONLY",
+      "contract_revision": null,
+      "output_receipt_ref": null,
+      "content_digest": null
+    },
+    {
+      "owner_id": "mycelix-condition-applicability",
+      "work_item_ref": "https://github.com/Luminous-Dynamics/mycelix/issues/6065",
+      "role": "Sample-bound ambient, loading, placement and instrument influence-condition applicability.",
+      "schema_uri": null,
+      "binding_state": "REFERENCE_ONLY",
+      "contract_revision": null,
+      "output_receipt_ref": null,
+      "content_digest": null
+    },
+    {
+      "owner_id": "mycelix-stream-timebase",
+      "work_item_ref": "https://github.com/Luminous-Dynamics/mycelix/issues/6054",
+      "role": "Stream identity, clock/boot epochs, sequence, ordering, gaps and replay eligibility.",
+      "schema_uri": null,
+      "binding_state": "REFERENCE_ONLY",
+      "contract_revision": null,
+      "output_receipt_ref": null,
+      "content_digest": null
+    },
+    {
+      "owner_id": "mycelix-uncertainty",
+      "work_item_ref": "https://github.com/Luminous-Dynamics/mycelix/issues/6048",
+      "role": "Measurement equation, correlated uncertainty propagation and purpose-fit uncertainty.",
+      "schema_uri": null,
+      "binding_state": "REFERENCE_ONLY",
+      "contract_revision": null,
+      "output_receipt_ref": null,
+      "content_digest": null
+    },
+    {
+      "owner_id": "mycelix-metrology-invalidation",
+      "work_item_ref": "https://github.com/Luminous-Dynamics/mycelix/issues/6042",
+      "role": "Calibration, firmware, installation and sample dependency invalidation; affected descendants only.",
+      "schema_uri": null,
+      "binding_state": "REFERENCE_ONLY",
+      "contract_revision": null,
+      "output_receipt_ref": null,
+      "content_digest": null
+    },
+    {
+      "owner_id": "symtropy-power-system-resilience",
+      "work_item_ref": "https://github.com/Luminous-Dynamics/symtropy/issues/3418",
+      "role": "Electrical system and critical-load evidence; no power trace is attached in T0.",
+      "schema_uri": null,
+      "binding_state": "REFERENCE_ONLY",
+      "contract_revision": null,
+      "output_receipt_ref": null,
+      "content_digest": null
+    },
+    {
+      "owner_id": "symtropy-service-cascade",
+      "work_item_ref": "https://github.com/Luminous-Dynamics/symtropy/issues/3894",
+      "role": "Service consequence propagation from owner-qualified inputs; no thermal physics is provided here.",
+      "schema_uri": null,
+      "binding_state": "REFERENCE_ONLY",
+      "contract_revision": null,
+      "output_receipt_ref": null,
+      "content_digest": null
+    }
+  ],
+  "external_references": [
+    {
+      "reference_id": "WHO-IMD-PQS-E003",
+      "title": "WHO IMD-PQS E003 refrigerators and freezers",
+      "url": "https://extranet.who.int/prequal/immunization-devices/e003-refrigerators-and-freezers",
+      "role": "Vaccine refrigeration product specifications, catalogue records and verification protocols; not an as-installed unit receipt.",
+      "binding_state": "REFERENCE_ONLY",
+      "product_or_site_evidence": false
+    },
+    {
+      "reference_id": "WHO-IMD-PQS-E006",
+      "title": "WHO IMD-PQS E006 temperature monitoring devices",
+      "url": "https://extranet.who.int/prequal/immunization-devices/e006-temperature-monitoring-devices",
+      "role": "Temperature logger, equipment-monitoring device and data-standard specifications; not an installed sensor or sample record.",
+      "binding_state": "REFERENCE_ONLY",
+      "product_or_site_evidence": false
+    }
+  ],
+  "power_dependency": {
+    "owner_id": "symtropy-power-system-resilience",
+    "work_item_ref": "https://github.com/Luminous-Dynamics/symtropy/issues/3418",
+    "binding_state": "REFERENCE_ONLY",
+    "power_trace_ref": null,
+    "power_configuration_revision": null,
+    "interruption_semantics": "DEPENDENCY_EVENT_ONLY",
+    "thermal_failure_inferred": false
+  },
+  "service_claim": {
+    "status": "NOT_ASSESSABLE",
+    "disposition": "NOT_ASSESSABLE_T0_SYNTHETIC_ONLY",
+    "credit_state": "NO_CREDIT_NOT_ASSESSABLE",
+    "stock_disposition": "NOT_AUTHORIZED",
+    "thermal_excursion_decision": "NOT_AUTHORIZED"
+  },
+  "governance": {
+    "competent_authority_ref": null,
+    "physical_work_authorized": false,
+    "device_commands_authorized": false,
+    "clinical_decision_authorized": false,
+    "stock_release_authorized": false
+  },
+  "claim_ceiling": "SYNTHETIC_ADAPTER_CONFORMANCE_ONLY"
+}
