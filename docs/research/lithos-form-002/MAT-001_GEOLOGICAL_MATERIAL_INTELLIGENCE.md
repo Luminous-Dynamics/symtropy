@@ -52,6 +52,19 @@ The system must distinguish these objects:
 
 A family-level value must never silently be copied to every component. Record whether a value is measured on the component, measured on a representative specimen/lot, declared by a supplier, inferred from a generic database, or unknown.
 
+## 4A. Passport evidence state is not use qualification
+
+The passport's overall VERIFIED state describes the completeness and provenance of the **record**, not the suitability of a component for a structural or architectural role.
+
+Required evidence is record-kind-specific:
+
+- **Material family:** verified classification with the appropriate petrographic evidence.
+- **Source lot:** verified identity plus traceable source and chain-of-custody record.
+- **Specimen:** verified identity/provenance plus a scoped, documented test result. Both PASS and FAIL are valid evidence of what the test found.
+- **Individual component:** verified identity/provenance, raw scan with registration error, and completed condition inspection. A material test may be attached but is not a universal prerequisite for every component record.
+
+A failed test must remain visible. It does not make the record itself unverified; it may make a proposed use unacceptable. Conversely, a passing test does not by itself qualify every use. Structural bearing, retaining, cladding, paving, anchor and other roles require separate, role-specific properties, applicable test methods, design assumptions, connection details and qualified professional review.
+
 ## 5. Geometry capture and representation
 
 Preserve the raw scan as the authoritative capture artifact. Store derivatives separately:
