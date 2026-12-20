@@ -32,6 +32,10 @@ This is a small-node, constant-acceleration approximation. It is not flexible st
 
 Relative velocity requires object and node velocities in the same inertial frame, local ENU basis and epoch. Spherical line-of-sight geometry is only a visibility envelope.
 
+## Debris-environment boundary
+
+NASA ORDEM 3.2 spacecraft-mode outputs are tied to a declared spacecraft orbit and report spacecraft-frame directional/velocity products. They must not be relabeled as flux on an Earth-fixed node. The exact direction/velocity/size/material linkage and flux normalization must be audited before any transformation. See [FIXED-NODE-DEBRIS-ENVIRONMENT-001 #8300](https://github.com/Luminous-Dynamics/symtropy/issues/8300). If source products do not supply sufficient joint population/state information, impact rate and flux transformation must remain NOT_COMPUTABLE_FROM_SOURCE_PRODUCT.
+
 ## Existing owners composed
 
 - #3202 architecture taxonomy and comparison
@@ -42,6 +46,8 @@ Relative velocity requires object and node velocities in the same inertial frame
 - #5280/#5289/#5295 artificial-gravity structures, movement and industry comparison
 - #2161 orbital foundry lifecycle
 - #8188 AURORA habitat/service integration
+- #8295 Earth-fixed habitat node boundary
+- #8300 fixed-node debris environment input qualification
 
 ## Reproduction
 
