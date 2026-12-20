@@ -8,16 +8,16 @@
 //! proves only policy-complete mapping to a declared source catalogue.
 
 use super::claim_obligation_profile_v0_1::{
-    derive_claim_obligation_profile_v0_1, ClaimObligationProfileDispositionV0_1,
-    RegisteredClaimRequirementProfileV0_1,
+    ClaimObligationProfileDispositionV0_1, RegisteredClaimRequirementProfileV0_1,
+    derive_claim_obligation_profile_v0_1,
 };
 use super::claim_specification_v0_1::{ClaimSpecificationDispositionV0_1, ClaimSpecificationV0_1};
 use super::decision_context_v0_1::{
-    compute_required_evidence_manifest_sha256, DecisionContextV0_1,
+    DecisionContextV0_1, compute_required_evidence_manifest_sha256,
 };
 use super::source_query_semantic_coverage_v0_1::{
-    catalogue_commitment_sha256, required_relation_manifest_sha256, RequiredRelationManifest,
-    RequiredRelationObligation, SourceCatalogue, VerificationStatus,
+    RequiredRelationManifest, RequiredRelationObligation, SourceCatalogue, VerificationStatus,
+    catalogue_commitment_sha256, required_relation_manifest_sha256,
 };
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -161,8 +161,14 @@ fn canonicalize_policy(policy: &ClaimRelationBindingPolicy) -> PolicyCommitment 
         rule.allowed_exclusion_rule_refs.sort();
     }
     rules.sort_by(|left, right| {
-        (left.obligation_id.as_str(), left.relation_family_ref.as_str())
-            .cmp(&(right.obligation_id.as_str(), right.relation_family_ref.as_str()))
+        (
+            left.obligation_id.as_str(),
+            left.relation_family_ref.as_str(),
+        )
+            .cmp(&(
+                right.obligation_id.as_str(),
+                right.relation_family_ref.as_str(),
+            ))
     });
     PolicyCommitment {
         schema: "AeroClaimRelationBindingPolicyCommitmentV0_1",
@@ -205,10 +211,7 @@ fn empty_assessment(
         claim_id: input.claim_specification.claim_id.clone(),
         subject_ref: input.claim_specification.subject_ref.clone(),
         configuration_ref: input.claim_specification.configuration_ref.clone(),
-        decision_context_sha256: input
-            .decision_context
-            .compute_sha256()
-            .unwrap_or_default(),
+        decision_context_sha256: input.decision_context.compute_sha256().unwrap_or_default(),
         source_system_ref: input.source_catalogue.source_system_ref.clone(),
         catalogue_sha256: catalogue_sha,
         requirement_profile_id: input.requirement_profile.profile_id().to_owned(),
@@ -230,8 +233,15 @@ pub fn compile(input: &Input<'_>) -> Assessment {
     let mut reasons = BTreeSet::new();
     if input.schema != SCHEMA {
         reasons.insert("RELATION_COMPILER_SCHEMA_MISMATCH".to_owned());
-        return empty_assessment(input, Disposition::Rejected, reasons, String::new(),
-            String::new(), String::new(), String::new());
+        return empty_assessment(
+            input,
+            Disposition::Rejected,
+            reasons,
+            String::new(),
+            String::new(),
+            String::new(),
+            String::new(),
+        );
     }
 
     let claim_assessment = input.claim_specification.assess();
@@ -239,18 +249,39 @@ pub fn compile(input: &Input<'_>) -> Assessment {
         ClaimSpecificationDispositionV0_1::FormallyWellSpecified => {}
         ClaimSpecificationDispositionV0_1::Incomplete => {
             reasons.extend(claim_assessment.reason_codes);
-            return empty_assessment(input, Disposition::Incomplete, reasons, String::new(),
-                String::new(), String::new(), String::new());
+            return empty_assessment(
+                input,
+                Disposition::Incomplete,
+                reasons,
+                String::new(),
+                String::new(),
+                String::new(),
+                String::new(),
+            );
         }
         ClaimSpecificationDispositionV0_1::UnsupportedProfile => {
             reasons.extend(claim_assessment.reason_codes);
-            return empty_assessment(input, Disposition::UnsupportedProfile, reasons, String::new(),
-                String::new(), String::new(), String::new());
+            return empty_assessment(
+                input,
+                Disposition::UnsupportedProfile,
+                reasons,
+                String::new(),
+                String::new(),
+                String::new(),
+                String::new(),
+            );
         }
         ClaimSpecificationDispositionV0_1::Rejected => {
             reasons.extend(claim_assessment.reason_codes);
-            return empty_assessment(input, Disposition::Rejected, reasons, String::new(),
-                String::new(), String::new(), String::new());
+            return empty_assessment(
+                input,
+                Disposition::Rejected,
+                reasons,
+                String::new(),
+                String::new(),
+                String::new(),
+                String::new(),
+            );
         }
     }
 
@@ -259,16 +290,30 @@ pub fn compile(input: &Input<'_>) -> Assessment {
         Ok(value) => value,
         Err(errors) => {
             reasons.extend(errors);
-            return empty_assessment(input, Disposition::Rejected, reasons, String::new(),
-                String::new(), String::new(), String::new());
+            return empty_assessment(
+                input,
+                Disposition::Rejected,
+                reasons,
+                String::new(),
+                String::new(),
+                String::new(),
+                String::new(),
+            );
         }
     };
     let semantic_sha = match input.claim_specification.compute_semantic_sha256() {
         Ok(value) => value,
         Err(errors) => {
             reasons.extend(errors);
-            return empty_assessment(input, Disposition::Rejected, reasons, String::new(),
-                String::new(), String::new(), String::new());
+            return empty_assessment(
+                input,
+                Disposition::Rejected,
+                reasons,
+                String::new(),
+                String::new(),
+                String::new(),
+                String::new(),
+            );
         }
     };
     let required_evidence_manifest_sha = match compute_required_evidence_manifest_sha256(
@@ -296,52 +341,87 @@ pub fn compile(input: &Input<'_>) -> Assessment {
         || context.acquisition_time_earliest_unix_ms >= context.acquisition_time_latest_unix_ms
     {
         reasons.insert("RELATION_COMPILER_DECISION_CONTEXT_SCOPE_MISMATCH".to_owned());
-        return empty_assessment(input, Disposition::Rejected, reasons, String::new(),
-            String::new(), String::new(), String::new());
+        return empty_assessment(
+            input,
+            Disposition::Rejected,
+            reasons,
+            String::new(),
+            String::new(),
+            String::new(),
+            String::new(),
+        );
     }
 
-    let profile_assessment = derive_claim_obligation_profile_v0_1(
-        input.claim_specification,
-        input.requirement_profile,
-    );
+    let profile_assessment =
+        derive_claim_obligation_profile_v0_1(input.claim_specification, input.requirement_profile);
     if profile_assessment.disposition != ClaimObligationProfileDispositionV0_1::Derived {
         reasons.extend(profile_assessment.reason_codes);
         let disposition = match profile_assessment.disposition {
             ClaimObligationProfileDispositionV0_1::Incomplete => Disposition::Incomplete,
-            ClaimObligationProfileDispositionV0_1::UnsupportedProfile => Disposition::UnsupportedProfile,
+            ClaimObligationProfileDispositionV0_1::UnsupportedProfile => {
+                Disposition::UnsupportedProfile
+            }
             _ => Disposition::Rejected,
         };
-        return empty_assessment(input, disposition, reasons, String::new(),
-            String::new(), String::new(), String::new());
+        return empty_assessment(
+            input,
+            disposition,
+            reasons,
+            String::new(),
+            String::new(),
+            String::new(),
+            String::new(),
+        );
     }
     let Some(derived) = profile_assessment.profile else {
         reasons.insert("RELATION_COMPILER_DERIVED_PROFILE_MISSING".to_owned());
-        return empty_assessment(input, Disposition::Rejected, reasons, String::new(),
-            String::new(), String::new(), String::new());
+        return empty_assessment(
+            input,
+            Disposition::Rejected,
+            reasons,
+            String::new(),
+            String::new(),
+            String::new(),
+            String::new(),
+        );
     };
 
     let catalogue_sha = match catalogue_commitment_sha256(input.source_catalogue) {
         Ok(value) => value,
         Err(_) => {
             reasons.insert("RELATION_COMPILER_CATALOGUE_SERIALIZATION_FAILED".to_owned());
-            return empty_assessment(input, Disposition::Rejected, reasons,
-                derived.profile_sha256, derived.obligation_manifest_sha256, String::new(), String::new());
+            return empty_assessment(
+                input,
+                Disposition::Rejected,
+                reasons,
+                derived.profile_sha256,
+                derived.obligation_manifest_sha256,
+                String::new(),
+                String::new(),
+            );
         }
     };
     if catalogue_sha != input.source_catalogue.catalogue_sha256
         || !valid_id(&input.source_catalogue.catalogue_ref)
         || !valid_id(&input.source_catalogue.source_system_ref)
         || !valid_id(&input.source_catalogue.version_ref)
-        || input.source_catalogue.relation_definitions.iter().any(|relation| {
-            !valid_id(&relation.relation_family_ref)
-                || !valid_id(&relation.source_object_ref)
-                || !valid_id(&relation.source_system_ref)
-                || !valid_id(&relation.subject_field_ref)
-                || !valid_id(&relation.configuration_field_ref)
-                || !valid_id(&relation.effective_from_field_ref)
-                || !valid_id(&relation.effective_until_field_ref)
-                || relation.required_projection_field_refs.iter().any(|field| !valid_id(field))
-        })
+        || input
+            .source_catalogue
+            .relation_definitions
+            .iter()
+            .any(|relation| {
+                !valid_id(&relation.relation_family_ref)
+                    || !valid_id(&relation.source_object_ref)
+                    || !valid_id(&relation.source_system_ref)
+                    || !valid_id(&relation.subject_field_ref)
+                    || !valid_id(&relation.configuration_field_ref)
+                    || !valid_id(&relation.effective_from_field_ref)
+                    || !valid_id(&relation.effective_until_field_ref)
+                    || relation
+                        .required_projection_field_refs
+                        .iter()
+                        .any(|field| !valid_id(field))
+            })
     {
         reasons.insert("RELATION_COMPILER_SOURCE_CATALOGUE_MISMATCH".to_owned());
     }
@@ -386,24 +466,37 @@ pub fn compile(input: &Input<'_>) -> Assessment {
         reasons.insert("RELATION_COMPILER_POLICY_NOT_VALID_AT_CUTOFF".to_owned());
     }
 
-    let obligation_index = derived.obligations.iter()
+    let obligation_index = derived
+        .obligations
+        .iter()
         .map(|item| (item.obligation_id.as_str(), item))
         .collect::<BTreeMap<_, _>>();
-    if policy.rules.iter().any(|rule| {
-        !valid_id(&rule.obligation_id) || !valid_id(&rule.relation_family_ref)
-    }) {
+    if policy
+        .rules
+        .iter()
+        .any(|rule| !valid_id(&rule.obligation_id) || !valid_id(&rule.relation_family_ref))
+    {
         reasons.insert("RELATION_COMPILER_BINDING_RULE_IDENTIFIER_INVALID".to_owned());
     }
-    let relation_index = input.source_catalogue.relation_definitions.iter()
+    let relation_index = input
+        .source_catalogue
+        .relation_definitions
+        .iter()
         .map(|item| (item.relation_family_ref.as_str(), item))
         .collect::<BTreeMap<_, _>>();
     if relation_index.len() != input.source_catalogue.relation_definitions.len() {
         reasons.insert("RELATION_COMPILER_DUPLICATE_CATALOGUE_RELATION".to_owned());
     }
-    let allowed_exclusions = policy.allowed_exclusion_rule_refs.iter()
-        .map(String::as_str).collect::<BTreeSet<_>>();
+    let allowed_exclusions = policy
+        .allowed_exclusion_rule_refs
+        .iter()
+        .map(String::as_str)
+        .collect::<BTreeSet<_>>();
     if allowed_exclusions.len() != policy.allowed_exclusion_rule_refs.len()
-        || policy.allowed_exclusion_rule_refs.iter().any(|value| !valid_id(value))
+        || policy
+            .allowed_exclusion_rule_refs
+            .iter()
+            .any(|value| !valid_id(value))
     {
         reasons.insert("RELATION_COMPILER_ALLOWED_EXCLUSION_POLICY_INVALID".to_owned());
     }
@@ -423,25 +516,42 @@ pub fn compile(input: &Input<'_>) -> Assessment {
         if relation.source_system_ref != input.source_catalogue.source_system_ref {
             reasons.insert("RELATION_COMPILER_RELATION_SOURCE_SYSTEM_MISMATCH".to_owned());
         }
-        if !pairs.insert((rule.obligation_id.as_str(), rule.relation_family_ref.as_str())) {
+        if !pairs.insert((
+            rule.obligation_id.as_str(),
+            rule.relation_family_ref.as_str(),
+        )) {
             reasons.insert("RELATION_COMPILER_DUPLICATE_BINDING_RULE".to_owned());
         }
-        let additional_fields = rule.additional_required_projection_field_refs.iter()
+        let additional_fields = rule
+            .additional_required_projection_field_refs
+            .iter()
             .collect::<BTreeSet<_>>();
-        let rule_exclusions = rule.allowed_exclusion_rule_refs.iter()
+        let rule_exclusions = rule
+            .allowed_exclusion_rule_refs
+            .iter()
             .collect::<BTreeSet<_>>();
         if additional_fields.len() != rule.additional_required_projection_field_refs.len()
             || rule_exclusions.len() != rule.allowed_exclusion_rule_refs.len()
-            || rule.additional_required_projection_field_refs.iter().any(|field| !valid_id(field))
+            || rule
+                .additional_required_projection_field_refs
+                .iter()
+                .any(|field| !valid_id(field))
             || rule.allowed_exclusion_rule_refs.iter().any(|rule_ref| {
                 !valid_id(rule_ref) || !allowed_exclusions.contains(rule_ref.as_str())
             })
         {
             reasons.insert("RELATION_COMPILER_RULE_FIELD_OR_EXCLUSION_INVALID".to_owned());
         }
-        let mut projection = relation.required_projection_field_refs.iter().cloned()
+        let mut projection = relation
+            .required_projection_field_refs
+            .iter()
+            .cloned()
             .collect::<BTreeSet<_>>();
-        projection.extend(rule.additional_required_projection_field_refs.iter().cloned());
+        projection.extend(
+            rule.additional_required_projection_field_refs
+                .iter()
+                .cloned(),
+        );
         required_relations.push(RequiredRelationObligation {
             obligation_id: obligation.obligation_id.clone(),
             obligation_kind: obligation.kind,
@@ -452,14 +562,21 @@ pub fn compile(input: &Input<'_>) -> Assessment {
             required_projection_field_refs: projection.into_iter().collect(),
             allowed_exclusion_rule_refs: rule.allowed_exclusion_rule_refs.clone(),
         });
-        *rule_count_by_obligation.entry(rule.obligation_id.clone()).or_default() += 1;
+        *rule_count_by_obligation
+            .entry(rule.obligation_id.clone())
+            .or_default() += 1;
     }
 
     let mut mapped_mandatory = Vec::new();
     let mut unmapped_mandatory = Vec::new();
     for obligation in &derived.obligations {
         if obligation.mandatory {
-            if rule_count_by_obligation.get(&obligation.obligation_id).copied().unwrap_or(0) == 0 {
+            if rule_count_by_obligation
+                .get(&obligation.obligation_id)
+                .copied()
+                .unwrap_or(0)
+                == 0
+            {
                 unmapped_mandatory.push(obligation.obligation_id.clone());
             } else {
                 mapped_mandatory.push(obligation.obligation_id.clone());
@@ -472,9 +589,14 @@ pub fn compile(input: &Input<'_>) -> Assessment {
         reasons.insert("RELATION_COMPILER_MANDATORY_OBLIGATION_UNMAPPED".to_owned());
     }
 
-    let rejected_codes = reasons.iter().any(|reason| reason.contains("MISMATCH")
-        || reason.contains("UNKNOWN_") || reason.contains("DUPLICATE") || reason.contains("INVALID")
-        || reason.contains("FAILED") || reason.contains("SERIALIZATION"));
+    let rejected_codes = reasons.iter().any(|reason| {
+        reason.contains("MISMATCH")
+            || reason.contains("UNKNOWN_")
+            || reason.contains("DUPLICATE")
+            || reason.contains("INVALID")
+            || reason.contains("FAILED")
+            || reason.contains("SERIALIZATION")
+    });
     let unverified = policy.verification_status == VerificationStatus::Unverified
         || reasons.contains("RELATION_COMPILER_POLICY_NOT_VALID_AT_CUTOFF")
         || reasons.contains("RELATION_COMPILER_POLICY_RECEIPT_UNVERIFIED");
@@ -490,47 +612,56 @@ pub fn compile(input: &Input<'_>) -> Assessment {
         Disposition::Compiled
     };
 
-    let relation_manifest = if matches!(disposition, Disposition::Compiled | Disposition::Unverified) {
-        let mut manifest = RequiredRelationManifest {
-            manifest_ref: format!("manifest:relations:{}", derived.claim_id),
-            claim_id: derived.claim_id.clone(),
-            subject_ref: input.claim_specification.subject_ref.clone(),
-            configuration_ref: input.claim_specification.configuration_ref.clone(),
-            window_start_unix_ms: context.acquisition_time_earliest_unix_ms,
-            window_end_unix_ms: context.acquisition_time_latest_unix_ms,
-            source_system_ref: input.source_catalogue.source_system_ref.clone(),
-            decision_context_sha256: context_sha.clone(),
-            catalogue_sha256: catalogue_sha.clone(),
-            derived_from_obligation_manifest_sha256: derived.obligation_manifest_sha256.clone(),
-            derivation_profile_sha256: policy_sha.clone(),
-            verification_status: if unverified {
-                VerificationStatus::Unverified
-            } else {
-                policy.verification_status
-            },
-            receiver_first_seen_at_unix_ms: policy.receiver_first_seen_at_unix_ms,
-            authority_effective_from_unix_ms: policy.authority_effective_from_unix_ms,
-            authority_effective_until_unix_ms: policy.authority_effective_until_unix_ms,
-            obligations: required_relations,
-            manifest_sha256: String::new(),
+    let relation_manifest =
+        if matches!(disposition, Disposition::Compiled | Disposition::Unverified) {
+            let mut manifest = RequiredRelationManifest {
+                manifest_ref: format!("manifest:relations:{}", derived.claim_id),
+                claim_id: derived.claim_id.clone(),
+                subject_ref: input.claim_specification.subject_ref.clone(),
+                configuration_ref: input.claim_specification.configuration_ref.clone(),
+                window_start_unix_ms: context.acquisition_time_earliest_unix_ms,
+                window_end_unix_ms: context.acquisition_time_latest_unix_ms,
+                source_system_ref: input.source_catalogue.source_system_ref.clone(),
+                decision_context_sha256: context_sha.clone(),
+                catalogue_sha256: catalogue_sha.clone(),
+                derived_from_obligation_manifest_sha256: derived.obligation_manifest_sha256.clone(),
+                derivation_profile_sha256: policy_sha.clone(),
+                verification_status: if unverified {
+                    VerificationStatus::Unverified
+                } else {
+                    policy.verification_status
+                },
+                receiver_first_seen_at_unix_ms: policy.receiver_first_seen_at_unix_ms,
+                authority_effective_from_unix_ms: policy.authority_effective_from_unix_ms,
+                authority_effective_until_unix_ms: policy.authority_effective_until_unix_ms,
+                obligations: required_relations,
+                manifest_sha256: String::new(),
+            };
+            manifest.obligations.sort_by(|left, right| {
+                (
+                    left.obligation_id.as_str(),
+                    left.relation_family_ref.as_str(),
+                )
+                    .cmp(&(
+                        right.obligation_id.as_str(),
+                        right.relation_family_ref.as_str(),
+                    ))
+            });
+            match required_relation_manifest_sha256(&manifest) {
+                Ok(value) => {
+                    manifest.manifest_sha256 = value;
+                    Some(manifest)
+                }
+                Err(_) => {
+                    reasons.insert(
+                        "RELATION_COMPILER_OUTPUT_MANIFEST_SERIALIZATION_FAILED".to_owned(),
+                    );
+                    None
+                }
+            }
+        } else {
+            None
         };
-        manifest.obligations.sort_by(|left, right| {
-            (left.obligation_id.as_str(), left.relation_family_ref.as_str())
-                .cmp(&(right.obligation_id.as_str(), right.relation_family_ref.as_str()))
-        });
-        match required_relation_manifest_sha256(&manifest) {
-            Ok(value) => {
-                manifest.manifest_sha256 = value;
-                Some(manifest)
-            }
-            Err(_) => {
-                reasons.insert("RELATION_COMPILER_OUTPUT_MANIFEST_SERIALIZATION_FAILED".to_owned());
-                None
-            }
-        }
-    } else {
-        None
-    };
 
     let mut disposition = disposition;
     if reasons.contains("RELATION_COMPILER_OUTPUT_MANIFEST_SERIALIZATION_FAILED") {
@@ -562,14 +693,19 @@ pub fn compile(input: &Input<'_>) -> Assessment {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use super::super::decision_context_v0_1::compute_required_evidence_manifest_sha256;
+    use super::*;
 
     const SPEC: &str = include_str!(
         "../../../../docs/research/aviation/examples/aero_claim_specification_v0_1.json"
     );
 
-    fn base_case() -> (ClaimSpecificationV0_1, DecisionContextV0_1, SourceCatalogue, ClaimRelationBindingPolicy) {
+    fn base_case() -> (
+        ClaimSpecificationV0_1,
+        DecisionContextV0_1,
+        SourceCatalogue,
+        ClaimRelationBindingPolicy,
+    ) {
         let spec: ClaimSpecificationV0_1 = serde_json::from_str(SPEC).unwrap();
         let semantic = spec.compute_semantic_sha256().unwrap();
         let evidence = spec.required_evidence_classes.clone();
@@ -585,44 +721,74 @@ mod tests {
             evidence_knowledge_cut_sha256: "b".repeat(64),
             trust_policy_sha256: "c".repeat(64),
             claim_specification_sha256: semantic,
-            required_evidence_manifest_sha256: compute_required_evidence_manifest_sha256(&evidence).unwrap(),
+            required_evidence_manifest_sha256: compute_required_evidence_manifest_sha256(&evidence)
+                .unwrap(),
             risk_classification_sha256: "d".repeat(64),
             model_applicability_profile_sha256: "e".repeat(64),
         };
         let mut catalogue = SourceCatalogue {
-            catalogue_ref:"catalogue:wing-assembly".into(),
-            source_system_ref:"system:engineering-records".into(),
-            version_ref:"version:1".into(),
+            catalogue_ref: "catalogue:wing-assembly".into(),
+            source_system_ref: "system:engineering-records".into(),
+            version_ref: "version:1".into(),
             relation_definitions: vec![
-                relation("relation:claim-basis","object:claim-basis", "field:claim:subject","field:claim:configuration",None),
-                relation("relation:evidence","object:evidence", "field:evidence:subject","field:evidence:configuration",Some("relation:claim-basis")),
-                relation("relation:model","object:model", "field:model:subject","field:model:configuration",Some("relation:claim-basis")),
-                relation("relation:authority","object:authority", "field:authority:subject","field:authority:configuration",Some("relation:claim-basis")),
+                relation(
+                    "relation:claim-basis",
+                    "object:claim-basis",
+                    "field:claim:subject",
+                    "field:claim:configuration",
+                    None,
+                ),
+                relation(
+                    "relation:evidence",
+                    "object:evidence",
+                    "field:evidence:subject",
+                    "field:evidence:configuration",
+                    Some("relation:claim-basis"),
+                ),
+                relation(
+                    "relation:model",
+                    "object:model",
+                    "field:model:subject",
+                    "field:model:configuration",
+                    Some("relation:claim-basis"),
+                ),
+                relation(
+                    "relation:authority",
+                    "object:authority",
+                    "field:authority:subject",
+                    "field:authority:configuration",
+                    Some("relation:claim-basis"),
+                ),
             ],
-            catalogue_sha256:String::new(),
+            catalogue_sha256: String::new(),
         };
         catalogue.catalogue_sha256 = catalogue_commitment_sha256(&catalogue).unwrap();
-        let profile = derive_claim_obligation_profile_v0_1(&spec,RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1).profile.unwrap();
+        let profile = derive_claim_obligation_profile_v0_1(
+            &spec,
+            RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
+        )
+        .profile
+        .unwrap();
         let mut policy = ClaimRelationBindingPolicy {
-            schema:"AeroClaimRelationBindingPolicyV0_1".into(),
-            policy_ref:"policy:wing-claim-relation-map".into(),
-            owner_namespace:"owner:engineering-methods".into(),
-            authority_role_ref:"authority-role:engineering-methods".into(),
-            claim_id:spec.claim_id.clone(),
-            source_system_ref:catalogue.source_system_ref.clone(),
-            decision_context_sha256:ctx.compute_sha256().unwrap(),
-            trust_policy_sha256:ctx.trust_policy_sha256.clone(),
-            catalogue_sha256:catalogue.catalogue_sha256.clone(),
-            requirement_profile_id:profile.profile_id.clone(),
-            requirement_profile_sha256:profile.profile_sha256.clone(),
-            obligation_manifest_sha256:profile.obligation_manifest_sha256.clone(),
-            verification_status:VerificationStatus::Verified,
-            receiver_first_seen_at_unix_ms:ctx.as_known_at_unix_ms-10,
-            authority_effective_from_unix_ms:ctx.as_known_at_unix_ms-100,
-            authority_effective_until_unix_ms:ctx.as_known_at_unix_ms+100,
-            allowed_exclusion_rule_refs:vec![],
-            rules:vec![],
-            policy_sha256:String::new(),
+            schema: "AeroClaimRelationBindingPolicyV0_1".into(),
+            policy_ref: "policy:wing-claim-relation-map".into(),
+            owner_namespace: "owner:engineering-methods".into(),
+            authority_role_ref: "authority-role:engineering-methods".into(),
+            claim_id: spec.claim_id.clone(),
+            source_system_ref: catalogue.source_system_ref.clone(),
+            decision_context_sha256: ctx.compute_sha256().unwrap(),
+            trust_policy_sha256: ctx.trust_policy_sha256.clone(),
+            catalogue_sha256: catalogue.catalogue_sha256.clone(),
+            requirement_profile_id: profile.profile_id.clone(),
+            requirement_profile_sha256: profile.profile_sha256.clone(),
+            obligation_manifest_sha256: profile.obligation_manifest_sha256.clone(),
+            verification_status: VerificationStatus::Verified,
+            receiver_first_seen_at_unix_ms: ctx.as_known_at_unix_ms - 10,
+            authority_effective_from_unix_ms: ctx.as_known_at_unix_ms - 100,
+            authority_effective_until_unix_ms: ctx.as_known_at_unix_ms + 100,
+            allowed_exclusion_rule_refs: vec![],
+            rules: vec![],
+            policy_sha256: String::new(),
         };
         for obligation in &profile.obligations {
             let family = match obligation.kind {
@@ -638,53 +804,93 @@ mod tests {
                 _ => "relation:claim-basis",
             };
             policy.rules.push(ClaimRelationBindingRule {
-                obligation_id:obligation.obligation_id.clone(),
-                relation_family_ref:family.into(),
-                additional_required_projection_field_refs:vec![],
-                allowed_exclusion_rule_refs:vec![],
+                obligation_id: obligation.obligation_id.clone(),
+                relation_family_ref: family.into(),
+                additional_required_projection_field_refs: vec![],
+                allowed_exclusion_rule_refs: vec![],
             });
         }
         policy.policy_sha256 = binding_policy_sha256(&policy).unwrap();
-        (spec,ctx,catalogue,policy)
+        (spec, ctx, catalogue, policy)
     }
 
-    fn relation(id:&str, object:&str, subject:&str, configuration:&str, parent:Option<&str>)->super::super::source_query_semantic_coverage_v0_1::RelationDefinition {
-        let (parent_relation_family_ref,parent_join_field_ref,relation_join_field_ref)=if let Some(p)=parent {
-            (Some(p.to_owned()),Some(format!("field:{}:id",p.split(':').last().unwrap())),Some(format!("field:{}:claim",id.split(':').last().unwrap())))
-        } else {(None,None,None)};
+    fn relation(
+        id: &str,
+        object: &str,
+        subject: &str,
+        configuration: &str,
+        parent: Option<&str>,
+    ) -> super::super::source_query_semantic_coverage_v0_1::RelationDefinition {
+        let (parent_relation_family_ref, parent_join_field_ref, relation_join_field_ref) =
+            if let Some(p) = parent {
+                (
+                    Some(p.to_owned()),
+                    Some(format!("field:{}:id", p.split(':').last().unwrap())),
+                    Some(format!("field:{}:claim", id.split(':').last().unwrap())),
+                )
+            } else {
+                (None, None, None)
+            };
         super::super::source_query_semantic_coverage_v0_1::RelationDefinition {
-            relation_family_ref:id.into(),source_object_ref:object.into(),source_system_ref:"system:engineering-records".into(),
-            subject_field_ref:subject.into(),configuration_field_ref:configuration.into(),
-            effective_from_field_ref:format!("field:{}:from",id.split(':').last().unwrap()),
-            effective_until_field_ref:format!("field:{}:until",id.split(':').last().unwrap()),
-            required_projection_field_refs:vec![
-                format!("field:{}:id",id.split(':').last().unwrap()),
-                subject.into(),configuration.into(),
-                format!("field:{}:from",id.split(':').last().unwrap()),
-                format!("field:{}:until",id.split(':').last().unwrap()),
+            relation_family_ref: id.into(),
+            source_object_ref: object.into(),
+            source_system_ref: "system:engineering-records".into(),
+            subject_field_ref: subject.into(),
+            configuration_field_ref: configuration.into(),
+            effective_from_field_ref: format!("field:{}:from", id.split(':').last().unwrap()),
+            effective_until_field_ref: format!("field:{}:until", id.split(':').last().unwrap()),
+            required_projection_field_refs: vec![
+                format!("field:{}:id", id.split(':').last().unwrap()),
+                subject.into(),
+                configuration.into(),
+                format!("field:{}:from", id.split(':').last().unwrap()),
+                format!("field:{}:until", id.split(':').last().unwrap()),
             ],
-            parent_relation_family_ref,parent_join_field_ref,relation_join_field_ref,
+            parent_relation_family_ref,
+            parent_join_field_ref,
+            relation_join_field_ref,
         }
     }
 
     #[test]
     fn compiles_every_mandatory_claim_obligation_into_a_source_relation() {
-        let (spec,context,catalogue,policy)=base_case();
-        let result=compile(&Input{schema:SCHEMA,requirement_profile:RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
-            claim_specification:&spec,decision_context:&context,source_catalogue:&catalogue,binding_policy:&policy});
-        assert_eq!(result.disposition,Disposition::Compiled);
+        let (spec, context, catalogue, policy) = base_case();
+        let result = compile(&Input {
+            schema: SCHEMA,
+            requirement_profile:
+                RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
+            claim_specification: &spec,
+            decision_context: &context,
+            source_catalogue: &catalogue,
+            binding_policy: &policy,
+        });
+        assert_eq!(result.disposition, Disposition::Compiled);
         assert!(result.unmapped_mandatory_obligation_ids.is_empty());
-        let manifest=result.relation_manifest.unwrap();
-        assert!(manifest.obligations.iter().filter(|x|x.mandatory).all(|x|x.hard_gate));
-        assert_eq!(manifest.decision_context_sha256,context.compute_sha256().unwrap());
-        assert!(!result.physical_truth_established && !result.engineering_acceptance_granted && !result.physical_work_authorized);
+        let manifest = result.relation_manifest.unwrap();
+        assert!(
+            manifest
+                .obligations
+                .iter()
+                .filter(|x| x.mandatory)
+                .all(|x| x.hard_gate)
+        );
+        assert_eq!(
+            manifest.decision_context_sha256,
+            context.compute_sha256().unwrap()
+        );
+        assert!(
+            !result.physical_truth_established
+                && !result.engineering_acceptance_granted
+                && !result.physical_work_authorized
+        );
     }
     #[test]
     fn advisory_assumption_and_exclusion_mappings_remain_non_gating() {
         let (spec, context, catalogue, policy) = base_case();
         let result = compile(&Input {
             schema: SCHEMA,
-            requirement_profile: RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
+            requirement_profile:
+                RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
             claim_specification: &spec,
             decision_context: &context,
             source_catalogue: &catalogue,
@@ -697,8 +903,18 @@ mod tests {
             .filter(|item| item.obligation_kind == super::super::assurance_disposition_v0_1::ObligationKindV0_1::DefeaterResolution)
             .collect::<Vec<_>>();
         assert_eq!(advisory.len(), 2);
-        assert!(advisory.iter().all(|item| !item.mandatory && !item.hard_gate));
-        assert!(manifest.obligations.iter().filter(|item| item.mandatory).all(|item| item.hard_gate));
+        assert!(
+            advisory
+                .iter()
+                .all(|item| !item.mandatory && !item.hard_gate)
+        );
+        assert!(
+            manifest
+                .obligations
+                .iter()
+                .filter(|item| item.mandatory)
+                .all(|item| item.hard_gate)
+        );
     }
 
     #[test]
@@ -709,61 +925,111 @@ mod tests {
         policy.policy_sha256 = binding_policy_sha256(&policy).unwrap();
         let result = compile(&Input {
             schema: SCHEMA,
-            requirement_profile: RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
+            requirement_profile:
+                RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
             claim_specification: &spec,
             decision_context: &context,
             source_catalogue: &catalogue,
             binding_policy: &policy,
         });
         assert_eq!(result.disposition, Disposition::Rejected);
-        assert!(result.reason_codes.iter().any(|reason| {
-            reason == "RELATION_COMPILER_REQUIRED_EVIDENCE_MANIFEST_MISMATCH"
-        }));
+        assert!(
+            result.reason_codes.iter().any(|reason| {
+                reason == "RELATION_COMPILER_REQUIRED_EVIDENCE_MANIFEST_MISMATCH"
+            })
+        );
         assert!(result.relation_manifest.is_none());
     }
 
     #[test]
     fn omitted_mandatory_mapping_fails_closed_even_after_policy_recommitment() {
-        let (spec,context,catalogue,mut policy)=base_case();
-        policy.rules.retain(|rule|rule.obligation_id!="producer-authority");
-        policy.policy_sha256=binding_policy_sha256(&policy).unwrap();
-        let result=compile(&Input{schema:SCHEMA,requirement_profile:RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
-            claim_specification:&spec,decision_context:&context,source_catalogue:&catalogue,binding_policy:&policy});
-        assert_eq!(result.disposition,Disposition::Incomplete);
-        assert!(result.unmapped_mandatory_obligation_ids.contains(&"producer-authority".to_owned()));
+        let (spec, context, catalogue, mut policy) = base_case();
+        policy
+            .rules
+            .retain(|rule| rule.obligation_id != "producer-authority");
+        policy.policy_sha256 = binding_policy_sha256(&policy).unwrap();
+        let result = compile(&Input {
+            schema: SCHEMA,
+            requirement_profile:
+                RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
+            claim_specification: &spec,
+            decision_context: &context,
+            source_catalogue: &catalogue,
+            binding_policy: &policy,
+        });
+        assert_eq!(result.disposition, Disposition::Incomplete);
+        assert!(
+            result
+                .unmapped_mandatory_obligation_ids
+                .contains(&"producer-authority".to_owned())
+        );
         assert!(result.relation_manifest.is_none());
     }
     #[test]
     fn caller_cannot_downgrade_mandatory_or_hard_gate_semantics() {
-        let (spec,context,catalogue,policy)=base_case();
-        let result=compile(&Input{schema:SCHEMA,requirement_profile:RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
-            claim_specification:&spec,decision_context:&context,source_catalogue:&catalogue,binding_policy:&policy});
-        let manifest=result.relation_manifest.unwrap();
-        assert!(manifest.obligations.iter().filter(|x|x.mandatory).all(|x|x.hard_gate));
+        let (spec, context, catalogue, policy) = base_case();
+        let result = compile(&Input {
+            schema: SCHEMA,
+            requirement_profile:
+                RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
+            claim_specification: &spec,
+            decision_context: &context,
+            source_catalogue: &catalogue,
+            binding_policy: &policy,
+        });
+        let manifest = result.relation_manifest.unwrap();
+        assert!(
+            manifest
+                .obligations
+                .iter()
+                .filter(|x| x.mandatory)
+                .all(|x| x.hard_gate)
+        );
     }
     #[test]
     fn unknown_relation_family_and_duplicate_binding_are_rejected() {
-        let (spec,context,catalogue,mut policy)=base_case();
+        let (spec, context, catalogue, mut policy) = base_case();
         policy.rules.push(policy.rules[0].clone());
-        policy.policy_sha256=binding_policy_sha256(&policy).unwrap();
-        let duplicate=compile(&Input{schema:SCHEMA,requirement_profile:RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
-            claim_specification:&spec,decision_context:&context,source_catalogue:&catalogue,binding_policy:&policy});
-        assert_eq!(duplicate.disposition,Disposition::Rejected);
-        let (spec,context,catalogue,mut policy)=base_case();
-        policy.rules[0].relation_family_ref="relation:missing".into();
-        policy.policy_sha256=binding_policy_sha256(&policy).unwrap();
-        let unknown=compile(&Input{schema:SCHEMA,requirement_profile:RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
-            claim_specification:&spec,decision_context:&context,source_catalogue:&catalogue,binding_policy:&policy});
-        assert_eq!(unknown.disposition,Disposition::Rejected);
+        policy.policy_sha256 = binding_policy_sha256(&policy).unwrap();
+        let duplicate = compile(&Input {
+            schema: SCHEMA,
+            requirement_profile:
+                RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
+            claim_specification: &spec,
+            decision_context: &context,
+            source_catalogue: &catalogue,
+            binding_policy: &policy,
+        });
+        assert_eq!(duplicate.disposition, Disposition::Rejected);
+        let (spec, context, catalogue, mut policy) = base_case();
+        policy.rules[0].relation_family_ref = "relation:missing".into();
+        policy.policy_sha256 = binding_policy_sha256(&policy).unwrap();
+        let unknown = compile(&Input {
+            schema: SCHEMA,
+            requirement_profile:
+                RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
+            claim_specification: &spec,
+            decision_context: &context,
+            source_catalogue: &catalogue,
+            binding_policy: &policy,
+        });
+        assert_eq!(unknown.disposition, Disposition::Rejected);
     }
     #[test]
     fn late_policy_receipt_cannot_backfill_historical_cutoff() {
-        let (spec,context,catalogue,mut policy)=base_case();
-        policy.receiver_first_seen_at_unix_ms=context.as_known_at_unix_ms+1;
-        policy.policy_sha256=binding_policy_sha256(&policy).unwrap();
-        let result=compile(&Input{schema:SCHEMA,requirement_profile:RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
-            claim_specification:&spec,decision_context:&context,source_catalogue:&catalogue,binding_policy:&policy});
-        assert_eq!(result.disposition,Disposition::Unverified);
+        let (spec, context, catalogue, mut policy) = base_case();
+        policy.receiver_first_seen_at_unix_ms = context.as_known_at_unix_ms + 1;
+        policy.policy_sha256 = binding_policy_sha256(&policy).unwrap();
+        let result = compile(&Input {
+            schema: SCHEMA,
+            requirement_profile:
+                RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
+            claim_specification: &spec,
+            decision_context: &context,
+            source_catalogue: &catalogue,
+            binding_policy: &policy,
+        });
+        assert_eq!(result.disposition, Disposition::Unverified);
         assert_eq!(
             result.relation_manifest.unwrap().verification_status,
             VerificationStatus::Unverified
@@ -776,7 +1042,8 @@ mod tests {
         policy.policy_sha256 = binding_policy_sha256(&policy).unwrap();
         let result = compile(&Input {
             schema: SCHEMA,
-            requirement_profile: RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
+            requirement_profile:
+                RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
             claim_specification: &spec,
             decision_context: &context,
             source_catalogue: &catalogue,
@@ -791,14 +1058,31 @@ mod tests {
 
     #[test]
     fn policy_rule_order_does_not_change_commitment_or_output_manifest() {
-        let (spec,context,catalogue,mut policy)=base_case();
-        let original=compile(&Input{schema:SCHEMA,requirement_profile:RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
-            claim_specification:&spec,decision_context:&context,source_catalogue:&catalogue,binding_policy:&policy});
+        let (spec, context, catalogue, mut policy) = base_case();
+        let original = compile(&Input {
+            schema: SCHEMA,
+            requirement_profile:
+                RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
+            claim_specification: &spec,
+            decision_context: &context,
+            source_catalogue: &catalogue,
+            binding_policy: &policy,
+        });
         policy.rules.reverse();
-        policy.policy_sha256=binding_policy_sha256(&policy).unwrap();
-        let reordered=compile(&Input{schema:SCHEMA,requirement_profile:RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
-            claim_specification:&spec,decision_context:&context,source_catalogue:&catalogue,binding_policy:&policy});
-        assert_eq!(original.disposition,reordered.disposition);
-        assert_eq!(original.relation_manifest.unwrap().manifest_sha256,reordered.relation_manifest.unwrap().manifest_sha256);
+        policy.policy_sha256 = binding_policy_sha256(&policy).unwrap();
+        let reordered = compile(&Input {
+            schema: SCHEMA,
+            requirement_profile:
+                RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
+            claim_specification: &spec,
+            decision_context: &context,
+            source_catalogue: &catalogue,
+            binding_policy: &policy,
+        });
+        assert_eq!(original.disposition, reordered.disposition);
+        assert_eq!(
+            original.relation_manifest.unwrap().manifest_sha256,
+            reordered.relation_manifest.unwrap().manifest_sha256
+        );
     }
 }
