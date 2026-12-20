@@ -1,0 +1,37 @@
+name: Manufacturing Dual-Resource Schedule Replay
+on:
+  pull_request:
+    paths:
+      - "schemas/manufacturing/mfg_dual_resource_schedule_*.schema.json"
+      - "fixtures/manufacturing/mfg_dual_resource_schedule_*.json"
+      - "tools/mfg-dual-resource-schedule-replay/**"
+      - "docs/research/MFG_DUAL_RESOURCE_SCHEDULE_REPLAY_V0_1.md"
+      - ".github/workflows/mfg-dual-resource-schedule-replay.yml"
+  push:
+    branches:
+      - main
+      - research/mfg-dual-resource-schedule-replay-v0-1
+    paths:
+      - "schemas/manufacturing/mfg_dual_resource_schedule_*.schema.json"
+      - "fixtures/manufacturing/mfg_dual_resource_schedule_*.json"
+      - "tools/mfg-dual-resource-schedule-replay/**"
+      - "docs/research/MFG_DUAL_RESOURCE_SCHEDULE_REPLAY_V0_1.md"
+      - ".github/workflows/mfg-dual-resource-schedule-replay.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check formatting
+        run: cargo fmt --manifest-path tools/mfg-dual-resource-schedule-replay/Cargo.toml -- --check
+      - name: Run schema, replay and adversarial tests
+        run: cargo test --manifest-path tools/mfg-dual-resource-schedule-replay/Cargo.toml
+      - name: Run independent schedule replay
+        run: cargo run --manifest-path tools/mfg-dual-resource-schedule-replay/Cargo.toml
+      - name: Strict Clippy
+        run: cargo clippy --manifest-path tools/mfg-dual-resource-schedule-replay/Cargo.toml -- -D warnings

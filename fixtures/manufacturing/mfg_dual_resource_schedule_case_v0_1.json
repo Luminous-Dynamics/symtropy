@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema_id": "mfg-dual-resource-schedule-case-v0.1",
+  "case_id": "CASE-TINY-DUAL-RESOURCE-001",
+  "horizon_ticks": 16,
+  "machines": [
+    {
+      "resource_id": "MACHINE-0",
+      "capabilities": [
+        "CAP-MACHINING",
+        "CAP-ASSEMBLY"
+      ],
+      "initial_setup_family_id": "SETUP-ROUGH",
+      "availability": [
+        {
+          "start_tick": 0,
+          "end_tick": 16
+        }
+      ],
+      "setup_transitions": [
+        {
+          "from_setup_family_id": "SETUP-ROUGH",
+          "to_setup_family_id": "SETUP-ROUGH",
+          "duration_ticks": 0
+        },
+        {
+          "from_setup_family_id": "SETUP-ROUGH",
+          "to_setup_family_id": "SETUP-ASSEMBLY",
+          "duration_ticks": 1
+        },
+        {
+          "from_setup_family_id": "SETUP-ASSEMBLY",
+          "to_setup_family_id": "SETUP-ASSEMBLY",
+          "duration_ticks": 0
+        }
+      ]
+    },
+    {
+      "resource_id": "MACHINE-1",
+      "capabilities": [
+        "CAP-ASSEMBLY"
+      ],
+      "initial_setup_family_id": "SETUP-ROUGH",
+      "availability": [
+        {
+          "start_tick": 0,
+          "end_tick": 16
+        }
+      ],
+      "setup_transitions": [
+        {
+          "from_setup_family_id": "SETUP-ROUGH",
+          "to_setup_family_id": "SETUP-ROUGH",
+          "duration_ticks": 0
+        },
+        {
+          "from_setup_family_id": "SETUP-ROUGH",
+          "to_setup_family_id": "SETUP-ASSEMBLY",
+          "duration_ticks": 1
+        },
+        {
+          "from_setup_family_id": "SETUP-ASSEMBLY",
+          "to_setup_family_id": "SETUP-ASSEMBLY",
+          "duration_ticks": 0
+        }
+      ]
+    }
+  ],
+  "workers": [
+    {
+      "worker_id": "WORKER-0",
+      "skills": [
+        "SKILL-ASSEMBLE"
+      ],
+      "initial_pool_id": "POOL-A",
+      "availability": [
+        {
+          "start_tick": 0,
+          "end_tick": 16
+        }
+      ],
+      "transitions": [
+        {
+          "from_pool_id": "POOL-A",
+          "to_pool_id": "POOL-A",
+          "setup_ticks": 0,
+          "cleaning_ticks": 0
+        },
+        {
+          "from_pool_id": "POOL-A",
+          "to_pool_id": "POOL-B",
+          "setup_ticks": 1,
+          "cleaning_ticks": 1
+        },
+        {
+          "from_pool_id": "POOL-B",
+          "to_pool_id": "POOL-B",
+          "setup_ticks": 0,
+          "cleaning_ticks": 0
+        }
+      ]
+    },
+    {
+      "worker_id": "WORKER-1",
+      "skills": [
+        "SKILL-INSPECT"
+      ],
+      "initial_pool_id": "POOL-A",
+      "availability": [
+        {
+          "start_tick": 0,
+          "end_tick": 16
+        }
+      ],
+      "transitions": [
+        {
+          "from_pool_id": "POOL-A",
+          "to_pool_id": "POOL-A",
+          "setup_ticks": 0,
+          "cleaning_ticks": 0
+        }
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "operation_id": "JOB-A-OP-0",
+      "job_id": "JOB-A",
+      "predecessor_operation_ids": [],
+      "operation_type": "MACHINE_ONLY",
+      "required_capability": "CAP-MACHINING",
+      "required_skill_id": null,
+      "setup_family_id": "SETUP-ROUGH",
+      "pool_id": null,
+      "modes": [
+        {
+          "mode_id": "MODE-A-0-M0",
+          "machine_id": "MACHINE-0",
+          "worker_id": null,
+          "duration_ticks": 2
+        }
+      ],
+      "initial_state": "IN_PROCESS",
+      "remaining_work_ticks": 2
+    },
+    {
+      "operation_id": "JOB-A-OP-1",
+      "job_id": "JOB-A",
+      "predecessor_operation_ids": [
+        "JOB-A-OP-0"
+      ],
+      "operation_type": "MACHINE_AND_WORKER",
+      "required_capability": "CAP-ASSEMBLY",
+      "required_skill_id": "SKILL-ASSEMBLE",
+      "setup_family_id": "SETUP-ASSEMBLY",
+      "pool_id": "POOL-B",
+      "modes": [
+        {
+          "mode_id": "MODE-A-1-M0-W0",
+          "machine_id": "MACHINE-0",
+          "worker_id": "WORKER-0",
+          "duration_ticks": 2
+        },
+        {
+          "mode_id": "MODE-A-1-M1-W0",
+          "machine_id": "MACHINE-1",
+          "worker_id": "WORKER-0",
+          "duration_ticks": 2
+        }
+      ],
+      "initial_state": "READY",
+      "remaining_work_ticks": null
+    },
+    {
+      "operation_id": "JOB-B-OP-0",
+      "job_id": "JOB-B",
+      "predecessor_operation_ids": [],
+      "operation_type": "WORKER_ONLY",
+      "required_capability": null,
+      "required_skill_id": "SKILL-INSPECT",
+      "setup_family_id": null,
+      "pool_id": "POOL-A",
+      "modes": [
+        {
+          "mode_id": "MODE-B-0-W1",
+          "machine_id": null,
+          "worker_id": "WORKER-1",
+          "duration_ticks": 1
+        }
+      ],
+      "initial_state": "READY",
+      "remaining_work_ticks": null
+    }
+  ],
+  "process_windows": [
+    {
+      "from_operation_id": "JOB-A-OP-0",
+      "to_operation_id": "JOB-A-OP-1",
+      "minimum_lag_ticks": 0,
+      "maximum_lag_ticks": 3,
+      "out_of_window_disposition": "HOLD_REQUALIFY"
+    }
+  ],
+  "initial_reservations": [
+    {
+      "resource_type": "MACHINE",
+      "resource_id": "MACHINE-0",
+      "operation_id": "JOB-A-OP-0",
+      "start_tick": 0,
+      "end_tick": 2
+    }
+  ]
+}
