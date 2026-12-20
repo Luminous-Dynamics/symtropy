@@ -1,0 +1,193 @@
+{
+  "schema": "AeroSourceBoundaryAdequacyV0_1",
+  "scope": {
+    "claim_id": "claim:wing-ultimate-load",
+    "subject_ref": "part:wing-box",
+    "configuration_ref": "configuration:r17",
+    "operating_envelope_ref": "envelope:normal-plus-limit",
+    "intended_use_ref": "intended-use:structural-substantiation",
+    "window_start_unix_ms": 1000,
+    "window_end_unix_ms": 1200,
+    "as_known_at_unix_ms": 1200
+  },
+  "authority_boundary": {
+    "boundary_profile_ref": "boundary-profile:wing-r17-v1",
+    "authority_ref": "authority:airworthiness-engineering",
+    "authority_receipt_ref": "receipt:boundary-profile:1",
+    "authority_status": "VERIFIED",
+    "architecture_snapshot_ref": "sysml-v2:airframe-r17",
+    "architecture_snapshot_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "claim_obligation_profile_ref": "profile:structural-substantiation-v1",
+    "claim_obligation_profile_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "expected_source_families": [
+      {
+        "source_family_ref": "system:plm",
+        "required": true
+      },
+      {
+        "source_family_ref": "system:qms",
+        "required": true
+      },
+      {
+        "source_family_ref": "system:metrology",
+        "required": true
+      }
+    ],
+    "expected_interfaces": [
+      {
+        "interface_ref": "interface:plm-qms",
+        "from_source_family_ref": "system:plm",
+        "to_source_family_ref": "system:qms",
+        "required": true
+      },
+      {
+        "interface_ref": "interface:qms-metrology",
+        "from_source_family_ref": "system:qms",
+        "to_source_family_ref": "system:metrology",
+        "required": true
+      }
+    ],
+    "required_catalogue_object_classes": [
+      "TABLE",
+      "VIEW",
+      "MATERIALIZED_VIEW",
+      "FUNCTION",
+      "PROCEDURE",
+      "FOREIGN_TABLE",
+      "PUBLICATION",
+      "SUBSCRIPTION",
+      "RLS_POLICY"
+    ],
+    "expected_boundary_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "receipt_boundary_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "boundary_derivations": {
+    "architecture": {
+      "basis_ref": "basis:sysml-architecture-r17",
+      "deriver_ref": "deriver:independent-architecture-index",
+      "source_family_refs": [
+        "system:metrology",
+        "system:plm",
+        "system:qms"
+      ],
+      "interface_refs": [
+        "interface:plm-qms",
+        "interface:qms-metrology"
+      ],
+      "failure_domain_refs": [
+        "domain:architecture-index",
+        "domain:sysml-import"
+      ],
+      "manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "claim_obligations": {
+      "basis_ref": "basis:claim-obligation-profile-v1",
+      "deriver_ref": "deriver:claim-evidence-crosswalk",
+      "source_family_refs": [
+        "system:metrology",
+        "system:plm",
+        "system:qms"
+      ],
+      "interface_refs": [
+        "interface:plm-qms",
+        "interface:qms-metrology"
+      ],
+      "failure_domain_refs": [
+        "domain:claim-profile-engine",
+        "domain:requirement-registry"
+      ],
+      "manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  "owner_census": {
+    "census_ref": "census:owner:001",
+    "source_owner_ref": "source-owner:engineering-it",
+    "catalogue_snapshot_ref": "catalogue-snapshot:r17:2026-12-20",
+    "principal_ref": "principal:owner-catalogue-audit",
+    "discovery_tool_ref": "tool:owner-catalogue-scanner-v1",
+    "visibility_state": "COMPLETE",
+    "privilege_evidence_status": "VERIFIED",
+    "source_family_refs": [
+      "system:metrology",
+      "system:plm",
+      "system:qms"
+    ],
+    "interface_refs": [
+      "interface:plm-qms",
+      "interface:qms-metrology"
+    ],
+    "enumerated_object_classes": [
+      "TABLE",
+      "VIEW",
+      "MATERIALIZED_VIEW",
+      "FUNCTION",
+      "PROCEDURE",
+      "FOREIGN_TABLE",
+      "PUBLICATION",
+      "SUBSCRIPTION",
+      "RLS_POLICY"
+    ],
+    "unknown_dependency_count": 0,
+    "first_seen_unix_ms": 1100,
+    "authority_effective_from_unix_ms": 900,
+    "authority_effective_until_unix_ms": 2000,
+    "failure_domain_refs": [
+      "domain:owner-scan-agent",
+      "domain:owner-identity-provider",
+      "domain:owner-metadata-cache"
+    ],
+    "manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "observer_census": {
+    "census_ref": "census:observer:001",
+    "source_owner_ref": "source-owner:engineering-it",
+    "catalogue_snapshot_ref": "catalogue-snapshot:r17:2026-12-20",
+    "principal_ref": "principal:observer-catalogue-audit",
+    "discovery_tool_ref": "tool:independent-catalogue-scanner-v1",
+    "visibility_state": "COMPLETE",
+    "privilege_evidence_status": "VERIFIED",
+    "source_family_refs": [
+      "system:metrology",
+      "system:plm",
+      "system:qms"
+    ],
+    "interface_refs": [
+      "interface:plm-qms",
+      "interface:qms-metrology"
+    ],
+    "enumerated_object_classes": [
+      "TABLE",
+      "VIEW",
+      "MATERIALIZED_VIEW",
+      "FUNCTION",
+      "PROCEDURE",
+      "FOREIGN_TABLE",
+      "PUBLICATION",
+      "SUBSCRIPTION",
+      "RLS_POLICY"
+    ],
+    "unknown_dependency_count": 0,
+    "first_seen_unix_ms": 1100,
+    "authority_effective_from_unix_ms": 900,
+    "authority_effective_until_unix_ms": 2000,
+    "failure_domain_refs": [
+      "domain:observer-scan-agent",
+      "domain:observer-identity-provider",
+      "domain:observer-metadata-cache"
+    ],
+    "manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "approved_exclusions": [],
+  "independence_policy": {
+    "require_observer": true,
+    "require_distinct_discovery_tool": true,
+    "require_distinct_principal": true,
+    "require_distinct_boundary_deriver": true,
+    "critical_failure_domains": [
+      "domain:owner-identity-provider",
+      "domain:observer-identity-provider",
+      "domain:owner-metadata-cache",
+      "domain:observer-metadata-cache"
+    ]
+  }
+}
