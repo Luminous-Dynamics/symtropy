@@ -27,3 +27,8 @@ The crate is intentionally not a root workspace member. The repository's main CI
 ## Claim ceiling
 
 Not a multibody bicycle simulator, tire model, brake thermal/fade model, fatigue qualification, steering/handling model, crash qualification, certification or roadworthiness opinion. Finite scenario aggregation does not prove a continuous parameter envelope or probability of failure. Synthetic fixtures remain synthetic permanently.
+
+
+## Route-segment load-state rule
+
+For multi-stop missions, create a fresh mass-point layout for every materially different segment after a delivery or pickup. Feed that exact layout to `braking_screen_from_mass_points`; do not reuse one mission-average CG across all stops. The finite scenario aggregator can then retain the segment identity in each scenario ID and report the binding loaded-braking state. This remains an analytic screen, not a dynamic handling or physical braking result.

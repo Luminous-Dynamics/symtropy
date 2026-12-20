@@ -153,3 +153,8 @@ Freeze:
 - all exclusions and failure/abort reasons.
 
 A report is not reproducible if raw measurement artifacts, units, calibration, boundaries or configuration identities are absent.
+
+
+## 11. Multi-stop load-state replay
+
+A fixed cargo manifest must be resolved into candidate-specific point-mass placements at every route segment. After each pickup/drop-off, recompute total mass and CG from the exact remaining load map and evaluate the braking screen for that state. Carry the route-segment identifier into the named stress scenario. Do not average front/rear load transfer across a route or silently retain the departure CG after a stop. The software screen is only a hypothesis generator; actual loaded braking and handling remain physical test gates.
