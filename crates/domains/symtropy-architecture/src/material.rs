@@ -181,7 +181,7 @@ pub enum GeometryRepresentation {
     SurfaceModel,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct MaterialGeometryDerivative {
     pub representation: GeometryRepresentation,
