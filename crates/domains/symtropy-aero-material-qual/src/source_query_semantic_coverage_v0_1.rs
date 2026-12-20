@@ -1230,7 +1230,12 @@ mod tests {
     #[test]
     fn omitted_required_relation_is_a_semantic_gap() {
         let mut input = build_case();
-        input.owner_query.query_semantics.scans.pop();
+        let omitted = input.owner_query.query_semantics.scans.pop().unwrap();
+        let omitted_family = omitted.relation_family_ref;
+        input.owner_query.query_semantics.joins.retain(|join| {
+            join.relation_family_ref != omitted_family
+                && join.parent_relation_family_ref != omitted_family
+        });
         input.owner_query.semantic_commitment_sha256 =
             query_semantic_commitment_sha256(&input.owner_query.query_semantics).unwrap();
         let result = evaluate(&input);
