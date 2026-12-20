@@ -157,6 +157,10 @@ Compare:
 3. 3D geometry-aware nesting;
 4. LITHOS geometry + provenance + lifecycle-aware optimization.
 
+## 10A. First exact reference fixture
+
+The repository includes [MAT-001_RECTANGULAR_NESTING_BENCHMARK.md](MAT-001_RECTANGULAR_NESTING_BENCHMARK.md) and [material_nesting_benchmark_v0.1.json](material_nesting_benchmark_v0.1.json). These fixtures define a 1,200 × 600 × 100 mm synthetic slab, four feasible parts, a no-cut stripe, an over-capacity case and an impossible-part negative control. Their yield is arithmetic fixture output only. They do not represent physical stone, real scan accuracy or environmental benefit.
+
 ## 11. Proposed research targets
 
 These are proposed targets, not achieved outcomes:
