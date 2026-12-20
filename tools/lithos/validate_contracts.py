@@ -305,6 +305,12 @@ def main() -> int:
     if len(concepts["factorial_design"]["cells"]) != 9:
         raise ValueError("Great Archive concept corpus must contain nine factorial cells")
 
+    geometry_model_source = (CRATE / "src" / "geometry.rs").read_text(encoding="utf-8")
+    if "pub struct GeometryAdapterResult" not in geometry_model_source:
+        raise ValueError("typed Rust geometry result model is missing")
+    if "pub fn validate(&self)" not in geometry_model_source:
+        raise ValueError("typed Rust geometry result validation is missing")
+
     geometry_pass_example = load_json(DOCS / "geometry_adapter_result_pass_fixture.json")
     geometry_unsupported_example = load_json(
         DOCS / "geometry_adapter_result_unsupported_fixture.json"
@@ -389,6 +395,7 @@ def main() -> int:
         "benchmark_metrics": metric_count,
         "geometry_external_suite_cases": geometry_manifest["external_suite"]["case_count"],
         "geometry_result_status_examples_checked": 2,
+        "geometry_result_model_source_present": True,
         "geometry_lithos_suite_run": geometry_manifest["measured_lithos_results"]["suite_run"],
         "decision_query_selector_implemented": True,
         "information_gain_model_implemented": False,
