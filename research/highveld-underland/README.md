@@ -90,6 +90,7 @@ Useful precedents and frameworks:
 - DESIGN_FRAMEWORK_V0_1.md — spatial principles, typologies, section logic, and option set.
 - BENCHMARKS_V0_1.md — proposed metrics, target tiers, baselines, and qualification rules.
 - RESEARCH_PROGRAM_V0_1.md — research workstreams, tool boundaries, and validation ladder.
+- ANALYTICAL_FIXTURE_HU_DAY_001.md and prototypes/rectangular_court_svf.rs — first standalone analytic daylight-geometry prototype and frozen tests.
 
 ## Claim ceiling
 
