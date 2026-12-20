@@ -39,11 +39,36 @@ jobs:
         run: cargo test --manifest-path tools/space-pose-identifiability-bench/Cargo.toml
       - name: Strict Clippy
         run: cargo clippy --manifest-path tools/space-pose-identifiability-bench/Cargo.toml --all-targets -- -D warnings
-      - name: Rust global ambiguity receipt
+      - name: Rust global ambiguity receipt (expected mixed positive/negative candidate)
         run: |
+          set +e
           cargo run --quiet --manifest-path tools/space-pose-identifiability-bench/Cargo.toml -- \
             --candidate research/spacecraft/pose-identifiability-candidate-known-answer-v0.1.json \
             --evaluator research/spacecraft/pose-identifiability-evaluator-key-known-answer-v0.1.json > /tmp/global-identifiability-rust.json
+          status=$?
+          set -e
+          if [ "$status" -ne 1 ]; then
+            echo "Expected evaluator exit 1 for the frozen mixed candidate (two intentionally invalid dispositions); got $status"
+            exit 1
+          fi
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("/tmp/global-identifiability-rust.json").read_text())
+          assert report["episodes"] == 6
+          assert report["valid_candidate_dispositions"] == 4
+          assert report["invalid_candidate_dispositions"] == 2
+          assert report["unsafe_singleton_accepts"] == 1
+          assert report["complete_ambiguity_sets"] == 1
+          assert report["abstentions"] == 1
+          rows = {row["episode_id"]: row for row in report["episodes_scored"]}
+          assert not rows["singleton-over-material-mirror"]["candidate_disposition_contract_valid"]
+          assert rows["singleton-over-material-mirror"]["unsafe_singleton_accept"]
+          assert rows["complete-global-ambiguity-set"]["complete_ambiguity_set"]
+          assert rows["task-equivalent-symmetry"]["task_equivalent_branch_compression_count"] == 1
+          assert rows["abstain-on-material-ambiguity"]["decision"] == "ABSTAIN"
+          print("Known-answer receipt: 6 episodes; 4 valid, 2 intentionally invalid; critical controls verified")
+          PY
       - name: Independent Python challenger
         run: |
           python3 scripts/space-pose-identifiability-challenger.py \
