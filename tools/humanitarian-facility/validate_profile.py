@@ -183,7 +183,7 @@ def validate_profile(profile: Any, schema: dict[str, Any]) -> dict[str, Any]:
                         or not binding.get("output_contract_revision")
                     ):
                         errors.append(f"semantic: water service {sid} quality assessment is not bound to the exact owner receipt and contract revision")
-                    if service.get("evidence_state") not in {"OBSERVED", "INDEPENDENTLY_VERIFIED"}:
+                    if service.get("evidence_state") not in ("OBSERVED", "INDEPENDENTLY_VERIFIED"):
                         errors.append(f"semantic: water service {sid} cannot claim admitted quality from non-observed evidence")
 
     cycle_services = [
