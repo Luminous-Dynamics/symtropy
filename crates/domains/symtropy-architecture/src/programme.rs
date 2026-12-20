@@ -389,6 +389,6 @@ mod tests {
         let issue = graph
             .validate()
             .expect_err("disconnected public route must fail");
-        assert_eq!(issue.code, "circulation_access_class_violation");
+        assert_eq!(issue.code, "disconnected_circulation_sequence");
     }
 }
