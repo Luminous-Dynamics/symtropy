@@ -85,6 +85,7 @@ This creates a 3 × 3 concept matrix before any integrated selection. It makes t
 - [Digital thread and operational learning](DIGITAL_THREAD_AND_OPERATIONAL_LEARNING.md) — design-to-operation provenance, sensor quality, model calibration and post-occupancy evaluation.
 - [Geological material intelligence](MAT-001_GEOLOGICAL_MATERIAL_INTELLIGENCE.md) — per-component identity, scan lineage, condition, testing, reuse and disassembly.
 - [Exact rectangular nesting benchmark](MAT-001_RECTANGULAR_NESTING_BENCHMARK.md) and [synthetic fixture](material_nesting_benchmark_v0.1.json) — small exact reference before irregular stone optimization.
+- [Nesting benchmark schema](material_nesting_benchmark.schema.json) — machine-readable contract for the four exact synthetic cases.
 - [Material passport schema](material_passport.schema.json) and [unknown-data fixture](material_passport_fixture_unknown.json) — machine-readable material records without invented measurements.
 - [Climate morphology](LIGHT-001_CLIMATE_MORPHOLOGY.md) — room-specific daylight, glare, thermal, ventilation, water and resilience requirements.
 - [Living symbolism and cultural governance](CULTURE-001_LIVING_SYMBOLISM.md) — attribution, permissions, restricted knowledge, plural interpretation and dissent.
