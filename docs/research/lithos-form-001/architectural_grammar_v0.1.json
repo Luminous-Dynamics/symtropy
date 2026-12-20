@@ -1,0 +1,224 @@
+{
+  "schema_version": "0.1.0",
+  "programme": "LITHOS-FORM-001",
+  "title": "Strata & Light architectural grammar",
+  "status": "research_proposal",
+  "principles": [
+    "geological_expression",
+    "tectonic_honesty",
+    "symbolic_hypotheses",
+    "choreographed_daylight",
+    "human_thresholds",
+    "climate_intelligence",
+    "intergenerational_adaptability"
+  ],
+  "archetypes": [
+    {
+      "id": "ring",
+      "meaning_hypotheses": [
+        "assembly",
+        "continuity",
+        "shared_civic_life"
+      ]
+    },
+    {
+      "id": "stratum",
+      "meaning_hypotheses": [
+        "memory",
+        "geological_time",
+        "accumulated_knowledge"
+      ]
+    },
+    {
+      "id": "threshold",
+      "meaning_hypotheses": [
+        "arrival",
+        "transition",
+        "welcome",
+        "discovery"
+      ]
+    },
+    {
+      "id": "hearth",
+      "meaning_hypotheses": [
+        "care",
+        "belonging",
+        "shared_warmth"
+      ]
+    },
+    {
+      "id": "spiral",
+      "meaning_hypotheses": [
+        "inquiry",
+        "development",
+        "movement"
+      ]
+    },
+    {
+      "id": "flow",
+      "meaning_hypotheses": [
+        "water",
+        "exchange",
+        "circulation",
+        "adaptation"
+      ]
+    },
+    {
+      "id": "weave",
+      "meaning_hypotheses": [
+        "cooperation",
+        "craft",
+        "interdependence"
+      ]
+    },
+    {
+      "id": "canopy",
+      "meaning_hypotheses": [
+        "shelter",
+        "generosity",
+        "public_gathering"
+      ]
+    }
+  ],
+  "operators": [
+    {
+      "id": "enclose_ring",
+      "input": [
+        "civic_gathering_field"
+      ],
+      "output": [
+        "ring_or_crescent_enclosure"
+      ],
+      "guards": [
+        "sightlines",
+        "egress",
+        "accessibility",
+        "ventilation"
+      ]
+    },
+    {
+      "id": "terrace_strata",
+      "input": [
+        "sloped_buildable_envelope"
+      ],
+      "output": [
+        "stepped_plates_and_walls"
+      ],
+      "guards": [
+        "slope_stability",
+        "runoff",
+        "retaining_cost"
+      ]
+    },
+    {
+      "id": "carve_threshold",
+      "input": [
+        "approach_path",
+        "programme"
+      ],
+      "output": [
+        "portal_sequence"
+      ],
+      "guards": [
+        "clear_width",
+        "egress",
+        "legibility"
+      ]
+    },
+    {
+      "id": "form_hearth",
+      "input": [
+        "shared_use_programme"
+      ],
+      "output": [
+        "protected_communal_court"
+      ],
+      "guards": [
+        "shade",
+        "weather",
+        "acoustics",
+        "passive_surveillance"
+      ]
+    },
+    {
+      "id": "rise_spiral",
+      "input": [
+        "vertical_circulation_demand"
+      ],
+      "output": [
+        "spiral_or_ramped_sequence"
+      ],
+      "guards": [
+        "gradient",
+        "landings",
+        "travel_distance",
+        "equivalent_access"
+      ]
+    },
+    {
+      "id": "trace_flow",
+      "input": [
+        "water_or_circulation_network"
+      ],
+      "output": [
+        "channels_arcades_linear_spaces"
+      ],
+      "guards": [
+        "water_balance",
+        "maintenance",
+        "slip_risk"
+      ]
+    },
+    {
+      "id": "weave_bays",
+      "input": [
+        "repeated_structural_modules"
+      ],
+      "output": [
+        "interlocking_bays_and_courts"
+      ],
+      "guards": [
+        "load_path",
+        "tolerance",
+        "fabrication"
+      ]
+    },
+    {
+      "id": "span_canopy",
+      "input": [
+        "public_gathering_area"
+      ],
+      "output": [
+        "roof_or_canopy"
+      ],
+      "guards": [
+        "wind",
+        "drainage",
+        "structure",
+        "shade"
+      ]
+    }
+  ],
+  "style_families": [
+    {
+      "id": "lithic_classicism",
+      "description": "mass, colonnades, arches, vaults, courtyards"
+    },
+    {
+      "id": "geological_organicism",
+      "description": "strata, topographic continuity, carved voids, landscape rooms"
+    },
+    {
+      "id": "tectonic_futurism",
+      "description": "expressive frames, long spans, modular stone, metal and timber assemblies"
+    }
+  ],
+  "invariants": [
+    "symbolic_intent_never_overrides_life_safety",
+    "cultural_meanings_are_hypotheses_not_universal_facts",
+    "hard_constraints_are_not_tradeable_against_objective_scores",
+    "every_generated_candidate_has_provenance",
+    "failed_candidates_are_retained_with_reasons",
+    "simulation_is_not_measurement"
+  ]
+}
