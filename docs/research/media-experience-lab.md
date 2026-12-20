@@ -231,3 +231,16 @@ References:
 - https://www.atsc.org/atsc-documents/a3002019-atsc-3-0-system/
 - https://www.hdmi.org/spec/hdmi2
 - https://www.hdmi.org/blog/detail/189
+
+
+## 11. Shared display qualification receipt
+
+The coordinating Luminous Platform research branch now defines a versioned measurement receipt at:
+
+- contracts/media/display-measurement-receipt-v1.schema.json
+- contracts/media/fixtures/display-simulated.json
+- contracts/media/check_display_receipt.py
+
+The schema keeps simulated, software-measured, hardware-measured, provider-reported and user-asserted evidence as separate classes. A hardware-measured receipt requires device, instrument, environment and per-observation raw artifact digests. A simulated receipt requires a simulation configuration and cannot be presented as a physical panel measurement.
+
+This is a shared contract proposal, not a validated hardware-results database. Symtropy should consume the same contract rather than create a competing receipt format.
