@@ -159,3 +159,14 @@ For a genuine improvement claim, compare the proposed composition layer to the s
 6. **Human/robot assistance measured by service impact:** an autonomous task is not beneficial if it consumes protected resources or interrupts a critical service.
 
 These are research hypotheses and architectural goals, not demonstrated SOTA improvements.
+
+
+## T0.1 owner/use-binding hardening
+
+The T0.1 fixture separates potable drinking water from water intended for clinical sanitation. The sanitation service references the whole-chain sanitation owner (#4902); water for sanitation remains a distinct non-potable, use-specific service and is not credited without its own use-quality assessment.
+
+For every water service, the intended-use reference on the service must exactly match the assessment intended-use reference. A future admitted assessment must be bound to the exact output receipt and contract revision of its declared Mycelix quality owner. A work-item URL or non-empty opaque reference alone is not a quality admission.
+
+The T0 schema is synthetic-only. Owner bindings remain REFERENCE_ONLY; measured/independently verified service evidence, attached owner receipts and use-quality admission are rejected in this T0 profile. A later measured profile requires a separately versioned schema and owner-authenticated adapter, not a mutation of this synthetic fixture.
+
+Additional adversarial cases cover measured-evidence promotion, attached synthetic receipts, unbound potable-quality assertions, intended-use substitution, sanitation-owner misbinding and non-potable use without quality admission.
