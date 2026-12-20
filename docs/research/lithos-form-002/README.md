@@ -82,6 +82,12 @@ This creates a 3 × 3 concept matrix before any integrated selection. It makes t
 - [Great Archive programme graph](great_archive_programme_graph_v0.1.json) — 19 spaces, 19 required/preferred relationships, circulation systems and forbidden uncontrolled adjacencies.
 - [Multi-fidelity optimization and SOTA protocol](OPTIMIZATION_AND_SOTA_PROTOCOL.md) — exhaustive, NSGA-II, sequential and surrogate-assisted comparator suite.
 - [Digital thread and operational learning](DIGITAL_THREAD_AND_OPERATIONAL_LEARNING.md) — design-to-operation provenance, sensor quality, model calibration and post-occupancy evaluation.
+- [Geological material intelligence](MAT-001_GEOLOGICAL_MATERIAL_INTELLIGENCE.md) — per-component identity, scan lineage, condition, testing, reuse and disassembly.
+- [Material passport schema](material_passport.schema.json) and [unknown-data fixture](material_passport_fixture_unknown.json) — machine-readable material records without invented measurements.
+- [Climate morphology](LIGHT-001_CLIMATE_MORPHOLOGY.md) — room-specific daylight, glare, thermal, ventilation, water and resilience requirements.
+- [Living symbolism and cultural governance](CULTURE-001_LIVING_SYMBOLISM.md) — attribution, permissions, restricted knowledge, plural interpretation and dissent.
+- [Master roadmap](LITHOS_ROADMAP_v0.2.md) — milestones, dependencies, gates, evidence boundaries and resource strategy.
+- [Benchmark manifest v0.2](benchmark_manifest_v0.2.json) — 26 proposed cross-domain metrics across eight suites.
 
 The evidence-aware Rust crate also binds evidence to the exact candidate artifact and verifies source → transformation → candidate lineage. A checked-in JSON candidate fixture exercises the fail-closed UNKNOWN case.
 
