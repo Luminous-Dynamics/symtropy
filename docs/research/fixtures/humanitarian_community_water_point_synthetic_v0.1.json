@@ -75,6 +75,14 @@
       "binding_state": "REFERENCE_ONLY",
       "output_contract_revision": null,
       "output_receipt_ref": null
+    },
+    {
+      "owner_id": "symtropy-power-system-resilience",
+      "work_item_ref": "https://github.com/Luminous-Dynamics/symtropy/issues/3418",
+      "role": "Electrical system service envelope, grid/island/black-start and critical-load power qualification; owner output remains unpinned in T0.",
+      "binding_state": "REFERENCE_ONLY",
+      "output_contract_revision": null,
+      "output_receipt_ref": null
     }
   ],
   "services": [
@@ -89,7 +97,7 @@
       ],
       "intended_use_ref": null,
       "point_of_use_ref": "SYNTHETIC-POINT-PUMP-POWER",
-      "owner_id": "symtropy-power-fabric-federation",
+      "owner_id": "symtropy-power-system-resilience",
       "quality_owner_id": null,
       "evidence_state": "SIMULATED",
       "service_floor": {
@@ -150,9 +158,9 @@
       ],
       "intended_use_ref": null,
       "point_of_use_ref": "SYNTHETIC-POINT-COMMUNICATIONS",
-      "owner_id": "symtropy-power-fabric-federation",
+      "owner_id": "symtropy-service-cascade",
       "quality_owner_id": null,
-      "evidence_state": "SIMULATED",
+      "evidence_state": "UNKNOWN",
       "service_floor": {
         "metric": "local_status_communications_fraction",
         "direction": "MINIMUM",
