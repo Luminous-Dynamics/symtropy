@@ -1,0 +1,37 @@
+name: Cycle Structural Qualification
+
+on:
+  push:
+    branches:
+      - research/cycle-structural-qualification-v0.1
+    paths:
+      - "research/cycle-structural-qualification-v0.1/**"
+      - ".github/workflows/cycle-structural-qualification.yml"
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - "research/cycle-structural-qualification-v0.1/**"
+      - ".github/workflows/cycle-structural-qualification.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evidence-contract:
+    name: Structural evidence schema and fixtures
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install pinned schema validator
+        run: python -m pip install -r research/cycle-structural-qualification-v0.1/tools/requirements.txt
+
+      - name: Validate schema and example evidence records
+        run: python research/cycle-structural-qualification-v0.1/tools/validate_fixtures.py

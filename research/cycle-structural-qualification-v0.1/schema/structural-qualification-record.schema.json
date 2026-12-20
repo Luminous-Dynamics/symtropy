@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.org/schemas/cycle-structural-qualification-record-v0.1.json",
+  "title": "Cycle Structural Qualification Record v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "record_id", "evidence_class", "configuration", "model", "load_case", "analysis", "results", "claim_ceiling"],
+  "properties": {
+    "schema_version": { "const": "0.1" },
+    "record_id": { "type": "string", "minLength": 1 },
+    "evidence_class": { "enum": ["synthetic", "analyst_assumption", "publicly_reported", "measured", "independent_test"] },
+    "configuration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["architecture", "configuration_id", "cad_revision", "cad_sha256", "article_serial", "material", "weld_evidence_refs"],
+      "properties": {
+        "architecture": { "enum": ["urban", "long_john", "long_tail", "trike", "other"] },
+        "configuration_id": { "type": "string", "minLength": 1 },
+        "cad_revision": { "type": "string", "minLength": 1 },
+        "cad_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+        "article_serial": { "type": ["string", "null"] },
+        "material": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["alloy", "temper", "batch_ref", "evidence_ref"],
+          "properties": {
+            "alloy": { "type": ["string", "null"] },
+            "temper": { "type": ["string", "null"] },
+            "batch_ref": { "type": ["string", "null"] },
+            "evidence_ref": { "type": ["string", "null"] }
+          }
+        },
+        "weld_evidence_refs": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["solver", "solver_version", "element_formulation", "mesh_manifest_ref", "weld_model", "material_model", "boundary_condition_ref"],
+      "properties": {
+        "solver": { "type": "string", "minLength": 1 },
+        "solver_version": { "type": "string", "minLength": 1 },
+        "element_formulation": { "type": "string", "minLength": 1 },
+        "mesh_manifest_ref": { "type": ["string", "null"] },
+        "weld_model": { "enum": ["explicit_weld_geometry", "structural_stress_method", "homogeneous_parent_metal", "not_modelled", "unknown"] },
+        "material_model": { "enum": ["measured_coupon", "validated_supplier_curve", "software_library", "elastic_only", "assumed", "unknown"] },
+        "boundary_condition_ref": { "type": ["string", "null"] },
+        "mesh_convergence_ref": { "type": ["string", "null"] }
+      }
+    },
+    "load_case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["load_case_id", "case_type", "standard_reference", "standard_edition", "load_definition_ref", "load_evidence_class", "cargo_configuration_ref"],
+      "properties": {
+        "load_case_id": { "type": "string", "minLength": 1 },
+        "case_type": { "enum": ["pedaling_fatigue", "horizontal_fatigue", "seatpost_fatigue", "cargo_platform_fatigue", "falling_frame_impact", "falling_mass_impact", "service_spectrum", "other"] },
+        "standard_reference": { "type": ["string", "null"] },
+        "standard_edition": { "type": ["string", "null"] },
+        "load_definition_ref": { "type": ["string", "null"] },
+        "load_evidence_class": { "enum": ["synthetic", "analyst_assumption", "publicly_reported", "measured", "independent_test"] },
+        "cargo_configuration_ref": { "type": ["string", "null"] }
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["analysis_type", "status", "run_id", "raw_output_sha256"],
+      "properties": {
+        "analysis_type": { "enum": ["finite_element_static", "finite_element_fatigue", "explicit_impact", "physical_fatigue_test", "physical_impact_test", "not_run"] },
+        "status": { "enum": ["not_run", "queued", "completed", "failed", "aborted", "indeterminate"] },
+        "run_id": { "type": ["string", "null"] },
+        "raw_output_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["metric", "value", "unit", "evidence_class", "source_ref"],
+        "properties": {
+          "metric": { "type": "string", "minLength": 1 },
+          "value": { "type": ["number", "null"] },
+          "unit": { "type": "string", "minLength": 1 },
+          "evidence_class": { "enum": ["synthetic", "analyst_assumption", "publicly_reported", "measured", "independent_test"] },
+          "source_ref": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "claim_ceiling": { "type": "string", "minLength": 1 }
+  }
+}
