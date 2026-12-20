@@ -19,7 +19,7 @@ The product is not a style generator and not a substitute for BIM, CAD, engineer
 | FORM-002 | Typed rule contract, fail-closed qualification crate, JSON schema, tests and candidate fixture in PR #8302 | Code written and committed; no Cargo/rustc in current environment, so not compiled/tested |
 | ARCH-001 | Nine A1–C3 concept cards, shared programme graph and machine-readable concept dataset | Schematic hypotheses; not scaled plans, CAD geometry or engineering |
 | OPT-001 | Multi-fidelity/SOTA protocol with 2025/2026 optimization comparators | Targets proposed; no benchmark run |
-| MAT-001 | Geological/material intelligence specification, typed passport model, schemas, unknown fixture and exact synthetic slab-nesting corpus | No real stock scan or laboratory test; synthetic nesting only |
+| MAT-001 | Geological/material intelligence specification, typed passport model, evidence binding, schemas, exact synthetic slab-nesting corpus and a Rust rectangular-layout validator | No real stock scan or laboratory test; synthetic nesting only |
 | LIGHT-001 | Climate morphology specification and room-specific performance classes | No site/weather simulation run |
 | CULTURE-001 | Participation, consent, attribution, restricted-knowledge and dissent protocol | No community consultation or endorsement claimed |
 | TIME-001 | Digital thread, model calibration, operational monitoring and post-occupancy protocol | No building or operational dataset |
