@@ -47,7 +47,7 @@
     {
       "owner_id": "symtropy-power-fabric-federation",
       "work_item_ref": "https://github.com/Luminous-Dynamics/symtropy/issues/6214",
-      "role": "Local-first electricity/communications federation and authority boundary.",
+      "role": "Local-first federation, telecommunications service continuity, partition-safe reconciliation, actor scope and authority.",
       "binding_state": "REFERENCE_ONLY",
       "output_contract_revision": null,
       "output_receipt_ref": null
@@ -158,7 +158,7 @@
       ],
       "intended_use_ref": null,
       "point_of_use_ref": "SYNTHETIC-POINT-COMMUNICATIONS",
-      "owner_id": "symtropy-service-cascade",
+      "owner_id": "symtropy-power-fabric-federation",
       "quality_owner_id": null,
       "evidence_state": "UNKNOWN",
       "service_floor": {
