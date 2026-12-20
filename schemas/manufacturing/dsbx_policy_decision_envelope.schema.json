@@ -25,14 +25,14 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["job_id", "operation", "machine_group", "process_time", "remaining_work", "remaining_ops", "flexibility", "priority", "release_time", "arrival_time"],
+            "required": ["job_id", "operation", "machine_group", "process_time", "remaining_work", "remaining_work_after_current", "remaining_ops", "flexibility", "priority", "release_time", "arrival_time"],
             "properties": {
               "job_id": {"type": "string", "minLength": 1},
               "operation": {"type": "integer", "minimum": 0},
               "machine_group": {"type": "string", "minLength": 1},
               "process_time": {"type": "number", "exclusiveMinimum": 0},
-              "proc_time_by_machine": {"type": "object", "additionalProperties": {"type": "number", "exclusiveMinimum": 0}},
               "remaining_work": {"type": "number", "minimum": 0},
+              "remaining_work_after_current": {"type": "number", "minimum": 0},
               "remaining_ops": {"type": "integer", "minimum": 0},
               "flexibility": {"type": "integer", "minimum": 1},
               "priority": {"type": "number"},
