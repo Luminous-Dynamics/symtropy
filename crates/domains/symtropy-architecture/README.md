@@ -18,7 +18,8 @@ Initial Rust domain implementation for LITHOS-FORM-002.
 - Source and chain-of-custody references, raw scan and derived geometry lineage, condition/defects, material properties, test records and lifecycle references.
 - Numeric properties require units and supporting artifacts.
 - PASS/FAIL test records require result artifacts and identify the record they apply to.
-- A VERIFIED passport summary requires traceable source and chain of custody, verified geological classification, scan registration and a passing documented test bound to that passport.
+- VERIFIED passport evidence is record-kind-specific: material families require verified classification; source lots add traceable provenance and chain of custody; specimens require a scoped PASS or FAIL test report; components require provenance, scan registration and completed condition inspection.
+- A VERIFIED passport is not a use-suitability statement. Structural, cladding, paving or other roles need separate evidence and professional qualification.
 
 ### Spatial programme graph
 
@@ -50,7 +51,7 @@ Research-level material fixtures and benchmarks:
 - [Synthetic rectangular nesting benchmark schema](../../../docs/research/lithos-form-002/material_nesting_benchmark.schema.json)
 - [Synthetic rectangular nesting benchmark data](../../../docs/research/lithos-form-002/material_nesting_benchmark_v0.1.json)
 
-The source currently contains 43 authored unit tests across grammar/evidence, material passports, spatial programmes and rectangular stock-layout validation. **They have not been executed.** A JSON fixture being committed or fetched is not a substitute for a Cargo test run.
+The source currently contains 45 authored unit tests across grammar/evidence, material passports, spatial programmes and rectangular stock-layout validation. **They have not been executed.** A JSON fixture being committed or fetched is not a substitute for a Cargo test run.
 
 ## Explicitly not included
 
