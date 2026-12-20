@@ -84,5 +84,51 @@ jobs:
       if: ${{ hashFiles('tools/airborne-energy-observability-validator/Cargo.toml') != '' }}
       run: cargo test --locked -p airborne-energy-observability-validator
 
+    # CFI-Space research benchmarks are standalone Cargo workspaces so they do
+    # not alter the production workspace membership or dependency graph. Keep
+    # their Rust correctness gates in the ordinary cross-platform CI matrix.
+    - name: Format Cislunar CR3BP Benchmark
+      if: ${{ hashFiles('tools/space-cislunar-cr3bp-observability/Cargo.toml') != '' }}
+      run: cargo fmt --manifest-path tools/space-cislunar-cr3bp-observability/Cargo.toml -- --check
+
+    - name: Clippy Cislunar CR3BP Benchmark
+      if: ${{ hashFiles('tools/space-cislunar-cr3bp-observability/Cargo.toml') != '' }}
+      run: cargo clippy --manifest-path tools/space-cislunar-cr3bp-observability/Cargo.toml --all-targets -- -D warnings
+
+    - name: Test Cislunar CR3BP Benchmark
+      if: ${{ hashFiles('tools/space-cislunar-cr3bp-observability/Cargo.toml') != '' }}
+      run: cargo test --manifest-path tools/space-cislunar-cr3bp-observability/Cargo.toml
+
+    - name: Set up Python (CFI-Space Research Challengers)
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-cislunar-cr3bp-observability-challenger.py') != '' }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install Pinned SciPy Challenger Dependencies
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-cislunar-cr3bp-observability-challenger.py') != '' }}
+      run: python -m pip install --disable-pip-version-check --only-binary=:all: numpy==2.2.6 scipy==1.15.3
+
+    - name: Generate Rust Cislunar CR3BP Receipt
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-cislunar-cr3bp-observability-challenger.py') != '' }}
+      run: |
+        cargo run --quiet --manifest-path tools/space-cislunar-cr3bp-observability/Cargo.toml -- \\
+          --fixture research/spacecraft/cislunar-cr3bp-observability-known-answer-v0.1.json \\
+          --output /tmp/cr3bp-rust.json
+
+    - name: Generate Independent SciPy Cislunar Receipt
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-cislunar-cr3bp-observability-challenger.py') != '' }}
+      run: |
+        python3 scripts/space-cislunar-cr3bp-observability-challenger.py \\
+          --fixture research/spacecraft/cislunar-cr3bp-observability-known-answer-v0.1.json \\
+          --output /tmp/cr3bp-python.json
+
+    - name: Compare Rust and SciPy Cislunar Receipts
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-cislunar-cr3bp-observability-challenger.py') != '' }}
+      run: |
+        python3 scripts/space-cislunar-cr3bp-parity.py \\
+          --rust /tmp/cr3bp-rust.json \\
+          --python /tmp/cr3bp-python.json
+
     - name: Verify Workspace Build
       run: cargo check --workspace --all-targets
