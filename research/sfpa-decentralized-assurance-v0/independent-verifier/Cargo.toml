@@ -1,0 +1,18 @@
+[package]
+name = "symtropy-fas-independent-verifier"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Independent ring-based verifier for FAS Ed25519 COSE transition votes"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+ring = "=0.17.14"
+symtropy-fas-certificate-envelope = { path = "../certificate-envelope-model" }
+
+[dev-dependencies]
+
+[workspace]
