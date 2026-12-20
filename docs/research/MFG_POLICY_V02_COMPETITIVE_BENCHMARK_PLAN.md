@@ -28,8 +28,16 @@ Target: reproduce published/static solver quality within the same objective, ver
 
 ### B. Dynamic schedule quality and stability
 
+Use [DynaSchedBench (ICML 2026)](https://proceedings.mlr.press/v306/cao26z.html) as the primary external dynamic flexible-job-shop benchmark rather than building a second simulator. It already provides calibrated instance/event generation, simulator rollouts, legal-action interfaces, trajectories, evaluation, visualization, and baseline/agent families. Pin the exact upstream repository commit and benchmark configuration for each run. The Symtropy bridge should sanitize policy input and verify action membership without modifying DynaSchedBench itself.
+
+See the [upstream repository](https://github.com/dsbx7/DynaSchedBench) and official [concepts](https://dsbx.readthedocs.io/concepts.html), [agents](https://dsbx.readthedocs.io/agents.html), and [workflow](https://dsbx.readthedocs.io/workflows.html) documentation. DynaSchedBench's built-in PDR family supports operation rules SPT/LPT/MWKR/LWKR/MOPNR/LOPNR/FIFO/LIFO and machine rules LIT/LWL/SPT, alongside evolutionary/metaheuristic and LLM agents. Reproduce the native operation-rule × machine-rule grid first, then compare stronger agent families under identical event traces, budgets and observability profiles.
+
+Preserve DynaSchedBench's event-generator calibration (including SESC/SSI configuration), generated instance digest, event stream, agent version, observability profile, seed and raw trajectory. The observability paradox is a hypothesis to measure, not a reason to withhold useful data by default. Test profile effects across heuristic, metaheuristic and LLM policy families; independently measure whether SSI's stress ranking is stable across policy classes.
+
+The benchmark's trajectory metrics allow schedule outcomes to be separated from plan disturbance: makespan, flow time, tardiness/weighted tardiness, throughput, utilization, changed-operation ratio, start-time shifts, reschedule steps/frequency, and schedule-edit intensity. Retain raw trajectories and recompute metrics from them.
+
 Matched dynamic tournament:
-- Eight executable dispatch rules: SPT, EDD, least slack, most work remaining, critical ratio, scarcity-first, setup-aware, and value density.
+- Native PDR rule × machine-rule grid from DynaSchedBench.
 - Fixed-interval rolling horizon and event-triggered rolling horizon.
 - Full re-optimization with an identical compute/time budget.
 - Incumbent-aware selective repair (SLR2-style immutable/kept/released partition plus reduced-neighborhood CP-SAT).
@@ -78,7 +86,9 @@ These are go/no-go research targets, not claims about current code. Where a thre
 
 ## Statistical design
 
-- v0.2's current 120 cases (six families × 20 paired seeds; 80 development / 40 held-out) is a baseline smoke corpus. It is not a mature blind benchmark.
+- Treat DynaSchedBench as the primary dynamic scheduling and policy-performance suite. Pin its repository commit, input model, generated instance digest, event stream, observability profile, agent version, tie-breaking seed and raw trajectory for every run.
+- Keep Symtropy's v0.2 120-case corpus (six families × 20 paired seeds; 80 development / 40 held-out) as a **separate assurance/adversarial extension** for qualification-state, evidence-cutoff, prefix-leakage and replay invariants. Do not substitute it for DynaSchedBench's calibrated dynamic benchmark or compare results across the two corpora as if they shared the same task distribution.
+- The v0.2 generator seed is public, so its held-out families are structural holdouts, not a sealed blind test set.
 - Keep all hyperparameter and model selection on development families only.
 - Increase to at least 100 paired seeds per family for competitive evaluation; add independent whole-family held-out regimes with externally controlled entropy.
 - The public generator seed is disclosed. Current holdout is structural, not secret. A blind claim requires evaluator-held entropy or an independent evaluator-generated holdout with withheld seed, labels and digest until test completion.
@@ -88,13 +98,13 @@ These are go/no-go research targets, not claims about current code. Where a thre
 
 ## Immediate implementation sequence
 
-1. Finish eight-rule candidate ranking, ensuring every emitted top proposal is accepted by the independent verifier.
-2. Implement an event-driven simulator harness using the scenario-stream plane, with replay as independent checker and evaluator labels withheld.
-3. Implement exact tiny dynamic programming and calculate EVPI, VSS, price of non-anticipativity, and value of inspection/observation.
-4. Add rolling-horizon, full CP-SAT, and selective-repair baselines under matched budgets.
-5. Add DHH and bi-level RL comparators only after the simulator and metrics are frozen.
-6. Run FJSPLib static reproduction and NIST-style integration/context ablations as separate tracks.
+1. Complete the DynaSchedBench adapter and run full pinned benchmark episodes using the official event stream, simulator and evaluator.
+2. Reproduce the native PDR operation-rule × machine-rule grid, then compare Symtropy's deterministic tie variant and L1/L2/L3 information ablations.
+3. Run the benchmark's metaheuristic and LLM baselines under identical generated instances, event traces, time/compute budgets and observation cutoffs.
+4. Pass selected proposals through Symtropy admission in shadow mode, and pass simulator trajectories through independent replay; keep this assurance scorecard separate from simulator schedule metrics.
+5. Use Symtropy's v0.2 corpus for the evidence/admission adversarial supplement, then add exact tiny dynamic-programming oracles and value-of-information analyses.
+6. Add SLR2 selective repair, dual hyper-heuristic and RL-triggered adaptive search only after event traces, baselines and outcome metrics are frozen; run FJSPLib static reproduction and NIST-style integration/context ablations as separate tracks.
 
 ## Current limitations
 
-The dispatch ranker only emits candidate proposals; it is not an episode simulator. The corpus generator's public seed makes the holdout reproducible, not secret. The current four-epoch, single-lane model omits continuous-time intervals, multi-lane capacity, rework/lot splitting, transport/crew constraints and physical-source authentication. No result in this programme currently establishes real factory savings, accepted physical output, ISO conformance, or superiority over SOTA/industry.
+The Symtropy rankers and DynaSchedBench adapter are policy components, not a new scheduler or episode simulator. The initial DynaSchedBench bridge is a sanitized decision-envelope prototype and still needs a full pinned simulator rollout; its deterministic tie-breaking differs from the upstream PDR agent's random tie-breaking and must be reported. The 120-case Symtropy corpus is a synthetic assurance supplement with a public seed. The separate four-epoch, single-lane evidence prototype omits continuous-time intervals, multi-lane capacity, rework/lot splitting, transport/crew constraints and physical-source authentication. No result in this programme currently establishes real factory savings, accepted physical output, ISO conformance, or superiority over SOTA/industry.
