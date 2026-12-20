@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "benchmark_id": "cfi-space-dynamic-bearing-fim-v0.1",
+  "state_scale": {
+    "reference_length_m": 1000,
+    "reference_time_s": 5
+  },
+  "measurement_model": "unit line-of-sight direction with isotropic tangent-plane angular noise",
+  "dynamics_model": "constant-velocity target; fixed inertial observer positions; no orbital perturbations",
+  "rank_relative_tolerance": 1e-8,
+  "spectrum_quantization_per_unit": 1000,
+  "scenarios": [
+    {
+      "scenario_id": "single-observer-cross-track-scale-gauge",
+      "initial_relative_position_m": [
+        1000,
+        300,
+        100
+      ],
+      "relative_velocity_mps": [
+        3,
+        12,
+        -1
+      ],
+      "observation_times_s": [
+        0,
+        1,
+        2,
+        4,
+        7
+      ],
+      "observer_positions_m": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "angular_sigma_rad": 0.0001,
+      "expected_rank": 5,
+      "expected_nullity": 1,
+      "expect_scale_gauge": true
+    },
+    {
+      "scenario_id": "single-observer-constant-line-of-sight",
+      "initial_relative_position_m": [
+        1000,
+        0,
+        0
+      ],
+      "relative_velocity_mps": [
+        10,
+        0,
+        0
+      ],
+      "observation_times_s": [
+        0,
+        1,
+        2,
+        4,
+        7
+      ],
+      "observer_positions_m": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "angular_sigma_rad": 0.0001,
+      "expected_rank": 4,
+      "expected_nullity": 2,
+      "expect_scale_gauge": true
+    },
+    {
+      "scenario_id": "two-observer-known-baseline",
+      "initial_relative_position_m": [
+        1000,
+        300,
+        100
+      ],
+      "relative_velocity_mps": [
+        3,
+        12,
+        -1
+      ],
+      "observation_times_s": [
+        0,
+        1,
+        2,
+        4,
+        7
+      ],
+      "observer_positions_m": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          100,
+          0
+        ]
+      ],
+      "angular_sigma_rad": 0.0001,
+      "expected_rank": 6,
+      "expected_nullity": 0,
+      "expect_scale_gauge": false
+    }
+  ]
+}
