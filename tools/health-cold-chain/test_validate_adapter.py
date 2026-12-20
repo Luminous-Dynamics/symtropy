@@ -78,6 +78,14 @@ def apply_mutation(profile, mutation):
         profile["intended_use"]["programme_profile_ref"] = "programme-profile"
     elif mutation == "real_site_reference":
         profile["mission"]["facility_profile_ref"] = "REAL-FACILITY-REF"
+    elif mutation == "passport_schema_uri_substitution":
+        profile["evidence_bindings"][0]["schema_uri"] = "https://example.invalid/not-the-passport-schema"
+    elif mutation == "e003_reference_url_substitution":
+        profile["external_references"][0]["url"] = "https://example.invalid/not-who"
+    elif mutation == "duplicate_external_reference":
+        profile["external_references"][1] = copy.deepcopy(profile["external_references"][0])
+    elif mutation == "real_appliance_identity":
+        profile["appliance"]["model"] = "Vestfrost VLS 086A RF AC"
     else:
         raise AssertionError(f"Unknown frozen mutation: {mutation}")
 
@@ -221,8 +229,8 @@ class ColdChainAdapterT0Tests(unittest.TestCase):
         self.assertFalse(result["deployment_authorized"])
 
     def test_all_thirty_frozen_adversarial_mutations_are_rejected(self):
-        self.assertEqual(self.corpus["expected_case_count"], 30)
-        self.assertEqual(len(self.corpus["cases"]), 30)
+        self.assertEqual(self.corpus["expected_case_count"], 34)
+        self.assertEqual(len(self.corpus["cases"]), 34)
         ids = [case["case_id"] for case in self.corpus["cases"]]
         self.assertEqual(len(ids), len(set(ids)))
         for case in self.corpus["cases"]:
@@ -239,5 +247,20 @@ class ColdChainAdapterT0Tests(unittest.TestCase):
             self.assertFalse(result["deployment_authorized"], case["case_id"])
             self.assertFalse(result["clinical_decision_authorized"], case["case_id"])
 
+
+    def test_passport_schema_uri_is_the_exact_owner_schema(self):
+        passport = next(item for item in self.fixture["evidence_bindings"] if item["owner_id"] == "mycelix-instrument-passport")
+        self.assertEqual(passport["schema_uri"], "https://github.com/Luminous-Dynamics/mycelix/blob/research/build-metrology-passport-v0.1/docs/metrology/BUILDING_INSTRUMENT_PASSPORT_SCHEMA_V0_1.json")
+
+    def test_external_who_urls_are_canonical_and_distinct(self):
+        references = {item["reference_id"]: item["url"] for item in self.fixture["external_references"]}
+        self.assertEqual(references["WHO-IMD-PQS-E003"], "https://extranet.who.int/prequal/immunization-devices/e003-refrigerators-and-freezers")
+        self.assertEqual(references["WHO-IMD-PQS-E006"], "https://extranet.who.int/prequal/immunization-devices/e006-temperature-monitoring-devices")
+        self.assertEqual(len(references), 2)
+
+    def test_appliance_identity_is_synthetic_not_a_real_product_claim(self):
+        appliance = self.fixture["appliance"]
+        for field in ("model", "variant", "hardware_revision", "firmware_revision", "configuration_revision"):
+            self.assertTrue(appliance[field].startswith("SYNTHETIC-"), field)
 if __name__ == "__main__":
     unittest.main()
