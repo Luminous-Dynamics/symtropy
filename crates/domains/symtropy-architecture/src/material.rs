@@ -505,7 +505,8 @@ impl MaterialPassport {
                     && provenance
                         .source_reference
                         .as_deref()
-                        .is_some_and(|source| !source.is_empty())
+                        .is_some_and(|source| !source.trim().is_empty())
+                    && provenance.chain_of_custody_ref.is_some()
             });
             let documented_test = self.tests.iter().any(|test| {
                 test.status == EvidenceStatus::Pass
@@ -521,7 +522,7 @@ impl MaterialPassport {
                 return Err(MaterialValidationIssue::new(
                     "unsubstantiated_material_evidence_state",
                     "evidence_state",
-                    "verified passport summary requires traceable source, verified classification, scan registration and a documented test result",
+                    "verified passport summary requires traceable source and chain of custody, verified classification, scan registration and a passing documented test result",
                 ));
             }
         }
@@ -665,7 +666,7 @@ mod tests {
         passport.provenance = Some(MaterialProvenance {
             source_type: MaterialSourceType::Quarry,
             source_reference: Some("quarry-lot-001".to_owned()),
-            chain_of_custody_ref: None,
+            chain_of_custody_ref: Some(material_artifact("chain-of-custody", 'd')),
             location_reference: None,
             acquisition_date: None,
         });
@@ -700,7 +701,7 @@ mod tests {
         passport.provenance = Some(MaterialProvenance {
             source_type: MaterialSourceType::Quarry,
             source_reference: Some("quarry-lot-001".to_owned()),
-            chain_of_custody_ref: None,
+            chain_of_custody_ref: Some(material_artifact("chain-of-custody", 'd')),
             location_reference: None,
             acquisition_date: None,
         });
@@ -735,7 +736,7 @@ mod tests {
         passport.provenance = Some(MaterialProvenance {
             source_type: MaterialSourceType::Quarry,
             source_reference: Some("quarry-lot-001".to_owned()),
-            chain_of_custody_ref: None,
+            chain_of_custody_ref: Some(material_artifact("chain-of-custody", 'd')),
             location_reference: None,
             acquisition_date: None,
         });
