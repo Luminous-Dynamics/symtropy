@@ -1277,18 +1277,21 @@ mod tests {
     #[test]
     fn precedence_violation_fails_closed() {
         let (mut case, mut certificate) = fixtures();
+        let predecessor_operation = case
+            .operations
+            .iter_mut()
+            .find(|operation| operation.operation_id == "JOB-A-OP-0")
+            .unwrap();
+        predecessor_operation.initial_state = OperationState::Ready;
+        predecessor_operation.remaining_work_ticks = None;
+        predecessor_operation.modes[0].duration_ticks = 6;
+        case.initial_reservations.clear();
         let predecessor = certificate
             .assignments
             .iter_mut()
             .find(|assignment| assignment.operation_id == "JOB-A-OP-0")
             .unwrap();
         predecessor.end_tick = 6;
-        case.operations
-            .iter_mut()
-            .find(|operation| operation.operation_id == "JOB-A-OP-0")
-            .unwrap()
-            .modes[0]
-            .duration_ticks = 6;
         assert_eq!(
             validate_certificate(&case, &certificate),
             Err("precedence_violation".to_owned())
