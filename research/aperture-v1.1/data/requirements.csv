@@ -1,0 +1,29 @@
+id,requirement,metric,initial_target,status,evidence_class,notes
+APT-001,Host geometry compatibility,qualified host archetypes,3-5,proposed,FIELD,Host-specific not universal fit
+APT-002,Mesh airflow retention,screened divided by bare flow at matched pressure,>=0.80,proposed,PROTOTYPE,Clean standard mesh; stretch 0.85 and research 0.90
+APT-003,Mesh cartridge serviceability,minutes to replace,<=5,proposed,PROTOTYPE,Qualified specimen and documented method
+APT-004,Common hardware serviceability,minutes to replace,<=15,proposed,PROTOTYPE,No destructive disassembly
+APT-005,Opening endurance,cycles,>=20000,proposed,LAB,Method and load to be agreed
+APT-006,Perimeter insect bypass,detected ingress,0 in defined challenge,proposed,LAB,Independent units and adequate detection
+APT-007,Screen-host retention,static engagement load,method-defined,proposed,LAB,Do not infer fall/security performance
+APT-008,Drainage continuity,blocked drainage paths,0,hard_gate,PROTOTYPE,Visual and water-flow inspection
+APT-009,Lock function,post-installation function,unchanged,hard_gate,FIELD,All specified host locks/restrictors
+APT-010,Egress,post-installation egress,unobstructed,hard_gate,FIELD,Applicable code and emergency use
+APT-011,Secondary glazing moisture,surface RH/temperature/condensation,site and climate assessed,hard_gate,MODELLED,LAB,No occupied deployment before moisture review
+APT-012,Configuration traceability,unique product configuration ID,100%,proposed,MODELLED,Configuration-bound evidence passport
+APT-013,Installation traceability,complete installation record,100%,proposed,FIELD,Photos dimensions anchors drainage checks
+APT-014,Repair economics,discounted life-cycle cost,beats matched baseline,proposed,FIELD,Use actual quotes and service records
+APT-015,Acoustic comparison,matched descriptor and method,match AIR High reference then improve,proposed,LAB,No unlike descriptors or specimen boundaries
+APT-016,Water resistance,method-defined pressure and state,application-specific,hard_gate,LAB,Separate open and closed states
+APT-017,Air leakage,whole assembled unit,method-defined,proposed,LAB,Product and installed joint separated
+APT-018,Whole-window thermal transmittance,U-value,climate/configuration-specific,proposed,LAB,Do not treat as SHGC or ventilation metric
+APT-019,Mesh geometry,aperture distribution and thread diameter,measured and recorded,proposed,PROTOTYPE,Microscopy/metrology
+APT-020,Contamination robustness,clean-to-dirty airflow change,quantified,proposed,PROTOTYPE,Defined dust loading and cleaning protocol
+APT-021,Post-service restoration,requirements restored after maintenance,all applicable gates,hard_gate,PROTOTYPE,No regression hidden by average score
+APT-022,Corrosion resistance,material and assembly exposure,coastal/inland application-specific,proposed,LAB,Material grades and isolation documented
+APT-023,UV ageing,retained function after exposure,method-defined,proposed,LAB,No claim from accelerated exposure alone
+APT-024,Installation first-pass fit,proportion fitting without rework,>=0.95 aspiration,proposed,FIELD,Requires enough independent installations
+APT-025,Manufacturing tolerance,critical dimensions and capability,measured distribution,proposed,PROTOTYPE,Do not assume normal distribution without evidence
+APT-026,Product passport,configuration-bound evidence records,100%,proposed,MODELLED,Validator is not certification
+APT-027,Safe automation,manual override and safe failure,all critical modes,hard_gate,PROTOTYPE,No automatic compromise of egress
+APT-028,Claims governance,claim-source-method traceability,100%,proposed,MODELLED,Every public number has traceable evidence

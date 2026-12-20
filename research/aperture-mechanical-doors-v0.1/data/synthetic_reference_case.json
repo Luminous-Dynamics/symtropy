@@ -1,0 +1,91 @@
+{
+  "passport_version": "0.1",
+  "status": "draft",
+  "specimen": {
+    "specimen_id": "SYNTHETIC-GRACE-001",
+    "product_family": "GRACE-FS",
+    "configuration_id": "RECT-LEAF-1M-2P3M-70MM-SIDE-PIVOT-100MM",
+    "revision": "0.1",
+    "evidence_class": "SYNTHETIC",
+    "description": "Analytical reference case only; no physical specimen exists."
+  },
+  "geometry_si": {
+    "width_m": 1.0,
+    "height_m": 2.3,
+    "thickness_m": 0.07,
+    "pivot_x_from_left_m": 0.1,
+    "pivot_y_from_front_m": 0.035,
+    "handle_radius_m": 0.9,
+    "opening_angle_deg": 90.0
+  },
+  "mass_properties": {
+    "moving_mass_kg": 80.0,
+    "centre_of_gravity_m": [0.5, 0.035, 1.15],
+    "payload_map": [],
+    "measurement_method": "uniform-solid analytical assumption; not measured"
+  },
+  "mechanism": {
+    "type": "hypothetical free-swing pivot",
+    "manufacturer": null,
+    "model": null,
+    "serial_or_batch": null,
+    "latch_state": "not modelled",
+    "seal_configuration": "not modelled",
+    "closer_state": "none in analytical case"
+  },
+  "test_conditions": {
+    "temperature_c": null,
+    "relative_humidity_pct": null,
+    "pressure_difference_pa": 50.0,
+    "conditioning_history": "not applicable; analytical case",
+    "cycle_count_before_test": 0,
+    "installation_substrate": "not modelled"
+  },
+  "instrumentation": [],
+  "measurement_files": [],
+  "results": {
+    "analytical_reference": {
+      "leaf_inertia_kg_m2": 19.499333333333336,
+      "uniform_pressure_yaw_torque_nm": 46.0,
+      "equivalent_handle_force_n_at_0_9m": 51.111111111111114,
+      "gravity_support_couple_n_at_2_1m_spacing": 149.43466666666666
+    },
+    "torque_angle_trace": null,
+    "angle_time_trace": null,
+    "operating_force_distribution": null,
+    "alignment_reveal_map": null,
+    "mechanism_noise": null,
+    "structural_deflection": null
+  },
+  "uncertainty": {
+    "budget_reference": null,
+    "expanded_uncertainty": null,
+    "coverage_factor": null,
+    "limitations": [
+      "synthetic uniform-density leaf assumption",
+      "uniform pressure distribution assumption",
+      "support-couple model neglects frame and bearing stiffness"
+    ]
+  },
+  "evidence": {
+    "method_and_edition": "Aperture first-order equations v0.1",
+    "laboratory": null,
+    "accreditation_scope_reference": null,
+    "report_digest": null,
+    "raw_data_digest": null,
+    "reviewer": null
+  },
+  "claim_boundary": {
+    "permitted_claim": "These values are outputs of a synthetic analytical example only.",
+    "excluded_claims": [
+      "measured physical performance",
+      "structural adequacy",
+      "bearing or anchorage rating",
+      "wind-load compliance",
+      "fire resistance",
+      "accessibility compliance",
+      "certification",
+      "industry superiority"
+    ]
+  }
+}

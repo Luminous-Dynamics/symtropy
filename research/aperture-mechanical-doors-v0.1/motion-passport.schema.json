@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aperture:motion-passport:0.1",
+  "title": "Aperture Motion Passport v0.1",
+  "description": "Evidence record for a configured architectural opening specimen. Schema conformance alone does not qualify performance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["passport_version", "status", "specimen", "geometry_si", "mass_properties", "mechanism", "test_conditions", "instrumentation", "measurement_files", "results", "uncertainty", "evidence", "claim_boundary"],
+  "properties": {
+    "passport_version": {"const": "0.1"},
+    "status": {"enum": ["template", "draft", "observed", "reviewed"]},
+    "specimen": {
+      "type": "object", "additionalProperties": false,
+      "required": ["specimen_id", "product_family", "configuration_id", "revision", "evidence_class", "description"],
+      "properties": {
+        "specimen_id": {"type": ["string", "null"]},
+        "product_family": {"type": ["string", "null"]},
+        "configuration_id": {"type": ["string", "null"]},
+        "revision": {"type": ["string", "null"]},
+        "evidence_class": {"enum": ["SYNTHETIC", "MODELLED", "PROTOTYPE", "LAB", "FIELD"]},
+        "description": {"type": ["string", "null"]}
+      }
+    },
+    "geometry_si": {
+      "type": "object", "additionalProperties": false,
+      "required": ["width_m", "height_m", "thickness_m", "pivot_x_from_left_m", "pivot_y_from_front_m", "handle_radius_m", "opening_angle_deg"],
+      "properties": {
+        "width_m": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "height_m": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "thickness_m": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "pivot_x_from_left_m": {"type": ["number", "null"], "minimum": 0},
+        "pivot_y_from_front_m": {"type": ["number", "null"], "minimum": 0},
+        "handle_radius_m": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "opening_angle_deg": {"type": ["number", "null"], "minimum": 0, "maximum": 360}
+      }
+    },
+    "mass_properties": {
+      "type": "object", "additionalProperties": false,
+      "required": ["moving_mass_kg", "centre_of_gravity_m", "payload_map", "measurement_method"],
+      "properties": {
+        "moving_mass_kg": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "centre_of_gravity_m": {"type": ["array", "null"], "items": {"type": "number"}, "minItems": 2, "maxItems": 3},
+        "payload_map": {"type": "array", "items": {"type": "object"}},
+        "measurement_method": {"type": ["string", "null"]}
+      }
+    },
+    "mechanism": {
+      "type": "object", "additionalProperties": false,
+      "required": ["type", "manufacturer", "model", "serial_or_batch", "latch_state", "seal_configuration", "closer_state"],
+      "properties": {
+        "type": {"type": ["string", "null"]},
+        "manufacturer": {"type": ["string", "null"]},
+        "model": {"type": ["string", "null"]},
+        "serial_or_batch": {"type": ["string", "null"]},
+        "latch_state": {"type": ["string", "null"]},
+        "seal_configuration": {"type": ["string", "null"]},
+        "closer_state": {"type": ["string", "null"]}
+      }
+    },
+    "test_conditions": {
+      "type": "object", "additionalProperties": false,
+      "required": ["temperature_c", "relative_humidity_pct", "pressure_difference_pa", "conditioning_history", "cycle_count_before_test", "installation_substrate"],
+      "properties": {
+        "temperature_c": {"type": ["number", "null"]},
+        "relative_humidity_pct": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+        "pressure_difference_pa": {"type": ["number", "null"]},
+        "conditioning_history": {"type": ["string", "null"]},
+        "cycle_count_before_test": {"type": ["integer", "null"], "minimum": 0},
+        "installation_substrate": {"type": ["string", "null"]}
+      }
+    },
+    "instrumentation": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["instrument_id", "measurement_channel", "range", "resolution", "calibration_reference"],
+        "properties": {
+          "instrument_id": {"type": "string", "minLength": 1},
+          "measurement_channel": {"type": "string", "minLength": 1},
+          "range": {"type": "string", "minLength": 1},
+          "resolution": {"type": "string", "minLength": 1},
+          "calibration_reference": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "measurement_files": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["path_or_uri", "sha256", "channel", "sampling_rate_hz"],
+        "properties": {
+          "path_or_uri": {"type": "string", "minLength": 1},
+          "sha256": {"type": "string", "pattern": "^[A-Fa-f0-9]{64}$"},
+          "channel": {"type": "string", "minLength": 1},
+          "sampling_rate_hz": {"type": "number", "exclusiveMinimum": 0}
+        }
+      }
+    },
+    "results": {"type": "object"},
+    "uncertainty": {
+      "type": "object", "additionalProperties": false,
+      "required": ["budget_reference", "expanded_uncertainty", "coverage_factor", "limitations"],
+      "properties": {
+        "budget_reference": {"type": ["string", "null]},
+        "expanded_uncertainty": {},
+        "coverage_factor": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "limitations": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "evidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["method_and_edition", "laboratory", "accreditation_scope_reference", "report_digest", "raw_data_digest", "reviewer"],
+      "properties": {
+        "method_and_edition": {"type": ["string", "null]},
+        "laboratory": {"type": ["string", "null]},
+        "accreditation_scope_reference": {"type": ["string", "null]},
+        "report_digest": {"type": ["string", "null]},
+        "raw_data_digest": {"type": ["string", "null]},
+        "reviewer": {"type": ["string", "null]}
+      }
+    },
+    "claim_boundary": {
+      "type": "object", "additionalProperties": false,
+      "required": ["permitted_claim", "excluded_claims"],
+      "properties": {
+        "permitted_claim": {"type": "string", "minLength": 1},
+        "excluded_claims": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"specimen": {"properties": {"evidence_class": {"enum": ["PROTOTYPE", "LAB", "FIELD"]}}}}, "required": ["specimen"]},
+      "then": {
+        "properties": {
+          "status": {"enum": ["observed", "reviewed"]},
+          "specimen": {"properties": {"specimen_id": {"type": "string", "minLength": 1}, "configuration_id": {"type": "string", "minLength": 1}}},
+          "geometry_si": {"properties": {"width_m": {"type": "number", "exclusiveMinimum": 0}, "height_m": {"type": "number", "exclusiveMinimum": 0}, "thickness_m": {"type": "number", "exclusiveMinimum": 0}, "pivot_x_from_left_m": {"type": "number"}, "pivot_y_from_front_m": {"type": "number"}, "handle_radius_m": {"type": "number", "exclusiveMinimum": 0}}},
+          "mass_properties": {"properties": {"moving_mass_kg": {"type": "number", "exclusiveMinimum": 0}, "centre_of_gravity_m": {"type": "array", "minItems": 2}}},
+          "instrumentation": {"minItems": 1},
+          "measurement_files": {"minItems": 1},
+          "uncertainty": {"properties": {"budget_reference": {"type": "string", "minLength": 1}}},
+          "evidence": {"properties": {"method_and_edition": {"type": "string", "minLength": 1}, "report_digest": {"type": "string", "minLength": 1}, "raw_data_digest": {"type": "string", "minLength": 1}}}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"specimen": {"properties": {"evidence_class": {"const": "LAB"}}}}, "required": ["specimen"]},
+      "then": {"properties": {"evidence": {"properties": {"laboratory": {"type": "string", "minLength": 1}, "accreditation_scope_reference": {"type": "string", "minLength": 1}}}}}
+    },
+    {
+      "if": {"properties": {"specimen": {"properties": {"evidence_class": {"const": "FIELD"}}}}, "required": ["specimen"]},
+      "then": {"properties": {"evidence": {"properties": {"reviewer": {"type": "string", "minLength": 1}}}}}
+    }
+  ]
+}
