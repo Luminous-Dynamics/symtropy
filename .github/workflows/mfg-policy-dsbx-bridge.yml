@@ -5,6 +5,7 @@ on:
       - "schemas/manufacturing/dsbx_policy_*.schema.json"
       - "tools/mfg-policy-dsbx-bridge/**"
       - ".github/workflows/mfg-policy-dsbx-bridge.yml"
+      - ".github/workflows/mfg-policy-dsbx-paired-sweep.yml"
   push:
     branches:
       - research/mfg-policy-dsbx-interop
@@ -12,6 +13,7 @@ on:
       - "schemas/manufacturing/dsbx_policy_*.schema.json"
       - "tools/mfg-policy-dsbx-bridge/**"
       - ".github/workflows/mfg-policy-dsbx-bridge.yml"
+      - ".github/workflows/mfg-policy-dsbx-paired-sweep.yml"
 
 permissions:
   contents: read
