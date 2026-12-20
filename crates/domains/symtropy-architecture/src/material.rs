@@ -108,14 +108,14 @@ impl MaterialIdentity {
             ));
         }
 
-        if let Some(source_lot_id) = &self.source_lot_id {
-            if source_lot_id.trim().is_empty() {
-                return Err(MaterialValidationIssue::new(
-                    "empty_source_lot_id",
-                    "identity.source_lot_id",
-                    "source lot ID must not be empty when supplied",
-                ));
-            }
+        if let Some(source_lot_id) = &self.source_lot_id
+            && source_lot_id.trim().is_empty()
+        {
+            return Err(MaterialValidationIssue::new(
+                "empty_source_lot_id",
+                "identity.source_lot_id",
+                "source lot ID must not be empty when supplied",
+            ));
         }
 
         if let Some(report) = &self.petrographic_report_ref {
@@ -200,14 +200,14 @@ impl MaterialGeometryDerivative {
                 "derived geometry must identify its processing method",
             ));
         }
-        if let Some(tolerance) = self.tolerance_m {
-            if !tolerance.is_finite() || tolerance <= 0.0 {
-                return Err(MaterialValidationIssue::new(
-                    "invalid_geometry_tolerance",
-                    "geometry.derived_geometry.tolerance_m",
-                    "geometry tolerance must be finite and greater than zero",
-                ));
-            }
+        if let Some(tolerance) = self.tolerance_m
+            && (!tolerance.is_finite() || tolerance <= 0.0)
+        {
+            return Err(MaterialValidationIssue::new(
+                "invalid_geometry_tolerance",
+                "geometry.derived_geometry.tolerance_m",
+                "geometry tolerance must be finite and greater than zero",
+            ));
         }
         Ok(())
     }
@@ -236,14 +236,14 @@ impl MaterialGeometry {
         if let Some(scan) = &self.raw_scan {
             scan.validate()?;
         }
-        if let Some(error) = self.registration_error_m {
-            if !error.is_finite() || error < 0.0 {
-                return Err(MaterialValidationIssue::new(
-                    "invalid_scan_registration_error",
-                    "geometry.registration_error_m",
-                    "registration error must be finite and non-negative",
-                ));
-            }
+        if let Some(error) = self.registration_error_m
+            && (!error.is_finite() || error < 0.0)
+        {
+            return Err(MaterialValidationIssue::new(
+                "invalid_scan_registration_error",
+                "geometry.registration_error_m",
+                "registration error must be finite and non-negative",
+            ));
         }
         for derivative in &self.derived_geometry {
             derivative.validate()?;
