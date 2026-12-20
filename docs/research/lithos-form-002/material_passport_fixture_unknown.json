@@ -8,32 +8,23 @@
     "geological_classification": null,
     "petrographic_report_ref": null,
     "source_lot_id": null,
-    "classification_status": "unknown"
+    "classification_state": "unknown"
   },
-  "provenance": {
-    "source_type": "unknown",
-    "source_reference": null,
-    "chain_of_custody_ref": null,
-    "location_reference": null,
-    "capture_or_acquisition_date": null
-  },
+  "provenance": null,
   "geometry": {
-    "units": "m",
+    "units": "meter",
     "coordinate_frame": "component-local-unknown",
-    "raw_scan_ref": null,
+    "raw_scan": null,
     "derived_geometry": [],
-    "registration_error_m": null,
-    "occlusion_report_ref": null
+    "registration_error_m": null
   },
   "condition": {
-    "inspection_status": "not_inspected",
+    "inspection_state": "not_inspected",
     "defects": [],
-    "no_cut_regions_ref": null,
-    "notes": "Synthetic schema fixture only. No physical stone, scan, measurement or test result is represented."
+    "no_cut_regions_ref": null
   },
   "properties": [],
   "tests": [],
-  "processing_events": [],
   "assembly_refs": [],
   "environmental_evidence_refs": [],
   "lifecycle_event_refs": [],
