@@ -83,12 +83,14 @@ This creates a 3 × 3 concept matrix before any integrated selection. It makes t
 - [Programme graph JSON Schema](../../../crates/domains/symtropy-architecture/schema/programme_graph.schema.json) — machine-readable contract used by the typed Rust programme model.
 - [Multi-fidelity optimization and SOTA protocol](OPTIMIZATION_AND_SOTA_PROTOCOL.md) — exhaustive, NSGA-II, sequential and surrogate-assisted comparator suite.
 - [DECISION-001 value-of-information search](DECISION-001_VALUE_OF_INFORMATION.md) and [query benchmark manifest](decision_evaluation_manifest_v0.1.json) — choose the next evaluation, candidate and fidelity by decision relevance and information gain.
+- [Decision query schema](decision_evaluation_manifest.schema.json) — validates the value-of-information query and acquisition-policy contract.
 - [Digital thread and operational learning](DIGITAL_THREAD_AND_OPERATIONAL_LEARNING.md) — design-to-operation provenance, sensor quality, model calibration and post-occupancy evaluation.
 - [Geological material intelligence](MAT-001_GEOLOGICAL_MATERIAL_INTELLIGENCE.md) — per-component identity, scan lineage, condition, testing, reuse and disassembly.
 - [Exact rectangular nesting benchmark](MAT-001_RECTANGULAR_NESTING_BENCHMARK.md) and [synthetic fixture](material_nesting_benchmark_v0.1.json) — small exact reference before irregular stone optimization.
 - [Nesting benchmark schema](material_nesting_benchmark.schema.json) — machine-readable contract for the four exact synthetic cases.
 - [Rectangular nesting validator](../../../crates/domains/symtropy-architecture/src/nesting.rs) — deterministic low-fidelity slab placement and negative-control validation, not a production optimizer.
 - [Geometry adapter conformance v0.2](GEOMETRY_ADAPTER_CONFORMANCE_v0.2.md) and [benchmark manifest](geometry_adapter_manifest_v0.1.json) — independent B-rep kernel comparison, support declaration and tolerance boundaries.
+- [Geometry manifest schema](geometry_adapter_manifest.schema.json) — validates backend snapshot and keeps external suite results separate from LITHOS results.
 - [Rust AEC ecosystem review](RUST_AEC_ECOSYSTEM_REVIEW.md) — current CADR/IFCR/AECR landscape, B-rep benchmark, IFC 4.3.2.0/4.4 development and IDS 1.0.
 - [Material passport schema](material_passport.schema.json) and [unknown-data fixture](material_passport_fixture_unknown.json) — machine-readable material records without invented measurements.
 - [Climate morphology](LIGHT-001_CLIMATE_MORPHOLOGY.md) — room-specific daylight, glare, thermal, ventilation, water and resilience requirements.
