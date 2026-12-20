@@ -65,7 +65,7 @@ struct OutcomeReceipt {
 struct QueryReceipt {
     rank: usize,
     query_id: String,
-    cost_units: String,
+    cost_units: u64,
     latency_ms: u64,
     status: String,
     gross_evsi_numerator: String,
@@ -405,7 +405,7 @@ fn evaluate_query(
         receipt: QueryReceipt {
             rank: 0,
             query_id: query.id.clone(),
-            cost_units: query.cost_units.to_string(),
+            cost_units: query.cost_units as u64,
             latency_ms: query.latency_ms,
             status: status.to_string(),
             gross_evsi_numerator: gross_evsi_numerator.to_string(),
