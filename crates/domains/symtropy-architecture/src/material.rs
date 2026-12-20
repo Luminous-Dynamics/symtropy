@@ -311,6 +311,8 @@ pub struct MaterialTestRecord {
     pub method: String,
     pub standard: Option<String>,
     pub specimen_or_component_id: String,
+    /// Passport record to which this test result is asserted to apply.
+    pub applies_to_record_id: String,
     pub laboratory: String,
     pub accreditation_ref: Option<MaterialArtifactRef>,
     pub result_artifact: Option<MaterialArtifactRef>,
@@ -322,6 +324,7 @@ impl MaterialTestRecord {
         if self.id.trim().is_empty()
             || self.method.trim().is_empty()
             || self.specimen_or_component_id.trim().is_empty()
+            || self.applies_to_record_id.trim().is_empty()
             || self.laboratory.trim().is_empty()
         {
             return Err(MaterialValidationIssue::new(
@@ -505,7 +508,9 @@ impl MaterialPassport {
                         .is_some_and(|source| !source.is_empty())
             });
             let documented_test = self.tests.iter().any(|test| {
-                test.status == EvidenceStatus::Pass && test.result_artifact.is_some()
+                test.status == EvidenceStatus::Pass
+                    && test.applies_to_record_id == self.record_id
+                    && test.result_artifact.is_some()
             });
             if !known_source
                 || self.identity.classification_state != FieldEvidenceState::Verified
@@ -638,6 +643,7 @@ mod tests {
             method: "uniaxial_compression".to_owned(),
             standard: Some("project_selected_standard".to_owned()),
             specimen_or_component_id: "specimen-001".to_owned(),
+            applies_to_record_id: "MAT-FIXTURE-001".to_owned(),
             laboratory: "laboratory-unknown".to_owned(),
             accreditation_ref: None,
             result_artifact: None,
@@ -670,6 +676,7 @@ mod tests {
             method: "uniaxial_compression".to_owned(),
             standard: Some("project_selected_standard".to_owned()),
             specimen_or_component_id: "MAT-FIXTURE-001".to_owned(),
+            applies_to_record_id: "MAT-FIXTURE-001".to_owned(),
             laboratory: "laboratory-001".to_owned(),
             accreditation_ref: None,
             result_artifact: Some(material_artifact("failed-test-report", 'c')),
@@ -679,6 +686,41 @@ mod tests {
         let issue = passport
             .validate()
             .expect_err("failed test cannot support verified passport status");
+        assert_eq!(issue.code, "unsubstantiated_material_evidence_state");
+    }
+
+    #[test]
+    fn passing_test_for_another_record_cannot_verify_this_component() {
+        let mut passport = unknown_fixture();
+        passport.evidence_state = FieldEvidenceState::Verified;
+        passport.identity.classification_state = FieldEvidenceState::Verified;
+        passport.identity.geological_classification = Some("granite".to_owned());
+        passport.identity.petrographic_report_ref =
+            Some(material_artifact("petrographic-report", 'a'));
+        passport.provenance = Some(MaterialProvenance {
+            source_type: MaterialSourceType::Quarry,
+            source_reference: Some("quarry-lot-001".to_owned()),
+            chain_of_custody_ref: None,
+            location_reference: None,
+            acquisition_date: None,
+        });
+        passport.geometry.raw_scan = Some(material_artifact("raw-scan", 'b'));
+        passport.geometry.registration_error_m = Some(0.001);
+        passport.tests.push(MaterialTestRecord {
+            id: "test-pass-other-record".to_owned(),
+            method: "uniaxial_compression".to_owned(),
+            standard: Some("project_selected_standard".to_owned()),
+            specimen_or_component_id: "other-component".to_owned(),
+            applies_to_record_id: "other-component".to_owned(),
+            laboratory: "laboratory-001".to_owned(),
+            accreditation_ref: None,
+            result_artifact: Some(material_artifact("passing-test-report", 'c')),
+            status: EvidenceStatus::Pass,
+        });
+
+        let issue = passport
+            .validate()
+            .expect_err("foreign test subject cannot verify this passport");
         assert_eq!(issue.code, "unsubstantiated_material_evidence_state");
     }
 
