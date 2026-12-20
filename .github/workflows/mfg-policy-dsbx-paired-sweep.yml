@@ -54,10 +54,10 @@ jobs:
       - name: Run paired multi-seed sweep
         working-directory: tools/mfg-policy-dsbx-bridge
         env:
-          SWEEP_SEEDS: \${{ inputs.seeds }}
-          SWEEP_OPERATION_RULES: \${{ inputs.operation_rules }}
-          SWEEP_MACHINE_RULES: \${{ inputs.machine_rules }}
-          SWEEP_PROFILES: \${{ inputs.profiles }}
+          SWEEP_SEEDS: ${{ inputs.seeds }}
+          SWEEP_OPERATION_RULES: ${{ inputs.operation_rules }}
+          SWEEP_MACHINE_RULES: ${{ inputs.machine_rules }}
+          SWEEP_PROFILES: ${{ inputs.profiles }}
         run: |
           export SYMTROPY_DSBX_BRIDGE_BIN="$GITHUB_WORKSPACE/tools/mfg-policy-dsbx-bridge/target/release/mfg-policy-dsbx-bridge"
           export DSBX_REPOSITORY="$RUNNER_TEMP/DynaSchedBench"
@@ -71,6 +71,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: dsbx-paired-sweep
-          path: \${{ runner.temp }}/dsbx-paired-sweep/
+          path: ${{ runner.temp }}/dsbx-paired-sweep/
           if-no-files-found: error
           retention-days: 30
