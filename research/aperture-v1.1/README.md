@@ -36,6 +36,14 @@ Aperture's first commercial hypothesis is a retrofit-first family: screen carrie
 - [Benchmark dataset](data/benchmark-register.csv)
 - [Opening survey template](data/host-opening-survey-template.csv)
 
+## Related Aperture workstream
+
+Mechanical pivot doors, concealed doors, structural bookcase passages and the Aperture House demonstrator are developed as a separately reviewable extension:
+
+- [Mechanical Doors & Secret Architecture](../aperture-mechanical-doors-v0.1/README.md)
+
+This extension does not replace or delay the retrofit-first screen, adapter, secondary-glazing, ventilation or shading sequence described above. Its test methods, product claims and prototype gates remain separate.
+
 ## Current status
 
 - Research, architecture, requirements, schemas, test planning, and local software tools have been developed.
