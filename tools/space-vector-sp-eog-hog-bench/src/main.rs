@@ -306,6 +306,11 @@ fn validate_fixture(fixture: &Fixture) -> Result<(), String> {
     {
         return Err("measurement noise must use full SPD covariance and Cholesky whitening".into());
     }
+    if fixture.measurement_noise_covariance_rule
+        != "full symmetric positive-definite R; Cholesky whitening"
+    {
+        return Err("measurement noise must use full SPD covariance and Cholesky whitening".into());
+    }
     if fixture.rank_relative_tolerance <= 0.0 || !fixture.rank_relative_tolerance.is_finite() {
         return Err("rank-relative tolerance must be finite and positive".into());
     }
@@ -742,8 +747,14 @@ fn evaluate_scenario(
     } else {
         branch_disposition == "NO_ALIAS_CONTROL"
     };
+    let covariance_cholesky_error =
+        cholesky_residual(&scenario.covariance, &covariance_lower);
+    let measurement_cholesky_error =
+        cholesky_residual(&scenario.measurement_covariance, &measurement_lower);
     let passed = rank == scenario.expected_rank
         && covariance_error <= 1.0e-12
+        && covariance_cholesky_error <= 1.0e-12
+        && measurement_cholesky_error <= 1.0e-12
         && effective_error <= 1.0e-10
         && expected_branch;
 
