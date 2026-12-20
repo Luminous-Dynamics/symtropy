@@ -90,10 +90,10 @@ The first courtyard prototype is deliberately standalone and dependency-free. It
 
 ### Sprint 1 — Deterministic analytical fixtures
 
-1. Analytic court geometry and sky-view fixtures.
-2. Solar-position and direct-sun geometry fixtures.
+1. Analytic court geometry, sky-view, and single-position direct-sun fixtures (HU-DAY-001 prototype started).
+2. Single-event runoff capture/storage mass-balance fixtures (HU-WATER-001 prototype started).
 3. Route-network distance and step-free path fixtures.
-4. Catchment water-balance fixtures.
+4. Seasonal catchment and drought water-balance fixtures.
 5. Cut/fill fixtures on analytic surfaces.
 6. End-use energy and carbon boundary fixtures.
 7. Hard-gate negative controls for mine void, contamination, flood, and ecological no-go zones.
