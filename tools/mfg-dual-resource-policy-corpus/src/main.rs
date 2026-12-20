@@ -1435,11 +1435,17 @@ mod tests {
                 .filter(|case| case["scenario_family_id"] == family_id)
                 .collect();
             assert_eq!(
-                cases.iter().filter(|case| case["due_date_regime"] == "END_OF_HORIZON").count(),
+                cases
+                    .iter()
+                    .filter(|case| case["due_date_regime"] == "END_OF_HORIZON")
+                    .count(),
                 10
             );
             assert_eq!(
-                cases.iter().filter(|case| case["due_date_regime"] == "DISTRIBUTED").count(),
+                cases
+                    .iter()
+                    .filter(|case| case["due_date_regime"] == "DISTRIBUTED")
+                    .count(),
                 10
             );
         }
@@ -1450,18 +1456,28 @@ mod tests {
         let generated = corpus();
         for case in generated["cases"].as_array().unwrap() {
             let windows = case["operation_time_windows"].as_array().unwrap();
-            assert!(windows.iter().any(|window| window["window_type"] == "AGING_WINDOW"));
+            assert!(
+                windows
+                    .iter()
+                    .any(|window| window["window_type"] == "AGING_WINDOW")
+            );
             for window in windows {
                 let from = window["from_operation_id"].as_str().unwrap();
                 let to = window["to_operation_id"].as_str().unwrap();
-                assert!(case["operations"].as_array().unwrap().iter().any(|operation| {
-                    operation["operation_id"] == to
-                        && operation["predecessor_operation_ids"]
-                            .as_array()
-                            .unwrap()
-                            .iter()
-                            .any(|predecessor| predecessor.as_str() == Some(from))
-                }));
+                assert!(
+                    case["operations"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .any(|operation| {
+                            operation["operation_id"] == to
+                                && operation["predecessor_operation_ids"]
+                                    .as_array()
+                                    .unwrap()
+                                    .iter()
+                                    .any(|predecessor| predecessor.as_str() == Some(from))
+                        })
+                );
             }
         }
     }
