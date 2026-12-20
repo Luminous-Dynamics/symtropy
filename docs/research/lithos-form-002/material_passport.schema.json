@@ -624,6 +624,12 @@
       "then": {
         "properties": {
           "identity": {
+            "type": "object",
+            "required": [
+              "classification_state",
+              "geological_classification",
+              "petrographic_report_ref"
+            ],
             "properties": {
               "classification_state": {
                 "const": "verified"
@@ -638,6 +644,12 @@
             }
           },
           "provenance": {
+            "type": "object",
+            "required": [
+              "source_type",
+              "source_reference",
+              "chain_of_custody_ref"
+            ],
             "properties": {
               "source_type": {
                 "enum": [
@@ -658,6 +670,11 @@
             }
           },
           "geometry": {
+            "type": "object",
+            "required": [
+              "raw_scan",
+              "registration_error_m"
+            ],
             "properties": {
               "raw_scan": {
                 "$ref": "#/$defs/artifactRef"
@@ -669,7 +686,14 @@
             }
           },
           "tests": {
+            "type": "array",
             "contains": {
+              "type": "object",
+              "required": [
+                "status",
+                "result_artifact",
+                "applies_to_record_id"
+              ],
               "properties": {
                 "status": {
                   "const": "pass"
@@ -681,12 +705,7 @@
                   "type": "string",
                   "minLength": 1
                 }
-              },
-              "required": [
-                "status",
-                "result_artifact",
-                "applies_to_record_id"
-              ]
+              }
             }
           }
         }
