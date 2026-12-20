@@ -177,15 +177,15 @@ fn build_fim(fixture: &Fixture, scenario: &Scenario) -> Result<Matrix6, String> 
     for time in &scenario.observation_times_s {
         let normalized_time = *time / time_scale;
         let mut target_position = [0.0_f64; 3];
-        for axis in 0..3 {
-            target_position[axis] = scenario.initial_relative_position_m[axis]
+        for (axis, target_value) in target_position.iter_mut().enumerate() {
+            *target_value = scenario.initial_relative_position_m[axis]
                 + scenario.relative_velocity_mps[axis] * time;
         }
 
         for observer in &scenario.observer_positions_m {
             let mut relative = [0.0_f64; 3];
-            for axis in 0..3 {
-                relative[axis] = target_position[axis] - observer[axis];
+            for (axis, relative_value) in relative.iter_mut().enumerate() {
+                *relative_value = target_position[axis] - observer[axis];
             }
             let range = vec_norm3(relative);
             if !range.is_finite() || range <= f64::MIN_POSITIVE {
@@ -214,22 +214,21 @@ fn build_fim(fixture: &Fixture, scenario: &Scenario) -> Result<Matrix6, String> 
                 }
             }
 
-            for row in 0..DIM {
-                for column in 0..DIM {
-                    let mut contribution = 0.0_f64;
-                    for measurement_axis in 0..3 {
-                        contribution +=
-                            jacobian[measurement_axis][row] * jacobian[measurement_axis][column];
-                    }
-                    fim[row][column] += contribution * inverse_variance;
+            for (row, fim_row) in fim.iter_mut().enumerate() {
+                for (column, fim_value) in fim_row.iter_mut().enumerate() {
+                    let contribution = jacobian
+                        .iter()
+                        .map(|measurement_row| measurement_row[row] * measurement_row[column])
+                        .sum::<f64>();
+                    *fim_value += contribution * inverse_variance;
                 }
             }
         }
     }
 
-    for row in 0..DIM {
-        for column in 0..DIM {
-            finite(fim[row][column], "FIM entry")?;
+    for fim_row in &fim {
+        for value in fim_row {
+            finite(*value, "FIM entry")?;
         }
     }
     Ok(fim)
@@ -243,10 +242,10 @@ fn jacobi_eigenvalues(matrix: Matrix6) -> Result<[f64; DIM], String> {
         let mut largest_off_diagonal = 0.0_f64;
         let mut largest_diagonal = 1.0_f64;
 
-        for row in 0..DIM {
-            largest_diagonal = largest_diagonal.max(values[row][row].abs());
-            for column in (row + 1)..DIM {
-                let magnitude = values[row][column].abs();
+        for (row, values_row) in values.iter().enumerate() {
+            largest_diagonal = largest_diagonal.max(values_row[row].abs());
+            for (column, value) in values_row.iter().enumerate().skip(row + 1) {
+                let magnitude = value.abs();
                 if magnitude > largest_off_diagonal {
                     largest_off_diagonal = magnitude;
                     p = row;
@@ -256,8 +255,8 @@ fn jacobi_eigenvalues(matrix: Matrix6) -> Result<[f64; DIM], String> {
         }
         if largest_off_diagonal <= JACOBI_RELATIVE_TOLERANCE * largest_diagonal {
             let mut eigenvalues = [0.0_f64; DIM];
-            for index in 0..DIM {
-                eigenvalues[index] = values[index][index];
+            for (index, values_row) in values.iter().enumerate() {
+                eigenvalues[index] = values_row[index];
                 finite(eigenvalues[index], "FIM eigenvalue")?;
             }
             eigenvalues.sort_by(f64::total_cmp);
@@ -370,10 +369,10 @@ fn evaluate(fixture: &Fixture) -> Result<Report, String> {
             eigenvalues_milli.push(quantize(value.max(0.0), quantization, "eigenvalue")?);
         }
         let mut fim_upper_triangle_milli = Vec::with_capacity(DIM * (DIM + 1) / 2);
-        for row in 0..DIM {
-            for column in row..DIM {
+        for (row, fim_row) in fim.iter().enumerate() {
+            for value in fim_row.iter().skip(row) {
                 fim_upper_triangle_milli.push(quantize(
-                    fim[row][column],
+                    *value,
                     quantization,
                     "FIM entry",
                 )?);
@@ -481,11 +480,11 @@ mod tests {
     fn quantized_fim(fixture: &Fixture, scenario: &Scenario) -> Vec<i64> {
         let matrix = build_fim(fixture, scenario).expect("FIM must build");
         let mut result = Vec::new();
-        for row in 0..DIM {
-            for column in row..DIM {
+        for (row, matrix_row) in matrix.iter().enumerate() {
+            for value in matrix_row.iter().skip(row) {
                 result.push(
                     quantize(
-                        matrix[row][column],
+                        *value,
                         fixture.spectrum_quantization_per_unit,
                         "FIM",
                     )
