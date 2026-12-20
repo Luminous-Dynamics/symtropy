@@ -30,6 +30,21 @@ EXPECTED_OWNERS = {
     "symtropy-service-cascade": "https://github.com/Luminous-Dynamics/symtropy/issues/3894",
 }
 
+EXPECTED_OWNER_SCHEMA_URIS = {
+    "mycelix-instrument-passport": "https://github.com/Luminous-Dynamics/mycelix/blob/research/build-metrology-passport-v0.1/docs/metrology/BUILDING_INSTRUMENT_PASSPORT_SCHEMA_V0_1.json",
+    "mycelix-cold-chain-measurand": None,
+    "mycelix-condition-applicability": None,
+    "mycelix-stream-timebase": None,
+    "mycelix-uncertainty": None,
+    "mycelix-metrology-invalidation": None,
+    "symtropy-power-system-resilience": None,
+    "symtropy-service-cascade": None,
+}
+EXPECTED_EXTERNAL_REFERENCES = {
+    "WHO-IMD-PQS-E003": "https://extranet.who.int/prequal/immunization-devices/e003-refrigerators-and-freezers",
+    "WHO-IMD-PQS-E006": "https://extranet.who.int/prequal/immunization-devices/e006-temperature-monitoring-devices",
+}
+
 MISSING_EVIDENCE_DIMENSIONS = [
     "EXACT_PROGRAMME_AND_PRODUCT_USE_PROFILE",
     "COMPETENT_IMMUNIZATION_AUTHORITY_AND_EXCURSION_POLICY",
@@ -128,6 +143,8 @@ def validate_profile(profile: Any, schema: dict[str, Any]) -> dict[str, Any]:
         owner_id = binding.get("owner_id", "<unknown>")
         if owner_id in EXPECTED_OWNERS and binding.get("work_item_ref") != EXPECTED_OWNERS[owner_id]:
             errors.append(f"semantic: incorrect owner work_item_ref for {owner_id}")
+        if owner_id in EXPECTED_OWNER_SCHEMA_URIS and binding.get("schema_uri") != EXPECTED_OWNER_SCHEMA_URIS[owner_id]:
+            errors.append(f"semantic: incorrect owner schema_uri for {owner_id}")
         if binding.get("binding_state") != "REFERENCE_ONLY":
             errors.append(f"semantic: T0 owner {owner_id} must remain REFERENCE_ONLY")
         for field in ("contract_revision", "output_receipt_ref", "content_digest"):
@@ -136,6 +153,29 @@ def validate_profile(profile: Any, schema: dict[str, Any]) -> dict[str, Any]:
 
     if profile.get("evidence_class") != "SYNTHETIC_FIXTURE":
         errors.append("semantic: T0 evidence_class must remain SYNTHETIC_FIXTURE")
+
+    raw_external = profile.get("external_references", [])
+    if not isinstance(raw_external, list):
+        errors.append("semantic: external_references must be an array")
+        raw_external = []
+    external = [item for item in raw_external if isinstance(item, dict)]
+    external_ids = [
+        item.get("reference_id") for item in external
+        if isinstance(item.get("reference_id"), str)
+    ]
+    if len(external_ids) != len(set(external_ids)):
+        errors.append("semantic: duplicate external reference_id")
+    if set(external_ids) != set(EXPECTED_EXTERNAL_REFERENCES):
+        errors.append(
+            "semantic: external reference set mismatch; "
+            f"expected={sorted(EXPECTED_EXTERNAL_REFERENCES)} observed={sorted(external_ids)}"
+        )
+    for item in external:
+        reference_id = item.get("reference_id")
+        if reference_id in EXPECTED_EXTERNAL_REFERENCES and item.get("url") != EXPECTED_EXTERNAL_REFERENCES[reference_id]:
+            errors.append(f"semantic: incorrect canonical URL for {reference_id}")
+        if item.get("binding_state") != "REFERENCE_ONLY" or item.get("product_or_site_evidence") is not False:
+            errors.append(f"semantic: external reference {reference_id} cannot establish product or site evidence")
 
     monitoring = profile.get("monitoring")
     if isinstance(monitoring, dict):
