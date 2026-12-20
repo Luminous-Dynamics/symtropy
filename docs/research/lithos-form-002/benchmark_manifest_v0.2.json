@@ -173,6 +173,36 @@
           "unit": "months_after_opening"
         }
       ]
+    },
+    {
+      "id": "geometry_kernel_conformance",
+      "metrics": [
+        {
+          "id": "declared_mandatory_subset_strict_pass_fraction",
+          "target": 0.995,
+          "unit": "fraction"
+        },
+        {
+          "id": "great_archive_mandatory_geometry_fixture_pass_fraction",
+          "target": 1,
+          "unit": "fraction"
+        },
+        {
+          "id": "false_success_geometry_count",
+          "target": 0,
+          "unit": "cases"
+        },
+        {
+          "id": "unsupported_or_timeout_marked_pass_count",
+          "target": 0,
+          "unit": "cases"
+        },
+        {
+          "id": "adapter_result_envelope_completeness",
+          "target": 1,
+          "unit": "fraction"
+        }
+      ]
     }
   ],
   "comparison_arms": [
@@ -193,6 +223,10 @@
     "surrogate_cannot_satisfy_hard_safety_or_code_requirements",
     "publish_uncertainty_data_splits_and_evaluation_budget",
     "no_single_weighted_score_as_verdict",
-    "distinguish_simulated_measured_and_inferred_evidence"
+    "distinguish_simulated_measured_and_inferred_evidence",
+    "do_not_transfer_cadrs_suite_score_to_the_distinct_cadr_crate",
+    "report_full_external_brep_suite_score_separately_from_lithos_mandatory_subset",
+    "kernel_numerical_tolerance_is_not_scan_or_fabrication_tolerance",
+    "unsupported_refused_timeout_or_crashed_cases_are_never_passes"
   ]
 }
