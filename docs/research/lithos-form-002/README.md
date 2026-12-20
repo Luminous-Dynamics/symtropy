@@ -87,11 +87,12 @@ This creates a 3 × 3 concept matrix before any integrated selection. It makes t
 - [Exact rectangular nesting benchmark](MAT-001_RECTANGULAR_NESTING_BENCHMARK.md) and [synthetic fixture](material_nesting_benchmark_v0.1.json) — small exact reference before irregular stone optimization.
 - [Nesting benchmark schema](material_nesting_benchmark.schema.json) — machine-readable contract for the four exact synthetic cases.
 - [Rectangular nesting validator](../../../crates/domains/symtropy-architecture/src/nesting.rs) — deterministic low-fidelity slab placement and negative-control validation, not a production optimizer.
+- [Geometry adapter conformance v0.2](GEOMETRY_ADAPTER_CONFORMANCE_v0.2.md) and [benchmark manifest](geometry_adapter_manifest_v0.1.json) — independent B-rep kernel comparison, support declaration and tolerance boundaries.
 - [Material passport schema](material_passport.schema.json) and [unknown-data fixture](material_passport_fixture_unknown.json) — machine-readable material records without invented measurements.
 - [Climate morphology](LIGHT-001_CLIMATE_MORPHOLOGY.md) — room-specific daylight, glare, thermal, ventilation, water and resilience requirements.
 - [Living symbolism and cultural governance](CULTURE-001_LIVING_SYMBOLISM.md) — attribution, permissions, restricted knowledge, plural interpretation and dissent.
 - [Master roadmap](LITHOS_ROADMAP_v0.2.md) — milestones, dependencies, gates, evidence boundaries and resource strategy.
-- [Benchmark manifest v0.2](benchmark_manifest_v0.2.json) — 26 proposed cross-domain metrics across eight suites.
+- [Benchmark manifest v0.2](benchmark_manifest_v0.2.json) — 31 proposed metrics across nine suites, including geometry conformance.
 
 The evidence-aware Rust crate also binds evidence to the exact candidate artifact and verifies source → transformation → candidate lineage. A checked-in JSON candidate fixture exercises the fail-closed UNKNOWN case.
 
