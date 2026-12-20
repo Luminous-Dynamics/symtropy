@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "benchmark_id": "cfi-space-measurement-network-observability-v0.1",
+  "state_dimension": 4,
+  "state_coordinates": "z=[r_x/L,r_y/L,v_x*T/L,v_y*T/L]",
+  "reference_length": 10,
+  "reference_time": 10,
+  "measurement_noise_standard_deviation": {
+    "range": 0.01,
+    "range_rate": 0.005
+  },
+  "measurement_model": "planar relative constant-velocity; static known observers; range and range-rate",
+  "rank_relative_tolerance_multiplier": 1,
+  "scenarios": [
+    {
+      "scenario_id": "snapshot-range-two-observers",
+      "initial_relative_position": [
+        10,
+        5
+      ],
+      "initial_relative_velocity": [
+        0.2,
+        0.6
+      ],
+      "observer_positions": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          8
+        ]
+      ],
+      "observation_times": [
+        0
+      ],
+      "measurement_types": [
+        "range"
+      ],
+      "expected_rank_by_prefix": [
+        2
+      ],
+      "expected_time_to_full_rank": null
+    },
+    {
+      "scenario_id": "snapshot-range-and-range-rate-two-observers",
+      "initial_relative_position": [
+        10,
+        5
+      ],
+      "initial_relative_velocity": [
+        0.2,
+        0.6
+      ],
+      "observer_positions": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          8
+        ]
+      ],
+      "observation_times": [
+        0
+      ],
+      "measurement_types": [
+        "range",
+        "range_rate"
+      ],
+      "expected_rank_by_prefix": [
+        4
+      ],
+      "expected_time_to_full_rank": 0
+    },
+    {
+      "scenario_id": "dynamic-range-only-two-observers",
+      "initial_relative_position": [
+        10,
+        5
+      ],
+      "initial_relative_velocity": [
+        0.2,
+        0.6
+      ],
+      "observer_positions": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          8
+        ]
+      ],
+      "observation_times": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "measurement_types": [
+        "range"
+      ],
+      "expected_rank_by_prefix": [
+        2,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "expected_time_to_full_rank": 1
+    },
+    {
+      "scenario_id": "single-observer-range-only-rotational-gauge",
+      "initial_relative_position": [
+        10,
+        5
+      ],
+      "initial_relative_velocity": [
+        0.2,
+        0.6
+      ],
+      "observer_positions": [
+        [
+          0,
+          0
+        ]
+      ],
+      "observation_times": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "measurement_types": [
+        "range"
+      ],
+      "expected_rank_by_prefix": [
+        1,
+        2,
+        3,
+        3,
+        3,
+        3
+      ],
+      "expected_time_to_full_rank": null
+    },
+    {
+      "scenario_id": "collinear-two-observer-range-only-degenerate",
+      "initial_relative_position": [
+        10,
+        0
+      ],
+      "initial_relative_velocity": [
+        0.2,
+        0
+      ],
+      "observer_positions": [
+        [
+          0,
+          0
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      "observation_times": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "measurement_types": [
+        "range"
+      ],
+      "expected_rank_by_prefix": [
+        1,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "expected_time_to_full_rank": null
+    }
+  ]
+}
