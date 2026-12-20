@@ -4,7 +4,7 @@
   "benchmark_id": "MFG-WORKER-QUALIFICATION-CUTOFF-001",
   "evidence_class": "synthetic_offline",
   "receipt_count": 9,
-  "request_count": 10,
+  "request_count": 12,
   "receipts": [
     {
       "receipt_id": "Q-A-UNKNOWN",
@@ -167,7 +167,7 @@
         "operation_scope_id": "OP-ASSEMBLY-5",
         "site_id": "SITE-01"
       },
-      "effective_from_tick": 0,
+      "effective_from_tick": 5,
       "effective_until_tick": 20,
       "observed_epoch": 1,
       "disposition": "REVOKED",
@@ -353,8 +353,40 @@
         "operation_scope_id": "OP-ASSEMBLY-5",
         "site_id": "SITE-01"
       },
+      "operation_start_tick": 6,
+      "operation_end_tick": 8,
+      "decision_cut_epoch": 1
+    },
+    {
+      "request_id": "REQ-REVOKE-HISTORICAL",
+      "scope": {
+        "worker_id": "WORKER-1",
+        "skill_id": "SKILL-ASSEMBLE",
+        "capability_revision": "CAP-REV-1",
+        "product_family_id": "PRODUCT-BETA",
+        "product_revision": "REV-B",
+        "process_id": "PROCESS-ASSEMBLY",
+        "operation_scope_id": "OP-ASSEMBLY-5",
+        "site_id": "SITE-01"
+      },
       "operation_start_tick": 2,
       "operation_end_tick": 4,
+      "decision_cut_epoch": 1
+    },
+    {
+      "request_id": "REQ-REVOKE-DURING",
+      "scope": {
+        "worker_id": "WORKER-1",
+        "skill_id": "SKILL-ASSEMBLE",
+        "capability_revision": "CAP-REV-1",
+        "product_family_id": "PRODUCT-BETA",
+        "product_revision": "REV-B",
+        "process_id": "PROCESS-ASSEMBLY",
+        "operation_scope_id": "OP-ASSEMBLY-5",
+        "site_id": "SITE-01"
+      },
+      "operation_start_tick": 4,
+      "operation_end_tick": 6,
       "decision_cut_epoch": 1
     }
   ],
