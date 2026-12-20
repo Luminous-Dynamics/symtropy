@@ -1,0 +1,49 @@
+name: Cycle Dynamic Envelope
+
+on:
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - "research/cycle-dynamic-envelope-v0.1/**"
+      - ".github/workflows/cycle-dynamic-envelope.yml"
+  push:
+    branches:
+      - research/cycle-dynamic-braking-envelope-v0.1
+    paths:
+      - "research/cycle-dynamic-envelope-v0.1/**"
+      - ".github/workflows/cycle-dynamic-envelope.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qualification:
+    name: Cargo-cycle analytic and stress oracle
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install repository Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.96.0
+          components: clippy, rustfmt
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Check Rust formatting
+        run: cargo fmt --manifest-path research/cycle-dynamic-envelope-v0.1/Cargo.toml -- --check
+
+      - name: Run Rust unit tests
+        run: cargo test --manifest-path research/cycle-dynamic-envelope-v0.1/Cargo.toml --locked
+
+      - name: Run Clippy
+        run: cargo clippy --manifest-path research/cycle-dynamic-envelope-v0.1/Cargo.toml --all-targets --locked -- -D warnings
+
+      - name: Verify independent analytic vectors
+        run: python3 research/cycle-dynamic-envelope-v0.1/tools/verify_known_cases.py
