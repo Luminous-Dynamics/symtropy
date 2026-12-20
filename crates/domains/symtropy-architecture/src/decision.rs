@@ -397,6 +397,7 @@ mod tests {
         }
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn query(
         id: &str,
         level: ClaimLevel,
@@ -419,7 +420,7 @@ mod tests {
             fidelity,
             minimum_fidelity_to_close: EvaluationFidelity::F3,
             authorization_policy_ref: can_close
-                .then(|| "fixture-qualification-policy-v1".to_owned()),
+                .then_some("fixture-qualification-policy-v1".to_owned()),
             estimated_information_gain_bits: information_gain,
             expected_decision_relevance: decision_relevance,
             cost: EvaluationCost {
