@@ -17,10 +17,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: cycle-dynamic-envelope-singleton
-  cancel-in-progress: true
-
 jobs:
   qualification:
     name: Cargo-cycle analytic and stress oracle
