@@ -60,6 +60,7 @@ def main() -> None:
             events,
             max_decisions=10_000,
             trajectory_path=temp_dir / "native-trajectory.json",
+            native_tie_seed=SEED,
         )
         bridge_metrics, bridge_actions, bridge_trajectory_digest = run_episode(
             bridge,
