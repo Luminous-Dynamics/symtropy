@@ -1,0 +1,8 @@
+{
+  "dataset_id": "NEGATIVE-TIMESTAMP-ORDER",
+  "split_policy": "rider_disjoint",
+  "records": [
+    "trace-001-time-reversed.json",
+    "trace-002.json"
+  ]
+}

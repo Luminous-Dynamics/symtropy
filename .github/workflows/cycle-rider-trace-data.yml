@@ -1,0 +1,34 @@
+name: Cycle Rider Trace Data Contract
+
+on:
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - "research/cycle-rider-trace-data-v0.1/**"
+      - ".github/workflows/cycle-rider-trace-data.yml"
+  push:
+    branches:
+      - research/cycle-rider-trace-data-v0.1
+    paths:
+      - "research/cycle-rider-trace-data-v0.1/**"
+      - ".github/workflows/cycle-rider-trace-data.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Schema, trace integrity and negative controls
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+          cache-dependency-path: research/cycle-rider-trace-data-v0.1/requirements.txt
+      - name: Install pinned validator
+        run: python -m pip install -r research/cycle-rider-trace-data-v0.1/requirements.txt
+      - name: Validate synthetic evidence contract
+        run: python research/cycle-rider-trace-data-v0.1/tools/validate_dataset.py

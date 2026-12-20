@@ -1,0 +1,8 @@
+{
+  "dataset_id": "CYCLE-DEMO-DATASET-001",
+  "split_policy": "rider_disjoint",
+  "records": [
+    "trace-001.json",
+    "trace-002.json"
+  ]
+}

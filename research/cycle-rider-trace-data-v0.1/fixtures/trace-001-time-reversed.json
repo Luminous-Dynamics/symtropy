@@ -1,0 +1,110 @@
+{
+  "schema_version": "0.1.0",
+  "evidence_class": "synthetic",
+  "trace_id": "CTR-TRACE-001-REVERSED",
+  "test_article": {
+    "article_id": "DEMO-CYCLE-01",
+    "architecture": "single_track",
+    "configuration_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "configuration_label": "synthetic longtail reference fixture"
+  },
+  "session": {
+    "session_id": "SESSION-003",
+    "protocol_id": "CYCLE-TRACE-T0-001",
+    "session_day_utc": "2026-12-20",
+    "test_site_code": "SYNTHETIC-LAB",
+    "surface": "track",
+    "surface_condition": "dry",
+    "grade_percent": 0,
+    "ambient_temperature_c": 20
+  },
+  "rider": {
+    "rider_code": "R-DEMO03",
+    "experience_band": "unknown",
+    "evaluation_split": "validation"
+  },
+  "maneuver": {
+    "maneuver_id": "M-001",
+    "kind": "steady_turn",
+    "start_s": 0,
+    "end_s": 0.03
+  },
+  "load_items": [
+    {
+      "load_id": "CARGO-01",
+      "role": "synthetic cargo mass",
+      "mass_kg": 5,
+      "x_m": 0.4,
+      "z_m": 0.35,
+      "attachment_class": "rear_frame"
+    }
+  ],
+  "instrumentation_channels": [
+    {
+      "channel_id": "CH-ROLL-01",
+      "signal": "roll_rate",
+      "unit": "rad/s",
+      "sensor_id": "SYNTH-CH-ROLL-01",
+      "clock_domain_id": "LOGGER-01",
+      "time_offset_to_session_s": 0,
+      "time_sync_uncertainty_s": 0.0005,
+      "nominal_rate_hz": 100,
+      "rate_tolerance_fraction": 0.02,
+      "max_gap_to_median_ratio": 1.5,
+      "calibration": {
+        "status": "not_applicable",
+        "reference": "synthetic fixture",
+        "expanded_uncertainty": 0,
+        "uncertainty_unit": "rad/s"
+      },
+      "artifact": {
+        "path": "fixtures/trace-001-time-reversed.csv",
+        "sha256": "d151f7d45e551b5f00b927daa8f28ccdeaec079eb36f10344301d428fc401dd6",
+        "format": "csv",
+        "timestamp_column": "time_s",
+        "value_column": "roll_rate_rad_s",
+        "sample_count": 4
+      }
+    },
+    {
+      "channel_id": "CH-STEER-01",
+      "signal": "steer_torque",
+      "unit": "N m",
+      "sensor_id": "SYNTH-CH-STEER-01",
+      "clock_domain_id": "LOGGER-01",
+      "time_offset_to_session_s": 0,
+      "time_sync_uncertainty_s": 0.0005,
+      "nominal_rate_hz": 100,
+      "rate_tolerance_fraction": 0.02,
+      "max_gap_to_median_ratio": 1.5,
+      "calibration": {
+        "status": "not_applicable",
+        "reference": "synthetic fixture",
+        "expanded_uncertainty": 0,
+        "uncertainty_unit": "N m"
+      },
+      "artifact": {
+        "path": "fixtures/trace-001-time-reversed.csv",
+        "sha256": "d151f7d45e551b5f00b927daa8f28ccdeaec079eb36f10344301d428fc401dd6",
+        "format": "csv",
+        "timestamp_column": "time_s",
+        "value_column": "steering_torque_nm",
+        "sample_count": 4
+      }
+    }
+  ],
+  "outcome": {
+    "status": "completed",
+    "summary": "synthetic smoke fixture; not a physical test"
+  },
+  "privacy": {
+    "direct_identifiers_included": false,
+    "precise_geolocation_included": false,
+    "raw_media_included": false
+  },
+  "provenance": {
+    "synthetic_generator": "cycle-trace-fixture-v0.1",
+    "synthetic_seed": 303
+  },
+  "raw_data_retained": true
+}
