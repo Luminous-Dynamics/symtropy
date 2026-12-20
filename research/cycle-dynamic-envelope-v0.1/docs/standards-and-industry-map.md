@@ -7,7 +7,7 @@ The EN 17860 family is the principal European carrier-cycle standards reference 
 | Part | Published subject | Luminous use |
 |---|---|---|
 | EN 17860-1 | Terms and definitions | Vocabulary and configuration classification |
-| DIN EN 17860-2:2026-10 (available pre-publication as of 20 December 2026; DIN states it replaces DIN EN 17860-2:2025-06) | Lightweight single-track carrier-cycle mechanical aspects | LumaCargo-R longtail and LumaCargo-F front-loader, if in scope |
+| EN 17860-2:2024+A1:2026 (AENOR lists In Force from 17 June 2026); DIN EN 17860-2:2026-10 is the German national publication listed as available pre-publication in October 2026 | Lightweight single-track carrier-cycle mechanical aspects | LumaCargo-R longtail and LumaCargo-F front-loader, if in scope |
 | EN 17860-3:2024 | Lightweight multi-track carrier-cycle mechanical aspects | Trike architecture, if in scope |
 | EN 17860-4:2025 | Heavyweight carrier-cycle mechanical and functional aspects | Heavy-duty cycle architectures, if in scope |
 | EN 17860-5:2024 | Electrical aspects | Assisted drive, battery, BMS and charger on covered carrier cycles |
