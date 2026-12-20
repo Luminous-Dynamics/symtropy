@@ -1,107 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/research/lithos-form-002/crates/domains/symtropy-architecture/schema/decision_query.schema.json",
-  "title": "LITHOS Evaluation Query",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "id",
-    "subject",
-    "claim_id",
-    "claim_level",
-    "current_status",
-    "query_class",
-    "evaluator",
-    "evaluator_version",
-    "fidelity",
-    "minimum_fidelity_to_close",
-    "authorization_policy_ref",
-    "estimated_information_gain_bits",
-    "expected_decision_relevance",
-    "cost"
-  ],
-  "properties": {
-    "id": {
-      "type": "string",
-      "minLength": 1
-    },
-    "subject": {
-      "$ref": "#/$defs/artifactRef"
-    },
-    "claim_id": {
-      "type": "string",
-      "minLength": 1
-    },
-    "claim_level": {
-      "enum": [
-        "hard",
-        "soft"
-      ]
-    },
-    "current_status": {
-      "enum": [
-        "unknown",
-        "not_run"
-      ]
-    },
-    "query_class": {
-      "enum": [
-        "screening",
-        "qualification",
-        "objective",
-        "diagnostic",
-        "professional_review",
-        "user_or_community_inquiry"
-      ]
-    },
-    "evaluator": {
-      "type": "string",
-      "minLength": 1
-    },
-    "evaluator_version": {
-      "type": "string",
-      "minLength": 1
-    },
-    "fidelity": {
-      "enum": [
-        "f0",
-        "f1",
-        "f2",
-        "f3",
-        "f4",
-        "f5"
-      ]
-    },
-    "minimum_fidelity_to_close": {
-      "enum": [
-        "f0",
-        "f1",
-        "f2",
-        "f3",
-        "f4",
-        "f5"
-      ]
-    },
-    "authorization_policy_ref": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "minLength": 1
-    },
-    "estimated_information_gain_bits": {
-      "type": "number",
-      "minimum": 0
-    },
-    "expected_decision_relevance": {
-      "type": "number",
-      "minimum": 0,
-      "maximum": 1
-    },
-    "cost": {
-      "$ref": "#/$defs/evaluationCost"
-    }
-  },
+  "title": "LITHOS Evaluation Query Queue",
+  "type": "array",
   "$defs": {
     "digest": {
       "type": "object",
@@ -198,6 +99,112 @@
           "minimum": 0
         }
       }
+    },
+    "evaluationQuery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "subject",
+        "claim_id",
+        "claim_level",
+        "current_status",
+        "query_class",
+        "evaluator",
+        "evaluator_version",
+        "fidelity",
+        "minimum_fidelity_to_close",
+        "authorization_policy_ref",
+        "estimated_information_gain_bits",
+        "expected_decision_relevance",
+        "cost"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject": {
+          "$ref": "#/$defs/artifactRef"
+        },
+        "claim_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "claim_level": {
+          "enum": [
+            "hard",
+            "soft"
+          ]
+        },
+        "current_status": {
+          "enum": [
+            "unknown",
+            "not_run"
+          ]
+        },
+        "query_class": {
+          "enum": [
+            "screening",
+            "qualification",
+            "objective",
+            "diagnostic",
+            "professional_review",
+            "user_or_community_inquiry"
+          ]
+        },
+        "evaluator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evaluator_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fidelity": {
+          "enum": [
+            "f0",
+            "f1",
+            "f2",
+            "f3",
+            "f4",
+            "f5"
+          ]
+        },
+        "minimum_fidelity_to_close": {
+          "enum": [
+            "f0",
+            "f1",
+            "f2",
+            "f3",
+            "f4",
+            "f5"
+          ]
+        },
+        "authorization_policy_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "estimated_information_gain_bits": {
+          "type": "number",
+          "minimum": 0
+        },
+        "expected_decision_relevance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "cost": {
+          "$ref": "#/$defs/evaluationCost"
+        }
+      }
     }
+  },
+  "minItems": 1,
+  "items": {
+    "$ref": "#/$defs/evaluationQuery"
   }
 }
