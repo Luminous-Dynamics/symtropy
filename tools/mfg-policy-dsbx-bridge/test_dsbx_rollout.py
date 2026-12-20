@@ -9,7 +9,7 @@ from pathlib import Path
 from dsbx.Agents.PDRs.agent import PDRAgent
 
 from agent import SymtropyDynaSchedAgent
-from benchmark_sweep import build_event_stream, run_episode, write_seed_model
+from benchmark_sweep import build_event_stream, event_payload, run_episode, write_seed_model
 
 
 UPSTREAM_COMMIT = "08975bf4a0473c5dff9177393bc6743db9ddc946"
@@ -39,8 +39,8 @@ def main() -> None:
                 f"seeded input: first={event_digest}/{actual_seed}, "
                 f"repeat={repeated_digest}/{repeated_seed}"
             )
-        if len(events) != len(repeated_events):
-            raise RuntimeError("repeat event generation changed the event count")
+        if event_payload(events) != event_payload(repeated_events):
+            raise RuntimeError("repeat event generation changed the event payload")
 
         native = PDRAgent(op_rule="SPT", machine_rule="LIT", random_seed=SEED)
         bridge = SymtropyDynaSchedAgent(
