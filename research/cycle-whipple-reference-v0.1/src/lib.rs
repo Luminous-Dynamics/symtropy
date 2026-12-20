@@ -580,6 +580,78 @@ mod tests {
     }
 
     #[test]
+    fn physical_parameters_reconstruct_canonical_matrices() {
+        let model = WhippleBenchmarkParameters24::meijaard_2007_benchmark()
+            .to_canonical_matrices()
+            .unwrap();
+
+        for (actual, expected, name) in [
+            (model.mass, [[80.817, 2.319], [2.319, 0.298]], "M"),
+            (model.damping, [[0.0, 33.866], [-0.850, 1.685]], "C1"),
+            (
+                model.gravity_stiffness,
+                [[-80.950, -2.600], [-2.600, -0.803]],
+                "K0",
+            ),
+            (
+                model.speed_stiffness,
+                [[0.0, 76.597], [0.0, 2.654]],
+                "K2",
+            ),
+        ] {
+            for row in 0..2 {
+                for column in 0..2 {
+                    assert!(
+                        (actual.values[row][column] - expected[row][column]).abs() <= 0.002,
+                        "{name}[{row},{column}] actual={} expected={}",
+                        actual.values[row][column],
+                        expected[row][column]
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn physical_parameter_matrices_produce_expected_state_space() {
+        let model = WhippleBenchmarkParameters24::meijaard_2007_benchmark()
+            .to_canonical_matrices()
+            .unwrap();
+        let state = model.state_space(5.0).unwrap();
+
+        approx(state.a[2][0], 9.489, 0.003);
+        approx(state.a[2][1], -22.851, 0.003);
+        approx(state.a[2][2], -0.527, 0.003);
+        approx(state.a[2][3], -1.653, 0.003);
+        approx(state.a[3][0], 11.748, 0.003);
+        approx(state.a[3][1], -18.391, 0.003);
+        approx(state.a[3][2], 18.362, 0.003);
+        approx(state.a[3][3], -15.407, 0.003);
+    }
+
+    #[test]
+    fn physical_parameter_conversion_rejects_non_finite_values() {
+        let mut parameters = WhippleBenchmarkParameters24::meijaard_2007_benchmark();
+        parameters.rear_frame_mass_kg = f64::NAN;
+
+        assert_eq!(
+            parameters.to_canonical_matrices(),
+            Err(ModelError::NonFinite("physical_benchmark_parameters"))
+        );
+    }
+
+    #[test]
+    fn physical_parameter_conversion_rejects_invalid_inertia_tensor() {
+        let mut parameters = WhippleBenchmarkParameters24::meijaard_2007_benchmark();
+        parameters.rear_frame_ixz_kg_m2 = 1_000.0;
+
+        assert_eq!(
+            parameters.to_canonical_matrices(),
+            Err(ModelError::InvalidInertia("rear_frame"))
+        );
+    }
+
+    #[test]
     fn standard_benchmark_canonical_matrices_match_published_values() {
         let model = benchmark();
 
