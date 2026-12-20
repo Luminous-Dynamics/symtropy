@@ -318,6 +318,9 @@ def main() -> int:
     for page in case["snapshot"]["pages"]:
         page["page_sha256"] = page_sha256(page)
     case["owner_receipt"]["page_manifest_sha256"] = page_manifest(case)
+    # Keep the independent observer on the same malformed page contract so this
+    # control isolates cursor-chain closure instead of also triggering observer drift.
+    case["reconciliation"]["page_manifest_sha256"] = page_manifest(case)
     mutations.append(("disconnected page cursor", case, "INCOMPLETE"))
     case = copy.deepcopy(source)
     case["snapshot"]["pages"][0]["page_sha256"] = "2" * 64
