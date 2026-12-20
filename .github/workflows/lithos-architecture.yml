@@ -1,4 +1,5 @@
 name: LITHOS Architecture Contract
+# Revision 2: re-run the exact-head contract after the pinned-rustfmt corrections.
 
 on:
   pull_request:
