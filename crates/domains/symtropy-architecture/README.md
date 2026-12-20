@@ -9,7 +9,11 @@ First implementation slice for LITHOS-FORM-002.
 - Rule-application validation.
 - Evidence records with PASS / FAIL / UNKNOWN / NOT_RUN states.
 - Candidate qualification that fails closed on missing or unknown hard-constraint evidence.
-- Unit tests for valid/invalid operator applications and qualification behavior.
+- Candidate-scoped evidence binding: evidence must name the exact candidate artifact and a required claim.
+- Connected provenance chains: transformation inputs must match registered source or preceding output artifacts; final output must match the candidate.
+- Imported/architect-authored baseline support through explicit source-artifact identity.
+- JSON Schema and a checked-in Great Archive fixture for the candidate record.
+- Unit tests for valid/invalid rule applications, provenance-chain integrity, foreign/orphan evidence and fail-closed qualification.
 
 ## Explicitly not included
 
