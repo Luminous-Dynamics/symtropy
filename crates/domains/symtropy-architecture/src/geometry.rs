@@ -310,6 +310,7 @@ impl GeometryResultValidationIssue {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::DigestAlgorithm;
 
     fn pass_fixture() -> GeometryAdapterResult {
         serde_json::from_str(include_str!(
