@@ -141,6 +141,7 @@ pub enum ModelError {
     NonPositive(&'static str),
     Negative(&'static str),
     SingularMassMatrix,
+    InvalidInertia(&'static str),
 }
 
 impl fmt::Display for ModelError {
@@ -152,11 +153,255 @@ impl fmt::Display for ModelError {
             Self::SingularMassMatrix => {
                 write!(f, "mass matrix is singular or numerically non-invertible")
             }
+            Self::InvalidInertia(field) => {
+                write!(f, "{field} inertia tensor is not positive semidefinite")
+            }
         }
     }
 }
 
 impl Error for ModelError {}
+
+/// Physical parameter set used to derive the canonical Meijaard bicycle matrices.
+///
+/// Units: kg, m, kg m^2, radians, and m/s^2. The 24 fields are the values
+/// consumed by the canonical parameter conversion for the idealized rear
+/// wheel, rear frame, front assembly and front wheel.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct WhippleBenchmarkParameters24 {
+    pub gravity_mps2: f64,
+    pub trail_m: f64,
+    pub wheelbase_m: f64,
+    pub steer_axis_tilt_rad: f64,
+    pub rear_wheel_radius_m: f64,
+    pub front_wheel_radius_m: f64,
+    pub rear_frame_mass_kg: f64,
+    pub front_wheel_mass_kg: f64,
+    pub front_assembly_mass_kg: f64,
+    pub rear_wheel_mass_kg: f64,
+    pub rear_frame_com_x_m: f64,
+    pub rear_frame_com_z_m: f64,
+    pub front_assembly_com_x_m: f64,
+    pub front_assembly_com_z_m: f64,
+    pub rear_frame_ixx_kg_m2: f64,
+    pub rear_frame_ixz_kg_m2: f64,
+    pub rear_frame_izz_kg_m2: f64,
+    pub front_wheel_ixx_kg_m2: f64,
+    pub front_wheel_iyy_kg_m2: f64,
+    pub front_assembly_ixx_kg_m2: f64,
+    pub front_assembly_ixz_kg_m2: f64,
+    pub front_assembly_izz_kg_m2: f64,
+    pub rear_wheel_ixx_kg_m2: f64,
+    pub rear_wheel_iyy_kg_m2: f64,
+}
+
+impl WhippleBenchmarkParameters24 {
+    /// Meijaard 2007 benchmark physical parameters, rounded to 3 decimals.
+    pub const fn meijaard_2007_benchmark() -> Self {
+        Self {
+            gravity_mps2: 9.81,
+            trail_m: 0.080,
+            wheelbase_m: 1.020,
+            steer_axis_tilt_rad: 0.314,
+            rear_wheel_radius_m: 0.300,
+            front_wheel_radius_m: 0.350,
+            rear_frame_mass_kg: 85.000,
+            front_wheel_mass_kg: 3.000,
+            front_assembly_mass_kg: 4.000,
+            rear_wheel_mass_kg: 2.000,
+            rear_frame_com_x_m: 0.300,
+            rear_frame_com_z_m: -0.900,
+            front_assembly_com_x_m: 0.900,
+            front_assembly_com_z_m: -0.700,
+            rear_frame_ixx_kg_m2: 9.200,
+            rear_frame_ixz_kg_m2: 2.400,
+            rear_frame_izz_kg_m2: 2.800,
+            front_wheel_ixx_kg_m2: 0.141,
+            front_wheel_iyy_kg_m2: 0.280,
+            front_assembly_ixx_kg_m2: 0.059,
+            front_assembly_ixz_kg_m2: -0.008,
+            front_assembly_izz_kg_m2: 0.007,
+            rear_wheel_ixx_kg_m2: 0.060,
+            rear_wheel_iyy_kg_m2: 0.120,
+        }
+    }
+
+    fn validate(self) -> Result<(), ModelError> {
+        let all = [
+            self.gravity_mps2,
+            self.trail_m,
+            self.wheelbase_m,
+            self.steer_axis_tilt_rad,
+            self.rear_wheel_radius_m,
+            self.front_wheel_radius_m,
+            self.rear_frame_mass_kg,
+            self.front_wheel_mass_kg,
+            self.front_assembly_mass_kg,
+            self.rear_wheel_mass_kg,
+            self.rear_frame_com_x_m,
+            self.rear_frame_com_z_m,
+            self.front_assembly_com_x_m,
+            self.front_assembly_com_z_m,
+            self.rear_frame_ixx_kg_m2,
+            self.rear_frame_ixz_kg_m2,
+            self.rear_frame_izz_kg_m2,
+            self.front_wheel_ixx_kg_m2,
+            self.front_wheel_iyy_kg_m2,
+            self.front_assembly_ixx_kg_m2,
+            self.front_assembly_ixz_kg_m2,
+            self.front_assembly_izz_kg_m2,
+            self.rear_wheel_ixx_kg_m2,
+            self.rear_wheel_iyy_kg_m2,
+        ];
+        if all.iter().any(|value| !value.is_finite()) {
+            return Err(ModelError::NonFinite("physical_benchmark_parameters"));
+        }
+
+        for (value, name) in [
+            (self.gravity_mps2, "gravity_mps2"),
+            (self.wheelbase_m, "wheelbase_m"),
+            (self.rear_wheel_radius_m, "rear_wheel_radius_m"),
+            (self.front_wheel_radius_m, "front_wheel_radius_m"),
+            (self.rear_frame_mass_kg, "rear_frame_mass_kg"),
+            (self.front_wheel_mass_kg, "front_wheel_mass_kg"),
+            (self.front_assembly_mass_kg, "front_assembly_mass_kg"),
+            (self.rear_wheel_mass_kg, "rear_wheel_mass_kg"),
+            (self.rear_frame_ixx_kg_m2, "rear_frame_ixx_kg_m2"),
+            (self.rear_frame_izz_kg_m2, "rear_frame_izz_kg_m2"),
+            (self.front_wheel_ixx_kg_m2, "front_wheel_ixx_kg_m2"),
+            (self.front_wheel_iyy_kg_m2, "front_wheel_iyy_kg_m2"),
+            (self.front_assembly_ixx_kg_m2, "front_assembly_ixx_kg_m2"),
+            (self.front_assembly_izz_kg_m2, "front_assembly_izz_kg_m2"),
+            (self.rear_wheel_ixx_kg_m2, "rear_wheel_ixx_kg_m2"),
+            (self.rear_wheel_iyy_kg_m2, "rear_wheel_iyy_kg_m2"),
+        ] {
+            if value <= 0.0 {
+                return Err(ModelError::NonPositive(name));
+            }
+        }
+        if self.steer_axis_tilt_rad <= 0.0
+            || self.steer_axis_tilt_rad >= std::f64::consts::FRAC_PI_2
+        {
+            return Err(ModelError::NonPositive("steer_axis_tilt_rad_in_valid_interval"));
+        }
+
+        for (ixx, ixz, izz, name) in [
+            (self.rear_frame_ixx_kg_m2, self.rear_frame_ixz_kg_m2,
+             self.rear_frame_izz_kg_m2, "rear_frame"),
+            (self.front_assembly_ixx_kg_m2, self.front_assembly_ixz_kg_m2,
+             self.front_assembly_izz_kg_m2, "front_assembly"),
+        ] {
+            if ixx * izz < ixz * ixz {
+                return Err(ModelError::InvalidInertia(name));
+            }
+        }
+        Ok(())
+    }
+
+    /// Reconstruct canonical M, C1, K0 and K2 matrices from physical parameters.
+    ///
+    /// This reproduces the idealized benchmark's rear-wheel, rear-frame,
+    /// front-assembly and front-wheel rigid-body mapping. Cargo bodies, rider
+    /// inertia, trailers, nonlinear tire/contact dynamics and frame flexibility
+    /// are not included.
+    pub fn to_canonical_matrices(self) -> Result<CanonicalMatrices, ModelError> {
+        self.validate()?;
+
+        let m_t = self.rear_wheel_mass_kg + self.rear_frame_mass_kg
+            + self.front_assembly_mass_kg + self.front_wheel_mass_kg;
+        let x_t = (self.rear_frame_com_x_m * self.rear_frame_mass_kg
+            + self.front_assembly_com_x_m * self.front_assembly_mass_kg
+            + self.wheelbase_m * self.front_wheel_mass_kg) / m_t;
+        let z_t = (-self.rear_wheel_radius_m * self.rear_wheel_mass_kg
+            + self.rear_frame_com_z_m * self.rear_frame_mass_kg
+            + self.front_assembly_com_z_m * self.front_assembly_mass_kg
+            - self.front_wheel_radius_m * self.front_wheel_mass_kg) / m_t;
+
+        let i_t_xx = self.rear_wheel_ixx_kg_m2 + self.rear_frame_ixx_kg_m2
+            + self.front_assembly_ixx_kg_m2 + self.front_wheel_ixx_kg_m2
+            + self.rear_wheel_mass_kg * self.rear_wheel_radius_m.powi(2)
+            + self.rear_frame_mass_kg * self.rear_frame_com_z_m.powi(2)
+            + self.front_assembly_mass_kg * self.front_assembly_com_z_m.powi(2)
+            + self.front_wheel_mass_kg * self.front_wheel_radius_m.powi(2);
+        let i_t_xz = self.rear_frame_ixz_kg_m2 + self.front_assembly_ixz_kg_m2
+            - self.rear_frame_mass_kg * self.rear_frame_com_x_m * self.rear_frame_com_z_m
+            - self.front_assembly_mass_kg * self.front_assembly_com_x_m
+                * self.front_assembly_com_z_m
+            + self.front_wheel_mass_kg * self.wheelbase_m * self.front_wheel_radius_m;
+        let i_t_zz = self.rear_wheel_ixx_kg_m2 + self.rear_frame_izz_kg_m2
+            + self.front_assembly_izz_kg_m2 + self.front_wheel_ixx_kg_m2
+            + self.rear_frame_mass_kg * self.rear_frame_com_x_m.powi(2)
+            + self.front_assembly_mass_kg * self.front_assembly_com_x_m.powi(2)
+            + self.front_wheel_mass_kg * self.wheelbase_m.powi(2);
+
+        let m_a = self.front_assembly_mass_kg + self.front_wheel_mass_kg;
+        let x_a = (self.front_assembly_com_x_m * self.front_assembly_mass_kg
+            + self.wheelbase_m * self.front_wheel_mass_kg) / m_a;
+        let z_a = (self.front_assembly_com_z_m * self.front_assembly_mass_kg
+            - self.front_wheel_radius_m * self.front_wheel_mass_kg) / m_a;
+
+        let i_a_xx = self.front_assembly_ixx_kg_m2 + self.front_wheel_ixx_kg_m2
+            + self.front_assembly_mass_kg
+                * (self.front_assembly_com_z_m - z_a).powi(2)
+            + self.front_wheel_mass_kg * (self.front_wheel_radius_m + z_a).powi(2);
+        let i_a_xz = self.front_assembly_ixz_kg_m2
+            - self.front_assembly_mass_kg
+                * (self.front_assembly_com_x_m - x_a)
+                * (self.front_assembly_com_z_m - z_a)
+            + self.front_wheel_mass_kg * (self.wheelbase_m - x_a)
+                * (self.front_wheel_radius_m + z_a);
+        let i_a_zz = self.front_assembly_izz_kg_m2 + self.front_wheel_ixx_kg_m2
+            + self.front_assembly_mass_kg
+                * (self.front_assembly_com_x_m - x_a).powi(2)
+            + self.front_wheel_mass_kg * (self.wheelbase_m - x_a).powi(2);
+
+        let sin_lam = self.steer_axis_tilt_rad.sin();
+        let cos_lam = self.steer_axis_tilt_rad.cos();
+        let u_a = (x_a - self.wheelbase_m - self.trail_m) * cos_lam - z_a * sin_lam;
+        let i_a_ll = m_a * u_a.powi(2) + i_a_xx * sin_lam.powi(2)
+            + 2.0 * i_a_xz * sin_lam * cos_lam + i_a_zz * cos_lam.powi(2);
+        let i_a_lx = -m_a * u_a * z_a + i_a_xx * sin_lam + i_a_xz * cos_lam;
+        let i_a_lz = m_a * u_a * x_a + i_a_xz * sin_lam + i_a_zz * cos_lam;
+
+        let mu = self.trail_m / self.wheelbase_m * cos_lam;
+        let s_r = self.rear_wheel_iyy_kg_m2 / self.rear_wheel_radius_m;
+        let s_f = self.front_wheel_iyy_kg_m2 / self.front_wheel_radius_m;
+        let s_t = s_r + s_f;
+        let s_a = m_a * u_a + mu * m_t * x_t;
+
+        let mass = Matrix2::new([
+            [i_t_xx, i_a_lx + mu * i_t_xz],
+            [i_a_lx + mu * i_t_xz,
+                i_a_ll + 2.0 * mu * i_a_lz + mu.powi(2) * i_t_zz],
+        ]);
+        let gravity_stiffness = Matrix2::new([
+            [m_t * z_t, -s_a],
+            [-s_a, -s_a * sin_lam],
+        ]);
+        let speed_stiffness = Matrix2::new([
+            [0.0, (s_t - m_t * z_t) / self.wheelbase_m * cos_lam],
+            [0.0, (s_a + s_f * sin_lam) / self.wheelbase_m * cos_lam],
+        ]);
+
+        let damping_factor = mu * s_t + s_f * cos_lam;
+        let damping = Matrix2::new([
+            [0.0, damping_factor + i_t_xz / self.wheelbase_m * cos_lam
+                - mu * m_t * z_t],
+            [-damping_factor, i_a_lz / self.wheelbase_m * cos_lam
+                + mu * (s_a + i_t_zz / self.wheelbase_m * cos_lam)],
+        ]);
+
+        let matrices = CanonicalMatrices {
+            mass,
+            damping,
+            gravity_stiffness,
+            speed_stiffness,
+            gravity_mps2: self.gravity_mps2,
+        };
+        matrices.validate()?;
+        Ok(matrices)
+    }
+}
 
 impl CanonicalMatrices {
     /// Published Meijaard et al. standard benchmark matrices.
