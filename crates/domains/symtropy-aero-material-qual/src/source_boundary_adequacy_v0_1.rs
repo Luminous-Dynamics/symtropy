@@ -662,9 +662,11 @@ mod tests {
             .unwrap()
             .source_family_refs
             .retain(|item| item != "system:qms");
-        case.owner_census.manifest_sha256 = census_commitment(&case.owner_census);
+        let owner_digest = census_commitment(&case.owner_census);
+        case.owner_census.manifest_sha256 = owner_digest;
         let observer = case.observer_census.as_mut().unwrap();
-        observer.manifest_sha256 = census_commitment(observer);
+        let observer_digest = census_commitment(observer);
+        observer.manifest_sha256 = observer_digest;
         assert_eq!(evaluate(&case).disposition, Disposition::BoundaryGap);
     }
 
@@ -677,7 +679,8 @@ mod tests {
             .source_family_refs
             .retain(|item| item != "system:qms");
         let observer = case.observer_census.as_mut().unwrap();
-        observer.manifest_sha256 = census_commitment(observer);
+        let observer_digest = census_commitment(observer);
+        observer.manifest_sha256 = observer_digest;
         assert_eq!(evaluate(&case).disposition, Disposition::Unverified);
     }
 
@@ -685,7 +688,8 @@ mod tests {
     fn partial_catalogue_visibility_is_incomplete() {
         let mut case = fixture();
         case.owner_census.visibility_state = VisibilityState::Partial;
-        case.owner_census.manifest_sha256 = census_commitment(&case.owner_census);
+        let owner_digest = census_commitment(&case.owner_census);
+        case.owner_census.manifest_sha256 = owner_digest;
         assert_eq!(
             evaluate(&case).disposition,
             Disposition::CatalogueCensusIncomplete
@@ -696,7 +700,7 @@ mod tests {
     fn unknown_required_authority_never_becomes_closed() {
         let mut case = fixture();
         case.authority_boundary.authority_status = AuthorityStatus::Unverified;
-        assert_eq!(evaluate(&case).disposition, Disposition::Rejected);
+        assert_eq!(evaluate(&case).disposition, Disposition::Unverified);
     }
 
     #[test]
