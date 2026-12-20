@@ -836,6 +836,7 @@ mod tests {
     #[test]
     fn legal_action_machine_must_exist_and_match_group() {
         let mut input = envelope("L1");
+        input["observation"]["ready_ops"][0]["flexibility"] = Value::from(1);
         input["legal_actions"][0]["machine_candidates"] = json!(["MISSING"]);
         let error = rank(Policy::Spt, MachineRule::Lit, &input).unwrap_err();
         assert_eq!(error, "legal_action_machine_missing_from_snapshot");
