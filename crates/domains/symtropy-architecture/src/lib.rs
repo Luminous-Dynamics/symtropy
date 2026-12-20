@@ -19,6 +19,8 @@ pub mod programme;
 pub use programme::{ProgrammeValidationIssue, SpatialProgrammeGraph};
 pub mod nesting;
 pub use nesting::{NestingCandidate, NestingValidationIssue};
+pub mod nesting_exact;
+pub use nesting_exact::{ExactGridNestingReport, exact_grid_search};
 pub mod geometry;
 pub use geometry::{GeometryAdapterResult, GeometryResultValidationIssue};
 pub mod decision;
