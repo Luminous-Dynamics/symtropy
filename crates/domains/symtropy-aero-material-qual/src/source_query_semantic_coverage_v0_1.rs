@@ -304,9 +304,7 @@ pub fn catalogue_commitment_sha256(catalogue: &SourceCatalogue) -> Result<String
     for definition in &mut definitions {
         definition.required_projection_field_refs.sort();
     }
-    definitions.sort_by(|left, right| {
-        left.relation_family_ref.cmp(&right.relation_family_ref)
-    });
+    definitions.sort_by(|left, right| left.relation_family_ref.cmp(&right.relation_family_ref));
     hash(&CatalogueCommitment {
         schema: "AeroSourceRelationCatalogueCommitmentV0_1",
         canonicalization_profile: CANON,
@@ -337,7 +335,9 @@ pub fn required_relation_manifest_sha256(
         window_end_unix_ms: manifest.window_end_unix_ms,
         source_system_ref: manifest.source_system_ref.clone(),
         catalogue_sha256: manifest.catalogue_sha256.clone(),
-        derived_from_obligation_manifest_sha256: manifest.derived_from_obligation_manifest_sha256.clone(),
+        derived_from_obligation_manifest_sha256: manifest
+            .derived_from_obligation_manifest_sha256
+            .clone(),
         derivation_profile_sha256: manifest.derivation_profile_sha256.clone(),
         obligations,
     })
@@ -347,23 +347,27 @@ pub fn query_semantic_commitment_sha256(query: &QuerySemantics) -> Result<String
     let mut scans = query.scans.clone();
     for scan in &mut scans {
         scan.projected_field_refs.sort();
-        scan.predicates.sort_by_key(|predicate| (
-            predicate.kind as u8,
-            predicate.field_ref.clone(),
-            predicate.operator as u8,
-            predicate.operand_ref.clone(),
-            predicate.approved_rule_ref.clone(),
-        ));
+        scan.predicates.sort_by_key(|predicate| {
+            (
+                predicate.kind as u8,
+                predicate.field_ref.clone(),
+                predicate.operator as u8,
+                predicate.operand_ref.clone(),
+                predicate.approved_rule_ref.clone(),
+            )
+        });
     }
     scans.sort_by(|left, right| left.relation_family_ref.cmp(&right.relation_family_ref));
     let mut joins = query.joins.clone();
-    joins.sort_by_key(|join| (
-        join.parent_relation_family_ref.clone(),
-        join.relation_family_ref.clone(),
-        join.parent_field_ref.clone(),
-        join.relation_field_ref.clone(),
-        join.preservation as u8,
-    ));
+    joins.sort_by_key(|join| {
+        (
+            join.parent_relation_family_ref.clone(),
+            join.relation_family_ref.clone(),
+            join.parent_field_ref.clone(),
+            join.relation_field_ref.clone(),
+            join.preservation as u8,
+        )
+    });
     hash(&QuerySemanticsCommitment {
         schema: "AeroNormalizedQuerySemanticsV0_1",
         canonicalization_profile: CANON,
@@ -502,9 +506,9 @@ fn verify_path_semantics(
             || !scans.contains_key(join.parent_relation_family_ref.as_str())
             || !scans.contains_key(join.relation_family_ref.as_str())
         {
-            result
-                .rejected
-                .insert(format!("{label}_JOIN_REFERENCES_UNKNOWN_OR_UNSCANNED_RELATION"));
+            result.rejected.insert(format!(
+                "{label}_JOIN_REFERENCES_UNKNOWN_OR_UNSCANNED_RELATION"
+            ));
         }
         let key = (
             join.parent_relation_family_ref.as_str(),
@@ -587,27 +591,25 @@ fn verify_path_semantics(
                         && predicate.operand_ref == scope.subject_ref;
                 }
                 PredicateKind::ConfigurationScope => {
-                    configuration_ok =
-                        predicate.field_ref == definition.configuration_field_ref
-                            && predicate.operator == QueryOperator::Equal
-                            && predicate.operand_ref == scope.configuration_ref;
+                    configuration_ok = predicate.field_ref == definition.configuration_field_ref
+                        && predicate.operator == QueryOperator::Equal
+                        && predicate.operand_ref == scope.configuration_ref;
                 }
                 PredicateKind::EffectiveStartBeforeWindowEnd => {
-                    start_ok =
-                        predicate.field_ref == definition.effective_from_field_ref
-                            && predicate.operator == QueryOperator::LessThan
-                            && predicate.operand_ref == WINDOW_END;
+                    start_ok = predicate.field_ref == definition.effective_from_field_ref
+                        && predicate.operator == QueryOperator::LessThan
+                        && predicate.operand_ref == WINDOW_END;
                 }
                 PredicateKind::EffectiveEndAfterWindowStart => {
-                    end_ok =
-                        predicate.field_ref == definition.effective_until_field_ref
-                            && predicate.operator == QueryOperator::GreaterThan
-                            && predicate.operand_ref == WINDOW_START;
+                    end_ok = predicate.field_ref == definition.effective_until_field_ref
+                        && predicate.operator == QueryOperator::GreaterThan
+                        && predicate.operand_ref == WINDOW_START;
                 }
                 PredicateKind::ApprovedExclusion => {
-                    let allowed = predicate.approved_rule_ref.as_ref().is_some_and(|rule| {
-                        obligation.allowed_exclusion_rule_refs.contains(rule)
-                    });
+                    let allowed = predicate
+                        .approved_rule_ref
+                        .as_ref()
+                        .is_some_and(|rule| obligation.allowed_exclusion_rule_refs.contains(rule));
                     if !allowed {
                         obligation_covered = false;
                         result.gaps.insert(obligation.obligation_id.clone());
@@ -638,8 +640,7 @@ fn verify_path_semantics(
                             && join.relation_field_ref == relation_field
                             && matches!(
                                 join.preservation,
-                                JoinPreservation::PreserveRelation
-                                    | JoinPreservation::PreserveBoth
+                                JoinPreservation::PreserveRelation | JoinPreservation::PreserveBoth
                             ) => {}
                     _ => {
                         obligation_covered = false;
@@ -797,8 +798,11 @@ pub fn evaluate(input: &Input) -> Assessment {
         rejected = true;
         reasons.insert("REQUIRED_RELATION_MANIFEST_SCOPE_OR_COMMITMENT_MISMATCH".to_owned());
     }
-    if !valid_sha(&input.required_relations.derived_from_obligation_manifest_sha256)
-        || !valid_sha(&input.required_relations.derivation_profile_sha256)
+    if !valid_sha(
+        &input
+            .required_relations
+            .derived_from_obligation_manifest_sha256,
+    ) || !valid_sha(&input.required_relations.derivation_profile_sha256)
     {
         rejected = true;
         reasons.insert("OBLIGATION_DERIVATION_COMMITMENT_INVALID".to_owned());
@@ -924,17 +928,16 @@ pub fn evaluate(input: &Input) -> Assessment {
 
     let mut uncovered_obligation_ids = owner_result.gaps.clone();
     uncovered_obligation_ids.extend(observer_uncovered);
-    let covered_relation_families = if input.independence_policy.require_observer
-        && input.observer_query.is_some()
-    {
-        owner_result
-            .covered
-            .intersection(&observer_covered)
-            .cloned()
-            .collect::<Vec<_>>()
-    } else {
-        owner_result.covered.iter().cloned().collect::<Vec<_>>()
-    };
+    let covered_relation_families =
+        if input.independence_policy.require_observer && input.observer_query.is_some() {
+            owner_result
+                .covered
+                .intersection(&observer_covered)
+                .cloned()
+                .collect::<Vec<_>>()
+        } else {
+            owner_result.covered.iter().cloned().collect::<Vec<_>>()
+        };
 
     Assessment {
         disposition,
@@ -992,10 +995,34 @@ mod tests {
                         "field:assembly:until".to_owned(),
                     ],
                     predicates: vec![
-                        QueryPredicate { kind: PredicateKind::SubjectScope, field_ref: "field:assembly:part".to_owned(), operator: QueryOperator::Equal, operand_ref: "part:wing".to_owned(), approved_rule_ref: None },
-                        QueryPredicate { kind: PredicateKind::ConfigurationScope, field_ref: "field:assembly:config".to_owned(), operator: QueryOperator::Equal, operand_ref: "configuration:r17".to_owned(), approved_rule_ref: None },
-                        QueryPredicate { kind: PredicateKind::EffectiveStartBeforeWindowEnd, field_ref: "field:assembly:from".to_owned(), operator: QueryOperator::LessThan, operand_ref: WINDOW_END.to_owned(), approved_rule_ref: None },
-                        QueryPredicate { kind: PredicateKind::EffectiveEndAfterWindowStart, field_ref: "field:assembly:until".to_owned(), operator: QueryOperator::GreaterThan, operand_ref: WINDOW_START.to_owned(), approved_rule_ref: None },
+                        QueryPredicate {
+                            kind: PredicateKind::SubjectScope,
+                            field_ref: "field:assembly:part".to_owned(),
+                            operator: QueryOperator::Equal,
+                            operand_ref: "part:wing".to_owned(),
+                            approved_rule_ref: None,
+                        },
+                        QueryPredicate {
+                            kind: PredicateKind::ConfigurationScope,
+                            field_ref: "field:assembly:config".to_owned(),
+                            operator: QueryOperator::Equal,
+                            operand_ref: "configuration:r17".to_owned(),
+                            approved_rule_ref: None,
+                        },
+                        QueryPredicate {
+                            kind: PredicateKind::EffectiveStartBeforeWindowEnd,
+                            field_ref: "field:assembly:from".to_owned(),
+                            operator: QueryOperator::LessThan,
+                            operand_ref: WINDOW_END.to_owned(),
+                            approved_rule_ref: None,
+                        },
+                        QueryPredicate {
+                            kind: PredicateKind::EffectiveEndAfterWindowStart,
+                            field_ref: "field:assembly:until".to_owned(),
+                            operator: QueryOperator::GreaterThan,
+                            operand_ref: WINDOW_START.to_owned(),
+                            approved_rule_ref: None,
+                        },
                     ],
                 },
                 RelationScan {
@@ -1011,10 +1038,34 @@ mod tests {
                         "field:lot:grade".to_owned(),
                     ],
                     predicates: vec![
-                        QueryPredicate { kind: PredicateKind::SubjectScope, field_ref: "field:lot:assembly".to_owned(), operator: QueryOperator::Equal, operand_ref: "part:wing".to_owned(), approved_rule_ref: None },
-                        QueryPredicate { kind: PredicateKind::ConfigurationScope, field_ref: "field:lot:config".to_owned(), operator: QueryOperator::Equal, operand_ref: "configuration:r17".to_owned(), approved_rule_ref: None },
-                        QueryPredicate { kind: PredicateKind::EffectiveStartBeforeWindowEnd, field_ref: "field:lot:from".to_owned(), operator: QueryOperator::LessThan, operand_ref: WINDOW_END.to_owned(), approved_rule_ref: None },
-                        QueryPredicate { kind: PredicateKind::EffectiveEndAfterWindowStart, field_ref: "field:lot:until".to_owned(), operator: QueryOperator::GreaterThan, operand_ref: WINDOW_START.to_owned(), approved_rule_ref: None },
+                        QueryPredicate {
+                            kind: PredicateKind::SubjectScope,
+                            field_ref: "field:lot:assembly".to_owned(),
+                            operator: QueryOperator::Equal,
+                            operand_ref: "part:wing".to_owned(),
+                            approved_rule_ref: None,
+                        },
+                        QueryPredicate {
+                            kind: PredicateKind::ConfigurationScope,
+                            field_ref: "field:lot:config".to_owned(),
+                            operator: QueryOperator::Equal,
+                            operand_ref: "configuration:r17".to_owned(),
+                            approved_rule_ref: None,
+                        },
+                        QueryPredicate {
+                            kind: PredicateKind::EffectiveStartBeforeWindowEnd,
+                            field_ref: "field:lot:from".to_owned(),
+                            operator: QueryOperator::LessThan,
+                            operand_ref: WINDOW_END.to_owned(),
+                            approved_rule_ref: None,
+                        },
+                        QueryPredicate {
+                            kind: PredicateKind::EffectiveEndAfterWindowStart,
+                            field_ref: "field:lot:until".to_owned(),
+                            operator: QueryOperator::GreaterThan,
+                            operand_ref: WINDOW_START.to_owned(),
+                            approved_rule_ref: None,
+                        },
                     ],
                 },
             ],
@@ -1153,12 +1204,28 @@ mod tests {
             required_relation_manifest_sha256(&required_relations).unwrap();
 
         let owner = build_path(
-            "path:owner", "owner:materials", "owner-adapter-v1", "owner-query-v1",
-            "domain:owner", "control:owner", "etl:owner", "view:owner", "replica:owner", "access:owner",
+            "path:owner",
+            "owner:materials",
+            "owner-adapter-v1",
+            "owner-query-v1",
+            "domain:owner",
+            "control:owner",
+            "etl:owner",
+            "view:owner",
+            "replica:owner",
+            "access:owner",
         );
         let observer = build_path(
-            "path:observer", "observer:audit", "observer-adapter-v1", "observer-query-v1",
-            "domain:observer", "control:observer", "etl:observer", "view:observer", "replica:observer", "access:observer",
+            "path:observer",
+            "observer:audit",
+            "observer-adapter-v1",
+            "observer-query-v1",
+            "domain:observer",
+            "control:observer",
+            "etl:observer",
+            "view:observer",
+            "replica:observer",
+            "access:observer",
         );
         Input {
             schema: SCHEMA.to_owned(),
@@ -1203,9 +1270,11 @@ mod tests {
             query_semantic_commitment_sha256(&input.owner_query.query_semantics).unwrap();
         let result = evaluate(&input);
         assert_eq!(result.disposition, Disposition::SemanticCoverageGap);
-        assert!(result
-            .uncovered_obligation_ids
-            .contains(&"obligation:material-lot".to_owned()));
+        assert!(
+            result
+                .uncovered_obligation_ids
+                .contains(&"obligation:material-lot".to_owned())
+        );
     }
 
     #[test]
@@ -1233,13 +1302,15 @@ mod tests {
     #[test]
     fn unreviewed_filter_cannot_hide_required_relation_rows() {
         let mut input = build_case();
-        input.owner_query.query_semantics.scans[1].predicates.push(QueryPredicate {
-            kind: PredicateKind::UnreviewedFilter,
-            field_ref: "field:lot:hazard-class".to_owned(),
-            operator: QueryOperator::Equal,
-            operand_ref: "low-only".to_owned(),
-            approved_rule_ref: None,
-        });
+        input.owner_query.query_semantics.scans[1]
+            .predicates
+            .push(QueryPredicate {
+                kind: PredicateKind::UnreviewedFilter,
+                field_ref: "field:lot:hazard-class".to_owned(),
+                operator: QueryOperator::Equal,
+                operand_ref: "low-only".to_owned(),
+                approved_rule_ref: None,
+            });
         input.owner_query.semantic_commitment_sha256 =
             query_semantic_commitment_sha256(&input.owner_query.query_semantics).unwrap();
         let result = evaluate(&input);
@@ -1262,7 +1333,12 @@ mod tests {
     #[test]
     fn late_observer_receipt_cannot_backfill_historical_knowledge() {
         let mut input = build_case();
-        input.observer_query.as_mut().unwrap().provenance.receiver_first_seen_at_unix_ms = 101;
+        input
+            .observer_query
+            .as_mut()
+            .unwrap()
+            .provenance
+            .receiver_first_seen_at_unix_ms = 101;
         let result = evaluate(&input);
         assert_eq!(result.disposition, Disposition::Unverified);
     }
@@ -1275,8 +1351,7 @@ mod tests {
         for definition in &mut input.catalogue.relation_definitions {
             definition.required_projection_field_refs.reverse();
         }
-        input.catalogue.catalogue_sha256 =
-            catalogue_commitment_sha256(&input.catalogue).unwrap();
+        input.catalogue.catalogue_sha256 = catalogue_commitment_sha256(&input.catalogue).unwrap();
         input.required_relations.catalogue_sha256 = input.catalogue.catalogue_sha256.clone();
         input.required_relations.obligations.reverse();
         for obligation in &mut input.required_relations.obligations {
@@ -1286,7 +1361,10 @@ mod tests {
         input.required_relations.manifest_sha256 =
             required_relation_manifest_sha256(&input.required_relations).unwrap();
 
-        for path in [&mut input.owner_query, input.observer_query.as_mut().unwrap()] {
+        for path in [
+            &mut input.owner_query,
+            input.observer_query.as_mut().unwrap(),
+        ] {
             path.query_semantics.scans.reverse();
             for scan in &mut path.query_semantics.scans {
                 scan.projected_field_refs.reverse();
@@ -1299,10 +1377,7 @@ mod tests {
 
         let reordered = evaluate(&input);
         assert_eq!(baseline.disposition, reordered.disposition);
-        assert_eq!(
-            baseline.catalogue_sha256,
-            reordered.catalogue_sha256
-        );
+        assert_eq!(baseline.catalogue_sha256, reordered.catalogue_sha256);
         assert_eq!(
             baseline.required_relation_manifest_sha256,
             reordered.required_relation_manifest_sha256
