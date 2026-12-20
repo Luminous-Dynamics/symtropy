@@ -15,7 +15,8 @@ It uses the paper's published mass parameter, canonical units, two initial obser
 - RK4 fixed-step propagation with 20 substeps per measurement interval.
 - Independent state/STM challenger using SciPy DOP853 and NumPy/LAPACK.
 - Jacobi-constant preservation and period closure for both observer and target.
-- Windowed azimuth/elevation sensitivity to the six-dimensional initial relative state.
+- Windowed azimuth/elevation sensitivity to the six-dimensional initial relative state, measured in the instantaneous observer Moon-centred inertial RTN frame (R radial from Moon to observer, N osculating orbital-plane normal, T completing the right-handed triad).
+- RTN frame construction transforms the rotating-frame observer velocity to Moon-centred inertial velocity using the Earth-Moon rotation rate before forming angular momentum.
 - Position/velocity state metric based on the mean relative geometry rate.
 - Direct one-sided Jacobi SVD of the whitened sensitivity matrix; the Gramian is never eigendecomposed.
 
