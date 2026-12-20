@@ -502,7 +502,7 @@ mod tests {
 
     #[test]
     fn direct_svd_preserves_weak_singular_values_without_gramian_squaring() {
-        let singular = [1.0, 1.0e-2, 1.0e-4, 1.0e-6, 1.0e-8, 1.0e-12];
+        let singular = [1.0e-12, 1.0e-8, 1.0e-6, 1.0e-4, 1.0e-2, 1.0];
         let mut matrix = Vec::new();
         for row in 0..DIM {
             let mut values = [0.0; DIM];
@@ -529,7 +529,7 @@ mod tests {
                 "{}",
                 row.scenario_id
             );
-            assert_eq!(row.eigenvalues_milli.len(), DIM);
+            assert_eq!(row.singular_values_milli.len(), DIM);
             assert_eq!(row.fim_upper_triangle_milli.len(), DIM * (DIM + 1) / 2);
         }
     }
