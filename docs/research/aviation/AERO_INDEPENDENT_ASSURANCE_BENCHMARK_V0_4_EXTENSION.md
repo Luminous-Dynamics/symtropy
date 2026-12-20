@@ -178,3 +178,15 @@ The product advantage is a trustworthy, portable reconstruction of *why this cla
 - ISO 23247-6:2026: https://www.iso.org/standard/87426.html
 - PTC Windchill product capabilities: https://www.ptc.com/en/products/windchill
 - Ansys medini analyze capabilities: https://ansys.synopsys.com/products/safety-analysis/ansys-medini-analyze
+
+
+## 11. Source-receipt authority-state disposition semantics
+
+The benchmark must distinguish a malformed or explicitly denied source receipt from an authority state that is simply unknown:
+
+- `AUTHORIZED` is eligible for further scope, integrity, chronology and policy checks; it is not a standalone truth or engineering-acceptance claim.
+- `UNKNOWN` produces `UNVERIFIED` when the source receipt is material to a resolved defeater or claim obligation. Unknown authority must not be silently treated as authorized, but it must not be mislabeled as a proven denial.
+- `DENIED` produces `REJECTED` for a resolved-evidence path relying on that source receipt.
+- Invalid signatures, conflicting scope/digest commitments and explicit policy denials remain rejection cases; missing or indeterminate authority evidence remains unverified.
+
+This separation is a benchmark invariant: the system must preserve uncertainty without converting it into positive assurance, while retaining rejection for affirmative contradictions or denials. The corresponding positive, UNKNOWN and DENIED controls are separately seeded; synthetic controls do not establish signer authenticity.
