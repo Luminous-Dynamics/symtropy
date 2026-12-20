@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/mfg_worker_qualification_cutoff_case_v0_1.schema.json",
+  "title": "Manufacturing worker qualification decision-cut case v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema","schema_id","benchmark_id","evidence_class","receipt_count","request_count","receipts","requests","claim_ceiling"],
+  "properties": {
+    "$schema": {"const":"https://json-schema.org/draft/2020-12/schema"},
+    "schema_id": {"const":"mfg-worker-qualification-cutoff-case-v0.1"},
+    "benchmark_id": {"const":"MFG-WORKER-QUALIFICATION-CUTOFF-001"},
+    "evidence_class": {"const":"synthetic_offline"},
+    "receipt_count": {"type":"integer","minimum":1},
+    "request_count": {"type":"integer","minimum":1},
+    "receipts": {"type":"array","minItems":1,"items":{"$ref":"#/$defs/receipt"}},
+    "requests": {"type":"array","minItems":1,"items":{"$ref":"#/$defs/request"}},
+    "claim_ceiling": {"type":"string","minLength":1}
+  },
+  "$defs": {
+    "scope": {
+      "type":"object","additionalProperties":false,
+      "required":["worker_id","skill_id","capability_revision","product_family_id","product_revision","process_id","operation_scope_id","site_id"],
+      "properties": {
+        "worker_id":{"type":"string","minLength":1},
+        "skill_id":{"type":"string","minLength":1},
+        "capability_revision":{"type":"string","minLength":1},
+        "product_family_id":{"type":"string","minLength":1},
+        "product_revision":{"type":"string","minLength":1},
+        "process_id":{"type":"string","minLength":1},
+        "operation_scope_id":{"type":"string","minLength":1},
+        "site_id":{"type":"string","minLength":1}
+      }
+    },
+    "receipt": {
+      "type":"object","additionalProperties":false,
+      "required":["receipt_id","source_owner_id","source_id","scope","effective_from_tick","effective_until_tick","observed_epoch","disposition","supersedes_receipt_id","evidence_sha256"],
+      "properties": {
+        "receipt_id":{"type":"string","minLength":1},
+        "source_owner_id":{"type":"string","minLength":1},
+        "source_id":{"type":"string","minLength":1},
+        "scope":{"$ref":"#/$defs/scope"},
+        "effective_from_tick":{"type":"integer","minimum":0},
+        "effective_until_tick":{"type":"integer","minimum":1},
+        "observed_epoch":{"type":"integer","minimum":0},
+        "disposition":{"enum":["ADMITTED","UNKNOWN","CONFLICTED","REVOKED"]},
+        "supersedes_receipt_id":{"type":["string","null"]},
+        "evidence_sha256":{"type":"string","pattern":"^[0-9a-fA-F]{64}$"}
+      }
+    },
+    "request": {
+      "type":"object","additionalProperties":false,
+      "required":["request_id","scope","operation_start_tick","operation_end_tick","decision_cut_epoch"],
+      "properties": {
+        "request_id":{"type":"string","minLength":1},
+        "scope":{"$ref":"#/$defs/scope"},
+        "operation_start_tick":{"type":"integer","minimum":0},
+        "operation_end_tick":{"type":"integer","minimum":1},
+        "decision_cut_epoch":{"type":"integer","minimum":0}
+      }
+    }
+  }
+}
