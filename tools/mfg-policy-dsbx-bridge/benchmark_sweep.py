@@ -14,6 +14,7 @@ import hashlib
 import json
 import math
 import os
+import random
 import tempfile
 from collections import defaultdict
 from pathlib import Path
@@ -116,6 +117,7 @@ def run_episode(
     *,
     max_decisions: int,
     trajectory_path: Path,
+    native_tie_seed: int | None = None,
 ) -> tuple[dict[str, Any], int, str]:
     model = load_input_model(model_path)
     env = DynaSchedEnv(model, events=copy.deepcopy(events))
@@ -133,6 +135,10 @@ def run_episode(
         else []
     )
     scenario_info["emergency_jobs"] = list(emergency_jobs or [])
+    # Seed Python's global tie-break stream only after environment reset, so
+    # simulator setup cannot perturb the native PDR's random-choice sequence.
+    if native_tie_seed is not None:
+        random.seed(native_tie_seed)
     agent.reset(scenario_info)
     done = False
     decision_count = 0
@@ -279,6 +285,7 @@ def run_sweep(args: argparse.Namespace) -> None:
                         events,
                         max_decisions=args.max_decisions,
                         trajectory_path=native_path,
+                        native_tie_seed=args.native_tie_seed,
                     )
 
                     for profile in profiles:
@@ -304,6 +311,7 @@ def run_sweep(args: argparse.Namespace) -> None:
                             events,
                             max_decisions=args.max_decisions,
                             trajectory_path=bridge_path,
+                            native_tie_seed=None,
                         )
 
                         deltas: dict[str, float | None] = {}
@@ -329,6 +337,7 @@ def run_sweep(args: argparse.Namespace) -> None:
                             "machine_rule": machine_rule,
                             "observation_profile": profile,
                             "native_tie_protocol": "UPSTREAM_PYTHON_RANDOM_CHOICE_SEEDED",
+        "native_tie_seed": args.native_tie_seed,
                             "symtropy_tie_protocol": (
                                 "DETERMINISTIC_JOB_ID_OPERATION_INDEX_GROUP_THEN_LEGAL_MACHINE_ORDER"
                             ),
@@ -409,6 +418,7 @@ def run_sweep(args: argparse.Namespace) -> None:
         "machine_rules": machine_rules,
         "observation_profiles": profiles,
         "seeds": seeds,
+        "native_tie_seed": args.native_tie_seed,
         "primary_metrics": list(METRICS),
         "raw_episodes": results_path.name,
         "summary": summary_path.name,
@@ -457,6 +467,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--bridge-binary",
         default=os.environ.get("SYMTROPY_DSBX_BRIDGE_BIN", "target/release/mfg-policy-dsbx-bridge"),
+    )
+    parser.add_argument(
+        "--native-tie-seed",
+        type=int,
+        default=424242,
+        help="independent Python random seed for upstream native PDR tie-breaking",
     )
     parser.add_argument("--action-timeout", type=float, default=3.0)
     parser.add_argument("--max-decisions", type=int, default=10_000)
