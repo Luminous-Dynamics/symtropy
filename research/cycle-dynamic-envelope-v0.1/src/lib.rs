@@ -287,7 +287,7 @@ pub fn axle_normal_loads(
         total_mass_kg * STANDARD_GRAVITY_MPS2 * cos_grade;
     let front_normal_force_n = total_mass_kg
         * STANDARD_GRAVITY_MPS2
-        * (cg_x * cos_grade - cg_height * sin_grade)
+        * (cg_x * cos_grade + cg_height * sin_grade)
         / wheelbase
         + total_mass_kg * net_deceleration_mps2 * cg_height / wheelbase;
     let rear_normal_force_n = total_normal_force_n - front_normal_force_n;
@@ -295,8 +295,7 @@ pub fn axle_normal_loads(
     let rear_lift_deceleration_limit_mps2 = if cg_height > 0.0 {
         Some(
             STANDARD_GRAVITY_MPS2
-                * ((wheelbase - cg_x) * cos_grade + cg_height * sin_grade)
-                / cg_height,
+                * ((wheelbase - cg_x) * cos_grade / cg_height - sin_grade),
         )
     } else {
         None
@@ -695,6 +694,59 @@ mod tests {
         );
     }
 
+
+    #[test]
+    fn static_downhill_grade_shifts_normal_load_toward_front_contact() {
+        let geometry = AxleGeometry {
+            wheelbase_m: 1.35,
+            cg_x_from_rear_m: 0.72,
+            cg_height_m: 0.75,
+        };
+        let flat = axle_normal_loads(180.0, geometry, 0.0, 0.0).unwrap();
+        let downhill = axle_normal_loads(180.0, geometry, 0.08, 0.0).unwrap();
+
+        assert!(downhill.front_normal_force_n > flat.front_normal_force_n);
+        assert!(downhill.rear_normal_force_n < flat.rear_normal_force_n);
+        approx(
+            downhill.front_normal_force_n,
+            180.0 * STANDARD_GRAVITY_MPS2
+                * (0.72 * 0.08_f64.cos() + 0.75 * 0.08_f64.sin())
+                / 1.35,
+            1.0e-9,
+        );
+    }
+
+    #[test]
+    fn static_uphill_grade_shifts_normal_load_away_from_front_contact() {
+        let geometry = AxleGeometry {
+            wheelbase_m: 1.35,
+            cg_x_from_rear_m: 0.72,
+            cg_height_m: 0.75,
+        };
+        let flat = axle_normal_loads(180.0, geometry, 0.0, 0.0).unwrap();
+        let uphill = axle_normal_loads(180.0, geometry, -0.08, 0.0).unwrap();
+
+        assert!(uphill.front_normal_force_n < flat.front_normal_force_n);
+        assert!(uphill.rear_normal_force_n > flat.rear_normal_force_n);
+    }
+
+    #[test]
+    fn downhill_rear_lift_limit_matches_zero_rear_normal_force() {
+        let geometry = AxleGeometry {
+            wheelbase_m: 1.35,
+            cg_x_from_rear_m: 0.72,
+            cg_height_m: 0.75,
+        };
+        let static_loads = axle_normal_loads(180.0, geometry, 0.08, 0.0).unwrap();
+        let limit = static_loads.rear_lift_deceleration_limit_mps2.unwrap();
+        let at_limit = axle_normal_loads(180.0, geometry, 0.08, limit).unwrap();
+        let beyond_limit =
+            axle_normal_loads(180.0, geometry, 0.08, limit + 0.01).unwrap();
+
+        approx(at_limit.rear_normal_force_n, 0.0, 1.0e-9);
+        assert!(beyond_limit.rear_normal_force_n < 0.0);
+    }
+
     #[test]
     fn downhill_grade_increases_required_tire_brake_force() {
         let mut case = flat_dry_case();
@@ -737,7 +789,11 @@ mod tests {
             rider_reaction_time_s: 1.0,
         }).unwrap();
 
+        approx(result.axle_loads.front_normal_force_n, 1_406.121_567_910_926, 1.0e-6);
+        approx(result.axle_loads.rear_normal_force_n, 451.182_668_180_464_6, 1.0e-6);
         approx(result.required_total_tire_brake_force_n, 528.902_132_386_429_6, 1.0e-6);
+        approx(result.front_friction_capacity_n, 492.142_548_768_824_04, 1.0e-6);
+        approx(result.rear_friction_capacity_n, 135.354_800_454_139_37, 1.0e-6);
         assert!(result.front_force_margin_n > 0.0);
         assert!(result.rear_force_margin_n < 0.0);
         assert!(!result.friction_feasible);

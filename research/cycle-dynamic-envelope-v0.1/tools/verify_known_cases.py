@@ -33,7 +33,7 @@ def evaluate(row: dict[str, str]) -> dict[str, float | bool]:
 
     normal_total = m * G * math.cos(grade)
     normal_front = (
-        m * G * (x * math.cos(grade) - h * math.sin(grade)) / wheelbase
+        m * G * (x * math.cos(grade) + h * math.sin(grade)) / wheelbase
         + m * decel * h / wheelbase
     )
     normal_rear = normal_total - normal_front

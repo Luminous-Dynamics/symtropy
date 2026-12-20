@@ -5,8 +5,8 @@
 ## Authored
 
 - Standalone dependency-free Rust crate.
-- 15 Rust unit tests covering the analytic function families and negative controls.
-- Three frozen synthetic braking vectors.
+- 18 Rust unit tests covering the analytic function families and negative controls.
+- Three frozen synthetic braking vectors, including downhill axle-load and rear-contact controls.
 - Independent Python arithmetic verifier.
 - Benchmark protocol, standards/industry map and explicit ownership boundaries.
 
@@ -29,3 +29,10 @@
 A queued CI run, missing toolchain or unavailable runner is not a pass. Do not weaken gates to obtain a green result. The exact branch head must pass Rust formatting, unit tests and clippy before this package is described as software-verified.
 
 Physical promotion requires a separate approved test plan, calibrated instruments, exact test-article identities and independent safety review. Synthetic vectors remain synthetic permanently.
+
+
+## Formula correction before PR
+
+An independent moment-balance review found and corrected the downhill grade sign in the front normal-load equation. Under the declared convention (positive x points toward the front contact patch and positive grade means the front is downhill), gravity's along-slope component shifts static normal load toward the front. The rear-wheel-lift deceleration limit was corrected consistently. Added downhill/uphill metamorphic checks and a zero-rear-load boundary test. The frozen downhill vector was recomputed and the independent Python verifier was updated.
+
+This correction is recorded before any review/merge. The initial commit remains in branch history; the current branch head contains the correction.
