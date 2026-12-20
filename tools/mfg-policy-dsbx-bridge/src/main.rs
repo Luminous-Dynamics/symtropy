@@ -700,7 +700,7 @@ mod tests {
     }
 
     #[test]
-    fn spt_scores_with_resource_specific_processing_times_and_lit_tiebreak() {
+    fn snapshot_path_spt_uses_realized_operation_time_and_lit_tiebreak() {
         let output = rank(Policy::Spt, MachineRule::Lit, &envelope("L1")).unwrap();
         assert_eq!(output.status, "SELECTED");
         assert_eq!(output.selected_action.as_ref().unwrap().job_id, "JOB-1");
