@@ -27,6 +27,7 @@ enum Policy {
     CriticalRatio,
     ScarcityFirst,
     ValueDensity,
+    PriorityFirst,
     Fifo,
     Lpt,
     Mopnr,
@@ -43,6 +44,7 @@ impl Policy {
             "critical-ratio" => Ok(Self::CriticalRatio),
             "scarcity-first" => Ok(Self::ScarcityFirst),
             "value-density" => Ok(Self::ValueDensity),
+            "priority" => Ok(Self::PriorityFirst),
             "fifo" => Ok(Self::Fifo),
             "lpt" => Ok(Self::Lpt),
             "mopnr" => Ok(Self::Mopnr),
@@ -60,6 +62,7 @@ impl Policy {
             Self::CriticalRatio => "CRITICAL_RATIO",
             Self::ScarcityFirst => "SCARCITY_FIRST",
             Self::ValueDensity => "VALUE_DENSITY",
+            Self::PriorityFirst => "PRIORITY_FIRST",
             Self::Fifo => "FIFO",
             Self::Lpt => "LPT",
             Self::Mopnr => "MOPNR",
@@ -83,6 +86,7 @@ struct RankedAction {
     job_id: String,
     machine_group: String,
     machine_id: String,
+    operation_index: u64,
     machine_status: String,
     machine_available_from: f64,
     effective_processing_time: f64,
@@ -259,11 +263,15 @@ fn parse_ready_operations(
 fn parse_job_attributes(
     observation: &Value,
     ready_operations: &BTreeMap<(String, String), ReadyOperation>,
+    observation_profile: &str,
 ) -> Result<BTreeMap<String, JobAttributes>, String> {
     let mut attributes = BTreeMap::new();
     let Some(raw) = observation.get("job_attributes") else {
         return Ok(attributes);
     };
+    if observation_profile != "L3" {
+        return Err(fail("job_attributes_only_allowed_in_l3_profile"));
+    }
     let items = raw
         .as_array()
         .ok_or_else(|| fail("job_attributes_must_be_array"))?;
@@ -334,6 +342,7 @@ fn operation_score(
         Policy::CriticalRatio => Ok((due_date()? - current_time) / remaining_work),
         Policy::ScarcityFirst => Ok(machine_count as f64),
         Policy::ValueDensity => Ok(-(weight()? / remaining_work)),
+        Policy::PriorityFirst => Ok(operation.priority),
         Policy::Fifo => Ok(operation.arrival_time),
         Policy::Lpt => Ok(-machine_specific_processing),
         Policy::Mopnr => Ok(-(operation.remaining_ops as f64)),
@@ -362,8 +371,24 @@ fn rank(
         .ok_or_else(|| fail("observation_missing"))?;
     let current_time = required_f64(observation, "time", "observation")?;
     let operations = parse_ready_operations(observation)?;
-    let job_attributes = parse_job_attributes(observation, &operations)?;
+    let job_attributes = parse_job_attributes(observation, &operations, &observation_profile)?;
     let machines = parse_machines(envelope)?;
+    let observed_machines = observation
+        .get("machines")
+        .and_then(Value::as_object)
+        .ok_or_else(|| fail("observation_machines_must_be_object"))?;
+    if observed_machines.len() != machines.len() {
+        return Err(fail("observation_machine_set_mismatch"));
+    }
+    for (machine_id, state) in &machines {
+        let observed_available = observed_machines
+            .get(machine_id)
+            .and_then(Value::as_f64)
+            .ok_or_else(|| fail("observation_machine_availability_missing"))?;
+        if (observed_available - state.available_from).abs() > 1e-9 {
+            return Err(fail("observation_machine_availability_mismatch"));
+        }
+    }
     let legal_actions = required_array(envelope, "legal_actions", "decision_envelope")?;
 
     if legal_actions.is_empty() {
@@ -403,6 +428,9 @@ fn rank(
             "legal_action",
         )?;
         let machine_count = candidates.len();
+        if operation.flexibility as usize != machine_count {
+            return Err(fail("ready_operation_flexibility_disagrees_with_legal_candidates"));
+        }
         for candidate in candidates {
             let machine_id = candidate
                 .as_str()
@@ -437,6 +465,7 @@ fn rank(
                 job_id: job_id.to_string(),
                 machine_group: machine_group.to_string(),
                 machine_id: machine_id.to_string(),
+                operation_index: operation.operation,
                 machine_status: machine.status.clone(),
                 machine_available_from: machine.available_from,
                 effective_processing_time,
@@ -473,6 +502,7 @@ fn rank(
             job_id: draft.job_id,
             machine_group: draft.machine_group,
             machine_id: draft.machine_id,
+            operation_index: draft.operation_index,
             machine_status: draft.machine_status,
             machine_available_from: draft.machine_available_from,
             effective_processing_time: draft.effective_processing_time,
@@ -528,7 +558,7 @@ fn run() -> Result<(), String> {
     let args: Vec<String> = std::env::args().collect();
     if args.len() != 3 {
         return Err(
-            "usage: mfg-policy-dsbx-bridge <spt|edd|mwkr|least-slack|critical-ratio|scarcity-first|value-density|fifo|lpt|mopnr|lopnr> <decision-envelope.json>"
+            "usage: mfg-policy-dsbx-bridge <spt|edd|mwkr|least-slack|critical-ratio|scarcity-first|value-density|priority|fifo|lpt|mopnr|lopnr> <decision-envelope.json>"
                 .into(),
         );
     }
