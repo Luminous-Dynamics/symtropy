@@ -1,0 +1,33 @@
+name: Cycle Rustfmt Export
+
+on:
+  push:
+    branches:
+      - research/cycle-dynamic-braking-envelope-v0.1
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cycle-rustfmt-export-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  format-export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install repository Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.96.0
+          components: rustfmt
+      - name: Apply canonical rustfmt formatting
+        run: cargo fmt --manifest-path research/cycle-dynamic-envelope-v0.1/Cargo.toml
+      - name: Export formatted Rust source
+        uses: actions/upload-artifact@v4
+        with:
+          name: cycle-rustfmt-src-${{ github.sha }}
+          path: research/cycle-dynamic-envelope-v0.1/src/lib.rs
+          if-no-files-found: error
+          retention-days: 1
