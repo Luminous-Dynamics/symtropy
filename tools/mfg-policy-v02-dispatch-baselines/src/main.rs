@@ -168,7 +168,11 @@ fn required_u64(value: &Value, key: &str, context: &str) -> Result<u64, String> 
         .ok_or_else(|| fail(format!("{context}_{key}_missing_or_invalid")))
 }
 
-fn required_array<'a>(value: &'a Value, key: &str, context: &str) -> Result<&'a Vec<Value>, String> {
+fn required_array<'a>(
+    value: &'a Value,
+    key: &str,
+    context: &str,
+) -> Result<&'a Vec<Value>, String> {
     value
         .get(key)
         .and_then(Value::as_array)
@@ -199,9 +203,7 @@ fn static_case(frame: &Value) -> Result<&Value, String> {
         .ok_or_else(|| fail("decision_frame_static_case_missing"))
 }
 
-fn index_operations(
-    case: &Value,
-) -> Result<BTreeMap<String, (String, Value)>, String> {
+fn index_operations(case: &Value) -> Result<BTreeMap<String, (String, Value)>, String> {
     let mut operations = BTreeMap::new();
     let mut job_ids = BTreeSet::new();
     for job in required_array(case, "jobs", "static_case")? {
@@ -212,7 +214,10 @@ fn index_operations(
         for operation in required_array(job, "operations", "job")? {
             let operation_id = required_string(operation, "operation_id", "operation")?;
             if operations
-                .insert(operation_id.to_string(), (job_id.clone(), operation.clone()))
+                .insert(
+                    operation_id.to_string(),
+                    (job_id.clone(), operation.clone()),
+                )
                 .is_some()
             {
                 return Err(fail("operation_id_duplicate"));
@@ -330,11 +335,7 @@ fn visible_evidence(
             }
             *state = next.to_string();
         }
-        for event in required_array(
-            observation,
-            "inspection_capacity_events",
-            "observation",
-        )? {
+        for event in required_array(observation, "inspection_capacity_events", "observation")? {
             let event_id = required_string(event, "source_event_id", "inspection_event")?;
             let station_id = required_string(event, "station_id", "inspection_event")?;
             let occurred = required_u64(event, "occurred_at_epoch", "inspection_event")?;
@@ -377,8 +378,7 @@ fn initial_live_state(
     let mut active_by_resource = BTreeMap::new();
     for (operation_id, (_, operation)) in operations {
         let status = required_string(operation, "initial_status", "operation")?.to_string();
-        let remaining =
-            required_u64(operation, "remaining_processing_ticks", "operation")?;
+        let remaining = required_u64(operation, "remaining_processing_ticks", "operation")?;
         let committed = operation
             .get("committed_resource_id")
             .and_then(Value::as_str)
@@ -515,9 +515,7 @@ fn snapshot_live_state(
     if required_string(snapshot, "snapshot_digest", "snapshot")? != digest_value(&body)? {
         return Err(fail("snapshot_digest_mismatch"));
     }
-    if epoch > 0
-        && required_array(snapshot, "applied_transition_ids", "snapshot")?.is_empty()
-    {
+    if epoch > 0 && required_array(snapshot, "applied_transition_ids", "snapshot")?.is_empty() {
         return Err(fail("snapshot_transition_lineage_missing"));
     }
 
@@ -565,7 +563,9 @@ fn snapshot_live_state(
         }
     }
     if operation_states.len() != operations.len()
-        || operations.keys().any(|id| !operation_states.contains_key(id))
+        || operations
+            .keys()
+            .any(|id| !operation_states.contains_key(id))
     {
         return Err(fail("snapshot_operation_set_mismatch"));
     }
@@ -671,18 +671,25 @@ fn snapshot_live_state(
     {
         return Err(fail("snapshot_station_identity_mismatch"));
     }
-    let base = required_array(static_station, "capacity_units_by_epoch", "inspection_station")?
-        .get(epoch as usize)
-        .and_then(Value::as_u64)
-        .ok_or_else(|| fail("inspection_capacity_for_epoch_missing"))?;
+    let base = required_array(
+        static_station,
+        "capacity_units_by_epoch",
+        "inspection_station",
+    )?
+    .get(epoch as usize)
+    .and_then(Value::as_u64)
+    .ok_or_else(|| fail("inspection_capacity_for_epoch_missing"))?;
     let expected_total = evidence
         .inspection_capacity_override
         .unwrap_or(base)
         .min(base);
     let total = required_u64(station_snapshot, "capacity_units_total", "snapshot_station")?;
     let used = required_u64(station_snapshot, "capacity_units_used", "snapshot_station")?;
-    let remaining =
-        required_u64(station_snapshot, "capacity_units_remaining", "snapshot_station")?;
+    let remaining = required_u64(
+        station_snapshot,
+        "capacity_units_remaining",
+        "snapshot_station",
+    )?;
     if total != expected_total || used > total || remaining != total - used {
         return Err(fail("snapshot_inspection_capacity_inconsistent"));
     }
@@ -712,7 +719,11 @@ fn setup_duration(
             if found.is_some() {
                 return Err(fail("setup_transition_duplicate"));
             }
-            found = Some(required_u64(transition, "duration_ticks", "setup_transition")?);
+            found = Some(required_u64(
+                transition,
+                "duration_ticks",
+                "setup_transition",
+            )?);
         }
     }
     Ok(found)
@@ -790,7 +801,8 @@ fn viable_resource_count(
             .is_some_and(|value| value == "ADMISSIBLE");
         let lane_available = state.availability_status == "AVAILABLE"
             && state.capacity_units_total > 0
-            && (state.active_operation_id.is_none() || state.active_operation_id.as_deref() == Some(resource_id));
+            && (state.active_operation_id.is_none()
+                || state.active_operation_id.as_deref() == Some(resource_id));
         if capable && qualified && lane_available {
             count += 1;
         }
@@ -817,7 +829,9 @@ fn candidate_drafts(
         if state.status != "WAITING" && state.status != "IN_PROCESS" {
             continue;
         }
-        let job = jobs.get(job_id).ok_or_else(|| fail("operation_job_missing"))?;
+        let job = jobs
+            .get(job_id)
+            .ok_or_else(|| fail("operation_job_missing"))?;
         let due_epoch = required_u64(job, "due_epoch", "job")?;
         let value_units = required_u64(job, "value_units", "job")?;
         let process_family = required_string(operation, "process_family", "operation")?;
@@ -861,7 +875,10 @@ fn candidate_drafts(
                 .map(|id| vec![id.clone()])
                 .unwrap_or_default()
         } else {
-            eligible_resource_ids.iter().map(|id| (*id).to_string()).collect()
+            eligible_resource_ids
+                .iter()
+                .map(|id| (*id).to_string())
+                .collect()
         };
         if candidate_resource_ids.is_empty() {
             continue;
@@ -898,7 +915,9 @@ fn candidate_drafts(
                 .get("capability_families")
                 .and_then(Value::as_array)
                 .is_some_and(|families| {
-                    families.iter().any(|family| family.as_str() == Some(process_family))
+                    families
+                        .iter()
+                        .any(|family| family.as_str() == Some(process_family))
                 })
             {
                 continue;
@@ -920,7 +939,8 @@ fn candidate_drafts(
                     &resource_id,
                     &resource_state.current_setup_family,
                     target_setup,
-                )? else {
+                )?
+                else {
                     continue;
                 };
                 duration
@@ -962,11 +982,7 @@ fn candidate_drafts(
     Ok(drafts)
 }
 
-fn score_candidate(
-    policy: Policy,
-    candidate: &CandidateDraft,
-    epoch: u64,
-) -> (i64, i64) {
+fn score_candidate(policy: Policy, candidate: &CandidateDraft, epoch: u64) -> (i64, i64) {
     let work = candidate.remaining_job_work_ticks.max(1) as i64;
     let time_to_due = candidate.due_epoch as i64 - epoch as i64;
     let processing = candidate.processing_ticks as i64;
@@ -992,11 +1008,7 @@ fn score_candidate(
     }
 }
 
-fn rank(
-    policy: Policy,
-    frame: &Value,
-    snapshot: Option<&Value>,
-) -> Result<RankingOutput, String> {
+fn rank(policy: Policy, frame: &Value, snapshot: Option<&Value>) -> Result<RankingOutput, String> {
     validate_schema(frame, FRAME_SCHEMA_JSON, "decision_frame")?;
     let epoch = required_u64(frame, "decision_epoch", "decision_frame")?;
     if epoch > 0 && snapshot.is_none() {
@@ -1015,14 +1027,9 @@ fn rank(
     let resources = index_resources(case)?;
     let evidence = visible_evidence(frame, &resources)?;
     let live = match snapshot {
-        Some(snapshot) => snapshot_live_state(
-            frame,
-            snapshot,
-            case,
-            &resources,
-            &operations,
-            &evidence,
-        )?,
+        Some(snapshot) => {
+            snapshot_live_state(frame, snapshot, case, &resources, &operations, &evidence)?
+        }
         None => initial_live_state(frame, case, &resources, &operations, &evidence)?,
     };
     let drafts = candidate_drafts(
@@ -1112,13 +1119,13 @@ fn run() -> Result<(), String> {
         );
     }
     let policy = Policy::parse(&args[1])?;
-    let frame_bytes = std::fs::read(&args[2])
-        .map_err(|error| fail(format!("decision_frame_read:{error}")))?;
+    let frame_bytes =
+        std::fs::read(&args[2]).map_err(|error| fail(format!("decision_frame_read:{error}")))?;
     let frame: Value = serde_json::from_slice(&frame_bytes)
         .map_err(|error| fail(format!("decision_frame_json:{error}")))?;
     let snapshot = if args.len() == 4 {
-        let bytes = std::fs::read(&args[3])
-            .map_err(|error| fail(format!("snapshot_read:{error}")))?;
+        let bytes =
+            std::fs::read(&args[3]).map_err(|error| fail(format!("snapshot_read:{error}")))?;
         Some(
             serde_json::from_slice(&bytes)
                 .map_err(|error| fail(format!("snapshot_json:{error}")))?,
@@ -1279,7 +1286,12 @@ mod tests {
         frame["static_case"]["resources"][1]["initial_qualifications"][0]["disposition"] =
             Value::from("BLOCKED");
         let output = rank(Policy::ScarcityFirst, &frame, None).unwrap();
-        assert!(output.candidates.iter().all(|candidate| candidate.resource_id == "RESOURCE-A"));
+        assert!(
+            output
+                .candidates
+                .iter()
+                .all(|candidate| candidate.resource_id == "RESOURCE-A")
+        );
         assert_eq!(output.candidates[0].operation_id, "OP-1");
     }
 
