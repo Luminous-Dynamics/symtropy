@@ -195,7 +195,7 @@ class EnvelopeProjectionTests(unittest.TestCase):
 
     def test_suffix_work_falls_back_to_nominal_when_realized_time_is_null(self) -> None:
         snapshot = fixture_snapshot()
-        snapshot["jobs"][0]["ops"][1]["proc_time_realized"] = None
+        snapshot["jobs"][0]["ops"][1].pop("proc_time_realized")
         snapshot["jobs"][0]["ops"][1]["proc_time_nominal"] = 7.0
         envelope = build_decision_envelope(
             fixture_observation(),
