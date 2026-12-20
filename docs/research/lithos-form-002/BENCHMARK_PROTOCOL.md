@@ -39,6 +39,23 @@ For an initial low-cost study, generate all nine as comparable schematic plans a
 
 A second experimental factor can test material availability (virgin/local, reclaimed/available stock, and hybrid), but do not combine all factors into an unmanageable full factorial before the team can support it. Begin with the 3 × 3 composition matrix, then run targeted material scenarios.
 
+## 3A. Optimization efficiency is now a direct SOTA comparator
+
+Recent work demonstrates that optimizer selection can materially change computational cost:
+
+- A 2025 sequential optimization study reported 91.2% fewer function evaluations than exhaustive full-factorial search while recovering the same Pareto-optimal solutions in its tested cases; NSGA-II found 73.5% of global optima under the same evaluation budget.
+- A 2026 uncertainty-informed surrogate framework reported 93.8% fewer simulations than exhaustive search in its studied building-performance problem.
+
+These numbers are case-specific and are not transferable guarantees. LITHOS should establish exact enumerable fixtures, compare sequential and surrogate-assisted approaches against NSGA-II and exhaustive baselines, and re-evaluate every finalist with the designated high-fidelity method.
+
+Proposed challenge: at least 95% fewer high-fidelity evaluations on selected benchmark cases while retaining at least 99% epsilon-Pareto recall on exact small/medium fixtures, with zero false acceptance of hard-constraint failures. On realistic Great Archive cases, begin with a ≥90% reduction goal and only claim a higher figure after independent replication and held-out climate/programme testing.
+
+References:
+- https://doi.org/10.1016/j.enbuild.2024.115242
+- https://doi.org/10.1016/j.enbuild.2026.118417
+
+Full protocol: [OPTIMIZATION_AND_SOTA_PROTOCOL.md](OPTIMIZATION_AND_SOTA_PROTOCOL.md).
+
 ## 4. Hard-gate benchmark suite
 
 | Suite | Measure | Qualification ambition |
