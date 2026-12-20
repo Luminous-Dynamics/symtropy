@@ -414,12 +414,25 @@ def main() -> int:
     )
     source_receipt["producer_authority_state"] = "UNKNOWN"
     _, unqualified_support_disposition, _ = validate(unqualified_support)
-    if unqualified_support_disposition != "REJECTED":
-        raise SystemExit("FAIL: resolved defeater cited source with an unqualified owner receipt")
+    if unqualified_support_disposition != "UNVERIFIED":
+        raise SystemExit("FAIL: unknown producer authority was not preserved as UNVERIFIED")
+
+    denied_support = copy.deepcopy(instance)
+    support_ref = next(
+        x for x in denied_support["receipts"] if x["state"] == "RESOLVED_WITH_EVIDENCE"
+    )["supporting_evidence_refs"][0]
+    source_receipt = next(
+        x for x in denied_support["upstream_evidence_binding"]["source_receipts"]
+        if x["evidence_ref"] == support_ref
+    )
+    source_receipt["producer_authority_state"] = "DENIED"
+    _, denied_support_disposition, _ = validate(denied_support)
+    if denied_support_disposition != "REJECTED":
+        raise SystemExit("FAIL: explicitly denied producer authority was not rejected")
 
     print(
         "PASS: AERO advisory defeater resolution v0.1 derived universe, source-bound support records, "
-        "receipt scope, evidence/rationale requirements, historical chronology and 11 mutation/permutation controls."
+        "receipt scope, evidence/rationale requirements, historical chronology and 12 mutation/permutation controls."
     )
     print(
         "NOTE: receipt VERIFIED is an upstream disposition. This adapter does not authenticate "
