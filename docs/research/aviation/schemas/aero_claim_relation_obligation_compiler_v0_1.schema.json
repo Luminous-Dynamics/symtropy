@@ -1,0 +1,455 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/aero_claim_relation_obligation_compiler_v0_1.schema.json",
+  "title": "AERO Claim Relation Obligation Compiler v0.1 benchmark fixture",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "requirement_profile",
+    "claim_specification_ref",
+    "decision_context",
+    "source_catalogue",
+    "binding_policy",
+    "expected_profile_sha256",
+    "expected_obligation_manifest_sha256",
+    "expected_relation_manifest_sha256",
+    "expected_obligation_count",
+    "expected_mandatory_obligation_count",
+    "expected_relation_rule_count"
+  ],
+  "properties": {
+    "schema": {
+      "const": "AeroClaimRelationObligationCompilerV0_1"
+    },
+    "requirement_profile": {
+      "const": "AERO_SCALAR_ENGINEERING_CLAIM_V0_1"
+    },
+    "claim_specification_ref": {
+      "const": "docs/research/aviation/examples/aero_claim_specification_v0_1.json"
+    },
+    "decision_context": {
+      "$ref": "#/$defs/context"
+    },
+    "source_catalogue": {
+      "$ref": "#/$defs/catalogue"
+    },
+    "binding_policy": {
+      "$ref": "#/$defs/policy"
+    },
+    "expected_profile_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "expected_obligation_manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "expected_relation_manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "expected_obligation_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "expected_mandatory_obligation_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "expected_relation_rule_count": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[!-~]+$"
+    },
+    "sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim_id",
+        "subject_ref",
+        "configuration_ref",
+        "operating_envelope_ref",
+        "acquisition_time_earliest_unix_ms",
+        "acquisition_time_latest_unix_ms",
+        "as_known_at_unix_ms",
+        "source_scope_manifest_sha256",
+        "evidence_knowledge_cut_sha256",
+        "trust_policy_sha256",
+        "claim_specification_sha256",
+        "required_evidence_manifest_sha256",
+        "risk_classification_sha256",
+        "model_applicability_profile_sha256"
+      ],
+      "properties": {
+        "claim_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[!-~]+$"
+        },
+        "subject_ref": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[!-~]+$"
+        },
+        "configuration_ref": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[!-~]+$"
+        },
+        "operating_envelope_ref": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[!-~]+$"
+        },
+        "acquisition_time_earliest_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "acquisition_time_latest_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "as_known_at_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_scope_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "evidence_knowledge_cut_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "trust_policy_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "claim_specification_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "required_evidence_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "risk_classification_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "model_applicability_profile_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "relationDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "relation_family_ref",
+        "source_object_ref",
+        "source_system_ref",
+        "subject_field_ref",
+        "configuration_field_ref",
+        "effective_from_field_ref",
+        "effective_until_field_ref",
+        "required_projection_field_refs",
+        "parent_relation_family_ref",
+        "parent_join_field_ref",
+        "relation_join_field_ref"
+      ],
+      "properties": {
+        "relation_family_ref": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[!-~]+$"
+        },
+        "source_object_ref": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[!-~]+$"
+        },
+        "source_system_ref": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[!-~]+$"
+        },
+        "subject_field_ref": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[!-~]+$"
+        },
+        "configuration_field_ref": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[!-~]+$"
+        },
+        "effective_from_field_ref": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[!-~]+$"
+        },
+        "effective_until_field_ref": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[!-~]+$"
+        },
+        "required_projection_field_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[!-~]+$"
+          },
+          "uniqueItems": true
+        },
+        "parent_relation_family_ref": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[!-~]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "parent_join_field_ref": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[!-~]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "relation_join_field_ref": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[!-~]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "catalogue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "catalogue_ref",
+        "source_system_ref",
+        "version_ref",
+        "relation_definitions",
+        "catalogue_sha256"
+      ],
+      "properties": {
+        "catalogue_ref": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[!-~]+$"
+        },
+        "source_system_ref": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[!-~]+$"
+        },
+        "version_ref": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[!-~]+$"
+        },
+        "relation_definitions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/relationDefinition"
+          }
+        },
+        "catalogue_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "bindingRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "obligation_id",
+        "relation_family_ref",
+        "additional_required_projection_field_refs",
+        "allowed_exclusion_rule_refs"
+      ],
+      "properties": {
+        "obligation_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[!-~]+$"
+        },
+        "relation_family_ref": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[!-~]+$"
+        },
+        "additional_required_projection_field_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[!-~]+$"
+          },
+          "uniqueItems": true
+        },
+        "allowed_exclusion_rule_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[!-~]+$"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "policy_ref",
+        "owner_namespace",
+        "authority_role_ref",
+        "claim_id",
+        "source_system_ref",
+        "decision_context_sha256",
+        "trust_policy_sha256",
+        "catalogue_sha256",
+        "requirement_profile_id",
+        "requirement_profile_sha256",
+        "obligation_manifest_sha256",
+        "verification_status",
+        "receiver_first_seen_at_unix_ms",
+        "authority_effective_from_unix_ms",
+        "authority_effective_until_unix_ms",
+        "allowed_exclusion_rule_refs",
+        "rules",
+        "policy_sha256"
+      ],
+      "properties": {
+        "schema": {
+          "const": "AeroClaimRelationBindingPolicyV0_1"
+        },
+        "policy_ref": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[!-~]+$"
+        },
+        "owner_namespace": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[!-~]+$"
+        },
+        "authority_role_ref": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[!-~]+$"
+        },
+        "claim_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[!-~]+$"
+        },
+        "source_system_ref": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[!-~]+$"
+        },
+        "decision_context_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "trust_policy_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "catalogue_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "requirement_profile_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[!-~]+$"
+        },
+        "requirement_profile_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "obligation_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "verification_status": {
+          "enum": [
+            "VERIFIED",
+            "UNVERIFIED",
+            "FAILED"
+          ]
+        },
+        "receiver_first_seen_at_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "authority_effective_from_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "authority_effective_until_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "allowed_exclusion_rule_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[!-~]+$"
+          },
+          "uniqueItems": true
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/bindingRule"
+          }
+        },
+        "policy_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

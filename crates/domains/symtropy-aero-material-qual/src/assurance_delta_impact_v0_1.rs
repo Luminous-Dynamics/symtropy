@@ -314,8 +314,7 @@ fn dependency_path(
     graph_adjacency: &BTreeMap<String, Vec<String>>,
 ) -> Option<Vec<String>> {
     let mut queue = VecDeque::from([start.to_owned()]);
-    let mut parent: BTreeMap<String, Option<String>> =
-        BTreeMap::from([(start.to_owned(), None)]);
+    let mut parent: BTreeMap<String, Option<String>> = BTreeMap::from([(start.to_owned(), None)]);
     while let Some(current) = queue.pop_front() {
         if current == target {
             let mut path = Vec::new();
@@ -364,8 +363,7 @@ fn retained_closure_sha256(
         .edges
         .iter()
         .filter(|edge| {
-            closure.contains(&edge.dependent_node_id)
-                && closure.contains(&edge.dependency_node_id)
+            closure.contains(&edge.dependent_node_id) && closure.contains(&edge.dependency_node_id)
         })
         .collect::<Vec<_>>();
     retained_edges.sort_by(|left, right| {
@@ -488,7 +486,11 @@ fn validate_input(input: &AssuranceDeltaImpactInputV0_1) -> BTreeSet<String> {
             {
                 errors.insert("AERO_DELTA_CHANGE_NOT_EFFECTIVE_AT_CUTOFF".to_owned());
             }
-            match graph.nodes.iter().find(|node| node.node_id == change.target_node_id) {
+            match graph
+                .nodes
+                .iter()
+                .find(|node| node.node_id == change.target_node_id)
+            {
                 None => {
                     errors.insert("AERO_DELTA_CHANGED_NODE_NOT_IN_GRAPH".to_owned());
                 }
@@ -594,7 +596,10 @@ pub fn evaluate_assurance_delta_impact_v0_1(
     }
 
     let graph = &input.graph;
-    let change = input.change_receipt.as_ref().expect("validated change receipt");
+    let change = input
+        .change_receipt
+        .as_ref()
+        .expect("validated change receipt");
     let changed_node_id = change.target_node_id.as_str();
     let graph_adjacency = adjacency(graph);
     let claim_root_closure = dependency_closure(&input.claim_id, &graph_adjacency);
@@ -627,8 +632,7 @@ pub fn evaluate_assurance_delta_impact_v0_1(
             reason_codes.insert("AERO_DELTA_OBLIGATION_NOT_REACHABLE_FROM_CLAIM_ROOT".to_owned());
             continue;
         }
-        if let Some(path) =
-            dependency_path(&obligation.node_id, changed_node_id, &graph_adjacency)
+        if let Some(path) = dependency_path(&obligation.node_id, changed_node_id, &graph_adjacency)
         {
             affected.push(AffectedObligationPathV0_1 {
                 obligation_id: obligation.node_id.clone(),
@@ -665,10 +669,12 @@ pub fn evaluate_assurance_delta_impact_v0_1(
         } else {
             incomplete.push(obligation.node_id.clone());
             if !reachable_from_claim {
-                reason_codes.insert("AERO_DELTA_OBLIGATION_NOT_REACHABLE_FROM_CLAIM_ROOT".to_owned());
+                reason_codes
+                    .insert("AERO_DELTA_OBLIGATION_NOT_REACHABLE_FROM_CLAIM_ROOT".to_owned());
             }
             if !claim_root_complete {
-                reason_codes.insert("AERO_DELTA_CLAIM_ROOT_DEPENDENCY_MANIFEST_INCOMPLETE".to_owned());
+                reason_codes
+                    .insert("AERO_DELTA_CLAIM_ROOT_DEPENDENCY_MANIFEST_INCOMPLETE".to_owned());
             }
             if graph.coverage_status != DependencyCoverageStatusV0_1::Complete {
                 reason_codes.insert("AERO_DELTA_GRAPH_DEPENDENCY_COVERAGE_INCOMPLETE".to_owned());
@@ -771,13 +777,41 @@ mod tests {
             configuration_ref: "configuration:wing-r17".to_owned(),
             coverage_status: DependencyCoverageStatusV0_1::Complete,
             nodes: vec![
-                node("claim:wing-panel-strength", AssuranceDependencyNodeKindV0_1::Claim, '1'),
-                node("obligation:material-lot", AssuranceDependencyNodeKindV0_1::Obligation, '2'),
-                node("evidence:material-certificate", AssuranceDependencyNodeKindV0_1::Evidence, '3'),
-                node("source:material-lot-record", AssuranceDependencyNodeKindV0_1::SourceRecord, 'a'),
-                node("obligation:solver-validation", AssuranceDependencyNodeKindV0_1::Obligation, '4'),
-                node("evidence:solver-report", AssuranceDependencyNodeKindV0_1::Evidence, '5'),
-                node("source:solver-validation-record", AssuranceDependencyNodeKindV0_1::SourceRecord, '6'),
+                node(
+                    "claim:wing-panel-strength",
+                    AssuranceDependencyNodeKindV0_1::Claim,
+                    '1',
+                ),
+                node(
+                    "obligation:material-lot",
+                    AssuranceDependencyNodeKindV0_1::Obligation,
+                    '2',
+                ),
+                node(
+                    "evidence:material-certificate",
+                    AssuranceDependencyNodeKindV0_1::Evidence,
+                    '3',
+                ),
+                node(
+                    "source:material-lot-record",
+                    AssuranceDependencyNodeKindV0_1::SourceRecord,
+                    'a',
+                ),
+                node(
+                    "obligation:solver-validation",
+                    AssuranceDependencyNodeKindV0_1::Obligation,
+                    '4',
+                ),
+                node(
+                    "evidence:solver-report",
+                    AssuranceDependencyNodeKindV0_1::Evidence,
+                    '5',
+                ),
+                node(
+                    "source:solver-validation-record",
+                    AssuranceDependencyNodeKindV0_1::SourceRecord,
+                    '6',
+                ),
             ],
             edges: vec![
                 AssuranceDependencyEdgeV0_1 {
@@ -849,7 +883,10 @@ mod tests {
     #[test]
     fn propagates_change_transitively_and_retains_disjoint_complete_obligation() {
         let assessment = evaluate_assurance_delta_impact_v0_1(&input(graph()));
-        assert_eq!(assessment.disposition, AssuranceDeltaDispositionV0_1::ImpactIdentified);
+        assert_eq!(
+            assessment.disposition,
+            AssuranceDeltaDispositionV0_1::ImpactIdentified
+        );
         assert_eq!(assessment.affected_obligations.len(), 1);
         assert_eq!(
             assessment.affected_obligations[0].obligation_id,
@@ -883,14 +920,21 @@ mod tests {
                 && edge.dependency_node_id == "obligation:material-lot")
         });
         let assessment = evaluate_assurance_delta_impact_v0_1(&input(graph));
-        assert_eq!(assessment.disposition, AssuranceDeltaDispositionV0_1::IncompleteImpact);
+        assert_eq!(
+            assessment.disposition,
+            AssuranceDeltaDispositionV0_1::IncompleteImpact
+        );
         assert!(assessment.affected_obligations.is_empty());
-        assert!(assessment
-            .incomplete_obligation_ids
-            .contains(&"obligation:material-lot".to_owned()));
-        assert!(assessment.reason_codes.contains(
-            &"AERO_DELTA_OBLIGATION_NOT_REACHABLE_FROM_CLAIM_ROOT".to_owned()
-        ));
+        assert!(
+            assessment
+                .incomplete_obligation_ids
+                .contains(&"obligation:material-lot".to_owned())
+        );
+        assert!(
+            assessment
+                .reason_codes
+                .contains(&"AERO_DELTA_OBLIGATION_NOT_REACHABLE_FROM_CLAIM_ROOT".to_owned())
+        );
     }
 
     #[test]
@@ -899,7 +943,10 @@ mod tests {
         graph.coverage_status = DependencyCoverageStatusV0_1::Incomplete;
         let input = input(graph);
         let assessment = evaluate_assurance_delta_impact_v0_1(&input);
-        assert_eq!(assessment.disposition, AssuranceDeltaDispositionV0_1::IncompleteImpact);
+        assert_eq!(
+            assessment.disposition,
+            AssuranceDeltaDispositionV0_1::IncompleteImpact
+        );
         assert_eq!(assessment.affected_obligations.len(), 1);
         assert!(assessment.retained_obligations.is_empty());
         assert_eq!(
@@ -929,7 +976,10 @@ mod tests {
                 && edge.dependent_node_id != "evidence:solver-report"
         });
         let assessment = evaluate_assurance_delta_impact_v0_1(&input(graph));
-        assert_eq!(assessment.disposition, AssuranceDeltaDispositionV0_1::IncompleteImpact);
+        assert_eq!(
+            assessment.disposition,
+            AssuranceDeltaDispositionV0_1::IncompleteImpact
+        );
         assert_eq!(assessment.affected_obligations.len(), 1);
         assert!(assessment.incomplete_obligation_ids.is_empty());
     }
@@ -944,7 +994,10 @@ mod tests {
             .expect("solver evidence node");
         node.dependency_manifest_complete = false;
         let assessment = evaluate_assurance_delta_impact_v0_1(&input(graph));
-        assert_eq!(assessment.disposition, AssuranceDeltaDispositionV0_1::IncompleteImpact);
+        assert_eq!(
+            assessment.disposition,
+            AssuranceDeltaDispositionV0_1::IncompleteImpact
+        );
         assert!(assessment.retained_obligations.is_empty());
         assert_eq!(
             assessment.incomplete_obligation_ids,
@@ -962,15 +1015,20 @@ mod tests {
             .expect("claim root");
         claim_root.dependency_manifest_complete = false;
         let assessment = evaluate_assurance_delta_impact_v0_1(&input(graph));
-        assert_eq!(assessment.disposition, AssuranceDeltaDispositionV0_1::IncompleteImpact);
+        assert_eq!(
+            assessment.disposition,
+            AssuranceDeltaDispositionV0_1::IncompleteImpact
+        );
         assert!(assessment.retained_obligations.is_empty());
         assert_eq!(
             assessment.incomplete_obligation_ids,
             vec!["obligation:solver-validation"]
         );
-        assert!(assessment.reason_codes.contains(
-            &"AERO_DELTA_CLAIM_ROOT_DEPENDENCY_MANIFEST_INCOMPLETE".to_owned()
-        ));
+        assert!(
+            assessment
+                .reason_codes
+                .contains(&"AERO_DELTA_CLAIM_ROOT_DEPENDENCY_MANIFEST_INCOMPLETE".to_owned())
+        );
     }
 
     #[test]
@@ -982,10 +1040,15 @@ mod tests {
             .expect("change receipt")
             .owner_namespace = "owner:unrelated-authority".to_owned();
         let assessment = evaluate_assurance_delta_impact_v0_1(&input);
-        assert_eq!(assessment.disposition, AssuranceDeltaDispositionV0_1::InvalidInput);
-        assert!(assessment
-            .reason_codes
-            .contains(&"AERO_DELTA_CHANGE_OWNER_MISMATCH".to_owned()));
+        assert_eq!(
+            assessment.disposition,
+            AssuranceDeltaDispositionV0_1::InvalidInput
+        );
+        assert!(
+            assessment
+                .reason_codes
+                .contains(&"AERO_DELTA_CHANGE_OWNER_MISMATCH".to_owned())
+        );
     }
 
     #[test]
@@ -997,10 +1060,15 @@ mod tests {
             .expect("change receipt")
             .receiver_first_seen_at_unix_ms = CUTOFF + 1;
         let assessment = evaluate_assurance_delta_impact_v0_1(&input);
-        assert_eq!(assessment.disposition, AssuranceDeltaDispositionV0_1::InvalidInput);
-        assert!(assessment
-            .reason_codes
-            .contains(&"AERO_DELTA_CHANGE_NOT_KNOWN_AT_CUTOFF".to_owned()));
+        assert_eq!(
+            assessment.disposition,
+            AssuranceDeltaDispositionV0_1::InvalidInput
+        );
+        assert!(
+            assessment
+                .reason_codes
+                .contains(&"AERO_DELTA_CHANGE_NOT_KNOWN_AT_CUTOFF".to_owned())
+        );
     }
 
     #[test]
@@ -1012,10 +1080,15 @@ mod tests {
             .expect("change receipt")
             .previous_content_sha256 = "f".repeat(64);
         let assessment = evaluate_assurance_delta_impact_v0_1(&input);
-        assert_eq!(assessment.disposition, AssuranceDeltaDispositionV0_1::InvalidInput);
-        assert!(assessment
-            .reason_codes
-            .contains(&"AERO_DELTA_PREVIOUS_DIGEST_MISMATCH".to_owned()));
+        assert_eq!(
+            assessment.disposition,
+            AssuranceDeltaDispositionV0_1::InvalidInput
+        );
+        assert!(
+            assessment
+                .reason_codes
+                .contains(&"AERO_DELTA_PREVIOUS_DIGEST_MISMATCH".to_owned())
+        );
     }
 
     #[test]
@@ -1027,7 +1100,10 @@ mod tests {
         permuted.graph.edges.reverse();
         permuted.graph_snapshot_sha256 =
             compute_dependency_graph_sha256_v0_1(&permuted.graph).expect("permuted graph hash");
-        let receipt = permuted.graph_approval_receipt.as_mut().expect("graph receipt");
+        let receipt = permuted
+            .graph_approval_receipt
+            .as_mut()
+            .expect("graph receipt");
         receipt.graph_snapshot_sha256 = permuted.graph_snapshot_sha256.clone();
         let result = evaluate_assurance_delta_impact_v0_1(&permuted);
         assert_eq!(baseline_assessment, result);
@@ -1043,10 +1119,12 @@ mod tests {
         });
         let expanded = evaluate_assurance_delta_impact_v0_1(&input(expanded_graph));
         assert!(expanded.affected_obligations.len() >= baseline.affected_obligations.len());
-        assert!(expanded
-            .affected_obligations
-            .iter()
-            .any(|item| item.obligation_id == "obligation:solver-validation"));
+        assert!(
+            expanded
+                .affected_obligations
+                .iter()
+                .any(|item| item.obligation_id == "obligation:solver-validation")
+        );
     }
 
     #[test]
@@ -1054,9 +1132,14 @@ mod tests {
         let mut input = input(graph());
         input.graph.nodes[0].content_sha256 = "e".repeat(64);
         let assessment = evaluate_assurance_delta_impact_v0_1(&input);
-        assert_eq!(assessment.disposition, AssuranceDeltaDispositionV0_1::InvalidInput);
-        assert!(assessment
-            .reason_codes
-            .contains(&"AERO_DELTA_GRAPH_COMMITMENT_MISMATCH".to_owned()));
+        assert_eq!(
+            assessment.disposition,
+            AssuranceDeltaDispositionV0_1::InvalidInput
+        );
+        assert!(
+            assessment
+                .reason_codes
+                .contains(&"AERO_DELTA_GRAPH_COMMITMENT_MISMATCH".to_owned())
+        );
     }
 }
