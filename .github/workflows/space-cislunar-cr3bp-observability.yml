@@ -65,6 +65,7 @@ jobs:
           from pathlib import Path
           report = json.loads(Path("/tmp/cr3bp-rust.json").read_text())
           assert report["passed"] is True
+          assert report["measurement_frame"] == "instantaneous observer Moon-centred inertial RTN"
           scenarios = {row["scenario_id"]: row for row in report["scenarios"]}
           assert set(scenarios) == {"northern-butterfly", "distant-retrograde-orbit"}
           expected = {
