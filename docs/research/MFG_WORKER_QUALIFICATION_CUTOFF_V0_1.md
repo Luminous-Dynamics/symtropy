@@ -21,7 +21,7 @@ An eligible result requires at least one active ADMITTED receipt whose validity 
 
 ## Frozen cases
 
-Ten requests cover:
+Ten requests and nine receipts cover:
 - same qualification before, at and after late correction arrival;
 - a visible conflicting scope;
 - a valid current qualification;
@@ -38,6 +38,8 @@ Golden answers are independently frozen. Unknown, conflict, expiry, wrong identi
 - A correction cannot retroactively qualify a prior cutoff.
 - A mutation to a receipt observed after the decision cutoff cannot change the earlier eligibility result.
 - Unknown, Conflicted and Revoked evidence never support assignment.
+- Supersession/revocation is owner-bound; a different source owner cannot silently revoke or correct the qualification.
+- Repeated receipts with identical SHA-256 evidence content remain visible for audit, but the supporting-evidence list deduplicates them by digest so duplicate copies cannot masquerade as independent corroboration.
 - Operation end must fall within the evidence's effective-until boundary.
 - Serialization order does not change results.
 - No real employee identity, HR data or actual credential is present in fixtures.
