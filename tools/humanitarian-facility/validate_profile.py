@@ -130,7 +130,8 @@ def validate_profile(profile: Any, schema: dict[str, Any]) -> dict[str, Any]:
                 errors.append(f"semantic: T0 synthetic profile cannot pin or attach owner outputs for {owner_id}")
 
     for service in services:
-        sid = service.get("service_id", "<unknown>")
+        raw_sid = service.get("service_id", "<unknown>")
+        sid = raw_sid if isinstance(raw_sid, str) else "<unknown>"
         owner_id = service.get("owner_id")
         if not isinstance(owner_id, str) or owner_id not in owner_ids:
             errors.append(f"semantic: service {sid} references an undeclared owner_id")
@@ -151,7 +152,7 @@ def validate_profile(profile: Any, schema: dict[str, Any]) -> dict[str, Any]:
                 errors.append(f"semantic: service {sid} omits target_value for a declared threshold source")
 
         service_type = service.get("service_type")
-        if service_type in {"POTABLE_WATER", "NONPOTABLE_WATER"}:
+        if isinstance(service_type, str) and service_type in {"POTABLE_WATER", "NONPOTABLE_WATER"}:
             qa = service.get("quality_admission")
             quality_owner_id = service.get("quality_owner_id")
             if not isinstance(quality_owner_id, str) or quality_owner_id not in owner_ids:
@@ -199,11 +200,13 @@ def validate_profile(profile: Any, schema: dict[str, Any]) -> dict[str, Any]:
         errors.append("semantic: T0 schema accepts SYNTHETIC_FIXTURE evidence_class only")
     if profile.get("evidence_class") == "SYNTHETIC_FIXTURE":
         for service in services:
-            if service.get("evidence_state") in {"OBSERVED", "INDEPENDENTLY_VERIFIED"}:
+            evidence_state = service.get("evidence_state")
+            if isinstance(evidence_state, str) and evidence_state in {"OBSERVED", "INDEPENDENTLY_VERIFIED"}:
                 errors.append(
                     f"semantic: synthetic profile cannot promote service {service.get('service_id')} to measured/independently verified"
                 )
-            if service.get("service_type") in {"POTABLE_WATER", "NONPOTABLE_WATER"}:
+            service_type = service.get("service_type")
+            if isinstance(service_type, str) and service_type in {"POTABLE_WATER", "NONPOTABLE_WATER"}:
                 qa = service.get("quality_admission")
                 if isinstance(qa, dict) and qa.get("disposition") == "ADMITTED_FOR_DECLARED_USE":
                     errors.append(f"semantic: T0 synthetic profile cannot assert use-quality admission for service {service.get('service_id')}")
@@ -215,9 +218,10 @@ def validate_profile(profile: Any, schema: dict[str, Any]) -> dict[str, Any]:
 
     service_dispositions: dict[str, str] = {}
     for service in services:
-        sid = service.get("service_id", "<unknown>")
+        raw_sid = service.get("service_id", "<unknown>")
+        sid = raw_sid if isinstance(raw_sid, str) else "<unknown>"
         service_type = service.get("service_type")
-        if service_type in {"POTABLE_WATER", "NONPOTABLE_WATER"}:
+        if isinstance(service_type, str) and service_type in {"POTABLE_WATER", "NONPOTABLE_WATER"}:
             qa = service.get("quality_admission")
             if not isinstance(qa, dict) or qa.get("disposition") != "ADMITTED_FOR_DECLARED_USE":
                 service_dispositions[sid] = "ZERO_CREDIT_QUALITY_NOT_ADMITTED_OR_UNKNOWN"
@@ -232,8 +236,10 @@ def validate_profile(profile: Any, schema: dict[str, Any]) -> dict[str, Any]:
             service_dispositions[sid] = "SIMULATED_NOT_PHYSICAL"
         elif service.get("evidence_state") == "OBSERVED":
             service_dispositions[sid] = "OBSERVED_NOT_INDEPENDENTLY_VERIFIED"
-        else:
+        elif service.get("evidence_state") == "INDEPENDENTLY_VERIFIED":
             service_dispositions[sid] = "INDEPENDENTLY_VERIFIED_REQUIRES_OWNER_REVIEW"
+        else:
+            service_dispositions[sid] = "INVALID_OR_UNKNOWN_NO_CREDIT"
 
     output_references_present = bool(owner_bindings) and all(
         b.get("binding_state") == "OUTPUT_RECEIPT_ATTACHED" and b.get("output_receipt_ref")
