@@ -31,10 +31,23 @@ jobs:
         run: cargo test --manifest-path tools/mfg-policy-dsbx-bridge/Cargo.toml
       - name: Build release CLI
         run: cargo build --release --manifest-path tools/mfg-policy-dsbx-bridge/Cargo.toml
+      - name: Checkout pinned DynaSchedBench
+        run: |
+          git clone https://github.com/dsbx7/DynaSchedBench.git "$RUNNER_TEMP/DynaSchedBench"
+          git -C "$RUNNER_TEMP/DynaSchedBench" checkout 08975bf4a0473c5dff9177393bc6743db9ddc946
+          test "$(git -C "$RUNNER_TEMP/DynaSchedBench" rev-parse HEAD)" = "08975bf4a0473c5dff9177393bc6743db9ddc946"
+      - name: Install pinned DynaSchedBench source
+        run: python -m pip install "$RUNNER_TEMP/DynaSchedBench"
       - name: Python projection and agent protocol tests
         working-directory: tools/mfg-policy-dsbx-bridge
         run: |
           export SYMTROPY_DSBX_BRIDGE_BIN="$GITHUB_WORKSPACE/tools/mfg-policy-dsbx-bridge/target/release/mfg-policy-dsbx-bridge"
           python -m unittest -v test_agent.py
+      - name: Full pinned DynaSchedBench episode against native PDR
+        working-directory: tools/mfg-policy-dsbx-bridge
+        run: |
+          export SYMTROPY_DSBX_BRIDGE_BIN="$GITHUB_WORKSPACE/tools/mfg-policy-dsbx-bridge/target/release/mfg-policy-dsbx-bridge"
+          export DSBX_REPOSITORY="$RUNNER_TEMP/DynaSchedBench"
+          python test_dsbx_rollout.py
       - name: Strict Clippy
         run: cargo clippy --manifest-path tools/mfg-policy-dsbx-bridge/Cargo.toml -- -D warnings
