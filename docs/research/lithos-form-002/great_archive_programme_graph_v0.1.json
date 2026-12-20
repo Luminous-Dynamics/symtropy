@@ -350,7 +350,8 @@
         "main_entrance",
         "orientation_hall"
       ],
-      "rule": "all principal public destinations have qualified equivalent-access routes"
+      "rule": "all principal public destinations have qualified equivalent-access routes",
+      "access_class": "public"
     },
     {
       "id": "research",
@@ -359,7 +360,8 @@
         "specialist_reading",
         "consultation_rooms"
       ],
-      "rule": "controlled and staffed access"
+      "rule": "controlled and staffed access",
+      "access_class": "controlled_research"
     },
     {
       "id": "collections",
@@ -370,21 +372,23 @@
         "conservation_lab",
         "secure_collections"
       ],
-      "rule": "secure chain of custody; no uncontrolled public crossing"
+      "rule": "secure chain of custody; no uncontrolled public crossing",
+      "access_class": "collections"
     },
     {
       "id": "staff",
       "sequence": [
         "staff_workspaces",
-        "conservation_lab",
-        "building_plant"
+        "conservation_lab"
       ],
-      "rule": "maintainable access without compromising collection security"
+      "rule": "maintainable access without compromising collection security",
+      "access_class": "staff"
     },
     {
       "id": "emergency",
       "sequence": [],
-      "rule": "project-specific egress and emergency access strategy determined by local code and qualified professionals"
+      "rule": "project-specific egress and emergency access strategy determined by local code and qualified professionals",
+      "access_class": "emergency"
     }
   ],
   "unknowns_to_resolve": [
