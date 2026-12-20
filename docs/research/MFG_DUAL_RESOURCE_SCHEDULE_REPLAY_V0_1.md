@@ -34,7 +34,7 @@ Expected candidate replay: three operations, makespan 7, machine setup 1 tick, w
 - No transition may be omitted, duplicated, unrelated or silently free.
 - Input serialization order cannot change the report.
 
-This first package is intentionally narrower than #8322: it does not yet verify all 120 generated cases, arbitrary machine/worker sequences, whole-epoch capacity utilization or qualification expiry/decision-cut events. It now does verify one explicit in-process carry-in reservation and a tiny exhaustive mode/start oracle.
+This first package is intentionally narrower than #8322: it does not yet verify all 120 generated cases, arbitrary machine/worker sequences, whole-epoch capacity utilization or qualification expiry/decision-cut events. It does verify two machines, two workers, one explicit in-process carry-in reservation, and a tiny exhaustive mode/start oracle.
 
 ## Tiny exhaustive oracle result
 
@@ -45,7 +45,6 @@ Frozen result:
 - Best feasible schedule makespan found by exhaustive search: **4 ticks**.
 - Candidate makespan regret: **3 ticks**.
 - Candidate combinations enumerated: **480**.
-- Feasible schedules accepted by independent replay: **to be recorded from the current exact-head run**.
 
 This is a tiny exactness/correctness envelope and an example of a nonoptimal candidate. It is not evidence of superiority over a production scheduler, large-instance optimization, or real manufacturing performance. The exhaustive oracle is not used as its own verifier: it derives candidate intervals, then each candidate is checked by the independent replay path.
 
