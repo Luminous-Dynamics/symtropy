@@ -95,6 +95,14 @@ Adapters must be deterministic for frozen inputs where technically feasible. If 
 | Fabrication | Machine limits, toolpath, tolerance and as-built measurement | No fabrication qualification without measured verification |
 | Lifecycle | Inspectability, repair, disassembly and destination | Record unresolved end-of-life paths |
 
+## 4A. Independent B-rep conformance
+
+Use B-rep Conformance 3.1.0 (5,217 shared cases; strict 1e-7 mm kernel tolerance) as an external baseline. The full suite and LITHOS application fixtures must be reported separately. Each backend adapter declares its support surface and returns UNSUPPORTED for capabilities it does not implement; unsupported cases are not passes.
+
+The external leaderboard snapshot dated 2026-12-20 is recorded in [GEOMETRY_ADAPTER_CONFORMANCE_v0.2.md](GEOMETRY_ADAPTER_CONFORMANCE_v0.2.md). It includes `cadr` 0.6.5 as an untested Rust-native candidate, but the suite's `cadrs` 0.2.12 result belongs to a different project. Do not transfer that score to `cadr`.
+
+The suite's strict tolerance is a kernel numerical comparison only. Scan registration, source uncertainty, cutting, connection and installation tolerances remain independent and use-specific.
+
 ## 5. Minimum Great Archive integration spike
 
 Do not begin with a complete building. Use one controlled fragment with:
