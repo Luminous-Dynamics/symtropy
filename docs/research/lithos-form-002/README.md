@@ -39,6 +39,10 @@ FORM-001 established the research language and prototype brief. FORM-002 makes f
 
 The competitive distinction is **not** that these tools are inadequate. They are strong within their respective domains. The research opportunity is to make cross-domain decisions auditable, composable, reproducible, and persistent over the life of a building.
 
+### Emerging Rust-native AEC infrastructure
+
+A December 2026 ecosystem scan also identified the new CADR, IFCR and AECR/AXP projects. These are promising but very young integration candidates, not qualified dependencies. The implementation decision is to keep LITHOS focused on architectural semantics, material/cultural provenance, qualification and lifecycle evidence while evaluating geometry and IFC backends through explicit adapters. See [RUST_AEC_ECOSYSTEM_REVIEW.md](RUST_AEC_ECOSYSTEM_REVIEW.md) for a bounded adoption and conformance-test plan.
+
 ## Research hypothesis
 
 A typed, constraint-first, provenance-preserving architectural grammar can improve:
