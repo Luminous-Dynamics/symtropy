@@ -212,3 +212,22 @@ Never promote a simulated result to hardware-measured or provider-reported evide
 6. Only after the baseline is reproducible, test novel Symtropy-guided control strategies.
 
 **Non-claim:** Symtropy simulation does not establish panel image quality, real-world streaming reliability, or physical device performance without independent hardware measurements.
+
+
+## 10. Current standards update (2026-12 snapshot)
+
+The external integration model should reflect current published and draft standards distinctly:
+
+- HbbTV 2.0.5 was published by ETSI in September 2026; it incorporates DRM, WebAssembly and updates touching accessibility / DVB-I integration.
+- DVB BlueBook A177r8 (draft TS 103 770 V1.3.1) is dated 30 June 2026. DVB's listed published ETSI edition remains TS 103 770 V1.2.1 from 5 September 2024.
+- ATSC A/300:2026 was approved 14 April 2026 and defines the US ATSC 3.0 system suite.
+- HDMI 2.2 supports up to 96 Gbps; the HDMI organization describes LIP as a device latency-information mechanism intended to improve synchronization across connected equipment.
+
+For Symtropy this means the test laboratory should model the whole HDMI chain, not only the panel or media source. Add test cases for negotiated link modes, source-to-display processing latency, AVR/soundbar delay, LIP-present versus LIP-absent behavior, and measured lip-sync error. A simulated LIP exchange is not evidence that physical devices implement it correctly.
+
+References:
+- https://developer.hbbtv.org/news/hbbtv-2-0-5-specification-published-by-etsi
+- https://dvb.org/?standard=service-discovery-and-programme-metadata-for-dvb-i
+- https://www.atsc.org/atsc-documents/a3002019-atsc-3-0-system/
+- https://www.hdmi.org/spec/hdmi2
+- https://www.hdmi.org/blog/detail/189
