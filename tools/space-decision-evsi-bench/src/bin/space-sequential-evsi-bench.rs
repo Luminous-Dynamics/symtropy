@@ -184,7 +184,7 @@ struct CheckedProposal<'a> {
     model: &'a ObservationModel,
 }
 
-fn fail(message: &str) -> ! {
+fn fail(message: impl std::fmt::Display) -> ! {
     eprintln!("space-sequential-evsi-bench: {message}");
     process::exit(2);
 }
