@@ -515,6 +515,13 @@ impl MaterialPassport {
                 ));
             }
             test.validate()?;
+            if test.applies_to_record_id != self.record_id {
+                return Err(MaterialValidationIssue::new(
+                    "material_test_subject_mismatch",
+                    "tests.applies_to_record_id",
+                    "a test record embedded in this passport must explicitly apply to this passport record",
+                ));
+            }
         }
 
         for reference in self
@@ -527,6 +534,8 @@ impl MaterialPassport {
         }
 
         if self.evidence_state == FieldEvidenceState::Verified {
+            let verified_identity =
+                self.identity.classification_state == FieldEvidenceState::Verified;
             let known_source = self.provenance.as_ref().is_some_and(|provenance| {
                 provenance.source_type != MaterialSourceType::Unknown
                     && provenance
@@ -535,21 +544,37 @@ impl MaterialPassport {
                         .is_some_and(|source| !source.trim().is_empty())
                     && provenance.chain_of_custody_ref.is_some()
             });
-            let documented_test = self.tests.iter().any(|test| {
-                test.status == EvidenceStatus::Pass
-                    && test.applies_to_record_id == self.record_id
-                    && test.result_artifact.is_some()
+            let has_scan = self.geometry.raw_scan.is_some()
+                && self.geometry.registration_error_m.is_some();
+            let inspected_component = self.condition.as_ref().is_some_and(|condition| {
+                condition.inspection_state == InspectionState::Inspected
+                    && condition
+                        .defects
+                        .iter()
+                        .all(|defect| defect.severity != DefectSeverity::Unknown)
             });
-            if !known_source
-                || self.identity.classification_state != FieldEvidenceState::Verified
-                || self.geometry.raw_scan.is_none()
-                || self.geometry.registration_error_m.is_none()
-                || !documented_test
-            {
+            let characterized_specimen = self.tests.iter().any(|test| {
+                matches!(test.status, EvidenceStatus::Pass | EvidenceStatus::Fail)
+                    && test.result_artifact.is_some()
+                    && test.applies_to_record_id == self.record_id
+            });
+
+            let complete_for_record_kind = match self.record_kind {
+                MaterialRecordKind::MaterialFamily => verified_identity,
+                MaterialRecordKind::SourceLot => verified_identity && known_source,
+                MaterialRecordKind::Specimen => {
+                    verified_identity && known_source && characterized_specimen
+                }
+                MaterialRecordKind::Component => {
+                    verified_identity && known_source && has_scan && inspected_component
+                }
+            };
+
+            if !complete_for_record_kind {
                 return Err(MaterialValidationIssue::new(
                     "unsubstantiated_material_evidence_state",
                     "evidence_state",
-                    "verified passport summary requires traceable source and chain of custody, verified classification, scan registration and a passing documented test result",
+                    "verified passport evidence must meet the record-kind-specific identity, provenance, scan, inspection or characterization requirements; this does not certify suitability for a use",
                 ));
             }
         }
@@ -584,6 +609,30 @@ mod tests {
                 value: byte.to_string().repeat(64),
             },
         }
+    }
+
+    fn verified_component_fixture() -> MaterialPassport {
+        let mut passport = unknown_fixture();
+        passport.evidence_state = FieldEvidenceState::Verified;
+        passport.identity.classification_state = FieldEvidenceState::Verified;
+        passport.identity.geological_classification = Some("granite".to_owned());
+        passport.identity.petrographic_report_ref =
+            Some(material_artifact("petrographic-report", 'a'));
+        passport.provenance = Some(MaterialProvenance {
+            source_type: MaterialSourceType::Quarry,
+            source_reference: Some("quarry-lot-001".to_owned()),
+            chain_of_custody_ref: Some(material_artifact("chain-of-custody", 'd')),
+            location_reference: None,
+            acquisition_date: None,
+        });
+        passport.geometry.raw_scan = Some(material_artifact("raw-scan", 'b'));
+        passport.geometry.registration_error_m = Some(0.001);
+        passport.condition = Some(MaterialCondition {
+            inspection_state: InspectionState::Inspected,
+            defects: Vec::new(),
+            no_cut_regions_ref: None,
+        });
+        passport
     }
 
     fn unknown_fixture() -> MaterialPassport {
@@ -710,22 +759,8 @@ mod tests {
     }
 
     #[test]
-    fn failed_test_cannot_support_verified_passport_summary() {
-        let mut passport = unknown_fixture();
-        passport.evidence_state = FieldEvidenceState::Verified;
-        passport.identity.classification_state = FieldEvidenceState::Verified;
-        passport.identity.geological_classification = Some("granite".to_owned());
-        passport.identity.petrographic_report_ref =
-            Some(material_artifact("petrographic-report", 'a'));
-        passport.provenance = Some(MaterialProvenance {
-            source_type: MaterialSourceType::Quarry,
-            source_reference: Some("quarry-lot-001".to_owned()),
-            chain_of_custody_ref: Some(material_artifact("chain-of-custody", 'd')),
-            location_reference: None,
-            acquisition_date: None,
-        });
-        passport.geometry.raw_scan = Some(material_artifact("raw-scan", 'b'));
-        passport.geometry.registration_error_m = Some(0.001);
+    fn failed_test_result_is_preserved_without_claiming_use_suitability() {
+        let mut passport = verified_component_fixture();
         passport.tests.push(MaterialTestRecord {
             id: "test-failed-001".to_owned(),
             method: "uniaxial_compression".to_owned(),
@@ -738,29 +773,12 @@ mod tests {
             status: EvidenceStatus::Fail,
         });
 
-        let issue = passport
-            .validate()
-            .expect_err("failed test cannot support verified passport status");
-        assert_eq!(issue.code, "unsubstantiated_material_evidence_state");
+        assert!(passport.validate().is_ok());
     }
 
     #[test]
-    fn passing_test_for_another_record_cannot_verify_this_component() {
-        let mut passport = unknown_fixture();
-        passport.evidence_state = FieldEvidenceState::Verified;
-        passport.identity.classification_state = FieldEvidenceState::Verified;
-        passport.identity.geological_classification = Some("granite".to_owned());
-        passport.identity.petrographic_report_ref =
-            Some(material_artifact("petrographic-report", 'a'));
-        passport.provenance = Some(MaterialProvenance {
-            source_type: MaterialSourceType::Quarry,
-            source_reference: Some("quarry-lot-001".to_owned()),
-            chain_of_custody_ref: Some(material_artifact("chain-of-custody", 'd')),
-            location_reference: None,
-            acquisition_date: None,
-        });
-        passport.geometry.raw_scan = Some(material_artifact("raw-scan", 'b'));
-        passport.geometry.registration_error_m = Some(0.001);
+    fn test_for_another_record_cannot_be_embedded_in_this_passport() {
+        let mut passport = verified_component_fixture();
         passport.tests.push(MaterialTestRecord {
             id: "test-pass-other-record".to_owned(),
             method: "uniaxial_compression".to_owned(),
@@ -775,27 +793,13 @@ mod tests {
 
         let issue = passport
             .validate()
-            .expect_err("foreign test subject cannot verify this passport");
-        assert_eq!(issue.code, "unsubstantiated_material_evidence_state");
+            .expect_err("foreign test subject must be rejected");
+        assert_eq!(issue.code, "material_test_subject_mismatch");
     }
 
     #[test]
-    fn verified_passport_with_passing_documented_test_is_structurally_valid() {
-        let mut passport = unknown_fixture();
-        passport.evidence_state = FieldEvidenceState::Verified;
-        passport.identity.classification_state = FieldEvidenceState::Verified;
-        passport.identity.geological_classification = Some("granite".to_owned());
-        passport.identity.petrographic_report_ref =
-            Some(material_artifact("petrographic-report", 'a'));
-        passport.provenance = Some(MaterialProvenance {
-            source_type: MaterialSourceType::Quarry,
-            source_reference: Some("quarry-lot-001".to_owned()),
-            chain_of_custody_ref: Some(material_artifact("chain-of-custody", 'd')),
-            location_reference: None,
-            acquisition_date: None,
-        });
-        passport.geometry.raw_scan = Some(material_artifact("raw-scan", 'b'));
-        passport.geometry.registration_error_m = Some(0.001);
+    fn verified_component_with_passing_documented_test_is_valid_as_a_passport() {
+        let mut passport = verified_component_fixture();
         passport.tests.push(MaterialTestRecord {
             id: "test-pass-001".to_owned(),
             method: "uniaxial_compression".to_owned(),
@@ -809,6 +813,34 @@ mod tests {
         });
 
         assert!(passport.validate().is_ok());
+    }
+
+    #[test]
+    fn verified_material_family_does_not_require_component_scan_or_test() {
+        let mut passport = unknown_fixture();
+        passport.record_kind = MaterialRecordKind::MaterialFamily;
+        passport.evidence_state = FieldEvidenceState::Verified;
+        passport.identity.classification_state = FieldEvidenceState::Verified;
+        passport.identity.geological_classification = Some("granite".to_owned());
+        passport.identity.petrographic_report_ref =
+            Some(material_artifact("petrographic-report", 'a'));
+        passport.provenance = None;
+        passport.geometry.raw_scan = None;
+        passport.geometry.registration_error_m = None;
+        passport.condition = None;
+        assert!(passport.validate().is_ok());
+    }
+
+    #[test]
+    fn verified_component_requires_completed_condition_inspection() {
+        let mut passport = verified_component_fixture();
+        passport.condition.as_mut().expect("condition exists").inspection_state =
+            InspectionState::PartiallyInspected;
+
+        let issue = passport
+            .validate()
+            .expect_err("partial inspection is not a verified component condition");
+        assert_eq!(issue.code, "unsubstantiated_material_evidence_state");
     }
 
     #[test]
