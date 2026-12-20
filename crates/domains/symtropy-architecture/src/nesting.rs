@@ -151,9 +151,7 @@ impl NestingCandidate {
 
         let mut placed_bounds = Vec::with_capacity(self.placements.len());
         for placement in &self.placements {
-            if placement.part.id.trim().is_empty()
-                || !part_ids.insert(placement.part.id.as_str())
-            {
+            if placement.part.id.trim().is_empty() || !part_ids.insert(placement.part.id.as_str()) {
                 return Err(NestingValidationIssue::new(
                     "invalid_or_duplicate_nesting_part_id",
                     "placements.part.id",
@@ -285,8 +283,7 @@ pub fn bottom_left_search(
     }
 
     let margin = stock.edge_margin_mm;
-    let usable_area = (stock.width_mm - 2.0 * margin)
-        * (stock.height_mm - 2.0 * margin)
+    let usable_area = (stock.width_mm - 2.0 * margin) * (stock.height_mm - 2.0 * margin)
         - rectangle_union_area_inside_margin(stock, &no_cut_zones);
 
     let minimum_part_area = parts
@@ -326,9 +323,7 @@ pub fn bottom_left_search(
                 NestingRotation::Deg90 => (part.height_mm, part.width_mm),
             };
 
-            if width > stock.width_mm - 2.0 * margin
-                || height > stock.height_mm - 2.0 * margin
-            {
+            if width > stock.width_mm - 2.0 * margin || height > stock.height_mm - 2.0 * margin {
                 continue;
             }
 
@@ -446,10 +441,7 @@ fn axis_candidate_coordinates(
     candidates
 }
 
-fn rectangle_union_area_inside_margin(
-    stock: NestingStock,
-    zones: &[NestingRect],
-) -> f64 {
+fn rectangle_union_area_inside_margin(stock: NestingStock, zones: &[NestingRect]) -> f64 {
     let margin = stock.edge_margin_mm;
     let min_x = margin;
     let min_y = margin;
@@ -492,9 +484,7 @@ fn rectangle_union_area_inside_margin(
             .filter(|zone| zone.x_mm < right && zone.right() > left)
             .map(|zone| (zone.y_mm, zone.top()))
             .collect();
-        y_intervals.sort_by(|a, b| {
-            a.0.total_cmp(&b.0).then_with(|| a.1.total_cmp(&b.1))
-        });
+        y_intervals.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.total_cmp(&b.1)));
 
         let mut covered_y = 0.0;
         let mut current: Option<(f64, f64)> = None;
@@ -529,7 +519,11 @@ pub struct NestingValidationIssue {
 
 impl NestingValidationIssue {
     fn new(code: &'static str, path: &'static str, message: &'static str) -> Self {
-        Self { code, path, message }
+        Self {
+            code,
+            path,
+            message,
+        }
     }
 }
 
@@ -677,7 +671,9 @@ mod tests {
             placements: four_part_layout(),
         };
 
-        let issue = candidate.validate().expect_err("no-cut intersection must fail");
+        let issue = candidate
+            .validate()
+            .expect_err("no-cut intersection must fail");
         assert_eq!(issue.code, "nesting_part_intersects_no_cut_zone");
     }
 
@@ -691,7 +687,9 @@ mod tests {
             placements,
         };
 
-        let issue = candidate.validate().expect_err("margin violation must fail");
+        let issue = candidate
+            .validate()
+            .expect_err("margin violation must fail");
         assert_eq!(issue.code, "nesting_part_outside_margin");
     }
 
@@ -705,7 +703,9 @@ mod tests {
             placements,
         };
 
-        let issue = candidate.validate().expect_err("thickness violation must fail");
+        let issue = candidate
+            .validate()
+            .expect_err("thickness violation must fail");
         assert_eq!(issue.code, "invalid_nesting_part");
     }
 
@@ -764,9 +764,7 @@ mod tests {
         let target = &fixture["target_part"];
         let target_width = target["width"].as_f64().expect("target width");
         let target_height = target["height"].as_f64().expect("target height");
-        let target_thickness = target["thickness"]
-            .as_str()
-            .expect("target thickness mode");
+        let target_thickness = target["thickness"].as_str().expect("target thickness mode");
         assert_eq!(target_thickness, "full_stock_thickness");
 
         for case in fixture["cases"].as_array().expect("case array") {
@@ -789,12 +787,8 @@ mod tests {
                     placements: vec![PlacedNestingPart {
                         part: NestingPart {
                             id: "oversized".to_owned(),
-                            width_mm: override_part["width"]
-                                .as_f64()
-                                .expect("oversized width"),
-                            height_mm: override_part["height"]
-                                .as_f64()
-                                .expect("oversized height"),
+                            width_mm: override_part["width"].as_f64().expect("oversized width"),
+                            height_mm: override_part["height"].as_f64().expect("oversized height"),
                             thickness_mm: override_part["thickness"]
                                 .as_f64()
                                 .expect("oversized thickness"),
@@ -808,10 +802,7 @@ mod tests {
                     .validate()
                     .expect_err("RNS-004 must remain infeasible");
                 assert_eq!(issue.code, "nesting_part_outside_margin");
-                assert_eq!(
-                    case["expected_max_placed_count"].as_u64(),
-                    Some(0)
-                );
+                assert_eq!(case["expected_max_placed_count"].as_u64(), Some(0));
                 continue;
             }
 
@@ -828,10 +819,7 @@ mod tests {
                 };
                 placements.push(PlacedNestingPart {
                     part: NestingPart {
-                        id: placement["part"]
-                            .as_str()
-                            .expect("part ID")
-                            .to_owned(),
+                        id: placement["part"].as_str().expect("part ID").to_owned(),
                         width_mm: target_width,
                         height_mm: target_height,
                         thickness_mm: stock.thickness_mm,
@@ -889,7 +877,10 @@ mod tests {
                     .expect("expected maximum")
             );
             if case_id != "RNS-004" {
-                assert!(search.upper_bound_attained, "{case_id} did not attain its area bound");
+                assert!(
+                    search.upper_bound_attained,
+                    "{case_id} did not attain its area bound"
+                );
             } else {
                 assert!(!search.upper_bound_attained);
             }
@@ -912,8 +903,7 @@ mod tests {
                     (right - left).max(0.0) * (top - bottom).max(0.0)
                 })
                 .sum();
-            let usable_area =
-                interior.width_mm * interior.height_mm - excluded_area;
+            let usable_area = interior.width_mm * interior.height_mm - excluded_area;
             let target_area = target_width * target_height;
             let area_upper_bound = (usable_area / target_area).floor() as u64;
             assert_eq!(
