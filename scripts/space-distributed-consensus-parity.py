@@ -51,6 +51,9 @@ def compare(rust: dict[str, Any], python: dict[str, Any]) -> None:
     for key in ("schema_version", "benchmark_id", "state_dimension", "agent_count", "passed", "claim_boundary"):
         if rust[key] != python[key]:
             raise AssertionError(f"top-level {key} differs")
+    array_close("known truth", rust["known_truth"], python["known_truth"])
+    scalar_close("centralized truth error", rust["centralized_truth_error"], python["centralized_truth_error"])
+    scalar_close("naive truth error", rust["naive_truth_error"], python["naive_truth_error"])
     if not rust["passed"] or not python["passed"]:
         raise AssertionError("one or both distributed-fusion reports failed")
 
