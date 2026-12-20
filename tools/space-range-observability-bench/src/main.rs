@@ -103,18 +103,9 @@ fn validate_fixture(fixture: &Fixture) -> Result<(), String> {
     if fixture.benchmark_id.trim().is_empty() {
         return Err("benchmark_id must not be empty".into());
     }
-    finite(
-        fixture.state_scale.reference_length_m,
-        "reference_length_m",
-    )?;
-    finite(
-        fixture.state_scale.reference_time_s,
-        "reference_time_s",
-    )?;
-    finite(
-        fixture.rank_relative_tolerance,
-        "rank_relative_tolerance",
-    )?;
+    finite(fixture.state_scale.reference_length_m, "reference_length_m")?;
+    finite(fixture.state_scale.reference_time_s, "reference_time_s")?;
+    finite(fixture.rank_relative_tolerance, "rank_relative_tolerance")?;
     finite(
         fixture.spectrum_quantization_per_unit,
         "spectrum_quantization_per_unit",
@@ -187,8 +178,8 @@ fn build_fim(fixture: &Fixture, scenario: &Scenario) -> Result<Matrix6, String> 
         let normalized_time = *time / time_scale;
         let mut target_position = [0.0_f64; 3];
         for axis in 0..3 {
-            target_position[axis] =
-                scenario.initial_relative_position_m[axis] + scenario.relative_velocity_mps[axis] * time;
+            target_position[axis] = scenario.initial_relative_position_m[axis]
+                + scenario.relative_velocity_mps[axis] * time;
         }
 
         for observer in &scenario.observer_positions_m {
@@ -207,8 +198,8 @@ fn build_fim(fixture: &Fixture, scenario: &Scenario) -> Result<Matrix6, String> 
             let mut projector = [[0.0_f64; 3]; 3];
             for row in 0..3 {
                 for column in 0..3 {
-                    projector[row][column] = if row == column { 1.0 } else { 0.0 }
-                        - unit[row] * unit[column];
+                    projector[row][column] =
+                        if row == column { 1.0 } else { 0.0 } - unit[row] * unit[column];
                 }
             }
 
@@ -219,8 +210,7 @@ fn build_fim(fixture: &Fixture, scenario: &Scenario) -> Result<Matrix6, String> 
             for row in 0..3 {
                 for axis in 0..3 {
                     jacobian[row][axis] = coefficient * projector[row][axis];
-                    jacobian[row][axis + 3] =
-                        coefficient * normalized_time * projector[row][axis];
+                    jacobian[row][axis + 3] = coefficient * normalized_time * projector[row][axis];
                 }
             }
 
@@ -228,8 +218,8 @@ fn build_fim(fixture: &Fixture, scenario: &Scenario) -> Result<Matrix6, String> 
                 for column in 0..DIM {
                     let mut contribution = 0.0_f64;
                     for measurement_axis in 0..3 {
-                        contribution += jacobian[measurement_axis][row]
-                            * jacobian[measurement_axis][column];
+                        contribution +=
+                            jacobian[measurement_axis][row] * jacobian[measurement_axis][column];
                     }
                     fim[row][column] += contribution * inverse_variance;
                 }
@@ -327,8 +317,7 @@ fn scale_gauge_residual(
     let mut gauge = [0.0_f64; DIM];
     for axis in 0..3 {
         gauge[axis] = scenario.initial_relative_position_m[axis] / length_scale;
-        gauge[axis + 3] =
-            scenario.relative_velocity_mps[axis] * time_scale / length_scale;
+        gauge[axis + 3] = scenario.relative_velocity_mps[axis] * time_scale / length_scale;
     }
     let gauge_norm = gauge.iter().map(|value| value * value).sum::<f64>().sqrt();
     let mut product = [0.0_f64; DIM];
@@ -337,7 +326,11 @@ fn scale_gauge_residual(
             product[row] += fim[row][column] * gauge[column];
         }
     }
-    let product_norm = product.iter().map(|value| value * value).sum::<f64>().sqrt();
+    let product_norm = product
+        .iter()
+        .map(|value| value * value)
+        .sum::<f64>()
+        .sqrt();
     Ok(product_norm / (maximum_eigenvalue * gauge_norm.max(f64::MIN_POSITIVE)))
 }
 
@@ -364,10 +357,10 @@ fn evaluate(fixture: &Fixture) -> Result<Report, String> {
             .count();
         let observed_nullity = DIM - observed_rank;
         let gauge_residual = scale_gauge_residual(fixture, scenario, &fim, maximum)?;
-        let gauge_passed = !scenario.expect_scale_gauge
-            || gauge_residual <= SCALE_GAUGE_MAX_RESIDUAL;
-        let rank_passed =
-            observed_rank == scenario.expected_rank && observed_nullity == scenario.expected_nullity;
+        let gauge_passed =
+            !scenario.expect_scale_gauge || gauge_residual <= SCALE_GAUGE_MAX_RESIDUAL;
+        let rank_passed = observed_rank == scenario.expected_rank
+            && observed_nullity == scenario.expected_nullity;
         let passed = rank_passed && gauge_passed;
         all_passed &= passed;
 
@@ -397,12 +390,8 @@ fn evaluate(fixture: &Fixture) -> Result<Report, String> {
             expected_nullity: scenario.expected_nullity,
             eigenvalues_milli,
             fim_upper_triangle_milli,
-            scale_gauge_residual_ppb: quantize(
-                gauge_residual,
-                1.0e9,
-                "scale gauge residual",
-            )?
-            .max(0) as u64,
+            scale_gauge_residual_ppb: quantize(gauge_residual, 1.0e9, "scale gauge residual")?
+                .max(0) as u64,
             expect_scale_gauge: scenario.expect_scale_gauge,
             passed,
         });
