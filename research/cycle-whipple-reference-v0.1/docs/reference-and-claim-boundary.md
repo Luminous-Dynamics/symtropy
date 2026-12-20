@@ -63,9 +63,8 @@ The values are rounded to three decimals. The independent Python verifier recons
 
 The canonical linearized Whipple model concerns the balance and steer coordinates of a bicycle near an upright, constant-forward-speed configuration. Its self-stability/eigenmodes are not the same as rider controllability, obstacle negotiation, low-speed handling, braking stability or safety.
 
-This crate does not implement:
-- cargo bodies, cargo box, rack, trailer or passenger rigid bodies;
-- cargo body, cargo box, rack, trailer or passenger rigid bodies;
+The physical parameter conversion covers the idealized benchmark's rear wheel, rear frame, front assembly and front wheel only. It does not implement:
+- added cargo bodies, cargo boxes, racks, trailers or passenger rigid bodies;
 - measured rider inertial properties or active rider control;
 - nonlinear contact, tire force, tire relaxation or wheel lift;
 - frame/fork flexibility or structural failure;
@@ -78,10 +77,10 @@ A rider-controller or cargo-cycle claim requires additional model layers and mea
 ## 6. Extension plan
 
 1. Reproduce this benchmark at the original canonical-matrix and eigenvalue levels.
-2. Implement the 24-parameter mapping and reproduce canonical matrices from geometry, mass and inertia.
-3. Add cargo, battery and accessory body contributions with exact coordinates and inertia tensors.
+2. Extend the verified 24-parameter mapping with cargo, battery, passenger and trailer rigid bodies using explicit coordinate transforms and inertia tensors.
+3. Differentially compare the extended model with Symtropy multibody simulation and an independent multibody reference.
 4. Add measured rider mass/inertia and rider-control identification; separate calibration and held-out validation riders.
-5. Differentially compare the model against Symtropy multibody simulation and an independent multibody implementation.
+5. Reproduce published cargo-loading/rideability trends before designing a cargo-specific platform.
 6. Reproduce published cargo-loading/rideability trends before designing a new cargo-specific platform.
 
 
@@ -98,3 +97,15 @@ The standard benchmark physical inputs are rounded to three decimals. Reconstruc
 The accepted 0.005 tolerance is explicit and is driven by parameter rounding. We do not replace those results with the canonical matrix table or claim hidden precision.
 
 This is still the idealized benchmark bicycle. It does not yet derive additional cargo or rider rigid bodies. Cargo, battery, passenger and trailer additions require explicit local frames, coordinates, mass and full inertia tensors, parallel-axis transformations, then independent comparison against a multibody reference.
+
+
+## 7. Physical parameter conversion and source precision
+
+The 24-field `WhippleBenchmarkParameters24` structure maps the standard rear wheel, rear frame, front assembly and front wheel into M, C1, K0 and K2. It is implemented independently in Rust and cross-checked with a standard-library Python implementation.
+
+Reference sources:
+- Meijaard et al. 2007: DOI 10.1098/rspa.2007.1857.
+- BicycleParameters source implementation: https://github.com/moorepants/BicycleParameters/blob/master/bicycleparameters/bicycle.py
+- Public benchmark example: https://bicycleparameters.readthedocs.io/stable/gallery/examples/plot_benchmark.html
+
+The source physical parameters and published canonical matrices are both rounded to three decimals. Reconstructing matrices from the displayed physical parameters produces maximum absolute entry differences of approximately 0.0005 (M), 0.0018 (C1), 0.0010 (K0) and 0.0044 (K2). The verifier therefore uses a declared 0.005 tolerance. These small differences are retained; no rounded matrix value is forced into the physical-parameter result.

@@ -49,7 +49,7 @@ python3 research/cycle-whipple-reference-v0.1/tools/verify_physical_parameters.p
 - Frozen published eigenvalue fixture at 0, 2, 5 and 8 m/s.
 - Independent standard-library Python root solver (Durand-Kerner) and unordered root-set check.
 - Independent standard-library Python implementation of the physical-parameter mapping.
-- Unit tests for state ordering, matrix equivalence, quartic leading coefficient, singular M and invalid speed/data.
+- Unit tests for state ordering, matrix equivalence, physical-parameter reconstruction, inertia validity, quartic leading coefficient, singular M and invalid speed/data.
 
 ## Non-claims
 
@@ -64,3 +64,6 @@ The standard benchmark is a necessary verification anchor, not evidence that the
 
 The standard input values and public canonical matrices are each rounded to three decimal places. The Python verifier independently reproduces the mapping and applies an explicit 0.005 matrix-entry tolerance; it does not present rounded inputs as full-precision truth. The source values produce a slightly different K2 term than the rounded canonical table, which is retained rather than hidden.
 
+
+
+The physical parameter path is separately verified by `tools/verify_physical_parameters.py`. It compares M, C1, K0 and K2 derived from the 24-field standard parameter set to the public three-decimal canonical matrix table using a declared 0.005 tolerance.
