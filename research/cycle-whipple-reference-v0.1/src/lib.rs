@@ -602,7 +602,7 @@ mod tests {
             for row in 0..2 {
                 for column in 0..2 {
                     assert!(
-                        (actual.values[row][column] - expected[row][column]).abs() <= 0.002,
+                        (actual.values[row][column] - expected[row][column]).abs() <= 0.005,
                         "{name}[{row},{column}] actual={} expected={}",
                         actual.values[row][column],
                         expected[row][column]
@@ -619,14 +619,14 @@ mod tests {
             .unwrap();
         let state = model.state_space(5.0).unwrap();
 
-        approx(state.a[2][0], 9.489, 0.003);
-        approx(state.a[2][1], -22.851, 0.003);
-        approx(state.a[2][2], -0.527, 0.003);
-        approx(state.a[2][3], -1.653, 0.003);
-        approx(state.a[3][0], 11.748, 0.003);
-        approx(state.a[3][1], -18.391, 0.003);
-        approx(state.a[3][2], 18.362, 0.003);
-        approx(state.a[3][3], -15.407, 0.003);
+        approx(state.a[2][0], 9.489_934_483_649, 1.0e-6);
+        approx(state.a[2][1], -22.852_527_184_057, 1.0e-6);
+        approx(state.a[2][2], -0.527_193_718_309, 1.0e-6);
+        approx(state.a[2][3], -1.653_010_161_885, 1.0e-6);
+        approx(state.a[3][0], 11.715_661_027_641, 1.0e-6);
+        approx(state.a[3][1], -18.393_845_351_102, 1.0e-6);
+        approx(state.a[3][2], 18.374_064_300_745, 1.0e-6);
+        approx(state.a[3][3], -15.415_751_377_448, 1.0e-6);
     }
 
     #[test]

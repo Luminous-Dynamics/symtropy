@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PARAMS = ROOT / "fixtures" / "meijaard2007-physical-parameters.csv"
-TOLERANCE = 0.002
+TOLERANCE = 0.005
 
 def read_parameters() -> dict[str, float]:
     with PARAMS.open(newline="", encoding="utf-8") as stream:

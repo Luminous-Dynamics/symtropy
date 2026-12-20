@@ -64,7 +64,7 @@ The values are rounded to three decimals. The independent Python verifier recons
 The canonical linearized Whipple model concerns the balance and steer coordinates of a bicycle near an upright, constant-forward-speed configuration. Its self-stability/eigenmodes are not the same as rider controllability, obstacle negotiation, low-speed handling, braking stability or safety.
 
 This crate does not implement:
-- parameter-to-canonical matrix derivation from the physical 24-parameter set;
+- cargo bodies, cargo box, rack, trailer or passenger rigid bodies;
 - cargo body, cargo box, rack, trailer or passenger rigid bodies;
 - measured rider inertial properties or active rider control;
 - nonlinear contact, tire force, tire relaxation or wheel lift;
@@ -83,3 +83,18 @@ A rider-controller or cargo-cycle claim requires additional model layers and mea
 4. Add measured rider mass/inertia and rider-control identification; separate calibration and held-out validation riders.
 5. Differentially compare the model against Symtropy multibody simulation and an independent multibody implementation.
 6. Reproduce published cargo-loading/rideability trends before designing a new cargo-specific platform.
+
+
+## 7. Physical parameter conversion
+
+The 24-field `WhippleBenchmarkParameters24` structure maps the standard rear wheel, rear frame, front assembly and front wheel rigid bodies into the canonical matrices. The mapping is independently implemented in Rust and a standard-library Python verifier.
+
+The standard benchmark physical inputs are rounded to three decimals. Reconstructing the canonical matrices from those displayed values yields maximum absolute entry errors versus the rounded public matrix table of approximately:
+- M: 0.0005
+- C1: 0.0018
+- K0: 0.0010
+- K2: 0.0044
+
+The accepted 0.005 tolerance is explicit and is driven by parameter rounding. We do not replace those results with the canonical matrix table or claim hidden precision.
+
+This is still the idealized benchmark bicycle. It does not yet derive additional cargo or rider rigid bodies. Cargo, battery, passenger and trailer additions require explicit local frames, coordinates, mass and full inertia tensors, parallel-axis transformations, then independent comparison against a multibody reference.

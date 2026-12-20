@@ -51,3 +51,6 @@ jobs:
 
       - name: Verify published benchmark eigenvalues independently
         run: python3 research/cycle-whipple-reference-v0.1/tools/verify_meijaard2007.py
+
+      - name: Verify physical parameters to canonical matrices independently
+        run: python3 research/cycle-whipple-reference-v0.1/tools/verify_physical_parameters.py
