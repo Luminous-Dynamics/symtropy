@@ -1,0 +1,394 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema_id": "mfg-worker-qualification-cutoff-case-v0.1",
+  "benchmark_id": "MFG-WORKER-QUALIFICATION-CUTOFF-001",
+  "evidence_class": "synthetic_offline",
+  "receipt_count": 9,
+  "request_count": 12,
+  "receipts": [
+    {
+      "receipt_id": "Q-A-UNKNOWN",
+      "source_owner_id": "SYNTHETIC-QUALIFICATION-AUTHORITY",
+      "source_id": "SOURCE-QUAL-001",
+      "scope": {
+        "worker_id": "WORKER-0",
+        "skill_id": "SKILL-ASSEMBLE",
+        "capability_revision": "CAP-REV-1",
+        "product_family_id": "PRODUCT-ALPHA",
+        "product_revision": "REV-A",
+        "process_id": "PROCESS-ASSEMBLY",
+        "operation_scope_id": "OP-ASSEMBLY-1",
+        "site_id": "SITE-01"
+      },
+      "effective_from_tick": 0,
+      "effective_until_tick": 20,
+      "observed_epoch": 0,
+      "disposition": "UNKNOWN",
+      "supersedes_receipt_id": null,
+      "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "receipt_id": "Q-A-CORRECTION",
+      "source_owner_id": "SYNTHETIC-QUALIFICATION-AUTHORITY",
+      "source_id": "SOURCE-QUAL-002",
+      "scope": {
+        "worker_id": "WORKER-0",
+        "skill_id": "SKILL-ASSEMBLE",
+        "capability_revision": "CAP-REV-1",
+        "product_family_id": "PRODUCT-ALPHA",
+        "product_revision": "REV-A",
+        "process_id": "PROCESS-ASSEMBLY",
+        "operation_scope_id": "OP-ASSEMBLY-1",
+        "site_id": "SITE-01"
+      },
+      "effective_from_tick": 0,
+      "effective_until_tick": 20,
+      "observed_epoch": 2,
+      "disposition": "ADMITTED",
+      "supersedes_receipt_id": "Q-A-UNKNOWN",
+      "evidence_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "receipt_id": "Q-CONFLICT-ADMITTED",
+      "source_owner_id": "SYNTHETIC-QUALIFICATION-AUTHORITY",
+      "source_id": "SOURCE-QUAL-008",
+      "scope": {
+        "worker_id": "WORKER-0",
+        "skill_id": "SKILL-ASSEMBLE",
+        "capability_revision": "CAP-REV-1",
+        "product_family_id": "PRODUCT-ALPHA",
+        "product_revision": "REV-A",
+        "process_id": "PROCESS-ASSEMBLY",
+        "operation_scope_id": "OP-ASSEMBLY-2",
+        "site_id": "SITE-01"
+      },
+      "effective_from_tick": 0,
+      "effective_until_tick": 20,
+      "observed_epoch": 0,
+      "disposition": "ADMITTED",
+      "supersedes_receipt_id": null,
+      "evidence_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    {
+      "receipt_id": "Q-CONFLICTED",
+      "source_owner_id": "SYNTHETIC-QUALIFICATION-AUTHORITY",
+      "source_id": "SOURCE-QUAL-003",
+      "scope": {
+        "worker_id": "WORKER-0",
+        "skill_id": "SKILL-ASSEMBLE",
+        "capability_revision": "CAP-REV-1",
+        "product_family_id": "PRODUCT-ALPHA",
+        "product_revision": "REV-A",
+        "process_id": "PROCESS-ASSEMBLY",
+        "operation_scope_id": "OP-ASSEMBLY-2",
+        "site_id": "SITE-01"
+      },
+      "effective_from_tick": 0,
+      "effective_until_tick": 20,
+      "observed_epoch": 1,
+      "disposition": "CONFLICTED",
+      "supersedes_receipt_id": null,
+      "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "receipt_id": "Q-C-VALID",
+      "source_owner_id": "SYNTHETIC-QUALIFICATION-AUTHORITY",
+      "source_id": "SOURCE-QUAL-004",
+      "scope": {
+        "worker_id": "WORKER-2",
+        "skill_id": "SKILL-TEST",
+        "capability_revision": "CAP-REV-2",
+        "product_family_id": "PRODUCT-GAMMA",
+        "product_revision": "REV-C",
+        "process_id": "PROCESS-TEST",
+        "operation_scope_id": "OP-TEST-3",
+        "site_id": "SITE-01"
+      },
+      "effective_from_tick": 0,
+      "effective_until_tick": 20,
+      "observed_epoch": 0,
+      "disposition": "ADMITTED",
+      "supersedes_receipt_id": null,
+      "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    },
+    {
+      "receipt_id": "Q-B-EXPIRY",
+      "source_owner_id": "SYNTHETIC-QUALIFICATION-AUTHORITY",
+      "source_id": "SOURCE-QUAL-005",
+      "scope": {
+        "worker_id": "WORKER-2",
+        "skill_id": "SKILL-INSPECT",
+        "capability_revision": "CAP-REV-1",
+        "product_family_id": "PRODUCT-BETA",
+        "product_revision": "REV-B",
+        "process_id": "PROCESS-INSPECTION",
+        "operation_scope_id": "OP-INSPECT-4",
+        "site_id": "SITE-01"
+      },
+      "effective_from_tick": 0,
+      "effective_until_tick": 5,
+      "observed_epoch": 0,
+      "disposition": "ADMITTED",
+      "supersedes_receipt_id": null,
+      "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    {
+      "receipt_id": "Q-B-ADMITTED",
+      "source_owner_id": "SYNTHETIC-QUALIFICATION-AUTHORITY",
+      "source_id": "SOURCE-QUAL-006",
+      "scope": {
+        "worker_id": "WORKER-1",
+        "skill_id": "SKILL-ASSEMBLE",
+        "capability_revision": "CAP-REV-1",
+        "product_family_id": "PRODUCT-BETA",
+        "product_revision": "REV-B",
+        "process_id": "PROCESS-ASSEMBLY",
+        "operation_scope_id": "OP-ASSEMBLY-5",
+        "site_id": "SITE-01"
+      },
+      "effective_from_tick": 0,
+      "effective_until_tick": 20,
+      "observed_epoch": 0,
+      "disposition": "ADMITTED",
+      "supersedes_receipt_id": null,
+      "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    },
+    {
+      "receipt_id": "Q-B-REVOKED",
+      "source_owner_id": "SYNTHETIC-QUALIFICATION-AUTHORITY",
+      "source_id": "SOURCE-QUAL-007",
+      "scope": {
+        "worker_id": "WORKER-1",
+        "skill_id": "SKILL-ASSEMBLE",
+        "capability_revision": "CAP-REV-1",
+        "product_family_id": "PRODUCT-BETA",
+        "product_revision": "REV-B",
+        "process_id": "PROCESS-ASSEMBLY",
+        "operation_scope_id": "OP-ASSEMBLY-5",
+        "site_id": "SITE-01"
+      },
+      "effective_from_tick": 5,
+      "effective_until_tick": 20,
+      "observed_epoch": 1,
+      "disposition": "REVOKED",
+      "supersedes_receipt_id": "Q-B-ADMITTED",
+      "evidence_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    {
+      "receipt_id": "Q-C-VALID-DUP",
+      "source_owner_id": "SYNTHETIC-QUALIFICATION-AUTHORITY",
+      "source_id": "SOURCE-QUAL-DUPLICATE-COPY",
+      "scope": {
+        "worker_id": "WORKER-2",
+        "skill_id": "SKILL-TEST",
+        "capability_revision": "CAP-REV-2",
+        "product_family_id": "PRODUCT-GAMMA",
+        "product_revision": "REV-C",
+        "process_id": "PROCESS-TEST",
+        "operation_scope_id": "OP-TEST-3",
+        "site_id": "SITE-01"
+      },
+      "effective_from_tick": 0,
+      "effective_until_tick": 20,
+      "observed_epoch": 0,
+      "disposition": "ADMITTED",
+      "supersedes_receipt_id": null,
+      "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    }
+  ],
+  "requests": [
+    {
+      "request_id": "REQ-A-CUT-1",
+      "scope": {
+        "worker_id": "WORKER-0",
+        "skill_id": "SKILL-ASSEMBLE",
+        "capability_revision": "CAP-REV-1",
+        "product_family_id": "PRODUCT-ALPHA",
+        "product_revision": "REV-A",
+        "process_id": "PROCESS-ASSEMBLY",
+        "operation_scope_id": "OP-ASSEMBLY-1",
+        "site_id": "SITE-01"
+      },
+      "operation_start_tick": 4,
+      "operation_end_tick": 6,
+      "decision_cut_epoch": 1
+    },
+    {
+      "request_id": "REQ-A-CUT-2",
+      "scope": {
+        "worker_id": "WORKER-0",
+        "skill_id": "SKILL-ASSEMBLE",
+        "capability_revision": "CAP-REV-1",
+        "product_family_id": "PRODUCT-ALPHA",
+        "product_revision": "REV-A",
+        "process_id": "PROCESS-ASSEMBLY",
+        "operation_scope_id": "OP-ASSEMBLY-1",
+        "site_id": "SITE-01"
+      },
+      "operation_start_tick": 4,
+      "operation_end_tick": 6,
+      "decision_cut_epoch": 2
+    },
+    {
+      "request_id": "REQ-A-CUT-3",
+      "scope": {
+        "worker_id": "WORKER-0",
+        "skill_id": "SKILL-ASSEMBLE",
+        "capability_revision": "CAP-REV-1",
+        "product_family_id": "PRODUCT-ALPHA",
+        "product_revision": "REV-A",
+        "process_id": "PROCESS-ASSEMBLY",
+        "operation_scope_id": "OP-ASSEMBLY-1",
+        "site_id": "SITE-01"
+      },
+      "operation_start_tick": 4,
+      "operation_end_tick": 6,
+      "decision_cut_epoch": 3
+    },
+    {
+      "request_id": "REQ-CONFLICT",
+      "scope": {
+        "worker_id": "WORKER-0",
+        "skill_id": "SKILL-ASSEMBLE",
+        "capability_revision": "CAP-REV-1",
+        "product_family_id": "PRODUCT-ALPHA",
+        "product_revision": "REV-A",
+        "process_id": "PROCESS-ASSEMBLY",
+        "operation_scope_id": "OP-ASSEMBLY-2",
+        "site_id": "SITE-01"
+      },
+      "operation_start_tick": 7,
+      "operation_end_tick": 9,
+      "decision_cut_epoch": 1
+    },
+    {
+      "request_id": "REQ-VALID",
+      "scope": {
+        "worker_id": "WORKER-2",
+        "skill_id": "SKILL-TEST",
+        "capability_revision": "CAP-REV-2",
+        "product_family_id": "PRODUCT-GAMMA",
+        "product_revision": "REV-C",
+        "process_id": "PROCESS-TEST",
+        "operation_scope_id": "OP-TEST-3",
+        "site_id": "SITE-01"
+      },
+      "operation_start_tick": 5,
+      "operation_end_tick": 8,
+      "decision_cut_epoch": 0
+    },
+    {
+      "request_id": "REQ-EXPIRES",
+      "scope": {
+        "worker_id": "WORKER-2",
+        "skill_id": "SKILL-INSPECT",
+        "capability_revision": "CAP-REV-1",
+        "product_family_id": "PRODUCT-BETA",
+        "product_revision": "REV-B",
+        "process_id": "PROCESS-INSPECTION",
+        "operation_scope_id": "OP-INSPECT-4",
+        "site_id": "SITE-01"
+      },
+      "operation_start_tick": 4,
+      "operation_end_tick": 6,
+      "decision_cut_epoch": 0
+    },
+    {
+      "request_id": "REQ-WRONG-WORKER",
+      "scope": {
+        "worker_id": "WORKER-9",
+        "skill_id": "SKILL-ASSEMBLE",
+        "capability_revision": "CAP-REV-1",
+        "product_family_id": "PRODUCT-ALPHA",
+        "product_revision": "REV-A",
+        "process_id": "PROCESS-ASSEMBLY",
+        "operation_scope_id": "OP-ASSEMBLY-1",
+        "site_id": "SITE-01"
+      },
+      "operation_start_tick": 4,
+      "operation_end_tick": 6,
+      "decision_cut_epoch": 3
+    },
+    {
+      "request_id": "REQ-WRONG-REVISION",
+      "scope": {
+        "worker_id": "WORKER-0",
+        "skill_id": "SKILL-ASSEMBLE",
+        "capability_revision": "CAP-REV-1",
+        "product_family_id": "PRODUCT-ALPHA",
+        "product_revision": "REV-B",
+        "process_id": "PROCESS-ASSEMBLY",
+        "operation_scope_id": "OP-ASSEMBLY-1",
+        "site_id": "SITE-01"
+      },
+      "operation_start_tick": 4,
+      "operation_end_tick": 6,
+      "decision_cut_epoch": 3
+    },
+    {
+      "request_id": "REQ-REVOKE-BEFORE",
+      "scope": {
+        "worker_id": "WORKER-1",
+        "skill_id": "SKILL-ASSEMBLE",
+        "capability_revision": "CAP-REV-1",
+        "product_family_id": "PRODUCT-BETA",
+        "product_revision": "REV-B",
+        "process_id": "PROCESS-ASSEMBLY",
+        "operation_scope_id": "OP-ASSEMBLY-5",
+        "site_id": "SITE-01"
+      },
+      "operation_start_tick": 2,
+      "operation_end_tick": 4,
+      "decision_cut_epoch": 0
+    },
+    {
+      "request_id": "REQ-REVOKE-AFTER",
+      "scope": {
+        "worker_id": "WORKER-1",
+        "skill_id": "SKILL-ASSEMBLE",
+        "capability_revision": "CAP-REV-1",
+        "product_family_id": "PRODUCT-BETA",
+        "product_revision": "REV-B",
+        "process_id": "PROCESS-ASSEMBLY",
+        "operation_scope_id": "OP-ASSEMBLY-5",
+        "site_id": "SITE-01"
+      },
+      "operation_start_tick": 6,
+      "operation_end_tick": 8,
+      "decision_cut_epoch": 1
+    },
+    {
+      "request_id": "REQ-REVOKE-HISTORICAL",
+      "scope": {
+        "worker_id": "WORKER-1",
+        "skill_id": "SKILL-ASSEMBLE",
+        "capability_revision": "CAP-REV-1",
+        "product_family_id": "PRODUCT-BETA",
+        "product_revision": "REV-B",
+        "process_id": "PROCESS-ASSEMBLY",
+        "operation_scope_id": "OP-ASSEMBLY-5",
+        "site_id": "SITE-01"
+      },
+      "operation_start_tick": 2,
+      "operation_end_tick": 4,
+      "decision_cut_epoch": 1
+    },
+    {
+      "request_id": "REQ-REVOKE-DURING",
+      "scope": {
+        "worker_id": "WORKER-1",
+        "skill_id": "SKILL-ASSEMBLE",
+        "capability_revision": "CAP-REV-1",
+        "product_family_id": "PRODUCT-BETA",
+        "product_revision": "REV-B",
+        "process_id": "PROCESS-ASSEMBLY",
+        "operation_scope_id": "OP-ASSEMBLY-5",
+        "site_id": "SITE-01"
+      },
+      "operation_start_tick": 4,
+      "operation_end_tick": 6,
+      "decision_cut_epoch": 1
+    }
+  ],
+  "claim_ceiling": "Synthetic decision-cut qualification admissibility only; no real worker credential or physical operating authorization claim."
+}
