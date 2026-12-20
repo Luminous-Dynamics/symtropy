@@ -98,7 +98,7 @@ Example from the bridge package directory:
 
 For a full native PDR grid, use SPT,LPT,MWKR,LWKR,MOPNR,LOPNR,FIFO,LIFO. Keep the generated manifest, events, JSONL episode results, paired summary and raw trajectories with any reported result.
 
-**Interpretation warning:** native DynaSchedBench PDR uses seeded Python random tie-breaking; Symtropy uses deterministic identity/order tie-breaking. The sweep records this difference. Unless tie behavior is harmonized or shown not to affect the task distribution, treat paired deltas as a comparison of policy-plus-tie-protocol variants, not a pure operation-rule effect. The 95% interval is a normal approximation; for formal claims use paired bootstrap or an appropriate small-sample procedure, stratified by benchmark family.
+**Interpretation warning:** native DynaSchedBench PDR uses seeded Python random tie-breaking; Symtropy uses deterministic identity/order tie-breaking. The sweep records this difference and uses a separate fixed `--native-tie-seed` (default `424242`) which is applied after environment reset. This decouples Python tie-break randomness from the event-generator seed and makes the native PDR tie stream reproducible. Unless tie behavior is harmonized or shown not to affect the task distribution, treat paired deltas as a comparison of policy-plus-tie-protocol variants, not a pure operation-rule effect. The 95% interval is a normal approximation; for formal claims use paired bootstrap or an appropriate small-sample procedure, stratified by benchmark family.
 
 ## Evaluation plan
 
