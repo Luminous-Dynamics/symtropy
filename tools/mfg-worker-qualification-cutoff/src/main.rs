@@ -272,10 +272,9 @@ fn evaluate_request(
         if matches!(
             receipt.disposition,
             ReceiptDisposition::Admitted | ReceiptDisposition::Revoked
-        ) {
-            if let Some(target_id) = receipt.supersedes_receipt_id.as_deref() {
-                superseded_ids.insert(target_id);
-            }
+        ) && let Some(target_id) = receipt.supersedes_receipt_id.as_deref()
+        {
+            superseded_ids.insert(target_id);
         }
     }
     let mut active: Vec<&QualificationReceipt> = visible
