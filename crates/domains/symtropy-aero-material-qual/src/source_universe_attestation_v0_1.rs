@@ -796,7 +796,9 @@ mod tests {
         let mut x = sample();
         x.snapshot.pages[1].cursor_in_sha256 = Some("2".repeat(64));
         x.snapshot.pages[1].page_sha256 = page_sha256(&x.snapshot.pages[1]).unwrap();
-        x.owner_receipt.page_manifest_sha256 = page_manifest(&x).unwrap();
+        let malformed_page_manifest = page_manifest(&x).unwrap();
+        x.owner_receipt.page_manifest_sha256 = malformed_page_manifest.clone();
+        x.reconciliation.as_mut().unwrap().page_manifest_sha256 = malformed_page_manifest;
         assert_eq!(evaluate(&x).disposition, Disposition::Incomplete);
     }
     #[test]
