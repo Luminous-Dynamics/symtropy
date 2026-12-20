@@ -746,6 +746,7 @@ mod tests {
             method: "uniaxial_compression".to_owned(),
             standard: Some("project_selected_standard".to_owned()),
             specimen_or_component_id: "MAT-FIXTURE-001".to_owned(),
+            applies_to_record_id: "MAT-FIXTURE-001".to_owned(),
             laboratory: "laboratory-001".to_owned(),
             accreditation_ref: None,
             result_artifact: Some(material_artifact("passing-test-report", 'c')),
