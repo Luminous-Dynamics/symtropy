@@ -1454,9 +1454,21 @@ mod tests {
 
     #[test]
     fn followup_sharing_root_dependencies_is_not_independent() {
+        let mut evaluator_truth = evaluator();
+        let follow_up = evaluator_truth
+            .follow_up_models_by_root_outcome
+            .get_mut("uncertain")
+            .and_then(|models| models.first_mut())
+            .unwrap();
+        follow_up.dependencies = vec![
+            "camera".into(),
+            "clock-main".into(),
+            "range-head".into(),
+        ];
+
         let receipt = evaluate_episode(
             &candidate(100, &["camera", "clock-main", "range-head"]),
-            &evaluator(),
+            &evaluator_truth,
         )
         .unwrap();
         let uncertain = receipt
