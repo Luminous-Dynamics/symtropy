@@ -46,18 +46,12 @@ struct Scenario {
     scenario_id: String,
     mean: Vector,
     covariance: Matrix,
-    measurement_covariance: MeasurementCovariance,
+    measurement_covariance: [[f64; M]; M],
     linear_map: MeasurementMatrix,
     quadratic_tensors: MeasurementTensor,
     expected_rank: usize,
     alias_pair: bool,
     alias_probe_amplitude: f64,
-}
-
-#[derive(Debug, Clone, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct MeasurementCovariance {
-    matrix: [[f64; M]; M],
 }
 
 #[derive(Debug, Serialize, PartialEq)]
@@ -343,9 +337,9 @@ fn validate_fixture(fixture: &Fixture) -> Result<(), String> {
             validate_symmetric(tensor, "quadratic measurement tensor")?;
         }
         validate_symmetric(&scenario.covariance, "state covariance")?;
-        validate_symmetric(&scenario.measurement_covariance.matrix, "measurement covariance")?;
+        validate_symmetric(&scenario.measurement_covariance, "measurement covariance")?;
         let _ = cholesky(&scenario.covariance, "state covariance")?;
-        let _ = cholesky(&scenario.measurement_covariance.matrix, "measurement covariance")?;
+        let _ = cholesky(&scenario.measurement_covariance, "measurement covariance")?;
     }
     Ok(())
 }
@@ -422,7 +416,7 @@ fn sigma_point_regression(
     points: &[Vector],
     weights: &SigmaWeights,
     covariance_lower: &Matrix,
-) -> Result<([[f64; M]; N], f64), String> {
+) -> Result<([[f64; M]; N], [[f64; M]; N]), String> {
     let measurements = points
         .iter()
         .map(|point| measurement(scenario, point))
@@ -453,7 +447,7 @@ fn sigma_point_regression(
         std::array::from_fn(|state_axis| solved[state_axis][output])
     });
     let _ = predicted_mean;
-    Ok((effective_jacobian, 0.0))
+    Ok((effective_jacobian, cross_covariance))
 }
 
 fn whiten_jacobian(
@@ -668,7 +662,7 @@ fn evaluate_scenario(
     weights: &SigmaWeights,
 ) -> Result<ScenarioReceipt, String> {
     let covariance_lower = cholesky(&scenario.covariance, "state covariance")?;
-    let measurement_lower = cholesky(&scenario.measurement_covariance.matrix, "measurement covariance")?;
+    let measurement_lower = cholesky(&scenario.measurement_covariance, "measurement covariance")?;
     let points = sigma_points(&scenario.mean, &covariance_lower, weights);
     let reconstructed_covariance = covariance_from_sigma_points(&scenario.mean, &points, weights);
     let covariance_error = {
@@ -682,7 +676,7 @@ fn evaluate_scenario(
         }
         residual.sqrt() / magnitude.sqrt().max(f64::MIN_POSITIVE)
     };
-    let (effective_jacobian, _) =
+    let (effective_jacobian, cross_covariance) =
         sigma_point_regression(scenario, &points, weights, &covariance_lower)?;
     let exact = exact_jacobian(scenario);
     let mut residual = 0.0;
@@ -761,11 +755,7 @@ fn evaluate_scenario(
         numerical_rank: rank,
         expected_rank: scenario.expected_rank,
         covariance_condition_number: covariance_condition_number(&covariance_lower)?,
-        measurement_covariance_condition_number: covariance_condition_number(
-            &std::array::from_fn(|row| {
-                std::array::from_fn(|column| measurement_lower[row][column])
-            }),
-        )?,
+        measurement_covariance_condition_number: covariance_condition_number(&measurement_lower)?,
         covariance_cholesky_residual: cholesky_residual(&scenario.covariance, &covariance_lower),
         measurement_cholesky_residual: cholesky_residual(
             &scenario.measurement_covariance.matrix,
@@ -775,24 +765,13 @@ fn evaluate_scenario(
         effective_jacobian_relative_error: effective_error,
         covariance: scenario.covariance,
         covariance_cholesky: covariance_lower,
-        measurement_covariance: scenario.measurement_covariance.matrix,
+        measurement_covariance: scenario.measurement_covariance,
         measurement_cholesky: measurement_lower,
         sigma_points: points,
         sigma_point_mean_weights: weights.mean.to_vec(),
         sigma_point_covariance_weights: weights.covariance.to_vec(),
         measurement_cross_covariance: std::array::from_fn(|row| {
-            // Recompute P_xz for the audit receipt rather than emitting only D.
-            let predictions = points.iter().map(|point| measurement(scenario, point)).collect::<Vec<_>>();
-            let zbar: Measurement = std::array::from_fn(|output| {
-                predictions.iter().zip(weights.mean.iter()).map(|(z, w)| z[output] * w).sum()
-            });
-            std::array::from_fn(|output| {
-                points.iter().zip(predictions.iter()).enumerate().map(|(index, (point, z))| {
-                    weights.covariance[index]
-                        * (point[row] - scenario.mean[row])
-                        * (z[output] - zbar[output])
-                }).sum()
-            })
+            std::array::from_fn(|output| cross_covariance[row][output])
         }),
         exact_jacobian: exact,
         sp_eog_effective_jacobian: effective_jacobian,
