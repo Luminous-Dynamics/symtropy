@@ -1009,7 +1009,7 @@ mod tests {
         for item in &mut case.obligations {
             item.mandatory = false;
         }
-        assert_eq!(disposition(&case), Disposition::Incomplete);
+        assert_eq!(disposition(&case), Disposition::Unverified);
     }
 
     #[test]
