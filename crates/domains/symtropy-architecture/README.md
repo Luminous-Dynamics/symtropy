@@ -29,6 +29,7 @@ First implementation slice for LITHOS-FORM-002.
 - `fixtures/great_archive_candidate_unknown.json` — candidate with UNKNOWN hard evidence; must remain NOT_QUALIFIED.
 - `fixtures/material_passport_unknown.json` — unidentified component with no invented properties or tests.
 - `fixtures/great_archive_programme_graph.json` — shared 19-space Great Archive programme graph.
+- [Synthetic nesting benchmark schema](../../../../docs/research/lithos-form-002/material_nesting_benchmark.schema.json) and fixture — exact rectangular reference cases; not physical stone tests.
 
 The Rust sources contain 30 authored unit tests across grammar/evidence, material passports and programme graphs. They have not been executed until an exact-commit Cargo run is recorded.
 
