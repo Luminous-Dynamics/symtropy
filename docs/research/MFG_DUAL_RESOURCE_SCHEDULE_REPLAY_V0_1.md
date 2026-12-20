@@ -40,7 +40,9 @@ This first package is intentionally narrower than #8322: it does not yet verify 
 
 The executable enumerates every mode/start-time combination for the two non-carry-in operations in the bounded three-operation case. JOB-A-OP-0 is fixed by the initial MACHINE-0 reservation at [0,2); JOB-A-OP-1 has two machine modes, and JOB-B-OP-0 has one worker-only mode. With a 16-tick horizon and operation durations of two and one ticks, this produces **480 candidate mode/start assignments** after fixing the in-process predecessor. For each candidate, the oracle derives setup/cleaning intervals from the case transition matrices, permits those transitions to be staged without violating resource availability, then submits the full certificate to the independent replay verifier.
 
-Frozen result:
+Frozen result (focused workflow #44; exact PR head `1f7fcc64afdeea78487be3065a0d7bab6555e3a7`):
+- Rust tests: **12 passed, 0 failed**; strict formatting and Clippy passed.
+- Full repository CI #25444 passed Ubuntu, Windows and macOS.
 - Candidate certificate makespan: **7 ticks**.
 - Best feasible schedule makespan found by exhaustive search: **4 ticks**.
 - Candidate makespan regret: **3 ticks**.
