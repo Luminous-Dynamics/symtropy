@@ -468,6 +468,7 @@
         "method",
         "standard",
         "specimen_or_component_id",
+        "applies_to_record_id",
         "laboratory",
         "accreditation_ref",
         "result_artifact",
@@ -523,6 +524,10 @@
             "unknown",
             "not_run"
           ]
+        },
+        "applies_to_record_id": {
+          "type": "string",
+          "minLength": 1
         }
       }
     }
