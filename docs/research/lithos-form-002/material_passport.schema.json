@@ -606,7 +606,31 @@
           "type": "string",
           "minLength": 1
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "pass",
+                  "fail"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "result_artifact": {
+                "$ref": "#/$defs/artifactRef"
+              }
+            }
+          }
+        }
+      ]
     }
   },
   "allOf": [
@@ -615,10 +639,212 @@
         "properties": {
           "evidence_state": {
             "const": "verified"
+          },
+          "record_kind": {
+            "const": "material_family"
           }
         },
         "required": [
-          "evidence_state"
+          "evidence_state",
+          "record_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "identity": {
+            "type": "object",
+            "required": [
+              "classification_state",
+              "geological_classification",
+              "petrographic_report_ref"
+            ],
+            "properties": {
+              "classification_state": {
+                "const": "verified"
+              },
+              "geological_classification": {
+                "type": "string",
+                "minLength": 1
+              },
+              "petrographic_report_ref": {
+                "$ref": "#/$defs/artifactRef"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_state": {
+            "const": "verified"
+          },
+          "record_kind": {
+            "const": "source_lot"
+          }
+        },
+        "required": [
+          "evidence_state",
+          "record_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "identity": {
+            "type": "object",
+            "required": [
+              "classification_state",
+              "geological_classification",
+              "petrographic_report_ref"
+            ],
+            "properties": {
+              "classification_state": {
+                "const": "verified"
+              },
+              "geological_classification": {
+                "type": "string",
+                "minLength": 1
+              },
+              "petrographic_report_ref": {
+                "$ref": "#/$defs/artifactRef"
+              }
+            }
+          },
+          "provenance": {
+            "type": "object",
+            "required": [
+              "source_type",
+              "source_reference",
+              "chain_of_custody_ref"
+            ],
+            "properties": {
+              "source_type": {
+                "enum": [
+                  "quarry",
+                  "supplier",
+                  "previous_asset",
+                  "salvage_yard",
+                  "reclaimed_stock"
+                ]
+              },
+              "source_reference": {
+                "type": "string",
+                "minLength": 1
+              },
+              "chain_of_custody_ref": {
+                "$ref": "#/$defs/artifactRef"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_state": {
+            "const": "verified"
+          },
+          "record_kind": {
+            "const": "specimen"
+          }
+        },
+        "required": [
+          "evidence_state",
+          "record_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "identity": {
+            "type": "object",
+            "required": [
+              "classification_state",
+              "geological_classification",
+              "petrographic_report_ref"
+            ],
+            "properties": {
+              "classification_state": {
+                "const": "verified"
+              },
+              "geological_classification": {
+                "type": "string",
+                "minLength": 1
+              },
+              "petrographic_report_ref": {
+                "$ref": "#/$defs/artifactRef"
+              }
+            }
+          },
+          "provenance": {
+            "type": "object",
+            "required": [
+              "source_type",
+              "source_reference",
+              "chain_of_custody_ref"
+            ],
+            "properties": {
+              "source_type": {
+                "enum": [
+                  "quarry",
+                  "supplier",
+                  "previous_asset",
+                  "salvage_yard",
+                  "reclaimed_stock"
+                ]
+              },
+              "source_reference": {
+                "type": "string",
+                "minLength": 1
+              },
+              "chain_of_custody_ref": {
+                "$ref": "#/$defs/artifactRef"
+              }
+            }
+          },
+          "tests": {
+            "type": "array",
+            "contains": {
+              "type": "object",
+              "required": [
+                "status",
+                "result_artifact",
+                "applies_to_record_id"
+              ],
+              "properties": {
+                "status": {
+                  "enum": [
+                    "pass",
+                    "fail"
+                  ]
+                },
+                "result_artifact": {
+                  "$ref": "#/$defs/artifactRef"
+                },
+                "applies_to_record_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_state": {
+            "const": "verified"
+          },
+          "record_kind": {
+            "const": "component"
+          }
+        },
+        "required": [
+          "evidence_state",
+          "record_kind"
         ]
       },
       "then": {
@@ -685,25 +911,29 @@
               }
             }
           },
-          "tests": {
-            "type": "array",
-            "contains": {
-              "type": "object",
-              "required": [
-                "status",
-                "result_artifact",
-                "applies_to_record_id"
-              ],
-              "properties": {
-                "status": {
-                  "const": "pass"
-                },
-                "result_artifact": {
-                  "$ref": "#/$defs/artifactRef"
-                },
-                "applies_to_record_id": {
-                  "type": "string",
-                  "minLength": 1
+          "condition": {
+            "type": "object",
+            "required": [
+              "inspection_state",
+              "defects"
+            ],
+            "properties": {
+              "inspection_state": {
+                "const": "inspected"
+              },
+              "defects": {
+                "type": "array",
+                "items": {
+                  "not": {
+                    "properties": {
+                      "severity": {
+                        "const": "unknown"
+                      }
+                    },
+                    "required": [
+                      "severity"
+                    ]
+                  }
                 }
               }
             }
