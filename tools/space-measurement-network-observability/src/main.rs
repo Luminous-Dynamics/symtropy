@@ -224,7 +224,7 @@ fn build_sensitivity(
     for time in scenario.observation_times.iter().take(observation_prefix) {
         let position = [
             scenario.initial_relative_position[0] + scenario.initial_relative_velocity[0] * *time,
-            scenario.initial_relative_position[1] + scenario.initial_relative_velocity[1] * time,
+            scenario.initial_relative_position[1] + scenario.initial_relative_velocity[1] * *time,
         ];
         let velocity = scenario.initial_relative_velocity;
         for observer in &scenario.observer_positions {
