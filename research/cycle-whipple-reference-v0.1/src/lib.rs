@@ -623,13 +623,13 @@ mod tests {
             ),
             (model.speed_stiffness, [[0.0, 76.597], [0.0, 2.654]], "K2"),
         ] {
-            for row in 0..2 {
-                for column in 0..2 {
+            for (row, expected_row) in expected.iter().enumerate() {
+                for (column, expected_value) in expected_row.iter().enumerate() {
                     assert!(
-                        (actual.values[row][column] - expected[row][column]).abs() <= 0.005,
+                        (actual.values[row][column] - expected_value).abs() <= 0.005,
                         "{name}[{row},{column}] actual={} expected={}",
                         actual.values[row][column],
-                        expected[row][column]
+                        expected_value
                     );
                 }
             }
