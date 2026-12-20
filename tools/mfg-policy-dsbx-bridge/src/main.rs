@@ -722,8 +722,8 @@ mod tests {
                 {"job_id": "JOB-2", "machine_group": "CUT", "machine_candidates": ["M-1"]}
             ],
             "machine_states": [
-                {"machine_id": "M-1", "group": "CUT", "status": "busy", "available_from": 12.0, "speed": 1.0},
-                {"machine_id": "M-2", "group": "CUT", "status": "idle", "available_from": 10.0, "speed": 1.0}
+                {"machine_id": "M-1", "group": "CUT", "status": "busy", "available_from": 12.0, "speed": 1.0, "busy_time": 4.0},
+                {"machine_id": "M-2", "group": "CUT", "status": "idle", "available_from": 10.0, "speed": 1.0, "busy_time": 0.0}
             ],
             "claim_ceiling": "Sanitized DynaSchedBench policy decision only. This envelope contains no pending-event stream, scenario seed, scenario ID, evaluator label or external qualification proof; selected actions remain simulator proposals and are not production authorization."
         });
@@ -747,7 +747,7 @@ mod tests {
 
     #[test]
     fn spt_scores_with_resource_specific_processing_times_and_lit_tiebreak() {
-        let output = rank(Policy::Spt, &envelope("L1")).unwrap();
+        let output = rank(Policy::Spt, MachineRule::Lit, &envelope("L1")).unwrap();
         assert_eq!(output.status, "SELECTED");
         assert_eq!(output.selected_action.as_ref().unwrap().job_id, "JOB-1");
         assert_eq!(output.selected_action.as_ref().unwrap().machine_id, "M-2");
@@ -756,33 +756,71 @@ mod tests {
 
     #[test]
     fn edd_requires_due_date_context_and_selects_earliest_due_job() {
-        let output = rank(Policy::Edd, &envelope("L3")).unwrap();
+        let output = rank(Policy::Edd, MachineRule::Lit, &envelope("L3")).unwrap();
         assert_eq!(output.selected_action.unwrap().job_id, "JOB-2");
     }
 
     #[test]
     fn mwkr_prioritizes_more_remaining_work() {
-        let output = rank(Policy::Mwkr, &envelope("L1")).unwrap();
+        let output = rank(Policy::Mwkr, MachineRule::Lit, &envelope("L1")).unwrap();
         assert_eq!(output.selected_action.unwrap().job_id, "JOB-1");
     }
 
     #[test]
     fn scarcity_first_prioritizes_fewer_legal_machine_candidates() {
-        let output = rank(Policy::ScarcityFirst, &envelope("L1")).unwrap();
+        let output = rank(Policy::ScarcityFirst, MachineRule::Lit, &envelope("L1")).unwrap();
         assert_eq!(output.selected_action.unwrap().job_id, "JOB-2");
     }
 
     #[test]
     fn value_density_uses_weighted_remaining_work() {
-        let output = rank(Policy::ValueDensity, &envelope("L3")).unwrap();
+        let output = rank(Policy::ValueDensity, MachineRule::Lit, &envelope("L3")).unwrap();
         assert_eq!(output.selected_action.unwrap().job_id, "JOB-2");
+    }
+
+    #[test]
+    fn native_machine_rules_select_lit_lwl_and_spt_independently() {
+        let input = envelope("L1");
+        let lit = rank(Policy::Spt, MachineRule::Lit, &input).unwrap();
+        let lwl = rank(Policy::Spt, MachineRule::Lwl, &input).unwrap();
+        let spt = rank(Policy::Spt, MachineRule::Spt, &input).unwrap();
+        assert_eq!(lit.selected_action.as_ref().unwrap().machine_id, "M-2");
+        assert_eq!(lwl.selected_action.as_ref().unwrap().machine_id, "M-2");
+        assert_eq!(spt.selected_action.as_ref().unwrap().machine_id, "M-2");
+        assert_eq!(lit.machine_rule_id, "LIT");
+        assert_eq!(lwl.machine_rule_id, "LWL");
+        assert_eq!(spt.machine_rule_id, "SPT");
+    }
+
+    #[test]
+    fn native_lwkr_and_lifo_rules_are_available() {
+        let input = envelope("L1");
+        let lwkr = rank(Policy::Lwkr, MachineRule::Lit, &input).unwrap();
+        assert_eq!(lwkr.selected_action.as_ref().unwrap().job_id, "JOB-2");
+        let lifo = rank(Policy::Lifo, MachineRule::Lit, &input).unwrap();
+        assert_eq!(lifo.selected_action.as_ref().unwrap().job_id, "JOB-2");
+    }
+
+    #[test]
+    fn priority_ties_are_deterministic_and_machine_ties_keep_legal_candidate_order() {
+        let mut input = envelope("L1");
+        input["observation"]["ready_ops"][1]["priority"] = Value::from(1.0);
+        input["observation"]["machines"]["M-1"] = Value::from(10.0);
+        input["machine_states"][0]["available_from"] = Value::from(10.0);
+        let output = rank(Policy::PriorityFirst, MachineRule::Lit, &input).unwrap();
+        assert_eq!(output.selected_action.as_ref().unwrap().job_id, "JOB-1");
+        assert_eq!(output.selected_action.as_ref().unwrap().machine_id, "M-1");
+        assert_eq!(
+            output.tie_break_policy,
+            TIE_BREAK_POLICY
+        );
     }
 
     #[test]
     fn missing_profile_specific_due_date_fails_closed() {
         let mut input = envelope("L1");
         input["observation"].as_object_mut().unwrap().remove("job_attributes");
-        let error = rank(Policy::Edd, &input).unwrap_err();
+        let error = rank(Policy::Edd, MachineRule::Lit, &input).unwrap_err();
         assert_eq!(error, "policy_requires_due_date_in_observation_profile");
     }
 
@@ -790,7 +828,7 @@ mod tests {
     fn no_legal_actions_returns_no_action_for_environment_time_advance() {
         let mut input = envelope("L1");
         input["legal_actions"] = json!([]);
-        let output = rank(Policy::Spt, &input).unwrap();
+        let output = rank(Policy::Spt, MachineRule::Lit, &input).unwrap();
         assert_eq!(output.status, "NO_ACTION");
         assert!(output.selected_action.is_none());
     }
@@ -799,7 +837,7 @@ mod tests {
     fn future_event_stream_and_seed_metadata_are_rejected_by_schema() {
         let mut input = envelope("L1");
         input["pending_events"] = json!([{"time": 11.0, "event_type": "BREAKDOWN"}]);
-        let error = rank(Policy::Spt, &input).unwrap_err();
+        let error = rank(Policy::Spt, MachineRule::Lit, &input).unwrap_err();
         assert!(error.starts_with("decision_envelope_schema_validation:"));
     }
 
@@ -807,7 +845,7 @@ mod tests {
     fn legal_action_machine_must_exist_and_match_group() {
         let mut input = envelope("L1");
         input["legal_actions"][0]["machine_candidates"] = json!(["MISSING"]);
-        let error = rank(Policy::Spt, &input).unwrap_err();
+        let error = rank(Policy::Spt, MachineRule::Lit, &input).unwrap_err();
         assert_eq!(error, "legal_action_machine_missing_from_snapshot");
     }
 
@@ -815,7 +853,7 @@ mod tests {
     fn profile_specific_attributes_cannot_describe_non_ready_jobs() {
         let mut input = envelope("L3");
         input["observation"]["job_attributes"][1]["job_id"] = Value::from("FUTURE-JOB");
-        let error = rank(Policy::Spt, &input).unwrap_err();
+        let error = rank(Policy::Spt, MachineRule::Lit, &input).unwrap_err();
         assert_eq!(error, "job_attributes_exposes_non_ready_job");
     }
 }
