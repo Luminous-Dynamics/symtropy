@@ -256,7 +256,7 @@ pub fn select_next_evaluation(
                 "query IDs must be unique",
             ));
         }
-        if query.cost.cost_basis != cost_basis {
+        if query.cost.cost_basis.as_str() != cost_basis {
             return Err(DecisionValidationIssue::new(
                 "incomparable_query_cost_bases",
                 "queries.cost.cost_basis",
@@ -313,7 +313,7 @@ pub fn select_next_evaluation(
             reasons.push("no_unresolved_hard_claim_query_was_available".to_owned());
         }
     }
-    reasons.push(if selected.can_close_hard_gate {
+    reasons.push(if selected.can_close_hard_gate() {
         "selected_query_has_sufficient_fidelity_and_authority_to_close_its_hard_gate".to_owned()
     } else if selected.claim_level == ClaimLevel::Hard {
         "selected_query_is_informative_but_cannot_close_its_hard_gate".to_owned()
