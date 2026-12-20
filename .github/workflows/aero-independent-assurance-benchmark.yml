@@ -6,47 +6,34 @@ on:
       - research/aero-independent-assurance-benchmark-v0.3
       - research/aero-assurance-disposition-semantics-v0.1
       - research/aero-assurance-disposition-evaluator-v0.1
+      - research/aero-state-vector-source-binding-v0.1
+      - research/aero-obligation-evidence-binding-v0.1
+      - research/aero-observer-temporal-obligations-v0.1
+      - research/aero-defeater-resolution-v0.1
     paths:
-      - ".github/workflows/aero-independent-assurance-benchmark.yml"
-      - "tools/aero/validate_independent_assurance_benchmark.py"
-      - "crates/domains/symtropy-aero-material-qual/**"
-      - "Cargo.toml"
-      - "Cargo.lock"
-      - "docs/research/aviation/AERO_STATE_VECTOR_SOURCE_BINDING_V0_1.md"
-      - "docs/research/aviation/schemas/aero_assurance_source_binding_v0_1.schema.json"
-      - "docs/research/aviation/examples/aero_assurance_source_binding_v0_1.json"
-      - "docs/research/aviation/AERO_ASSURANCE_DISPOSITION_SEMANTICS_V0_1.md"
-      - "docs/research/aviation/schemas/aero_assurance_state_vector_v0_1.schema.json"
-      - "docs/research/aviation/examples/aero_assurance_state_vectors_v0_1.json"
-      - "docs/research/aviation/AERO_INDEPENDENT_ASSURANCE_BENCHMARK_V0_3.md"
-      - "docs/research/aviation/examples/aero_independent_assurance_benchmark_v0_3.json"
-      - "docs/research/aviation/examples/aero_independent_assurance_challenge_v0_3.json"
-      - "docs/research/aviation/schemas/aero_independent_assurance_benchmark_v0_3.schema.json"
-      - "docs/research/aviation/schemas/aero_independent_assurance_challenge_v0_3.schema.json"
+      - .github/workflows/aero-independent-assurance-benchmark.yml
+      - crates/domains/symtropy-aero-material-qual/**
+      - Cargo.toml
+      - Cargo.lock
+      - docs/research/aviation/**
+      - tools/aero/**
   pull_request:
     paths:
-      - ".github/workflows/aero-independent-assurance-benchmark.yml"
-      - "tools/aero/validate_independent_assurance_benchmark.py"
-      - "crates/domains/symtropy-aero-material-qual/**"
-      - "Cargo.toml"
-      - "Cargo.lock"
-      - "docs/research/aviation/AERO_ASSURANCE_DISPOSITION_SEMANTICS_V0_1.md"
-      - "docs/research/aviation/schemas/aero_assurance_state_vector_v0_1.schema.json"
-      - "docs/research/aviation/examples/aero_assurance_state_vectors_v0_1.json"
-      - "docs/research/aviation/AERO_INDEPENDENT_ASSURANCE_BENCHMARK_V0_3.md"
-      - "docs/research/aviation/examples/aero_independent_assurance_benchmark_v0_3.json"
-      - "docs/research/aviation/examples/aero_independent_assurance_challenge_v0_3.json"
-      - "docs/research/aviation/schemas/aero_independent_assurance_benchmark_v0_3.schema.json"
-      - "docs/research/aviation/schemas/aero_independent_assurance_challenge_v0_3.schema.json"
-  workflow_dispatch:
+      - .github/workflows/aero-independent-assurance-benchmark.yml
+      - crates/domains/symtropy-aero-material-qual/**
+      - Cargo.toml
+      - Cargo.lock
+      - docs/research/aviation/**
+      - tools/aero/**
+  workflow_dispatch: {}
 
 permissions:
   contents: read
 
 jobs:
   validate:
-    # This workflow checks research contracts and code hygiene only; it is not a physical-qualification or certification gate.
-    name: Benchmark and Rust disposition contract
+    # Research-contract and code-hygiene checks only; this is not a physical-qualification or certification gate.
+    name: AERO source-bound assurance contract
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -55,12 +42,16 @@ jobs:
           python-version: "3.12"
       - name: Install schema validator
         run: python -m pip install --disable-pip-version-check "jsonschema==4.23.0"
-      - name: Validate v0.3 registry and challenge corpus
+      - name: Validate frozen v0.3 registry and challenge corpus
         run: python tools/aero/validate_independent_assurance_benchmark.py
       - name: Validate source-bound evidence-class obligations
         run: python tools/aero/validate_claim_obligation_evidence_binding.py
       - name: Validate source-bound model strata and uncertainty
         run: python tools/aero/validate_claim_model_obligation_binding.py
+      - name: Validate claim authority observer and temporal obligations
+        run: python tools/aero/validate_claim_authority_observer_temporal_binding.py
+      - name: Validate advisory assumption and exclusion defeaters
+        run: python tools/aero/validate_claim_defeater_resolution.py
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -68,7 +59,7 @@ jobs:
           components: clippy, rustfmt
       - name: Check AERO evaluator formatting
         run: cargo fmt --manifest-path Cargo.toml --package symtropy-aero-material-qual -- --check
-      - name: Test AERO disposition evaluator (locked dependency graph)
+      - name: Test AERO evaluator (locked dependency graph)
         run: cargo test --locked --manifest-path Cargo.toml --package symtropy-aero-material-qual
       - name: Clippy AERO evaluator (locked dependency graph)
         run: cargo clippy --locked --manifest-path Cargo.toml --package symtropy-aero-material-qual --all-targets -- -D warnings

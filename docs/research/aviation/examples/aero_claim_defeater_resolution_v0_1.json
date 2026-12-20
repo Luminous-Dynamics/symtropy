@@ -1,0 +1,143 @@
+{
+  "schema": "AeroClaimDefeaterResolutionV0_1",
+  "status": "SYNTHETIC_DEFEATER_RESOLUTION_EXAMPLE_NOT_ENGINEERING_EVIDENCE",
+  "authority_ceiling": "ADVISORY_DEFEATER_DISPOSITION_ONLY_NO_CLAIM_DECISION_OR_PHYSICAL_AUTHORITY",
+  "requirement_profile": "AERO_SCALAR_ENGINEERING_CLAIM_V0_1",
+  "claim_specification": {
+    "schema": "AeroClaimSpecificationV0_1",
+    "specification_id": "aero:claim-spec:wing-panel-strength-001",
+    "claim_id": "aero:claim:wing-panel-strength-001",
+    "subject_ref": "part:wing-panel-synthetic-001",
+    "configuration_ref": "configuration:wing-r17-synthetic",
+    "operating_envelope_ref": "envelope:transport-normal-synthetic",
+    "intended_use_ref": "intended-use:structural-strength-screening",
+    "validity": {
+      "effective_from_unix_ms": 1795514399900,
+      "effective_until_unix_ms": 1798668800000
+    },
+    "measurand": {
+      "measurand_id": "measurand:maximum-principal-stress",
+      "definition": "Maximum principal tensile stress over the declared population",
+      "unit_code": "MPa",
+      "aggregation": "maximum"
+    },
+    "predicate": {
+      "operator": "less_than_or_equal",
+      "threshold": {
+        "numerator": 300,
+        "denominator": 1
+      },
+      "unit_code": "MPa"
+    },
+    "population": {
+      "population_ref": "population:wing-panel-candidates-synthetic",
+      "sampling_unit_ref": "sampling-unit:physical-panel",
+      "population_manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "quantifier": "worst_case_over_declared_population",
+      "confidence_level_ppm": null,
+      "required_strata": [
+        {
+          "stratum_id": "stratum:temperature-ambient",
+          "dimension_ref": "dimension:temperature",
+          "level_ref": "level:ambient"
+        },
+        {
+          "stratum_id": "stratum:limit-load",
+          "dimension_ref": "dimension:load-case",
+          "level_ref": "level:limit-load"
+        }
+      ]
+    },
+    "uncertainty": {
+      "treatment": "deterministic_upper_bound",
+      "method_ref": "method:synthetic-upper-bound-v1",
+      "confidence_level_ppm": null
+    },
+    "required_evidence_classes": [
+      "evidence-class:material-characterization",
+      "evidence-class:structural-test",
+      "evidence-class:model-validation"
+    ],
+    "assumptions": [
+      "assumption:synthetic-boundary-conditions"
+    ],
+    "exclusions": [
+      "exclusion:damage-growth"
+    ],
+    "rationale_ref": "rationale:synthetic-wing-panel-strength",
+    "verification_method_ref": "method:independent-structural-review",
+    "acceptance_authority_role_ref": "authority-role:delegated-engineering-authority",
+    "limitations": [
+      "Synthetic example only; no physical test or model result is represented.",
+      "Formal specification does not establish the selected threshold or assumptions as correct."
+    ]
+  },
+  "decision_context": {
+    "claim_id": "aero:claim:wing-panel-strength-001",
+    "subject_ref": "part:wing-panel-synthetic-001",
+    "configuration_ref": "configuration:wing-r17-synthetic",
+    "operating_envelope_ref": "envelope:transport-normal-synthetic",
+    "acquisition_time_earliest_unix_ms": 1795514399900,
+    "acquisition_time_latest_unix_ms": 1795514399910,
+    "as_known_at_unix_ms": 1795516800000,
+    "source_scope_manifest_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "evidence_knowledge_cut_sha256": "f6eded0532f249a2143d47dbd85150f3022fb9b0c13c49a88c3f12d9af5d9d3a",
+    "trust_policy_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "claim_specification_sha256": "f285772a5a87cb958799a78ee0150a51afd41079153c23ec4ebdf56c0b1d8095",
+    "required_evidence_manifest_sha256": "8f9bfefe5e01b5e02f7cc9730f43678cc5b7c8d9eacc4612cd26b9bb9772ad48",
+    "risk_classification_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+    "model_applicability_profile_sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+  },
+  "receipts": [
+    {
+      "verification_status": "VERIFIED",
+      "reviewer_namespace": "reviewer:structures-board",
+      "authority_holder_namespace": "authority:independent-structures-reviewer",
+      "authority_role_ref": "authority-role:delegated-engineering-authority",
+      "claim_id": "aero:claim:wing-panel-strength-001",
+      "configuration_ref": "configuration:wing-r17-synthetic",
+      "decision_context_sha256": "3d1e026c1c12750787bf22230f986db34a8f98034b1b02f61e11fba3ac47d5b9",
+      "claim_specification_semantic_sha256": "f285772a5a87cb958799a78ee0150a51afd41079153c23ec4ebdf56c0b1d8095",
+      "obligation_profile_sha256": "cdbaf5a44783de557a59e7b9b64ae77fe5b020c418459e10f0eefb662371fb60",
+      "obligation_manifest_sha256": "7c9567afddc06889183ad31428c61ab4114917e571568c2fb2c63a34fe016ea0",
+      "receiver_first_seen_at_unix_ms": 1795516799900,
+      "effective_from_unix_ms": 1795516799800,
+      "effective_until_unix_ms": 1795516800200,
+      "obligation_id": "assumption-defeater:assumption:synthetic-boundary-conditions",
+      "requirement_source_ref": "claim-spec:/assumptions/assumption:synthetic-boundary-conditions",
+      "defeater_kind": "ASSUMPTION",
+      "statement_sha256": "998dd10c724f5f68a714babf3adb026e40c71175801fc3f5c7058926934f48ff",
+      "state": "RESOLVED_WITH_EVIDENCE",
+      "supporting_evidence_refs": [
+        "evidence:evidence-class-material-characterization"
+      ],
+      "supporting_evidence_manifest_sha256": "560a28f64afe637dd1f4dd65433e5873f51ece0c5083e072090cd92feade6bb5",
+      "rationale_sha256": null,
+      "receipt_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "verification_status": "VERIFIED",
+      "reviewer_namespace": "reviewer:structures-board",
+      "authority_holder_namespace": "authority:independent-structures-reviewer",
+      "authority_role_ref": "authority-role:delegated-engineering-authority",
+      "claim_id": "aero:claim:wing-panel-strength-001",
+      "configuration_ref": "configuration:wing-r17-synthetic",
+      "decision_context_sha256": "3d1e026c1c12750787bf22230f986db34a8f98034b1b02f61e11fba3ac47d5b9",
+      "claim_specification_semantic_sha256": "f285772a5a87cb958799a78ee0150a51afd41079153c23ec4ebdf56c0b1d8095",
+      "obligation_profile_sha256": "cdbaf5a44783de557a59e7b9b64ae77fe5b020c418459e10f0eefb662371fb60",
+      "obligation_manifest_sha256": "7c9567afddc06889183ad31428c61ab4114917e571568c2fb2c63a34fe016ea0",
+      "receiver_first_seen_at_unix_ms": 1795516799900,
+      "effective_from_unix_ms": 1795516799800,
+      "effective_until_unix_ms": 1795516800200,
+      "obligation_id": "exclusion-defeater:exclusion:damage-growth",
+      "requirement_source_ref": "claim-spec:/exclusions/exclusion:damage-growth",
+      "defeater_kind": "EXCLUSION",
+      "statement_sha256": "520f29495b8707fa93f72e3c367cd16cf738028802a6a2ffc5995b365ed7321c",
+      "state": "NOT_APPLICABLE_WITH_JUSTIFICATION",
+      "supporting_evidence_refs": [],
+      "supporting_evidence_manifest_sha256": "78acb7eb261181105951f314c86ab969c10891c331f0ea52299a3d6cca332b05",
+      "rationale_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "receipt_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ]
+}
