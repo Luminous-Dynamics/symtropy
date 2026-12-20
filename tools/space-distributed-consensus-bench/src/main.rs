@@ -7,7 +7,6 @@ use std::{env, fs, process};
 const N: usize = 2;
 const AGENTS: usize = 4;
 const INFO_DIM: usize = 5;
-const FLOAT_TOLERANCE: f64 = 1.0e-11;
 const COMMUNICATION_SCALARS: usize = 5;
 const BYTES_PER_SCALAR: usize = 8;
 
@@ -85,6 +84,9 @@ struct Report {
     benchmark_id: String,
     state_dimension: usize,
     agent_count: usize,
+    known_truth: Vector2,
+    centralized_truth_error: f64,
+    naive_truth_error: f64,
     prior_information: Information,
     centralized_oracle: PosteriorReceipt,
     local_posteriors: Vec<LocalPosteriorReceipt>,
@@ -270,7 +272,7 @@ fn vector_add_scaled(
     scale: f64,
 ) {
     for (target_value, source_value) in target.iter_mut().zip(source.iter()) {
-        *target_value += scale * source_value;
+        *target_value += scale * *source_value;
     }
 }
 
@@ -802,6 +804,29 @@ fn evaluate(fixture: &Fixture) -> Result<Report, String> {
         benchmark_id: fixture.benchmark_id.clone(),
         state_dimension: N,
         agent_count: AGENTS,
+        known_truth: fixture.known_truth,
+        centralized_truth_error: dot(
+            &[
+                centralized.mean[0] - fixture.known_truth[0],
+                centralized.mean[1] - fixture.known_truth[1],
+            ],
+            &[
+                centralized.mean[0] - fixture.known_truth[0],
+                centralized.mean[1] - fixture.known_truth[1],
+            ],
+        )
+        .sqrt(),
+        naive_truth_error: dot(
+            &[
+                naive.mean[0] - fixture.known_truth[0],
+                naive.mean[1] - fixture.known_truth[1],
+            ],
+            &[
+                naive.mean[0] - fixture.known_truth[0],
+                naive.mean[1] - fixture.known_truth[1],
+            ],
+        )
+        .sqrt(),
         prior_information: prior,
         centralized_oracle: centralized,
         local_posteriors,
