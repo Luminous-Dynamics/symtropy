@@ -448,6 +448,123 @@ mod tests {
     }
 
     #[test]
+    fn checked_in_synthetic_benchmark_fixture_matches_layout_validator() {
+        use serde_json::Value;
+
+        let fixture: Value = serde_json::from_str(include_str!(
+            "../../../../docs/research/lithos-form-002/material_nesting_benchmark_v0.1.json"
+        ))
+        .expect("synthetic nesting fixture must be valid JSON");
+
+        let stock_value = &fixture["stock"];
+        let stock = NestingStock {
+            width_mm: stock_value["width"].as_f64().expect("stock width"),
+            height_mm: stock_value["height"].as_f64().expect("stock height"),
+            thickness_mm: stock_value["thickness"].as_f64().expect("stock thickness"),
+            edge_margin_mm: stock_value["perimeter_margin"]
+                .as_f64()
+                .expect("perimeter margin"),
+            kerf_mm: stock_value["kerf"].as_f64().expect("kerf"),
+        };
+        let target = &fixture["target_part"];
+        let target_width = target["width"].as_f64().expect("target width");
+        let target_height = target["height"].as_f64().expect("target height");
+        let target_thickness = target["thickness"]
+            .as_str()
+            .expect("target thickness mode");
+        assert_eq!(target_thickness, "full_stock_thickness");
+
+        for case in fixture["cases"].as_array().expect("case array") {
+            let case_id = case["id"].as_str().expect("case ID");
+            let mut no_cut_zones = Vec::new();
+            for zone in case["no_cut_regions"].as_array().expect("no-cut array") {
+                no_cut_zones.push(NestingRect {
+                    x_mm: zone["x"].as_f64().expect("zone x"),
+                    y_mm: zone["y"].as_f64().expect("zone y"),
+                    width_mm: zone["width"].as_f64().expect("zone width"),
+                    height_mm: zone["height"].as_f64().expect("zone height"),
+                });
+            }
+
+            if case_id == "RNS-004" {
+                let override_part = &case["target_part_override"];
+                let candidate = NestingCandidate {
+                    stock,
+                    no_cut_zones,
+                    placements: vec![PlacedNestingPart {
+                        part: NestingPart {
+                            id: "oversized".to_owned(),
+                            width_mm: override_part["width"]
+                                .as_f64()
+                                .expect("oversized width"),
+                            height_mm: override_part["height"]
+                                .as_f64()
+                                .expect("oversized height"),
+                            thickness_mm: override_part["thickness"]
+                                .as_f64()
+                                .expect("oversized thickness"),
+                        },
+                        x_mm: stock.edge_margin_mm,
+                        y_mm: stock.edge_margin_mm,
+                        rotation: NestingRotation::Deg0,
+                    }],
+                };
+                let issue = candidate
+                    .validate()
+                    .expect_err("RNS-004 must remain infeasible");
+                assert_eq!(issue.code, "nesting_part_outside_margin");
+                assert_eq!(
+                    case["expected_max_placed_count"].as_u64(),
+                    Some(0)
+                );
+                continue;
+            }
+
+            let placements_value = case
+                .get("one_feasible_placement_mm")
+                .or_else(|| case.get("placement_proof_mm"))
+                .expect("feasible case placement proof");
+            let mut placements = Vec::new();
+            for placement in placements_value.as_array().expect("placement array") {
+                let rotation = match placement["rotation_deg"].as_u64() {
+                    Some(0) => NestingRotation::Deg0,
+                    Some(90) => NestingRotation::Deg90,
+                    _ => panic!("unsupported fixture rotation"),
+                };
+                placements.push(PlacedNestingPart {
+                    part: NestingPart {
+                        id: placement["part"]
+                            .as_str()
+                            .expect("part ID")
+                            .to_owned(),
+                        width_mm: target_width,
+                        height_mm: target_height,
+                        thickness_mm: stock.thickness_mm,
+                    },
+                    x_mm: placement["x"].as_f64().expect("placement x"),
+                    y_mm: placement["y"].as_f64().expect("placement y"),
+                    rotation,
+                });
+            }
+
+            let candidate = NestingCandidate {
+                stock,
+                no_cut_zones,
+                placements,
+            };
+            candidate
+                .validate()
+                .unwrap_or_else(|issue| panic!("{case_id} fixture failed: {}", issue.code));
+            assert_eq!(
+                candidate.placements.len() as u64,
+                case["expected_max_placed_count"]
+                    .as_u64()
+                    .expect("expected maximum")
+            );
+        }
+    }
+
+    #[test]
     fn zero_sized_no_cut_zone_is_rejected() {
         let candidate = NestingCandidate {
             stock: stock(),
