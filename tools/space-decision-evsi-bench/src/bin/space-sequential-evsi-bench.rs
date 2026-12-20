@@ -1185,7 +1185,7 @@ fn main() {
         }
         let value = args
             .next()
-            .unwrap_or_else(|| fail(&format!("missing value for {flag}")));
+            .unwrap_or_else(|| fail(format!("missing value for {flag}")));
         match flag.as_str() {
             "--candidate" => candidate = Some(value),
             "--evaluator" => evaluator = Some(value),
