@@ -274,6 +274,7 @@ pub fn bottom_left_search(
             || part.height_mm <= 0.0
             || part.thickness_mm <= 0.0
             || part.thickness_mm > stock.thickness_mm
+            || !(part.width_mm * part.height_mm).is_finite()
         {
             return Err(NestingValidationIssue::new(
                 "invalid_nesting_part",
@@ -843,7 +844,7 @@ mod tests {
 
             let candidate = NestingCandidate {
                 stock,
-                no_cut_zones,
+                no_cut_zones: no_cut_zones.clone(),
                 placements,
             };
             candidate
@@ -855,6 +856,43 @@ mod tests {
                     .as_u64()
                     .expect("expected maximum")
             );
+
+            let requested_count = case["requested_parts"]
+                .as_u64()
+                .expect("requested part count") as usize;
+            let requested_parts = if case_id == "RNS-004" {
+                let override_part = &case["target_part_override"];
+                vec![NestingPart {
+                    id: "oversized".to_owned(),
+                    width_mm: override_part["width"].as_f64().expect("override width"),
+                    height_mm: override_part["height"].as_f64().expect("override height"),
+                    thickness_mm: override_part["thickness"]
+                        .as_f64()
+                        .expect("override thickness"),
+                }]
+            } else {
+                (1..=requested_count)
+                    .map(|index| NestingPart {
+                        id: format!("p{index}"),
+                        width_mm: target_width,
+                        height_mm: target_height,
+                        thickness_mm: stock.thickness_mm,
+                    })
+                    .collect()
+            };
+            let search = bottom_left_search(stock, requested_parts, no_cut_zones)
+                .unwrap_or_else(|issue| panic!("{case_id} search failed: {}", issue.code));
+            assert_eq!(
+                search.placed.len() as u64,
+                case["expected_max_placed_count"]
+                    .as_u64()
+                    .expect("expected maximum")
+            );
+            if case_id != "RNS-004" {
+                assert!(search.upper_bound_attained, "{case_id} did not attain its area bound");
+            } else {
+                assert!(!search.upper_bound_attained);
+            }
 
             let margin = stock.edge_margin_mm;
             let interior = NestingRect {
