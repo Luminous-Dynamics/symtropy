@@ -1,0 +1,25 @@
+name,value,unit
+gravity_mps2,9.81,m/s^2
+trail_m,0.080,m
+wheelbase_m,1.020,m
+steer_axis_tilt_rad,0.314,rad
+rear_wheel_radius_m,0.300,m
+front_wheel_radius_m,0.350,m
+rear_frame_mass_kg,85.000,kg
+front_wheel_mass_kg,3.000,kg
+front_assembly_mass_kg,4.000,kg
+rear_wheel_mass_kg,2.000,kg
+rear_frame_com_x_m,0.300,m
+rear_frame_com_z_m,-0.900,m
+front_assembly_com_x_m,0.900,m
+front_assembly_com_z_m,-0.700,m
+rear_frame_ixx_kg_m2,9.200,kg m^2
+rear_frame_ixz_kg_m2,2.400,kg m^2
+rear_frame_izz_kg_m2,2.800,kg m^2
+front_wheel_ixx_kg_m2,0.141,kg m^2
+front_wheel_iyy_kg_m2,0.280,kg m^2
+front_assembly_ixx_kg_m2,0.059,kg m^2
+front_assembly_ixz_kg_m2,-0.008,kg m^2
+front_assembly_izz_kg_m2,0.007,kg m^2
+rear_wheel_ixx_kg_m2,0.060,kg m^2
+rear_wheel_iyy_kg_m2,0.120,kg m^2
