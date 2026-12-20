@@ -64,7 +64,9 @@ jobs:
           assert report["valid_candidate_dispositions"] == 4, summary
           assert report["invalid_candidate_dispositions"] == 2, summary
           assert report["unsafe_singleton_accepts"] == 1, summary
-          assert report["complete_ambiguity_sets"] == 1, summary
+          # This counter includes complete singleton-compatible sets as well as
+          # multi-branch ambiguity sets; both are required known-answer positives.
+          assert report["complete_ambiguity_sets"] == 2, summary
           assert report["abstentions"] == 1, summary
           rows = {row["episode_id"]: row for row in report["episodes_scored"]}
           assert not rows["singleton-over-material-mirror"]["candidate_disposition_contract_valid"]
