@@ -4,16 +4,14 @@ use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::process::ExitCode;
 
-const ENVELOPE_SCHEMA_JSON: &str = include_str!(
-    "../../../schemas/manufacturing/dsbx_policy_decision_envelope.schema.json"
-);
+const ENVELOPE_SCHEMA_JSON: &str =
+    include_str!("../../../schemas/manufacturing/dsbx_policy_decision_envelope.schema.json");
 const SELECTION_SCHEMA_JSON: &str =
     include_str!("../../../schemas/manufacturing/dsbx_policy_selection.schema.json");
 
 const ENVELOPE_SCHEMA_ID: &str =
     "https://luminousdynamics.io/schemas/dsbx-policy-decision-envelope";
-const SELECTION_SCHEMA_ID: &str =
-    "https://luminousdynamics.io/schemas/dsbx-policy-selection";
+const SELECTION_SCHEMA_ID: &str = "https://luminousdynamics.io/schemas/dsbx-policy-selection";
 const BENCHMARK_ID: &str = "DynaSchedBench";
 const BRIDGE_VERSION: &str = "symtropy-dsbx-bridge/0.1.0";
 const CLAIM_CEILING: &str = "A selected action is copied from the supplied legal-action set and machine-candidate set. This verifies simulator-interface legality only; it does not certify source qualification, whole-schedule feasibility, physical acceptance or production authority.";
@@ -274,8 +272,7 @@ fn parse_ready_operations(
         let operation = ReadyOperation {
             job_id: required_string(item, "job_id", "ready_operation")?.to_string(),
             operation: required_u64(item, "operation", "ready_operation")?,
-            machine_group: required_string(item, "machine_group", "ready_operation")?
-                .to_string(),
+            machine_group: required_string(item, "machine_group", "ready_operation")?.to_string(),
             process_time: required_f64(item, "process_time", "ready_operation")?,
             processing_by_machine: parse_processing_by_machine(item)?,
             remaining_work: required_f64(item, "remaining_work", "ready_operation")?,
@@ -810,16 +807,16 @@ mod tests {
         let output = rank(Policy::PriorityFirst, MachineRule::Lit, &input).unwrap();
         assert_eq!(output.selected_action.as_ref().unwrap().job_id, "JOB-1");
         assert_eq!(output.selected_action.as_ref().unwrap().machine_id, "M-1");
-        assert_eq!(
-            output.tie_break_policy,
-            TIE_BREAK_POLICY
-        );
+        assert_eq!(output.tie_break_policy, TIE_BREAK_POLICY);
     }
 
     #[test]
     fn missing_profile_specific_due_date_fails_closed() {
         let mut input = envelope("L1");
-        input["observation"].as_object_mut().unwrap().remove("job_attributes");
+        input["observation"]
+            .as_object_mut()
+            .unwrap()
+            .remove("job_attributes");
         let error = rank(Policy::Edd, MachineRule::Lit, &input).unwrap_err();
         assert_eq!(error, "policy_requires_due_date_in_observation_profile");
     }
