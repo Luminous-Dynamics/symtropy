@@ -168,6 +168,12 @@ fn determinant(matrix: &Matrix2) -> f64 {
 }
 
 fn inverse_spd(matrix: &Matrix2, label: &str) -> Result<Matrix2, String> {
+    for value in matrix.iter().flatten() {
+        finite(*value, label)?;
+    }
+    if (matrix[0][1] - matrix[1][0]).abs() > 1.0e-12 {
+        return Err(format!("{label} must be symmetric"));
+    }
     let det = determinant(matrix);
     if !det.is_finite() || matrix[0][0] <= 0.0 || matrix[1][1] <= 0.0 || det <= 0.0 {
         return Err(format!("{label} must be positive definite"));
@@ -472,7 +478,8 @@ fn metropolis_matrix(adjacency: &Matrix4) -> Result<Matrix4, String> {
                     1.0 / (1.0 + degree[row].max(degree[column]) as f64);
             }
         }
-        row_weights[row] = 1.0 - row_weights.iter().sum::<f64>();
+        let off_diagonal_sum = row_weights.iter().sum::<f64>();
+        row_weights[row] = 1.0 - off_diagonal_sum;
     }
     for row in 0..AGENTS {
         let row_sum = weights[row].iter().sum::<f64>();
@@ -766,13 +773,7 @@ fn evaluate(fixture: &Fixture) -> Result<Report, String> {
         });
     }
 
-    let reversed = local_information.iter().rev().copied().fold(
-        Information {
-            precision: [[0.0; N]; N],
-            information_vector: [0.0; N],
-        },
-        information_add,
-    );
+    let reversed = evidence.iter().rev().copied().fold(prior, information_add);
     let order_error = information_distance(reversed, central_information);
 
     let corrected_error = information_distance(corrected_information, central_information);
