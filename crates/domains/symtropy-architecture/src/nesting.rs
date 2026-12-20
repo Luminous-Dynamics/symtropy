@@ -225,6 +225,300 @@ impl NestingCandidate {
     }
 }
 
+/// Deterministic bottom-left packing result.
+///
+/// upper_bound_attained is true only when the placed count reaches a valid
+/// area-based upper bound. If false, this heuristic has not proved that its
+/// placement count is optimal.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NestingSearchReport {
+    pub placed: Vec<PlacedNestingPart>,
+    pub unplaced_part_ids: Vec<String>,
+    pub usable_area_mm2: f64,
+    pub area_upper_bound: usize,
+    pub upper_bound_attained: bool,
+}
+
+/// Greedy bottom-left baseline for axis-aligned rectangular slab parts.
+///
+/// Parts are processed by descending area and then stable ID. Candidate
+/// coordinates are derived from stock margins, exclusion-zone edges and
+/// already placed part edges. This is a deterministic heuristic, not a
+/// globally optimal rectangle-packing solver.
+pub fn bottom_left_search(
+    stock: NestingStock,
+    parts: Vec<NestingPart>,
+    no_cut_zones: Vec<NestingRect>,
+) -> Result<NestingSearchReport, NestingValidationIssue> {
+    NestingCandidate {
+        stock,
+        no_cut_zones: no_cut_zones.clone(),
+        placements: Vec::new(),
+    }
+    .validate()?;
+
+    let mut part_ids = BTreeSet::new();
+    for part in &parts {
+        if part.id.trim().is_empty() || !part_ids.insert(part.id.as_str()) {
+            return Err(NestingValidationIssue::new(
+                "invalid_or_duplicate_nesting_part_id",
+                "parts.id",
+                "requested part IDs must be non-empty and unique",
+            ));
+        }
+        if !part.width_mm.is_finite()
+            || !part.height_mm.is_finite()
+            || !part.thickness_mm.is_finite()
+            || part.width_mm <= 0.0
+            || part.height_mm <= 0.0
+            || part.thickness_mm <= 0.0
+            || part.thickness_mm > stock.thickness_mm
+        {
+            return Err(NestingValidationIssue::new(
+                "invalid_nesting_part",
+                "parts",
+                "requested part dimensions must be finite and positive and fit the stock thickness",
+            ));
+        }
+    }
+
+    let margin = stock.edge_margin_mm;
+    let usable_area = (stock.width_mm - 2.0 * margin)
+        * (stock.height_mm - 2.0 * margin)
+        - rectangle_union_area_inside_margin(stock, &no_cut_zones);
+
+    let minimum_part_area = parts
+        .iter()
+        .map(|part| part.width_mm * part.height_mm)
+        .fold(f64::INFINITY, f64::min);
+
+    let area_upper_bound = if parts.is_empty() {
+        0
+    } else {
+        ((usable_area / minimum_part_area) + 1e-9)
+            .floor()
+            .max(0.0)
+            .min(parts.len() as f64) as usize
+    };
+
+    let mut ordered_parts = parts;
+    ordered_parts.sort_by(|left, right| {
+        let left_area = left.width_mm * left.height_mm;
+        let right_area = right.width_mm * right.height_mm;
+        right_area
+            .total_cmp(&left_area)
+            .then_with(|| left.id.cmp(&right.id))
+    });
+
+    let mut placed: Vec<PlacedNestingPart> = Vec::new();
+    let mut unplaced_part_ids = Vec::new();
+
+    for part in ordered_parts {
+        let existing_bounds: Vec<NestingRect> =
+            placed.iter().map(PlacedNestingPart::bounds).collect();
+        let mut selected: Option<PlacedNestingPart> = None;
+
+        for rotation in [NestingRotation::Deg0, NestingRotation::Deg90] {
+            let (width, height) = match rotation {
+                NestingRotation::Deg0 => (part.width_mm, part.height_mm),
+                NestingRotation::Deg90 => (part.height_mm, part.width_mm),
+            };
+
+            if width > stock.width_mm - 2.0 * margin
+                || height > stock.height_mm - 2.0 * margin
+            {
+                continue;
+            }
+
+            let x_candidates = axis_candidate_coordinates(
+                margin,
+                stock.width_mm - margin,
+                width,
+                true,
+                stock.kerf_mm,
+                &no_cut_zones,
+                &existing_bounds,
+            );
+            let y_candidates = axis_candidate_coordinates(
+                margin,
+                stock.height_mm - margin,
+                height,
+                false,
+                stock.kerf_mm,
+                &no_cut_zones,
+                &existing_bounds,
+            );
+
+            'positions: for y in &y_candidates {
+                for x in &x_candidates {
+                    let proposed = PlacedNestingPart {
+                        part: part.clone(),
+                        x_mm: *x,
+                        y_mm: *y,
+                        rotation,
+                    };
+                    let mut trial = placed.clone();
+                    trial.push(proposed.clone());
+
+                    if (NestingCandidate {
+                        stock,
+                        no_cut_zones: no_cut_zones.clone(),
+                        placements: trial,
+                    })
+                    .validate()
+                    .is_ok()
+                    {
+                        selected = Some(proposed);
+                        break 'positions;
+                    }
+                }
+            }
+
+            if selected.is_some() {
+                break;
+            }
+        }
+
+        if let Some(placement) = selected {
+            placed.push(placement);
+        } else {
+            unplaced_part_ids.push(part.id);
+        }
+    }
+
+    placed.sort_by(|left, right| left.part.id.cmp(&right.part.id));
+    unplaced_part_ids.sort();
+
+    let upper_bound_attained = placed.len() >= area_upper_bound;
+    Ok(NestingSearchReport {
+        placed,
+        unplaced_part_ids,
+        usable_area_mm2: usable_area,
+        area_upper_bound,
+        upper_bound_attained,
+    })
+}
+
+fn axis_candidate_coordinates(
+    minimum: f64,
+    maximum: f64,
+    extent: f64,
+    horizontal: bool,
+    kerf: f64,
+    no_cut_zones: &[NestingRect],
+    existing: &[NestingRect],
+) -> Vec<f64> {
+    const EPSILON: f64 = 1e-9;
+
+    let mut candidates = vec![minimum, maximum - extent];
+
+    for zone in no_cut_zones {
+        let (start, end) = if horizontal {
+            (zone.x_mm, zone.right())
+        } else {
+            (zone.y_mm, zone.top())
+        };
+        candidates.push(start - extent);
+        candidates.push(end);
+    }
+
+    for bounds in existing {
+        let (start, end) = if horizontal {
+            (bounds.x_mm, bounds.right())
+        } else {
+            (bounds.y_mm, bounds.top())
+        };
+        candidates.push(start);
+        candidates.push(end + kerf);
+        candidates.push(start - extent - kerf);
+        candidates.push(end - extent);
+    }
+
+    candidates.retain(|coordinate| {
+        coordinate.is_finite()
+            && *coordinate >= minimum - EPSILON
+            && *coordinate + extent <= maximum + EPSILON
+    });
+    candidates.sort_by(f64::total_cmp);
+    candidates.dedup_by(|left, right| (*left - *right).abs() <= EPSILON);
+    candidates
+}
+
+fn rectangle_union_area_inside_margin(
+    stock: NestingStock,
+    zones: &[NestingRect],
+) -> f64 {
+    let margin = stock.edge_margin_mm;
+    let min_x = margin;
+    let min_y = margin;
+    let max_x = stock.width_mm - margin;
+    let max_y = stock.height_mm - margin;
+
+    let clipped: Vec<NestingRect> = zones
+        .iter()
+        .filter_map(|zone| {
+            let left = zone.x_mm.max(min_x);
+            let bottom = zone.y_mm.max(min_y);
+            let right = zone.right().min(max_x);
+            let top = zone.top().min(max_y);
+            (right > left && top > bottom).then_some(NestingRect {
+                x_mm: left,
+                y_mm: bottom,
+                width_mm: right - left,
+                height_mm: top - bottom,
+            })
+        })
+        .collect();
+
+    let mut x_edges: Vec<f64> = clipped
+        .iter()
+        .flat_map(|zone| [zone.x_mm, zone.right()])
+        .collect();
+    x_edges.sort_by(f64::total_cmp);
+    x_edges.dedup_by(|left, right| (*left - *right).abs() <= 1e-9);
+
+    let mut area = 0.0;
+    for interval in x_edges.windows(2) {
+        let left = interval[0];
+        let right = interval[1];
+        if right <= left {
+            continue;
+        }
+
+        let mut y_intervals: Vec<(f64, f64)> = clipped
+            .iter()
+            .filter(|zone| zone.x_mm < right && zone.right() > left)
+            .map(|zone| (zone.y_mm, zone.top()))
+            .collect();
+        y_intervals.sort_by(|a, b| {
+            a.0.total_cmp(&b.0).then_with(|| a.1.total_cmp(&b.1))
+        });
+
+        let mut covered_y = 0.0;
+        let mut current: Option<(f64, f64)> = None;
+        for (start, end) in y_intervals {
+            current = match current {
+                None => Some((start, end)),
+                Some((current_start, current_end)) if start <= current_end => {
+                    Some((current_start, current_end.max(end)))
+                }
+                Some((current_start, current_end)) => {
+                    covered_y += current_end - current_start;
+                    Some((start, end))
+                }
+            };
+        }
+        if let Some((start, end)) = current {
+            covered_y += end - start;
+        }
+
+        area += (right - left) * covered_y;
+    }
+
+    area
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct NestingValidationIssue {
     pub code: &'static str,
@@ -591,6 +885,135 @@ mod tests {
                     .expect("expected maximum")
             );
         }
+    }
+
+    #[test]
+    fn bottom_left_search_reaches_rns_001_area_bound() {
+        let report = bottom_left_search(
+            stock(),
+            (1..=4).map(|index| part(&format!("p{index}"))).collect(),
+            Vec::new(),
+        )
+        .expect("RNS-001 search should be valid");
+
+        assert_eq!(report.placed.len(), 4);
+        assert!(report.unplaced_part_ids.is_empty());
+        assert_eq!(report.area_upper_bound, 4);
+        assert!(report.upper_bound_attained);
+    }
+
+    #[test]
+    fn bottom_left_search_reaches_rns_002_bound_around_no_cut_stripe() {
+        let report = bottom_left_search(
+            stock(),
+            (1..=4).map(|index| part(&format!("p{index}"))).collect(),
+            vec![NestingRect {
+                x_mm: 590.0,
+                y_mm: 0.0,
+                width_mm: 20.0,
+                height_mm: 600.0,
+            }],
+        )
+        .expect("RNS-002 search should be valid");
+
+        assert_eq!(report.placed.len(), 4);
+        assert_eq!(report.area_upper_bound, 4);
+        assert!(report.upper_bound_attained);
+    }
+
+    #[test]
+    fn bottom_left_search_reports_rns_003_capacity_without_overclaiming() {
+        let report = bottom_left_search(
+            stock(),
+            (1..=5).map(|index| part(&format!("p{index}"))).collect(),
+            vec![NestingRect {
+                x_mm: 590.0,
+                y_mm: 0.0,
+                width_mm: 20.0,
+                height_mm: 600.0,
+            }],
+        )
+        .expect("RNS-003 search should be valid");
+
+        assert_eq!(report.placed.len(), 4);
+        assert_eq!(report.unplaced_part_ids.len(), 1);
+        assert_eq!(report.area_upper_bound, 4);
+        assert!(report.upper_bound_attained);
+    }
+
+    #[test]
+    fn bottom_left_search_does_not_claim_optimality_for_an_impossible_shape() {
+        let oversized = NestingPart {
+            id: "oversized".to_owned(),
+            width_mm: 1181.0,
+            height_mm: 100.0,
+            thickness_mm: 100.0,
+        };
+        let report = bottom_left_search(stock(), vec![oversized], Vec::new())
+            .expect("a valid stock with an impossible requested part is still searchable");
+
+        assert!(report.placed.is_empty());
+        assert_eq!(report.unplaced_part_ids, vec!["oversized"]);
+        assert!(!report.upper_bound_attained);
+    }
+
+    #[test]
+    fn overlapping_no_cut_zones_are_not_double_counted_in_area_bound() {
+        let zones = vec![
+            NestingRect {
+                x_mm: 100.0,
+                y_mm: 100.0,
+                width_mm: 200.0,
+                height_mm: 200.0,
+            },
+            NestingRect {
+                x_mm: 200.0,
+                y_mm: 150.0,
+                width_mm: 200.0,
+                height_mm: 200.0,
+            },
+        ];
+        let union = rectangle_union_area_inside_margin(stock(), &zones);
+
+        // 200x200 + 200x200 - 100x150 overlap.
+        assert!((union - 65_000.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn bottom_left_search_is_stable_under_requested_part_permutation() {
+        let forward = vec![part("p1"), part("p2"), part("p3"), part("p4")];
+        let reverse = vec![part("p4"), part("p3"), part("p2"), part("p1")];
+
+        let first = bottom_left_search(stock(), forward, Vec::new())
+            .expect("forward input should be valid");
+        let second = bottom_left_search(stock(), reverse, Vec::new())
+            .expect("reverse input should be valid");
+
+        assert_eq!(first.placed, second.placed);
+        assert_eq!(first.unplaced_part_ids, second.unplaced_part_ids);
+    }
+
+    #[test]
+    fn bottom_left_search_uses_rotation_when_only_rotated_part_fits() {
+        let narrow_stock = NestingStock {
+            width_mm: 600.0,
+            height_mm: 1200.0,
+            thickness_mm: 100.0,
+            edge_margin_mm: 10.0,
+            kerf_mm: 5.0,
+        };
+        let unrotated_wide = NestingPart {
+            id: "rotated".to_owned(),
+            width_mm: 550.0,
+            height_mm: 280.0,
+            thickness_mm: 100.0,
+        };
+        let report = bottom_left_search(narrow_stock, vec![unrotated_wide], Vec::new())
+            .expect("rotated stock fit search should be valid");
+
+        assert_eq!(report.placed.len(), 1);
+        assert_eq!(report.placed[0].rotation, NestingRotation::Deg90);
+        assert!(report.upper_bound_attained);
     }
 
     #[test]
