@@ -1,0 +1,300 @@
+{
+  "schema_version": 1,
+  "benchmark_id": "cfi-space-distributed-consensus-v0.1",
+  "state_dimension": 2,
+  "agent_count": 4,
+  "prior_identity": "common-prior-v1",
+  "prior_mean": [
+    0.4,
+    -0.7
+  ],
+  "prior_covariance": [
+    [
+      4,
+      1.2
+    ],
+    [
+      1.2,
+      2.25
+    ]
+  ],
+  "measurement_noise_model": "independent scalar sensor noise; additive information increments valid only under this declared independence",
+  "measurement_noise_correlation_matrix": [
+    [
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1
+    ]
+  ],
+  "consensus_rounds": [
+    0,
+    1,
+    2,
+    4,
+    8,
+    16,
+    32,
+    64,
+    128
+  ],
+  "metropolis_rule": "w_ij=1/(1+max(degree_i,degree_j)) for edges, diagonal completes row sum to one",
+  "ci_weight_grid_step": 0.05,
+  "ci_objective": "maximize logdet information matrix on the four-agent simplex grid",
+  "consensus_payload_scalars": 5,
+  "bytes_per_scalar": 8,
+  "agents": [
+    {
+      "agent_id": "observer-0",
+      "prior_identity": "common-prior-v1",
+      "measurement_row": [
+        1,
+        0
+      ],
+      "measurement_variance": 0.25,
+      "measurement": 1.55
+    },
+    {
+      "agent_id": "observer-1",
+      "prior_identity": "common-prior-v1",
+      "measurement_row": [
+        0.7,
+        0.7
+      ],
+      "measurement_variance": 0.16,
+      "measurement": 0.7999999999999999
+    },
+    {
+      "agent_id": "observer-2",
+      "prior_identity": "common-prior-v1",
+      "measurement_row": [
+        0,
+        1
+      ],
+      "measurement_variance": 0.36,
+      "measurement": -0.27
+    },
+    {
+      "agent_id": "observer-3",
+      "prior_identity": "common-prior-v1",
+      "measurement_row": [
+        1,
+        -0.5
+      ],
+      "measurement_variance": 0.25,
+      "measurement": 1.63
+    }
+  ],
+  "graphs": [
+    {
+      "graph_id": "line",
+      "adjacency": [
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ]
+      ],
+      "expected_connected": true
+    },
+    {
+      "graph_id": "ring",
+      "adjacency": [
+        [
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          1,
+          0
+        ]
+      ],
+      "expected_connected": true
+    },
+    {
+      "graph_id": "star",
+      "adjacency": [
+        [
+          0,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "expected_connected": true
+    },
+    {
+      "graph_id": "complete",
+      "adjacency": [
+        [
+          0,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ],
+      "expected_connected": true
+    },
+    {
+      "graph_id": "disconnected-two-pairs",
+      "adjacency": [
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ]
+      ],
+      "expected_connected": false
+    }
+  ],
+  "prior_mismatch_control": {
+    "agent_prior_identities": [
+      "common-prior-v1",
+      "common-prior-v1",
+      "stale-prior-v0",
+      "common-prior-v1"
+    ],
+    "expected_disposition": "PRIOR_MISMATCH_REJECTED"
+  },
+  "correlated_noise_control": {
+    "correlation_matrix": [
+      [
+        1,
+        0.2,
+        0,
+        0
+      ],
+      [
+        0.2,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "expected_disposition": "INDEPENDENCE_ASSUMPTION_REJECTED"
+  },
+  "known_truth": [
+    1.5,
+    -0.3
+  ]
+}
