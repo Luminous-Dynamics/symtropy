@@ -1,0 +1,12 @@
+benchmark_id,metric,reference_oracle,acceptance_target,evidence_class,claim_ceiling
+NODE-G-KIN-001,apparent acceleration vector,spherical point-mass Earth plus rigid rotation,relative error <= 1e-12 on well-conditioned frozen fixtures,analytical software verification,does not validate support system
+NODE-FORCE-001,payload support/reaction vector,Newton force interface in rotating frame,equal/opposite residual <= floating-point tolerance,analytical software verification,does not validate structural force path
+NODE-LOAD-AGG-001,aggregate payload force and moment,point-mass sum and cross-product oracle,known-answer and deterministic order invariance,analytical software verification,static small-node approximation only
+NODE-FRAME-001,object-node relative inertial velocity,vector subtraction in common local ENU basis and epoch,known-answer vector equality,analytical software verification,not a debris environment model
+NODE-GEO-001,line-of-sight footprint,spherical triangle geometry,known-answer and monotonic minimum-elevation tests,analytical software verification,not service access or safety corridor
+NODE-INPUT-001,invalid and overflow handling,adversarial negative-control corpus,100 percent of frozen invalid cases rejected,software robustness,only frozen invalid corpus
+NODE-ENV-001,thermosphere force and heat input,DTM2020/JB2008 plus free-molecular model,separate model qualification required,not run,not evaluated
+NODE-MMOD-001,directional debris flux on fixed panels,NASA ORDEM 3.2 transformed into platform frame,independent flux and vulnerability validation required,not run,not evaluated
+NODE-ORS-001,load coupling to moving-stream support,Symtropy #5387 and #5872/#5877/#5884,interface mapping plus independent conservation closure,not run,not an ORS feasibility result
+NODE-HAB-001,habitability and life support,NASA-STD-3001 and canonical ECLSS owners,mission-specific evidence and authority review,not run,not a human-rating result
+NODE-ECON-001,lifecycle cost per resident-year,matched lifecycle comparison under #2161/#3228,matched Pareto comparison with hard constraints,not run,not economic feasibility
