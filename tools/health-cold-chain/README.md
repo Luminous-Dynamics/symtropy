@@ -67,3 +67,30 @@ T2 does not use real vaccines or patient products as experimental loads. Operati
 ## Claim ceiling
 
 Passing T0 proves only schema/owner-reference/claim-ceiling behaviour for synthetic fixtures. It does not prove cold-chain safety, actual holdover, appliance compliance, installed logger accuracy, vaccine viability, clinical suitability, field performance or SOTA superiority.
+
+## Statistical comparison rules
+
+- Freeze exact appliance/use profile, configuration, loading arrangement, commissioning/map revision, logger/sensor firmware, event-trace digest, ambient condition, initial thermal state and reference-instrument bundle before comparing arms.
+- Use randomized/blocked paired trials; compare the same physical disturbance and initial state, not independent convenience samples.
+- Hold out entire appliance units/lots, ambient bands, load configurations, logger revisions and disturbance sequences; do not split adjacent readings from the same thermal episode across train/test.
+- Keep hidden independent temperature reference records out of candidate inputs. Separate measured ground truth from modelled trajectories and catalogue claims.
+- Report false-positive qualified-service claims as a hard failure; also report missed/late detection, abstention and false alarms separately.
+- Report both record-level and event-level measures. Sample-level precision/recall can hide missed event onset, prolonged excursions or repeated alarms.
+- Include common-cause and network-partition controls: appliance power, integrated logger, external logger, sensor, gateway, local network, remote cloud, clock source and maintenance actor.
+- Report paired effect size and confidence interval, with unit/lot/chamber clustering where relevant. Pre-register primary endpoints and retain incomplete, invalid, abstained and failed episodes.
+- A finite zero-failure test set does not prove universal safety or field reliability; publish denominator and an appropriate confidence bound.
+
+## T1/T2 primary metric shortlist
+
+| Layer | Primary endpoint | Required companion measures |
+|---|---|---|
+| Evidence semantics | False-positive qualified-service claims | True/false reject, abstention, evidence-state confusion matrix |
+| Metrology stream | Exact sample/sequence coverage | Longest gap, clock/boot reset, duplicate/conflicting packet, timebase uncertainty |
+| Thermal service | Time-to-first exact envelope breach | Above/below/freeze duration, maximum deviation, worst mapped point, stable recovery |
+| Prediction | Appliance-specific holdover/thermal trajectory error | Median/P95/worst error, uncertainty coverage, ambient/load validity |
+| Monitoring | Event-level critical excursion detection | Onset delay, missed event, false alarm per 100 appliance-days, alarm persistence |
+| Change management | Affected descendant invalidation recall | Unrelated-branch invalidation, requalification time, exact replay |
+| Local resilience | Time to usable local record with remote path absent | Stale-state exposure, local data retention, post-partition sync/reconciliation |
+| Whole-life burden | Cost and staff time per 1,000 monitored appliance-hours | Installation, calibration, battery, communications, maintenance, downtime |
+
+Physical acceptance thresholds and temperature envelopes are supplied by the exact competent programme/product owner and qualified method; this adapter does not choose a universal threshold.
