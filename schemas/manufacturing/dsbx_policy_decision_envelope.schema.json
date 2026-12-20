@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/dsbx-policy-decision-envelope",
+  "title": "Symtropy DynaSchedBench Policy Decision Envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_id", "benchmark_id", "bridge_version", "upstream_package_version", "upstream_commit_sha", "episode_id", "decision_index", "observation_profile", "observation", "legal_actions", "machine_states", "claim_ceiling"],
+  "properties": {
+    "schema_id": {"const": "https://luminousdynamics.io/schemas/dsbx-policy-decision-envelope"},
+    "benchmark_id": {"const": "DynaSchedBench"},
+    "bridge_version": {"const": "symtropy-dsbx-bridge/0.1.0"},
+    "upstream_package_version": {"type": "string", "minLength": 1},
+    "upstream_commit_sha": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+    "episode_id": {"type": "string", "minLength": 1},
+    "decision_index": {"type": "integer", "minimum": 0},
+    "observation_profile": {"type": "string", "enum": ["L1", "L2", "L3"]},
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["time", "ready_ops", "machines"],
+      "properties": {
+        "time": {"type": "number", "minimum": 0},
+        "ready_ops": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["job_id", "operation", "machine_group", "process_time", "remaining_work", "remaining_ops", "flexibility", "priority", "release_time", "arrival_time"],
+            "properties": {
+              "job_id": {"type": "string", "minLength": 1},
+              "operation": {"type": "integer", "minimum": 0},
+              "machine_group": {"type": "string", "minLength": 1},
+              "process_time": {"type": "number", "exclusiveMinimum": 0},
+              "proc_time_by_machine": {"type": "object", "additionalProperties": {"type": "number", "exclusiveMinimum": 0}},
+              "remaining_work": {"type": "number", "minimum": 0},
+              "remaining_ops": {"type": "integer", "minimum": 0},
+              "flexibility": {"type": "integer", "minimum": 1},
+              "priority": {"type": "number"},
+              "release_time": {"type": "number", "minimum": 0},
+              "arrival_time": {"type": "number", "minimum": 0}
+            }
+          }
+        },
+        "machines": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}},
+        "system_context": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "wip_count": {"type": "integer", "minimum": 0},
+            "num_jobs_arrived": {"type": "integer", "minimum": 0},
+            "num_jobs_completed": {"type": "integer", "minimum": 0},
+            "num_jobs_cancelled": {"type": "integer", "minimum": 0},
+            "event_counters": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}}
+          }
+        },
+        "job_attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["job_id", "due_date", "weight"],
+            "properties": {
+              "job_id": {"type": "string", "minLength": 1},
+              "due_date": {"type": "number", "minimum": 0},
+              "weight": {"type": "number", "exclusiveMinimum": 0}
+            }
+          }
+        }
+      }
+    },
+    "legal_actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["job_id", "machine_group", "machine_candidates"],
+        "properties": {
+          "job_id": {"type": "string", "minLength": 1},
+          "machine_group": {"type": "string", "minLength": 1},
+          "machine_candidates": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+        }
+      }
+    },
+    "machine_states": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["machine_id", "group", "status", "available_from", "speed"],
+        "properties": {
+          "machine_id": {"type": "string", "minLength": 1},
+          "group": {"type": "string", "minLength": 1},
+          "status": {"type": "string", "enum": ["idle", "busy", "down_pm", "down_breakdown"]},
+          "available_from": {"type": "number", "minimum": 0},
+          "speed": {"type": "number", "exclusiveMinimum": 0}
+        }
+      }
+    },
+    "claim_ceiling": {"const": "Sanitized DynaSchedBench policy decision only. This envelope contains no pending-event stream, scenario seed, scenario ID, evaluator label or external qualification proof; selected actions remain simulator proposals and are not production authorization."}
+  }
+}
