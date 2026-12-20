@@ -117,6 +117,10 @@ Do not begin with a complete building. Use one controlled fragment with:
 
 Compare the round-trip against an independent reference implementation. Record all differences, not only those that pass.
 
+## 5A. Independent B-rep benchmark requirement
+
+The detailed LITHOS requirements and current external comparison are recorded in [GEOMETRY_ADAPTER_CONFORMANCE_v0.2.md](GEOMETRY_ADAPTER_CONFORMANCE_v0.2.md). The initial external baseline is B-rep Conformance 3.1.0 (5,217 cases, 1e-7 mm strict kernel tolerance). Do not report a LITHOS backend as conformant until the adapter has been run against the pinned suite version and its support declaration/review is complete.
+
 ## 6. Adoption gates
 
 A backend is eligible for experimental use only when:
