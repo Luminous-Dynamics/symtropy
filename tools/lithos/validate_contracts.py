@@ -254,6 +254,10 @@ def main() -> int:
             DOCS / "decision_evaluation_manifest.schema.json",
             DOCS / "decision_evaluation_manifest_v0.1.json",
         ),
+        (
+            CRATE / "schema" / "decision_query.schema.json",
+            CRATE / "fixtures" / "decision_query_queue.json",
+        ),
     ]
     for schema_path, fixture_path in schema_fixture_pairs:
         validate_schema(schema_path, fixture_path)
@@ -305,6 +309,36 @@ def main() -> int:
     if decision_manifest["proposed_targets"]["false_acceptance_of_known_hard_failures"] != 0:
         raise ValueError("decision manifest must retain zero false-acceptance target")
 
+    decision_queries = load_json(CRATE / "fixtures" / "decision_query_queue.json")
+    if not decision_queries:
+        raise ValueError("decision query fixture must not be empty")
+    cost_bases = {query["cost"]["cost_basis"] for query in decision_queries}
+    if len(cost_bases) != 1:
+        raise ValueError("decision query fixture must use one comparable normalized cost basis")
+    unresolved_hard = [
+        query for query in decision_queries
+        if query["claim_level"] == "hard"
+        and query["current_status"] in {"unknown", "not_run"}
+    ]
+    if not unresolved_hard:
+        raise ValueError("decision query fixture must exercise unresolved hard claims")
+    for query in decision_queries:
+        if query["current_status"] not in {"unknown", "not_run"}:
+            raise ValueError(f"resolved claim appears in evaluation queue: {query['id']}")
+        policy_ref = query["authorization_policy_ref"]
+        if policy_ref is not None:
+            fidelity_order = ["f0", "f1", "f2", "f3", "f4", "f5"]
+            if (
+                query["claim_level"] != "hard"
+                or query["query_class"] != "qualification"
+                or not policy_ref.strip()
+                or fidelity_order.index(query["fidelity"])
+                < fidelity_order.index(query["minimum_fidelity_to_close"])
+            ):
+                raise ValueError(
+                    f"invalid hard-gate authorization metadata for query {query['id']}"
+                )
+
     manifest = load_json(DOCS / "benchmark_manifest_v0.2.json")
     metric_count = sum(len(suite["metrics"]) for suite in manifest["suites"])
     suite_ids = {suite["id"] for suite in manifest["suites"]}
@@ -328,6 +362,7 @@ def main() -> int:
         "geometry_external_suite_cases": geometry_manifest["external_suite"]["case_count"],
         "geometry_lithos_suite_run": geometry_manifest["measured_lithos_results"]["suite_run"],
         "decision_query_policy_implemented": False,
+        "decision_queries_checked": len(decision_queries),
         "physical_runs": None,
         "solver_runs": None,
         "rust_tests": "separately executed by cargo test",
