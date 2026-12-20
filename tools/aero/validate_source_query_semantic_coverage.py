@@ -418,9 +418,21 @@ def main() -> int:
 
     mutations: list[tuple[str, dict[str, Any], str]] = []
     case = copy.deepcopy(fixture)
+    omitted = case["owner_query"]["query_semantics"]["scans"].pop()
+    omitted_family = omitted["relation_family_ref"]
+    case["owner_query"]["query_semantics"]["joins"] = [
+        join for join in case["owner_query"]["query_semantics"]["joins"]
+        if join["relation_family_ref"] != omitted_family
+        and join["parent_relation_family_ref"] != omitted_family
+    ]
+    case["owner_query"]["semantic_commitment_sha256"] = query_semantic_commitment(case["owner_query"]["query_semantics"])
+    mutations.append(("omitted required relation without dangling join", case, "SEMANTIC_COVERAGE_GAP"))
+
+    # A query that still joins to the removed scan is malformed, not merely incomplete.
+    case = copy.deepcopy(fixture)
     case["owner_query"]["query_semantics"]["scans"].pop()
     case["owner_query"]["semantic_commitment_sha256"] = query_semantic_commitment(case["owner_query"]["query_semantics"])
-    mutations.append(("omitted required relation", case, "SEMANTIC_COVERAGE_GAP"))
+    mutations.append(("dangling join after relation scan omission", case, "REJECTED"))
 
     case = copy.deepcopy(fixture)
     case["owner_query"]["query_semantics"]["joins"][0]["preservation"] = "INNER"
