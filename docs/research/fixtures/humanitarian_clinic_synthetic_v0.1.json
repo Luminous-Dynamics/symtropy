@@ -67,6 +67,14 @@
       "binding_state": "REFERENCE_ONLY",
       "output_contract_revision": null,
       "output_receipt_ref": null
+    },
+    {
+      "owner_id": "symtropy-sanitation-chain",
+      "work_item_ref": "https://github.com/Luminous-Dynamics/symtropy/issues/4902",
+      "role": "Whole-chain sanitation service and safe downstream disposition; reference only.",
+      "binding_state": "REFERENCE_ONLY",
+      "output_contract_revision": null,
+      "output_receipt_ref": null
     }
   ],
   "services": [
@@ -76,14 +84,16 @@
       "service_name": "Critical electrical loads",
       "criticality": "TIER_0",
       "functional_unit": "load-side kWh delivered per declared interval",
-      "intended_use": ["critical-clinic-loads"],
+      "intended_use": [
+        "critical-clinic-loads"
+      ],
       "point_of_use_ref": "SYNTHETIC-CLINIC-LOAD-BUS",
       "owner_id": "symtropy-power-fabric-federation",
       "evidence_state": "SIMULATED",
       "service_floor": {
         "metric": "critical_load_interval_service_fraction",
         "direction": "MINIMUM",
-        "target_value": 1.0,
+        "target_value": 1,
         "unit": "fraction",
         "window_hours": 72,
         "threshold_source": "SYNTHETIC_FIXTURE"
@@ -91,7 +101,9 @@
       "depends_on_service_ids": [],
       "quality_admission": null,
       "qualified_envelope_ref": null,
-      "degraded_mode": "Declared manual load-shedding plan; not operationally approved in this synthetic fixture."
+      "degraded_mode": "Declared manual load-shedding plan; not operationally approved in this synthetic fixture.",
+      "quality_owner_id": null,
+      "intended_use_ref": null
     },
     {
       "service_id": "drinking-water",
@@ -99,7 +111,9 @@
       "service_name": "Drinking water at declared point of use",
       "criticality": "TIER_0",
       "functional_unit": "litres delivered at point of use for declared drinking use",
-      "intended_use": ["drinking"],
+      "intended_use": [
+        "drinking"
+      ],
       "point_of_use_ref": "SYNTHETIC-CLINIC-DRINKING-POINT",
       "owner_id": "symtropy-water-service-continuity",
       "evidence_state": "UNKNOWN",
@@ -111,7 +125,9 @@
         "window_hours": 24,
         "threshold_source": "NOT_SET"
       },
-      "depends_on_service_ids": ["critical-electricity"],
+      "depends_on_service_ids": [
+        "critical-electricity"
+      ],
       "quality_admission": {
         "disposition": "UNKNOWN",
         "assessment_ref": null,
@@ -119,7 +135,9 @@
         "intended_use_ref": "SYNTHETIC-USE-DRINKING"
       },
       "qualified_envelope_ref": null,
-      "degraded_mode": "No potable credit; use only an independently approved alternative supply and local authority instructions."
+      "degraded_mode": "No potable credit; use only an independently approved alternative supply and local authority instructions.",
+      "quality_owner_id": "mycelix-water-purity-assessment",
+      "intended_use_ref": "SYNTHETIC-USE-DRINKING"
     },
     {
       "service_id": "cold-chain",
@@ -127,22 +145,60 @@
       "service_name": "Qualified medical cold-chain equipment service",
       "criticality": "TIER_0",
       "functional_unit": "degree-hours within the exact appliance-qualified envelope",
-      "intended_use": ["qualified-medical-storage"],
+      "intended_use": [
+        "qualified-medical-storage"
+      ],
       "point_of_use_ref": "SYNTHETIC-CLINIC-COLD-CHAIN",
       "owner_id": "symtropy-power-fabric-federation",
       "evidence_state": "UNKNOWN",
       "service_floor": {
         "metric": "degree_hours_outside_qualified_envelope",
         "direction": "MAXIMUM",
-        "target_value": 0.0,
+        "target_value": 0,
         "unit": "degree-hour",
         "window_hours": 72,
         "threshold_source": "SYNTHETIC_FIXTURE"
       },
-      "depends_on_service_ids": ["critical-electricity"],
+      "depends_on_service_ids": [
+        "critical-electricity"
+      ],
       "quality_admission": null,
       "qualified_envelope_ref": null,
-      "degraded_mode": "Follow the exact qualified appliance holdover and excursion procedure; no generic temperature limit is implied."
+      "degraded_mode": "Follow the exact qualified appliance holdover and excursion procedure; no generic temperature limit is implied.",
+      "quality_owner_id": null,
+      "intended_use_ref": null
+    },
+    {
+      "service_id": "sanitation-water",
+      "service_type": "NONPOTABLE_WATER",
+      "service_name": "Water for declared clinical sanitation use",
+      "criticality": "TIER_0",
+      "functional_unit": "litres delivered at point of use for declared clinical-sanitation use",
+      "intended_use": [
+        "clinical-sanitation"
+      ],
+      "intended_use_ref": "SYNTHETIC-USE-CLINICAL-SANITATION",
+      "point_of_use_ref": "SYNTHETIC-CLINIC-SANITATION-WATER-POINT",
+      "owner_id": "symtropy-water-service-continuity",
+      "quality_owner_id": "mycelix-water-purity-assessment",
+      "evidence_state": "UNKNOWN",
+      "service_floor": {
+        "metric": "use_appropriate_litres_delivered",
+        "direction": "MINIMUM",
+        "target_value": null,
+        "unit": "L",
+        "window_hours": 72,
+        "threshold_source": "NOT_SET"
+      },
+      "depends_on_service_ids": [],
+      "quality_admission": {
+        "disposition": "UNKNOWN",
+        "assessment_ref": null,
+        "standard_profile_ref": null,
+        "intended_use_ref": "SYNTHETIC-USE-CLINICAL-SANITATION"
+      },
+      "qualified_envelope_ref": null,
+      "degraded_mode": "No use credit until the exact clinical-sanitation use assessment is admitted by the competent water-quality owner."
     },
     {
       "service_id": "sanitation",
@@ -150,22 +206,28 @@
       "service_name": "Sanitation and downstream safe disposition",
       "criticality": "TIER_0",
       "functional_unit": "declared sanitation uses served with safe downstream disposition",
-      "intended_use": ["clinical-sanitation"],
+      "intended_use": [
+        "clinical-sanitation"
+      ],
       "point_of_use_ref": "SYNTHETIC-CLINIC-SANITATION-ZONE",
-      "owner_id": "symtropy-water-service-continuity",
+      "owner_id": "symtropy-sanitation-chain",
       "evidence_state": "UNKNOWN",
       "service_floor": {
         "metric": "declared_sanitation_service_fraction",
         "direction": "MINIMUM",
-        "target_value": 1.0,
+        "target_value": 1,
         "unit": "fraction",
         "window_hours": 72,
         "threshold_source": "SYNTHETIC_FIXTURE"
       },
-      "depends_on_service_ids": ["drinking-water"],
+      "depends_on_service_ids": [
+        "sanitation-water"
+      ],
       "quality_admission": null,
       "qualified_envelope_ref": null,
-      "degraded_mode": "Use only the facility's independently approved sanitation contingency plan; no discharge or reuse approval is implied."
+      "degraded_mode": "Use only the facility's independently approved sanitation contingency plan; no discharge or reuse approval is implied.",
+      "quality_owner_id": null,
+      "intended_use_ref": null
     },
     {
       "service_id": "communications",
@@ -173,7 +235,9 @@
       "service_name": "Local communications and store-and-forward capability",
       "criticality": "TIER_1",
       "functional_unit": "hours of local service and reconciled message/event delivery",
-      "intended_use": ["local-operations-coordination"],
+      "intended_use": [
+        "local-operations-coordination"
+      ],
       "point_of_use_ref": "SYNTHETIC-CLINIC-COMMS-NODE",
       "owner_id": "symtropy-power-fabric-federation",
       "evidence_state": "SIMULATED",
@@ -185,10 +249,14 @@
         "window_hours": 72,
         "threshold_source": "SYNTHETIC_FIXTURE"
       },
-      "depends_on_service_ids": ["critical-electricity"],
+      "depends_on_service_ids": [
+        "critical-electricity"
+      ],
       "quality_admission": null,
       "qualified_envelope_ref": null,
-      "degraded_mode": "Local store-and-forward with explicit stale-state and conflict indicators."
+      "degraded_mode": "Local store-and-forward with explicit stale-state and conflict indicators.",
+      "quality_owner_id": null,
+      "intended_use_ref": null
     }
   ],
   "claim_ceiling": "SYNTHETIC_PROFILE_STRUCTURE_ONLY",
