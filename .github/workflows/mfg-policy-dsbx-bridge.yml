@@ -38,6 +38,8 @@ jobs:
           test "$(git -C "$RUNNER_TEMP/DynaSchedBench" rev-parse HEAD)" = "08975bf4a0473c5dff9177393bc6743db9ddc946"
       - name: Install pinned DynaSchedBench source
         run: python -m pip install "$RUNNER_TEMP/DynaSchedBench"
+      - name: Python syntax checks
+        run: python -m py_compile tools/mfg-policy-dsbx-bridge/agent.py tools/mfg-policy-dsbx-bridge/test_agent.py tools/mfg-policy-dsbx-bridge/test_dsbx_rollout.py tools/mfg-policy-dsbx-bridge/benchmark_sweep.py
       - name: Python projection and agent protocol tests
         working-directory: tools/mfg-policy-dsbx-bridge
         run: |
