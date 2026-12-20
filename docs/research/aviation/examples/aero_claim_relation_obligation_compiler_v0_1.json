@@ -210,7 +210,7 @@
   },
   "expected_profile_sha256": "cdbaf5a44783de557a59e7b9b64ae77fe5b020c418459e10f0eefb662371fb60",
   "expected_obligation_manifest_sha256": "7c9567afddc06889183ad31428c61ab4114917e571568c2fb2c63a34fe016ea0",
-  "expected_relation_manifest_sha256": "eb30e47d545977c95060f5bde1f56b5448e499c7c89678f942240e97ccdcbfaf",
+  "expected_relation_manifest_sha256": "2651e82075f596a4f50579a4ae816e6601bd0e0572ec22c31c2f235a9573b616",
   "expected_obligation_count": 14,
   "expected_mandatory_obligation_count": 12,
   "expected_relation_rule_count": 14
