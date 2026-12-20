@@ -86,13 +86,14 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["machine_id", "group", "status", "available_from", "speed"],
+        "required": ["machine_id", "group", "status", "available_from", "speed", "busy_time"],
         "properties": {
           "machine_id": {"type": "string", "minLength": 1},
           "group": {"type": "string", "minLength": 1},
           "status": {"type": "string", "enum": ["idle", "busy", "down_pm", "down_breakdown"]},
           "available_from": {"type": "number", "minimum": 0},
-          "speed": {"type": "number", "exclusiveMinimum": 0}
+          "speed": {"type": "number", "exclusiveMinimum": 0},
+          "busy_time": {"type": "number", "minimum": 0}
         }
       }
     },
