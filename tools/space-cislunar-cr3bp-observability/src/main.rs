@@ -962,12 +962,11 @@ mod tests {
         let initial = [0.9, 0.02, 0.15, 0.01, -0.18, 0.02];
         let local = propagate_local_window(initial, 4, 1.0e-3, 20, mu);
         assert_eq!(local[0][..STATE_DIM], initial);
-        for row in 0..STATE_DIM {
-            for column in 0..STATE_DIM {
-                let value = local[0][STATE_DIM + row * STATE_DIM + column];
-                let expected = if row == column { 1.0 } else { 0.0 };
-                assert_eq!(value, expected, "row={row}, column={column}");
-            }
+        for (index, value) in local[0][STATE_DIM..].iter().enumerate() {
+            let row = index / STATE_DIM;
+            let column = index % STATE_DIM;
+            let expected = if row == column { 1.0 } else { 0.0 };
+            assert_eq!(*value, expected, "row={row}, column={column}");
         }
         assert_ne!(
             &local[1][STATE_DIM..],
@@ -984,15 +983,15 @@ mod tests {
         let mu = fixture().units.mass_parameter;
         let analytic = cr3bp_jacobian(&state, mu);
         let epsilon = 1.0e-6;
-        for column in 0..STATE_DIM {
+        for (column, _) in state.iter().enumerate() {
             let mut plus = state;
             let mut minus = state;
             plus[column] += epsilon;
             minus[column] -= epsilon;
             let f_plus = cr3bp_state_derivative(&plus, mu);
             let f_minus = cr3bp_state_derivative(&minus, mu);
-            for row in 0..STATE_DIM {
-                let numerical = (f_plus[row] - f_minus[row]) / (2.0 * epsilon);
+            for (row, (plus_value, minus_value)) in f_plus.iter().zip(f_minus.iter()).enumerate() {
+                let numerical = (plus_value - minus_value) / (2.0 * epsilon);
                 assert!(
                     (numerical - analytic[row][column]).abs() < 2.0e-6,
                     "row={row} col={column} numerical={numerical:e} analytic={:e}",
@@ -1011,11 +1010,13 @@ mod tests {
                 input.units.mass_parameter,
             )
             .unwrap();
-            for row in 0..3 {
-                for column in 0..3 {
-                    let product = basis[row][0] * basis[column][0]
-                        + basis[row][1] * basis[column][1]
-                        + basis[row][2] * basis[column][2];
+            for (row, row_basis) in basis.iter().enumerate() {
+                for (column, column_basis) in basis.iter().enumerate() {
+                    let product = row_basis
+                        .iter()
+                        .zip(column_basis.iter())
+                        .map(|(left, right)| left * right)
+                        .sum::<f64>();
                     let expected = if row == column { 1.0 } else { 0.0 };
                     assert!((product - expected).abs() < 1.0e-12);
                 }
@@ -1048,16 +1049,17 @@ mod tests {
             ]
         };
         let epsilon = 1.0e-7;
-        for axis in 0..3 {
+        for (axis, _) in relative.iter().enumerate() {
             let mut plus = relative;
             let mut minus = relative;
             plus[axis] += epsilon;
             minus[axis] -= epsilon;
             let y_plus = angles(plus);
             let y_minus = angles(minus);
-            for measurement_index in 0..2 {
-                let numerical =
-                    (y_plus[measurement_index] - y_minus[measurement_index]) / (2.0 * epsilon);
+            for (measurement_index, (plus_value, minus_value)) in
+                y_plus.iter().zip(y_minus.iter()).enumerate()
+            {
+                let numerical = (plus_value - minus_value) / (2.0 * epsilon);
                 assert!(
                     (numerical - h_rotating[measurement_index][axis]).abs() < 1.0e-5,
                     "measurement={measurement_index}, axis={axis}, numerical={numerical:e}, analytic={:e}",
@@ -1083,7 +1085,7 @@ mod tests {
             })
         });
         let epsilon = 1.0e-6;
-        for column in 0..STATE_DIM {
+        for (column, _) in state.iter().enumerate() {
             let mut plus = state;
             let mut minus = state;
             plus[column] += epsilon;
@@ -1095,8 +1097,10 @@ mod tests {
                 plus_final = rk4_state_step(plus_final, step, mu);
                 minus_final = rk4_state_step(minus_final, step, mu);
             }
-            for row in 0..STATE_DIM {
-                let numerical = (plus_final[row] - minus_final[row]) / (2.0 * epsilon);
+            for (row, (plus_value, minus_value)) in
+                plus_final.iter().zip(minus_final.iter()).enumerate()
+            {
+                let numerical = (plus_value - minus_value) / (2.0 * epsilon);
                 assert!(
                     (numerical - phi[row][column]).abs() < 2.0e-6,
                     "row={row} col={column} numerical={numerical:e} STM={:e}",
@@ -1110,9 +1114,9 @@ mod tests {
     fn direct_svd_resolves_ill_conditioned_diagonal_fixture() {
         let singular = [1.0e-12, 1.0e-8, 1.0e-6, 1.0e-4, 1.0e-2, 1.0];
         let mut rows = Vec::new();
-        for i in 0..STATE_DIM {
+        for (index, value) in singular.iter().enumerate() {
             let mut row = [0.0; STATE_DIM];
-            row[i] = singular[i];
+            row[index] = *value;
             rows.push(row);
         }
         let result = one_sided_jacobi_singular_values(&rows).unwrap();
