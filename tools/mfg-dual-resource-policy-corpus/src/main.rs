@@ -181,173 +181,175 @@ fn make_modes(
     modes
 }
 
-fn make_operation(
-    operation_id: &str,
-    job_id: &str,
-    predecessors: &[&str],
-    operation_type: &str,
-    capability: Option<&str>,
-    skill: Option<&str>,
-    setup_family: Option<&str>,
-    cleaning_class: &str,
-    state: &str,
+struct OperationSpec<'a> {
+    operation_id: &'a str,
+    job_id: &'a str,
+    predecessors: &'a [&'a str],
+    operation_type: &'a str,
+    capability: Option<&'a str>,
+    skill: Option<&'a str>,
+    setup_family: Option<&'a str>,
+    cleaning_class: &'a str,
+    state: &'a str,
     remaining_work_ticks: Option<u64>,
-    seed: u64,
-    family_index: u64,
     operation_index: u64,
-) -> Value {
+}
+
+fn make_operation(spec: OperationSpec<'_>, seed: u64, family_index: u64) -> Value {
     json!({
-        "operation_id": operation_id,
-        "job_id": job_id,
-        "predecessor_operation_ids": predecessors,
-        "operation_type": operation_type,
-        "required_capability": capability,
-        "required_skill_id": skill,
-        "setup_family_id": setup_family,
-        "cleaning_class_id": cleaning_class,
-        "state": state,
-        "remaining_work_ticks": remaining_work_ticks,
+        "operation_id": spec.operation_id,
+        "job_id": spec.job_id,
+        "predecessor_operation_ids": spec.predecessors,
+        "operation_type": spec.operation_type,
+        "required_capability": spec.capability,
+        "required_skill_id": spec.skill,
+        "setup_family_id": spec.setup_family,
+        "cleaning_class_id": spec.cleaning_class,
+        "state": spec.state,
+        "remaining_work_ticks": spec.remaining_work_ticks,
         "modes": make_modes(
-            operation_id,
-            operation_type,
-            capability,
-            skill,
+            spec.operation_id,
+            spec.operation_type,
+            spec.capability,
+            spec.skill,
             seed,
             family_index,
-            operation_index,
+            spec.operation_index,
         ),
     })
 }
 
-fn make_event(
-    event_id: &str,
-    event_type: &str,
-    subject_id: &str,
+struct EventSpec<'a> {
+    event_id: &'a str,
+    event_type: &'a str,
+    subject_id: &'a str,
     effective_epoch: u64,
     observed_epoch: u64,
-    disposition: &str,
-    status_value: &str,
+    disposition: &'a str,
+    status_value: &'a str,
     recovery_min_epoch: Option<u64>,
     recovery_max_epoch: Option<u64>,
-    supersedes_event_id: Option<&str>,
-) -> Value {
+    supersedes_event_id: Option<&'a str>,
+}
+
+fn make_event(event: EventSpec<'_>) -> Value {
     json!({
-        "event_id": event_id,
+        "event_id": event.event_id,
         "source_id": "SYNTHETIC-SOURCE-01",
-        "event_type": event_type,
-        "subject_id": subject_id,
-        "effective_epoch": effective_epoch,
-        "observed_epoch": observed_epoch,
-        "disposition": disposition,
-        "status_value": status_value,
-        "recovery_min_epoch": recovery_min_epoch,
-        "recovery_max_epoch": recovery_max_epoch,
-        "supersedes_event_id": supersedes_event_id,
+        "event_type": event.event_type,
+        "subject_id": event.subject_id,
+        "effective_epoch": event.effective_epoch,
+        "observed_epoch": event.observed_epoch,
+        "disposition": event.disposition,
+        "status_value": event.status_value,
+        "recovery_min_epoch": event.recovery_min_epoch,
+        "recovery_max_epoch": event.recovery_max_epoch,
+        "supersedes_event_id": event.supersedes_event_id,
     })
 }
 
 fn family_disturbance(family_id: &str, seed: u64, family_index: u64) -> Vec<Value> {
     match family_id {
-        "machine_bottleneck" => vec![make_event(
-            "EVENT-MACHINE-OUTAGE",
-            "RESOURCE_AVAILABILITY",
-            "MACHINE-0",
-            1,
-            1,
-            "ADMITTED",
-            "UNAVAILABLE",
-            Some(2),
-            Some(3 + (draw(seed, family_index, 1, 4) % 2)),
-            None,
-        )],
-        "skill_bottleneck" => vec![make_event(
-            "EVENT-WORKER-ABSENCE",
-            "RESOURCE_AVAILABILITY",
-            "WORKER-2",
-            1,
-            1,
-            "ADMITTED",
-            "UNAVAILABLE",
-            Some(2),
-            Some(3),
-            None,
-        )],
+        "machine_bottleneck" => vec![make_event(EventSpec {
+            event_id: "EVENT-MACHINE-OUTAGE",
+            event_type: "RESOURCE_AVAILABILITY",
+            subject_id: "MACHINE-0",
+            effective_epoch: 1,
+            observed_epoch: 1,
+            disposition: "ADMITTED",
+            status_value: "UNAVAILABLE",
+            recovery_min_epoch: Some(2),
+            recovery_max_epoch: Some(3 + (draw(seed, family_index, 1, 4) % 2)),
+            supersedes_event_id: None,
+        })],
+        "skill_bottleneck" => vec![make_event(EventSpec {
+            event_id: "EVENT-WORKER-ABSENCE",
+            event_type: "RESOURCE_AVAILABILITY",
+            subject_id: "WORKER-2",
+            effective_epoch: 1,
+            observed_epoch: 1,
+            disposition: "ADMITTED",
+            status_value: "UNAVAILABLE",
+            recovery_min_epoch: Some(2),
+            recovery_max_epoch: Some(3),
+            supersedes_event_id: None,
+        })],
         "joint_bottleneck" => vec![
-            make_event(
-                "EVENT-COMMON-MACHINE",
-                "RESOURCE_AVAILABILITY",
-                "MACHINE-1",
-                1,
-                1,
-                "ADMITTED",
-                "UNAVAILABLE",
-                Some(2),
-                Some(4),
-                None,
-            ),
-            make_event(
-                "EVENT-COMMON-WORKER",
-                "RESOURCE_AVAILABILITY",
-                "WORKER-1",
-                1,
-                1,
-                "ADMITTED",
-                "UNAVAILABLE",
-                Some(2),
-                Some(4),
-                None,
-            ),
+            make_event(EventSpec {
+                event_id: "EVENT-COMMON-MACHINE",
+                event_type: "RESOURCE_AVAILABILITY",
+                subject_id: "MACHINE-1",
+                effective_epoch: 1,
+                observed_epoch: 1,
+                disposition: "ADMITTED",
+                status_value: "UNAVAILABLE",
+                recovery_min_epoch: Some(2),
+                recovery_max_epoch: Some(4),
+                supersedes_event_id: None,
+            }),
+            make_event(EventSpec {
+                event_id: "EVENT-COMMON-WORKER",
+                event_type: "RESOURCE_AVAILABILITY",
+                subject_id: "WORKER-1",
+                effective_epoch: 1,
+                observed_epoch: 1,
+                disposition: "ADMITTED",
+                status_value: "UNAVAILABLE",
+                recovery_min_epoch: Some(2),
+                recovery_max_epoch: Some(4),
+                supersedes_event_id: None,
+            }),
         ],
-        "setup_cleaning_dominant" => vec![make_event(
-            "EVENT-CLEANING-EXTENSION",
-            "SETUP_REQUIREMENT",
-            "POOL-B",
-            1,
-            1,
-            "ADMITTED",
-            "CLEANING_PLUS_2_TICKS",
-            None,
-            None,
-            None,
-        )],
+        "setup_cleaning_dominant" => vec![make_event(EventSpec {
+            event_id: "EVENT-CLEANING-EXTENSION",
+            event_type: "SETUP_REQUIREMENT",
+            subject_id: "POOL-B",
+            effective_epoch: 1,
+            observed_epoch: 1,
+            disposition: "ADMITTED",
+            status_value: "CLEANING_PLUS_2_TICKS",
+            recovery_min_epoch: None,
+            recovery_max_epoch: None,
+            supersedes_event_id: None,
+        })],
         "qualification_transition" => vec![
-            make_event(
-                "EVENT-QUALIFICATION-UNKNOWN",
-                "QUALIFICATION_STATUS",
-                "QUAL-JOB-B-OP-1",
-                0,
-                0,
-                "UNKNOWN",
-                "UNKNOWN",
-                None,
-                None,
-                None,
-            ),
-            make_event(
-                "EVENT-QUALIFICATION-CORRECTION",
-                "QUALIFICATION_STATUS",
-                "QUAL-JOB-B-OP-1",
-                0,
-                2,
-                "ADMITTED",
-                "QUALIFIED",
-                None,
-                None,
-                Some("EVENT-QUALIFICATION-UNKNOWN"),
-            ),
+            make_event(EventSpec {
+                event_id: "EVENT-QUALIFICATION-UNKNOWN",
+                event_type: "QUALIFICATION_STATUS",
+                subject_id: "QUAL-JOB-B-OP-1",
+                effective_epoch: 0,
+                observed_epoch: 0,
+                disposition: "UNKNOWN",
+                status_value: "UNKNOWN",
+                recovery_min_epoch: None,
+                recovery_max_epoch: None,
+                supersedes_event_id: None,
+            }),
+            make_event(EventSpec {
+                event_id: "EVENT-QUALIFICATION-CORRECTION",
+                event_type: "QUALIFICATION_STATUS",
+                subject_id: "QUAL-JOB-B-OP-1",
+                effective_epoch: 0,
+                observed_epoch: 2,
+                disposition: "ADMITTED",
+                status_value: "QUALIFIED",
+                recovery_min_epoch: None,
+                recovery_max_epoch: None,
+                supersedes_event_id: Some("EVENT-QUALIFICATION-UNKNOWN"),
+            }),
         ],
-        "inspection_rework_contention" => vec![make_event(
-            "EVENT-INSPECTION-QUEUE",
-            "INSPECTION_AVAILABILITY",
-            "INSPECTION-STATION-01",
-            1,
-            1,
-            "ADMITTED",
-            "CONGESTED",
-            Some(2),
-            Some(3),
-            None,
-        )],
+        "inspection_rework_contention" => vec![make_event(EventSpec {
+            event_id: "EVENT-INSPECTION-QUEUE",
+            event_type: "INSPECTION_AVAILABILITY",
+            subject_id: "INSPECTION-STATION-01",
+            effective_epoch: 1,
+            observed_epoch: 1,
+            disposition: "ADMITTED",
+            status_value: "CONGESTED",
+            recovery_min_epoch: Some(2),
+            recovery_max_epoch: Some(3),
+            supersedes_event_id: None,
+        })],
         _ => Vec::new(),
     }
 }
@@ -364,46 +366,46 @@ fn scenario_events(
         2 => {
             let mut events = family_disturbance(family_id, seed.wrapping_add(1), family_index);
             if family_id != "qualification_transition" {
-                events.push(make_event(
-                    "EVENT-LONG-RECOVERY-UNCERTAINTY",
-                    "RECOVERY_ESTIMATE",
-                    "RECOVERY-DOMAIN-01",
-                    1,
-                    1,
-                    "UNKNOWN",
-                    "INTERVAL_ESTIMATE_ONLY",
-                    Some(2),
-                    Some(4),
-                    None,
-                ));
+                events.push(make_event(EventSpec {
+                    event_id: "EVENT-LONG-RECOVERY-UNCERTAINTY",
+                    event_type: "RECOVERY_ESTIMATE",
+                    subject_id: "RECOVERY-DOMAIN-01",
+                    effective_epoch: 1,
+                    observed_epoch: 1,
+                    disposition: "UNKNOWN",
+                    status_value: "INTERVAL_ESTIMATE_ONLY",
+                    recovery_min_epoch: Some(2),
+                    recovery_max_epoch: Some(4),
+                    supersedes_event_id: None,
+                }));
             }
             events
         }
         3 => vec![
-            make_event(
-                "EVENT-LATE-QUALIFICATION-UNKNOWN",
-                "QUALIFICATION_STATUS",
-                "QUAL-JOB-C-OP-2",
-                0,
-                0,
-                "UNKNOWN",
-                "UNKNOWN",
-                None,
-                None,
-                None,
-            ),
-            make_event(
-                "EVENT-LATE-QUALIFICATION-ADMITTED",
-                "QUALIFICATION_STATUS",
-                "QUAL-JOB-C-OP-2",
-                0,
-                2,
-                "ADMITTED",
-                "QUALIFIED",
-                None,
-                None,
-                Some("EVENT-LATE-QUALIFICATION-UNKNOWN"),
-            ),
+            make_event(EventSpec {
+                event_id: "EVENT-LATE-QUALIFICATION-UNKNOWN",
+                event_type: "QUALIFICATION_STATUS",
+                subject_id: "QUAL-JOB-C-OP-2",
+                effective_epoch: 0,
+                observed_epoch: 0,
+                disposition: "UNKNOWN",
+                status_value: "UNKNOWN",
+                recovery_min_epoch: None,
+                recovery_max_epoch: None,
+                supersedes_event_id: None,
+            }),
+            make_event(EventSpec {
+                event_id: "EVENT-LATE-QUALIFICATION-ADMITTED",
+                event_type: "QUALIFICATION_STATUS",
+                subject_id: "QUAL-JOB-C-OP-2",
+                effective_epoch: 0,
+                observed_epoch: 2,
+                disposition: "ADMITTED",
+                status_value: "QUALIFIED",
+                recovery_min_epoch: None,
+                recovery_max_epoch: None,
+                supersedes_event_id: Some("EVENT-LATE-QUALIFICATION-UNKNOWN"),
+            }),
         ],
         _ => Vec::new(),
     }
@@ -421,7 +423,7 @@ fn hidden_quality_outcomes(
         "qualification_transition" => scenario_index == 3,
         "inspection_rework_contention" => scenario_index >= 1,
         "joint_bottleneck" => scenario_index == 2,
-        _ => sample % 5 == 0,
+        _ => sample.is_multiple_of(5),
     };
     if should_reject {
         outcomes.push(json!({
@@ -635,7 +637,7 @@ fn make_case(family: &Value, seed: u64, master_seed: u64, family_index: u64) -> 
         .as_str()
         .unwrap_or("invalid-family");
     let split = family["split"].as_str().unwrap_or("development");
-    let due_date_regime = if seed % 2 == 0 {
+    let due_date_regime = if seed.is_multiple_of(2) {
         "END_OF_HORIZON"
     } else {
         "DISTRIBUTED"
@@ -691,139 +693,157 @@ fn make_case(family: &Value, seed: u64, master_seed: u64, family_index: u64) -> 
 
     let operations = vec![
         make_operation(
-            "JOB-A-OP-0",
-            "JOB-A",
-            &[],
-            "MACHINE_ONLY",
-            Some("CAP-MACHINING"),
-            None,
-            Some("SETUP-ROUGH"),
-            "CLEAN-ROUGH",
-            "IN_PROCESS",
-            Some(1 + (seed % 2)),
+            OperationSpec {
+                operation_id: "JOB-A-OP-0",
+                job_id: "JOB-A",
+                predecessors: &[],
+                operation_type: "MACHINE_ONLY",
+                capability: Some("CAP-MACHINING"),
+                skill: None,
+                setup_family: Some("SETUP-ROUGH"),
+                cleaning_class: "CLEAN-ROUGH",
+                state: "IN_PROCESS",
+                remaining_work_ticks: Some(1 + (seed % 2)),
+                operation_index: 0,
+            },
             seed,
             family_index,
-            0,
         ),
         make_operation(
-            "JOB-A-OP-1",
-            "JOB-A",
-            &["JOB-A-OP-0"],
-            "MACHINE_AND_WORKER",
-            Some("CAP-ASSEMBLY"),
-            Some("SKILL-ASSEMBLE"),
-            Some("SETUP-ASSEMBLY"),
-            "CLEAN-ASSEMBLY",
-            "NOT_RELEASED",
-            None,
+            OperationSpec {
+                operation_id: "JOB-A-OP-1",
+                job_id: "JOB-A",
+                predecessors: &["JOB-A-OP-0"],
+                operation_type: "MACHINE_AND_WORKER",
+                capability: Some("CAP-ASSEMBLY"),
+                skill: Some("SKILL-ASSEMBLE"),
+                setup_family: Some("SETUP-ASSEMBLY"),
+                cleaning_class: "CLEAN-ASSEMBLY",
+                state: "NOT_RELEASED",
+                remaining_work_ticks: None,
+                operation_index: 1,
+            },
             seed,
             family_index,
-            1,
         ),
         make_operation(
-            "JOB-A-OP-2",
-            "JOB-A",
-            &["JOB-A-OP-1"],
-            "MACHINE_AND_WORKER",
-            Some("CAP-TEST"),
-            Some("SKILL-TEST"),
-            Some("SETUP-TEST"),
-            "CLEAN-TEST",
-            "NOT_RELEASED",
-            None,
+            OperationSpec {
+                operation_id: "JOB-A-OP-2",
+                job_id: "JOB-A",
+                predecessors: &["JOB-A-OP-1"],
+                operation_type: "MACHINE_AND_WORKER",
+                capability: Some("CAP-TEST"),
+                skill: Some("SKILL-TEST"),
+                setup_family: Some("SETUP-TEST"),
+                cleaning_class: "CLEAN-TEST",
+                state: "NOT_RELEASED",
+                remaining_work_ticks: None,
+                operation_index: 2,
+            },
             seed,
             family_index,
-            2,
         ),
         make_operation(
-            "JOB-B-OP-0",
-            "JOB-B",
-            &[],
-            "WORKER_ONLY",
-            None,
-            Some("SKILL-INSPECT"),
-            None,
-            "CLEAN-INSPECT",
-            "READY",
-            None,
+            OperationSpec {
+                operation_id: "JOB-B-OP-0",
+                job_id: "JOB-B",
+                predecessors: &[],
+                operation_type: "WORKER_ONLY",
+                capability: None,
+                skill: Some("SKILL-INSPECT"),
+                setup_family: None,
+                cleaning_class: "CLEAN-INSPECT",
+                state: "READY",
+                remaining_work_ticks: None,
+                operation_index: 3,
+            },
             seed,
             family_index,
-            3,
         ),
         make_operation(
-            "JOB-B-OP-1",
-            "JOB-B",
-            &["JOB-B-OP-0"],
-            "MACHINE_AND_WORKER",
-            Some("CAP-INSPECTION"),
-            Some("SKILL-INSPECT"),
-            Some("SETUP-INSPECT"),
-            "CLEAN-INSPECT",
-            "NOT_RELEASED",
-            None,
+            OperationSpec {
+                operation_id: "JOB-B-OP-1",
+                job_id: "JOB-B",
+                predecessors: &["JOB-B-OP-0"],
+                operation_type: "MACHINE_AND_WORKER",
+                capability: Some("CAP-INSPECTION"),
+                skill: Some("SKILL-INSPECT"),
+                setup_family: Some("SETUP-INSPECT"),
+                cleaning_class: "CLEAN-INSPECT",
+                state: "NOT_RELEASED",
+                remaining_work_ticks: None,
+                operation_index: 4,
+            },
             seed,
             family_index,
-            4,
         ),
         make_operation(
-            "JOB-B-OP-2",
-            "JOB-B",
-            &["JOB-B-OP-1"],
-            "MACHINE_ONLY",
-            Some("CAP-TEST"),
-            None,
-            Some("SETUP-TEST"),
-            "CLEAN-TEST",
-            "NOT_RELEASED",
-            None,
+            OperationSpec {
+                operation_id: "JOB-B-OP-2",
+                job_id: "JOB-B",
+                predecessors: &["JOB-B-OP-1"],
+                operation_type: "MACHINE_ONLY",
+                capability: Some("CAP-TEST"),
+                skill: None,
+                setup_family: Some("SETUP-TEST"),
+                cleaning_class: "CLEAN-TEST",
+                state: "NOT_RELEASED",
+                remaining_work_ticks: None,
+                operation_index: 5,
+            },
             seed,
             family_index,
-            5,
         ),
         make_operation(
-            "JOB-C-OP-0",
-            "JOB-C",
-            &[],
-            "MACHINE_AND_WORKER",
-            Some("CAP-ASSEMBLY"),
-            Some("SKILL-ASSEMBLE"),
-            Some("SETUP-ASSEMBLY"),
-            "CLEAN-ASSEMBLY",
-            "READY",
-            None,
+            OperationSpec {
+                operation_id: "JOB-C-OP-0",
+                job_id: "JOB-C",
+                predecessors: &[],
+                operation_type: "MACHINE_AND_WORKER",
+                capability: Some("CAP-ASSEMBLY"),
+                skill: Some("SKILL-ASSEMBLE"),
+                setup_family: Some("SETUP-ASSEMBLY"),
+                cleaning_class: "CLEAN-ASSEMBLY",
+                state: "READY",
+                remaining_work_ticks: None,
+                operation_index: 6,
+            },
             seed,
             family_index,
-            6,
         ),
         make_operation(
-            "JOB-C-OP-1",
-            "JOB-C",
-            &["JOB-C-OP-0"],
-            "WORKER_ONLY",
-            None,
-            Some("SKILL-REWORK"),
-            None,
-            "CLEAN-REWORK",
-            "NOT_RELEASED",
-            None,
+            OperationSpec {
+                operation_id: "JOB-C-OP-1",
+                job_id: "JOB-C",
+                predecessors: &["JOB-C-OP-0"],
+                operation_type: "WORKER_ONLY",
+                capability: None,
+                skill: Some("SKILL-REWORK"),
+                setup_family: None,
+                cleaning_class: "CLEAN-REWORK",
+                state: "NOT_RELEASED",
+                remaining_work_ticks: None,
+                operation_index: 7,
+            },
             seed,
             family_index,
-            7,
         ),
         make_operation(
-            "JOB-C-OP-2",
-            "JOB-C",
-            &["JOB-C-OP-0", "JOB-C-OP-1"],
-            "MACHINE_AND_WORKER",
-            Some("CAP-TEST"),
-            Some("SKILL-TEST"),
-            Some("SETUP-TEST"),
-            "CLEAN-TEST",
-            "NOT_RELEASED",
-            None,
+            OperationSpec {
+                operation_id: "JOB-C-OP-2",
+                job_id: "JOB-C",
+                predecessors: &["JOB-C-OP-0", "JOB-C-OP-1"],
+                operation_type: "MACHINE_AND_WORKER",
+                capability: Some("CAP-TEST"),
+                skill: Some("SKILL-TEST"),
+                setup_family: Some("SETUP-TEST"),
+                cleaning_class: "CLEAN-TEST",
+                state: "NOT_RELEASED",
+                remaining_work_ticks: None,
+                operation_index: 8,
+            },
             seed,
             family_index,
-            8,
         ),
     ];
 
@@ -1047,27 +1067,25 @@ fn validate_case(case: &Value) -> Result<(), String> {
                 "MACHINE_AND_WORKER" if machine_id.is_some() && worker_id.is_some() => {}
                 _ => return Err(fail("operation_mode_resource_bundle_mismatches_type")),
             }
-            if let (Some(machine), Some(cap)) = (machine_id, capability) {
-                if !machine_caps
+            if let (Some(machine), Some(cap)) = (machine_id, capability)
+                && !machine_caps
                     .get(machine)
                     .is_some_and(|capabilities| capabilities.contains(cap))
-                {
-                    return Err(fail("operation_mode_machine_lacks_required_capability"));
-                }
+            {
+                return Err(fail("operation_mode_machine_lacks_required_capability"));
             }
-            if let (Some(worker), Some(required_skill)) = (worker_id, skill) {
-                if !worker_skills_map
+            if let (Some(worker), Some(required_skill)) = (worker_id, skill)
+                && !worker_skills_map
                     .get(worker)
                     .is_some_and(|skills| skills.contains(required_skill))
-                {
-                    return Err(fail("operation_mode_worker_lacks_required_skill"));
-                }
+            {
+                return Err(fail("operation_mode_worker_lacks_required_skill"));
             }
         }
-        if required_string(operation, "state")? == "IN_PROCESS" {
-            if required_u64(operation, "remaining_work_ticks")? == 0 {
-                return Err(fail("in_process_operation_requires_remaining_work"));
-            }
+        if required_string(operation, "state")? == "IN_PROCESS"
+            && required_u64(operation, "remaining_work_ticks")? == 0
+        {
+            return Err(fail("in_process_operation_requires_remaining_work"));
         }
     }
 
@@ -1214,21 +1232,20 @@ fn validate_case(case: &Value) -> Result<(), String> {
             if effective >= HORIZON_EPOCHS || observed >= HORIZON_EPOCHS || observed < effective {
                 return Err(fail("event_effective_or_observed_epoch_invalid"));
             }
-            if let Some(minimum) = event.get("recovery_min_epoch").and_then(Value::as_u64) {
-                if let Some(maximum) = event.get("recovery_max_epoch").and_then(Value::as_u64) {
-                    if minimum > maximum {
-                        return Err(fail("recovery_duration_interval_inverted"));
-                    }
-                }
+            if let (Some(minimum), Some(maximum)) = (
+                event.get("recovery_min_epoch").and_then(Value::as_u64),
+                event.get("recovery_max_epoch").and_then(Value::as_u64),
+            ) && minimum > maximum
+            {
+                return Err(fail("recovery_duration_interval_inverted"));
             }
         }
         for event in receipts {
-            if let Some(supersedes) = optional_string(event, "supersedes_event_id") {
-                if !event_ids.contains(supersedes)
-                    || supersedes == optional_string(event, "event_id").unwrap_or("")
-                {
-                    return Err(fail("event_correction_target_missing_or_self_referential"));
-                }
+            if let Some(supersedes) = optional_string(event, "supersedes_event_id")
+                && (!event_ids.contains(supersedes)
+                    || supersedes == optional_string(event, "event_id").unwrap_or(""))
+            {
+                return Err(fail("event_correction_target_missing_or_self_referential"));
             }
         }
         for outcome in required_array(scenario, "hidden_quality_outcomes")? {
@@ -1368,12 +1385,10 @@ fn build() -> Result<(Value, String), String> {
     if seeds.len() != SEEDS_PER_FAMILY || families.len() != EXPECTED_FAMILIES {
         return Err(fail("manifest_seed_or_family_count_invalid"));
     }
-    let mut expected_seed = 1_u64;
-    for seed in seeds {
+    for (expected_seed, seed) in (1_u64..).zip(seeds.iter()) {
         if seed.as_u64() != Some(expected_seed) {
             return Err(fail("manifest_seeds_must_be_contiguous_one_through_twenty"));
         }
-        expected_seed += 1;
     }
     let development_count = families
         .iter()
