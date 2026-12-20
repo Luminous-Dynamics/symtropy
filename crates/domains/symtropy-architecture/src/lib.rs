@@ -147,7 +147,7 @@ impl ParameterValue {
         }
     }
 
-    fn validate(self, path: &'static str) -> Result<(), ValidationIssue> {
+    fn validate(self, path: &str) -> Result<(), ValidationIssue> {
         match self {
             Self::LengthMeters(value) if !value.is_finite() || value <= 0.0 => {
                 Err(ValidationIssue::new(
@@ -880,15 +880,19 @@ pub struct QualificationReport {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ValidationIssue {
     pub code: &'static str,
-    pub path: &'static str,
+    pub path: String,
     pub message: &'static str,
 }
 
 impl ValidationIssue {
-    fn new(code: &'static str, path: &'static str, message: &'static str) -> Self {
+    fn new(
+        code: &'static str,
+        path: impl Into<String>,
+        message: &'static str,
+    ) -> Self {
         Self {
             code,
-            path,
+            path: path.into(),
             message,
         }
     }
