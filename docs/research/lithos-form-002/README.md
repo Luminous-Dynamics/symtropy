@@ -75,6 +75,16 @@ These are not the same classification. A spatial parti is not a style. FORM-002 
 
 This creates a 3 × 3 concept matrix before any integrated selection. It makes the competition more scientifically useful and reduces confounding.
 
+## Expanded execution artifacts
+
+- [Nine Great Archive schematic concepts](GREAT_ARCHIVE_SCHEMATIC_CONCEPTS.md) — concept cards A1–C3 with plan/section hypotheses, tectonic systems and risk questions.
+- [Machine-readable concept dataset](great_archive_concepts_v0.1.json) — all nine factorial cells and their shared spatial/tectonic properties.
+- [Great Archive programme graph](great_archive_programme_graph_v0.1.json) — 19 spaces, 19 required/preferred relationships, circulation systems and forbidden uncontrolled adjacencies.
+- [Multi-fidelity optimization and SOTA protocol](OPTIMIZATION_AND_SOTA_PROTOCOL.md) — exhaustive, NSGA-II, sequential and surrogate-assisted comparator suite.
+- [Digital thread and operational learning](DIGITAL_THREAD_AND_OPERATIONAL_LEARNING.md) — design-to-operation provenance, sensor quality, model calibration and post-occupancy evaluation.
+
+The evidence-aware Rust crate also binds evidence to the exact candidate artifact and verifies source → transformation → candidate lineage. A checked-in JSON candidate fixture exercises the fail-closed UNKNOWN case.
+
 ## Work packages
 
 | ID | Work | Deliverable |
