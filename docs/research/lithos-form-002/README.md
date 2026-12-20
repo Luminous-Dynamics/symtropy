@@ -80,6 +80,7 @@ This creates a 3 × 3 concept matrix before any integrated selection. It makes t
 - [Nine Great Archive schematic concepts](GREAT_ARCHIVE_SCHEMATIC_CONCEPTS.md) — concept cards A1–C3 with plan/section hypotheses, tectonic systems and risk questions.
 - [Machine-readable concept dataset](great_archive_concepts_v0.1.json) — all nine factorial cells and their shared spatial/tectonic properties.
 - [Great Archive programme graph](great_archive_programme_graph_v0.1.json) — 19 spaces, 19 required/preferred relationships, circulation systems and forbidden uncontrolled adjacencies.
+- [Programme graph JSON Schema](../../../../crates/domains/symtropy-architecture/schema/programme_graph.schema.json) — machine-readable contract used by the typed Rust programme model.
 - [Multi-fidelity optimization and SOTA protocol](OPTIMIZATION_AND_SOTA_PROTOCOL.md) — exhaustive, NSGA-II, sequential and surrogate-assisted comparator suite.
 - [Digital thread and operational learning](DIGITAL_THREAD_AND_OPERATIONAL_LEARNING.md) — design-to-operation provenance, sensor quality, model calibration and post-occupancy evaluation.
 - [Geological material intelligence](MAT-001_GEOLOGICAL_MATERIAL_INTELLIGENCE.md) — per-component identity, scan lineage, condition, testing, reuse and disassembly.
