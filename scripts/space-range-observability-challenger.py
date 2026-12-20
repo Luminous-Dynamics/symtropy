@@ -13,8 +13,6 @@ from pathlib import Path
 from typing import Any
 
 DIM = 6
-MAX_JACOBI_SWEEPS = 512
-JACOBI_RELATIVE_TOLERANCE = 1.0e-14
 SCALE_GAUGE_MAX_RESIDUAL = 1.0e-8
 
 
