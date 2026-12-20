@@ -579,6 +579,18 @@ mod tests {
     }
 
     #[test]
+    fn checked_in_material_fixture_deserializes_without_invented_measurements() {
+        let passport: MaterialPassport = serde_json::from_str(include_str!(
+            "../fixtures/material_passport_unknown.json"
+        ))
+        .expect("material passport fixture must match the Rust data model");
+        assert_eq!(passport.evidence_state, FieldEvidenceState::Unknown);
+        assert!(passport.properties.is_empty());
+        assert!(passport.tests.is_empty());
+        assert!(passport.validate().is_ok());
+    }
+
+    #[test]
     fn unknown_material_record_is_valid_without_invented_measurements() {
         assert!(unknown_fixture().validate().is_ok());
     }
