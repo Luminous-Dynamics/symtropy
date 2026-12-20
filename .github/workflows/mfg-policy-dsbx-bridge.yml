@@ -53,5 +53,16 @@ jobs:
           export SYMTROPY_DSBX_BRIDGE_BIN="$GITHUB_WORKSPACE/tools/mfg-policy-dsbx-bridge/target/release/mfg-policy-dsbx-bridge"
           export DSBX_REPOSITORY="$RUNNER_TEMP/DynaSchedBench"
           python test_dsbx_rollout.py
+      - name: Paired-sweep runner single-seed smoke
+        working-directory: tools/mfg-policy-dsbx-bridge
+        run: |
+          export SYMTROPY_DSBX_BRIDGE_BIN="$GITHUB_WORKSPACE/tools/mfg-policy-dsbx-bridge/target/release/mfg-policy-dsbx-bridge"
+          export DSBX_REPOSITORY="$RUNNER_TEMP/DynaSchedBench"
+          python benchmark_sweep.py --seeds 42 --operation-rules SPT --machine-rules LIT --profiles L1 --output-dir "$RUNNER_TEMP/dsbx-sweep-smoke"
+          test -s "$RUNNER_TEMP/dsbx-sweep-smoke/manifest.json"
+          test -s "$RUNNER_TEMP/dsbx-sweep-smoke/episodes.jsonl"
+          test -s "$RUNNER_TEMP/dsbx-sweep-smoke/paired_summary.json"
+          test -s "$RUNNER_TEMP/dsbx-sweep-smoke/events-seed-42.json"
+          test "$(find "$RUNNER_TEMP/dsbx-sweep-smoke/trajectories" -name '*.json' | wc -l)" -eq 2
       - name: Strict Clippy
         run: cargo clippy --manifest-path tools/mfg-policy-dsbx-bridge/Cargo.toml -- -D warnings
