@@ -1258,7 +1258,7 @@ mod tests {
                 "CONTINUE",
                 &[("nominal", 0), ("catastrophic-fault", 1_000_000)],
             ),
-            action("SAFE_HOLD", &[("nominal", 1000), ("catastrophic-fault", 0)]),
+            action("SAFE_HOLD", &[("nominal", 1200), ("catastrophic-fault", 0)]),
         ];
         let model = proposal(
             "independent-check",
