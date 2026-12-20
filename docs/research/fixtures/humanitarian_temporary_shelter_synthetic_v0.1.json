@@ -112,7 +112,7 @@
         "metric": "critical_load_interval_service_fraction",
         "direction": "MINIMUM",
         "target_value": null,
-        "unit": "load-side kWh per declared interval",
+        "unit": "fraction",
         "window_hours": 72,
         "threshold_source": "NOT_SET"
       },
@@ -156,16 +156,16 @@
       "degraded_mode": "Zero service credit until the exact intended-use quality assessment is independently admitted."
     },
     {
-      "service_id": "hygiene-water",
+      "service_id": "sanitation-water",
       "service_type": "NONPOTABLE_WATER",
-      "service_name": "Water for declared personal-hygiene use",
+      "service_name": "Water for declared toilet-flushing use",
       "criticality": "TIER_0",
-      "functional_unit": "litres delivered at point of use for declared personal-hygiene use",
+      "functional_unit": "litres delivered at point of use for declared toilet-flushing use",
       "intended_use": [
-        "personal-hygiene"
+        "toilet-flushing"
       ],
-      "intended_use_ref": "SYNTHETIC-USE-PERSONAL-HYGIENE",
-      "point_of_use_ref": "SYNTHETIC-POINT-HYGIENE-WATER",
+      "intended_use_ref": "SYNTHETIC-USE-TOILET-FLUSHING",
+      "point_of_use_ref": "SYNTHETIC-POINT-SANITATION-WATER",
       "owner_id": "symtropy-water-service-continuity",
       "quality_owner_id": "mycelix-water-purity-assessment",
       "evidence_state": "UNKNOWN",
@@ -182,10 +182,10 @@
         "disposition": "UNKNOWN",
         "assessment_ref": null,
         "standard_profile_ref": null,
-        "intended_use_ref": "SYNTHETIC-USE-PERSONAL-HYGIENE"
+        "intended_use_ref": "SYNTHETIC-USE-TOILET-FLUSHING"
       },
       "qualified_envelope_ref": null,
-      "degraded_mode": "Zero service credit until the exact intended-use quality assessment is independently admitted."
+      "degraded_mode": "Zero service credit until the exact toilet-flushing use assessment is admitted."
     },
     {
       "service_id": "sanitation",
@@ -205,12 +205,12 @@
         "metric": "declared_sanitation_service_fraction",
         "direction": "MINIMUM",
         "target_value": null,
-        "unit": "declared sanitation uses served with safe downstream disposition",
+        "unit": "fraction",
         "window_hours": 72,
         "threshold_source": "NOT_SET"
       },
       "depends_on_service_ids": [
-        "hygiene-water"
+        "sanitation-water"
       ],
       "quality_admission": null,
       "qualified_envelope_ref": null,
@@ -234,7 +234,7 @@
         "metric": "local_communications_availability",
         "direction": "MINIMUM",
         "target_value": null,
-        "unit": "hours of local service",
+        "unit": "fraction",
         "window_hours": 72,
         "threshold_source": "NOT_SET"
       },
@@ -264,7 +264,7 @@
         "metric": "protected_occupant_hours",
         "direction": "MINIMUM",
         "target_value": null,
-        "unit": "protected occupant-hours under a declared synthetic envelope",
+        "unit": "occupant-hour",
         "window_hours": 72,
         "threshold_source": "NOT_SET"
       },
@@ -291,7 +291,7 @@
         "metric": "qualified_repair_support_availability",
         "direction": "MINIMUM",
         "target_value": null,
-        "unit": "qualified repair-support hours available",
+        "unit": "hours",
         "window_hours": 72,
         "threshold_source": "NOT_SET"
       },
