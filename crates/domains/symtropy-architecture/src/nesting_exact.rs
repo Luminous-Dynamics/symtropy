@@ -76,12 +76,7 @@ pub fn exact_grid_search(
         aligned_values.extend([part.width_mm, part.height_mm]);
     }
     for zone in &no_cut_zones {
-        aligned_values.extend([
-            zone.x_mm,
-            zone.y_mm,
-            zone.width_mm,
-            zone.height_mm,
-        ]);
+        aligned_values.extend([zone.x_mm, zone.y_mm, zone.width_mm, zone.height_mm]);
     }
     if aligned_values
         .iter()
@@ -231,10 +226,7 @@ fn search_grid(
         let orientations = if (part.width_mm - part.height_mm).abs() <= 1e-9 {
             [Some(NestingRotation::Deg0), None]
         } else {
-            [
-                Some(NestingRotation::Deg0),
-                Some(NestingRotation::Deg90),
-            ]
+            [Some(NestingRotation::Deg0), Some(NestingRotation::Deg90)]
         };
 
         for rotation in orientations.into_iter().flatten() {
@@ -306,12 +298,7 @@ fn search_grid(
     }
 }
 
-fn grid_position_count(
-    stock_extent: f64,
-    margin: f64,
-    part_extent: f64,
-    step: f64,
-) -> usize {
+fn grid_position_count(stock_extent: f64, margin: f64, part_extent: f64, step: f64) -> usize {
     let available = stock_extent - 2.0 * margin - part_extent;
     if available < -1e-9 {
         return 0;
@@ -375,13 +362,15 @@ mod tests {
         assert!(!report.budget_exhausted);
         assert_eq!(report.area_upper_bound, 3);
         assert_eq!(report.best_count_upper_bound, 2);
-        assert!(NestingCandidate {
-            stock: small_stock(),
-            no_cut_zones: Vec::new(),
-            placements: report.placed,
-        }
-        .validate()
-        .is_ok());
+        assert!(
+            NestingCandidate {
+                stock: small_stock(),
+                no_cut_zones: Vec::new(),
+                placements: report.placed,
+            }
+            .validate()
+            .is_ok()
+        );
     }
 
     #[test]
@@ -422,8 +411,7 @@ mod tests {
                 thickness_mm: 100.0,
             })
             .collect();
-        let report = exact_grid_search(stock, parts, Vec::new(), 5.0, 1)
-            .expect("area-bound proof");
+        let report = exact_grid_search(stock, parts, Vec::new(), 5.0, 1).expect("area-bound proof");
 
         assert_eq!(report.placed.len(), 4);
         assert_eq!(report.area_upper_bound, 4);
