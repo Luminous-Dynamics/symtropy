@@ -4,6 +4,12 @@
 **Status:** research protocol; no algorithm implementation or benchmark result claimed  
 **Parent:** LITHOS-FORM-002 / OPT-001
 
+## 0. Implementation status — 2026-12-20
+
+The Rust crate now contains an initial deterministic query selector in `symtropy-architecture::decision`. It validates typed query records and normalized cost comparability, prioritizes unresolved hard claims, constructs a non-dominated query frontier across information gain, decision relevance, cost and gate authority, and emits a selection receipt.
+
+A checked-in JSON Schema and query-queue fixture exercise a hard screening query, an authorized hard qualification query and a soft daylight objective. The selector does **not** calculate information gain, train a surrogate, implement Bayesian optimization or authenticate qualification-policy references. The host must resolve those references against a trusted registry. This is an auditable scheduler primitive, not a completed acquisition algorithm.
+
 ## 1. Paradigm shift
 
 Traditional generative design asks:
