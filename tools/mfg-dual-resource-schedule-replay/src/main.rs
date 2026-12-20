@@ -183,7 +183,7 @@ struct ReplayReport {
     claim_ceiling: &'static str,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum ResourceKind {
     Machine,
     Worker,
@@ -481,28 +481,6 @@ fn validate_certificate(
         });
     }
 
-    let mut by_resource: BTreeMap<(ResourceKind, String), Vec<&Reservation>> = BTreeMap::new();
-    for reservation in &reservations {
-        by_resource
-            .entry((reservation.resource_kind, reservation.resource_id.clone()))
-            .or_default()
-            .push(reservation);
-    }
-    for intervals in by_resource.values_mut() {
-        intervals.sort_by(|left, right| {
-            left.start_tick
-                .cmp(&right.start_tick)
-                .then_with(|| left.end_tick.cmp(&right.end_tick))
-                .then_with(|| left.owner_id.cmp(&right.owner_id))
-        });
-        if intervals
-            .windows(2)
-            .any(|pair| pair[0].end_tick > pair[1].start_tick)
-        {
-            return Err(fail("resource_interval_overlap"));
-        }
-    }
-
     for assignment in &certificate.assignments {
         let operation = operations_by_id[assignment.operation_id.as_str()];
         for predecessor_id in &operation.predecessor_operation_ids {
@@ -524,6 +502,28 @@ fn validate_certificate(
                     )));
                 }
             }
+        }
+    }
+
+    let mut by_resource: BTreeMap<(ResourceKind, String), Vec<&Reservation>> = BTreeMap::new();
+    for reservation in &reservations {
+        by_resource
+            .entry((reservation.resource_kind, reservation.resource_id.clone()))
+            .or_default()
+            .push(reservation);
+    }
+    for intervals in by_resource.values_mut() {
+        intervals.sort_by(|left, right| {
+            left.start_tick
+                .cmp(&right.start_tick)
+                .then_with(|| left.end_tick.cmp(&right.end_tick))
+                .then_with(|| left.owner_id.cmp(&right.owner_id))
+        });
+        if intervals
+            .windows(2)
+            .any(|pair| pair[0].end_tick > pair[1].start_tick)
+        {
+            return Err(fail("resource_interval_overlap"));
         }
     }
 
@@ -818,13 +818,13 @@ mod tests {
     #[test]
     fn resource_overlap_fails_closed() {
         let (case, mut certificate) = fixtures();
-        let assignment = certificate
-            .assignments
+        let cleaning = certificate
+            .transitions
             .iter_mut()
-            .find(|assignment| assignment.operation_id == "JOB-A-OP-1")
+            .find(|transition| transition.transition_type == TransitionType::WorkerCleaning)
             .unwrap();
-        assignment.start_tick = 1;
-        assignment.end_tick = 3;
+        cleaning.start_tick = 3;
+        cleaning.end_tick = 4;
         assert_eq!(
             validate_certificate(&case, &certificate),
             Err("resource_interval_overlap".to_owned())
@@ -834,16 +834,16 @@ mod tests {
     #[test]
     fn precedence_violation_fails_closed() {
         let (case, mut certificate) = fixtures();
-        let assignment = certificate
+        let predecessor = certificate
             .assignments
             .iter_mut()
-            .find(|assignment| assignment.operation_id == "JOB-A-OP-1")
+            .find(|assignment| assignment.operation_id == "JOB-A-OP-0")
             .unwrap();
-        assignment.start_tick = 1;
-        assignment.end_tick = 3;
+        predecessor.end_tick = 6;
+        certificate.assignments[0].mode_id = "MODE-A-0-M0".to_owned();
         assert_eq!(
             validate_certificate(&case, &certificate),
-            Err("resource_interval_overlap".to_owned())
+            Err("precedence_violation".to_owned())
         );
     }
 
@@ -857,23 +857,26 @@ mod tests {
             .unwrap();
         assignment.start_tick = 7;
         assignment.end_tick = 9;
-        let setup = certificate.transitions
+        let setup = certificate
+            .transitions
             .iter_mut()
             .find(|transition| transition.transition_id == "M-SETUP-A-1")
             .unwrap();
         setup.start_tick = 6;
         setup.end_tick = 7;
-        let worker_setup = certificate.transitions
+        let worker_setup = certificate
+            .transitions
             .iter_mut()
             .find(|transition| transition.transition_id == "W-SETUP-A-1")
             .unwrap();
-        worker_setup.start_tick = 4;
-        worker_setup.end_tick = 5;
-        let worker_clean = certificate.transitions
+        worker_setup.start_tick = 5;
+        worker_setup.end_tick = 6;
+        let worker_clean = certificate
+            .transitions
             .iter_mut()
             .find(|transition| transition.transition_id == "W-CLEAN-A-1")
             .unwrap();
-        worker_clean.start_tick = 5;
+        worker_clean.start_tick = 6;
         worker_clean.end_tick = 7;
         assert!(validate_certificate(&case, &certificate)
             .unwrap_err()
