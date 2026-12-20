@@ -1,0 +1,87 @@
+name: Humanitarian Facility Service Profile T0
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "docs/research/HUMANITARIAN_FACILITY_SERVICE_COMPOSITION_001.md"
+      - "docs/research/schemas/humanitarian_facility_service_profile_v0.1.schema.json"
+      - "docs/research/fixtures/humanitarian_*_synthetic_v0.1.json"
+      - "tools/humanitarian-facility/**"
+      - ".github/workflows/humanitarian-facility-profile.yml"
+  push:
+    branches:
+      - "research/humanitarian-facility-service-composition-v0-1"
+    paths:
+      - "docs/research/HUMANITARIAN_FACILITY_SERVICE_COMPOSITION_001.md"
+      - "docs/research/schemas/humanitarian_facility_service_profile_v0.1.schema.json"
+      - "docs/research/fixtures/humanitarian_*_synthetic_v0.1.json"
+      - "tools/humanitarian-facility/**"
+      - ".github/workflows/humanitarian-facility-profile.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: humanitarian-facility-profile-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  t0-profile-contract:
+    name: T0 profile schema and semantic oracle
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Checkout exact revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned JSON Schema validator
+        run: python -m pip install --disable-pip-version-check -r tools/humanitarian-facility/requirements.txt
+      - name: Check exact source revision
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_COMMIT"
+      - name: Run profile semantic and adversarial tests
+        run: python -m unittest discover -s tools/humanitarian-facility -p 'test_*.py' -v
+      - name: Emit deterministic synthetic profile receipts
+        run: |
+          mkdir -p humanitarian-facility-profile-receipts
+          for profile in docs/research/fixtures/humanitarian_*_synthetic_v0.1.json; do
+            name="$(basename "${profile%.json}")"
+            python tools/humanitarian-facility/validate_profile.py "$profile" > "humanitarian-facility-profile-receipts/${name}.receipt.json"
+          done
+      - name: Check claim ceilings and fail-closed dispositions
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          profiles = sorted(Path('docs/research/fixtures').glob('humanitarian_*_synthetic_v0.1.json'))
+          receipts = sorted(Path('humanitarian-facility-profile-receipts').glob('*.receipt.json'))
+          assert len(profiles) == 3, [p.name for p in profiles]
+          assert len(receipts) == 3, [p.name for p in receipts]
+          for path in receipts:
+              r = json.loads(path.read_text())
+              assert r['valid'] is True, (path.name, r.get('errors'))
+              assert r['deployment_authorized'] is False
+              assert r['physical_work_authorized'] is False
+              assert r['claim_ceiling'] == 'SYNTHETIC_PROFILE_STRUCTURE_ONLY'
+              assert r['owner_output_references_present'] is False
+              assert r['composition_disposition'] == 'INCOMPLETE_NEEDS_OWNER_OUTPUTS_OR_CORRECTION'
+              for service_id, disposition in r['service_dispositions'].items():
+                  if service_id in {'drinking-water', 'sanitation-water'}:
+                      assert disposition == 'ZERO_CREDIT_QUALITY_NOT_ADMITTED_OR_UNKNOWN'
+          PY
+      - name: Upload synthetic profile receipts
+        uses: actions/upload-artifact@v4
+        with:
+          name: humanitarian-facility-profiles-${{ github.event.pull_request.head.sha || github.sha }}
+          path: humanitarian-facility-profile-receipts/*.json
+          if-no-files-found: error
+          retention-days: 30

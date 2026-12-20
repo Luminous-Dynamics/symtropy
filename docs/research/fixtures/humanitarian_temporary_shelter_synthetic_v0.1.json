@@ -1,0 +1,314 @@
+{
+  "schema_version": "humanitarian-facility-service-profile/0.1",
+  "profile_id": "SYNTHETIC-TEMPORARY-SHELTER-001",
+  "evidence_class": "SYNTHETIC_FIXTURE",
+  "facility_scope": {
+    "facility_type": "TEMPORARY_SHELTER",
+    "facility_ref": "SYNTHETIC-FACILITY-REF-SYNTHETIC-TEMPORARY-SHELTER-001",
+    "revision": "fixture-r0",
+    "geography_profile": "GENERALIZED-SYNTHETIC-NO-PRECISE-LOCATION"
+  },
+  "mission": {
+    "mission_id": "SYNTHETIC-TEMPORARY-SHELTER-001-72H-COMPOUND-DISRUPTION",
+    "duration_hours": 72,
+    "interval_minutes": 60,
+    "timebase_id": "SIMULATED-UTC-HOUR-INDEX-0",
+    "demand_basis": {
+      "basis_type": "SYNTHETIC",
+      "aggregate_description": "Illustrative aggregate shelter demand and service profile. No resident identities, beneficiary counts, exact location, occupancy roster or protection-sensitive data are present.",
+      "evidence_class": "SYNTHETIC"
+    }
+  },
+  "governance": {
+    "service_owner_ref": "SYNTHETIC-OWNER-REF-SYNTHETIC-TEMPORARY-SHELTER-001",
+    "competent_authority_ref": null,
+    "community_decision": "NOT_ASSESSED",
+    "grievance_route_ref": null,
+    "privacy_profile": "MINIMUM_AGGREGATE_ONLY",
+    "physical_work_authorized": false
+  },
+  "owner_bindings": [
+    {
+      "owner_id": "symtropy-service-cascade",
+      "work_item_ref": "https://github.com/Luminous-Dynamics/symtropy/issues/3894",
+      "role": "Interdependent service propagation and per-service consequences.",
+      "binding_state": "REFERENCE_ONLY",
+      "output_contract_revision": null,
+      "output_receipt_ref": null
+    },
+    {
+      "owner_id": "symtropy-settlement-timeline",
+      "work_item_ref": "https://github.com/Luminous-Dynamics/symtropy/issues/1739",
+      "role": "Deterministic event ordering, resource transitions and recovery.",
+      "binding_state": "REFERENCE_ONLY",
+      "output_contract_revision": null,
+      "output_receipt_ref": null
+    },
+    {
+      "owner_id": "symtropy-power-fabric-federation",
+      "work_item_ref": "https://github.com/Luminous-Dynamics/symtropy/issues/6214",
+      "role": "Local-first federation, telecommunications service continuity, partition-safe reconciliation, actor scope and authority.",
+      "binding_state": "REFERENCE_ONLY",
+      "output_contract_revision": null,
+      "output_receipt_ref": null
+    },
+    {
+      "owner_id": "symtropy-water-service-continuity",
+      "work_item_ref": "https://github.com/Luminous-Dynamics/symtropy/issues/5364",
+      "role": "Point-of-use water service, outage continuity and use-specific admission.",
+      "binding_state": "REFERENCE_ONLY",
+      "output_contract_revision": null,
+      "output_receipt_ref": null
+    },
+    {
+      "owner_id": "mycelix-water-purity-assessment",
+      "work_item_ref": "https://github.com/Luminous-Dynamics/mycelix/issues/6100",
+      "role": "Source observations separated from standards-bound intended-use assessment.",
+      "binding_state": "REFERENCE_ONLY",
+      "output_contract_revision": null,
+      "output_receipt_ref": null
+    },
+    {
+      "owner_id": "symtropy-sanitation-chain",
+      "work_item_ref": "https://github.com/Luminous-Dynamics/symtropy/issues/4902",
+      "role": "Whole-chain sanitation service and safe downstream disposition.",
+      "binding_state": "REFERENCE_ONLY",
+      "output_contract_revision": null,
+      "output_receipt_ref": null
+    },
+    {
+      "owner_id": "symtropy-human-field-capability",
+      "work_item_ref": "https://github.com/Luminous-Dynamics/symtropy/issues/8081",
+      "role": "Evidence-qualified human field capability, repair access and sustainment.",
+      "binding_state": "REFERENCE_ONLY",
+      "output_contract_revision": null,
+      "output_receipt_ref": null
+    },
+    {
+      "owner_id": "symtropy-habitability-trajectories",
+      "work_item_ref": "https://github.com/Luminous-Dynamics/symtropy/issues/1848",
+      "role": "Resident-defined habitability and essential task/service trajectories under stress.",
+      "binding_state": "REFERENCE_ONLY",
+      "output_contract_revision": null,
+      "output_receipt_ref": null
+    },
+    {
+      "owner_id": "symtropy-power-system-resilience",
+      "work_item_ref": "https://github.com/Luminous-Dynamics/symtropy/issues/3418",
+      "role": "Electrical system service envelope, grid/island/black-start and critical-load power qualification; owner output remains unpinned in T0.",
+      "binding_state": "REFERENCE_ONLY",
+      "output_contract_revision": null,
+      "output_receipt_ref": null
+    }
+  ],
+  "services": [
+    {
+      "service_id": "critical-electricity",
+      "service_type": "ELECTRICITY",
+      "service_name": "Critical lighting, charging and essential facility loads",
+      "criticality": "TIER_0",
+      "functional_unit": "load-side kWh per declared interval",
+      "intended_use": [
+        "critical-shelter-loads"
+      ],
+      "intended_use_ref": null,
+      "point_of_use_ref": "SYNTHETIC-POINT-CRITICAL-ELECTRICITY",
+      "owner_id": "symtropy-power-system-resilience",
+      "quality_owner_id": null,
+      "evidence_state": "SIMULATED",
+      "service_floor": {
+        "metric": "critical_load_interval_service_fraction",
+        "direction": "MINIMUM",
+        "target_value": null,
+        "unit": "fraction",
+        "window_hours": 72,
+        "threshold_source": "NOT_SET"
+      },
+      "depends_on_service_ids": [],
+      "quality_admission": null,
+      "qualified_envelope_ref": null,
+      "degraded_mode": "Synthetic fixture only. No operating permission or physical service assertion is implied."
+    },
+    {
+      "service_id": "drinking-water",
+      "service_type": "POTABLE_WATER",
+      "service_name": "Drinking water at declared shelter distribution points",
+      "criticality": "TIER_0",
+      "functional_unit": "litres delivered at point of use for declared drinking use",
+      "intended_use": [
+        "drinking"
+      ],
+      "intended_use_ref": "SYNTHETIC-USE-DRINKING",
+      "point_of_use_ref": "SYNTHETIC-POINT-DRINKING-WATER",
+      "owner_id": "symtropy-water-service-continuity",
+      "quality_owner_id": "mycelix-water-purity-assessment",
+      "evidence_state": "UNKNOWN",
+      "service_floor": {
+        "metric": "use_appropriate_litres_delivered",
+        "direction": "MINIMUM",
+        "target_value": null,
+        "unit": "L",
+        "window_hours": 72,
+        "threshold_source": "NOT_SET"
+      },
+      "depends_on_service_ids": [
+        "critical-electricity"
+      ],
+      "quality_admission": {
+        "disposition": "UNKNOWN",
+        "assessment_ref": null,
+        "standard_profile_ref": null,
+        "intended_use_ref": "SYNTHETIC-USE-DRINKING"
+      },
+      "qualified_envelope_ref": null,
+      "degraded_mode": "Zero service credit until the exact intended-use quality assessment is independently admitted."
+    },
+    {
+      "service_id": "sanitation-water",
+      "service_type": "NONPOTABLE_WATER",
+      "service_name": "Water for declared toilet-flushing use",
+      "criticality": "TIER_0",
+      "functional_unit": "litres delivered at point of use for declared toilet-flushing use",
+      "intended_use": [
+        "toilet-flushing"
+      ],
+      "intended_use_ref": "SYNTHETIC-USE-TOILET-FLUSHING",
+      "point_of_use_ref": "SYNTHETIC-POINT-SANITATION-WATER",
+      "owner_id": "symtropy-water-service-continuity",
+      "quality_owner_id": "mycelix-water-purity-assessment",
+      "evidence_state": "UNKNOWN",
+      "service_floor": {
+        "metric": "use_appropriate_litres_delivered",
+        "direction": "MINIMUM",
+        "target_value": null,
+        "unit": "L",
+        "window_hours": 72,
+        "threshold_source": "NOT_SET"
+      },
+      "depends_on_service_ids": [],
+      "quality_admission": {
+        "disposition": "UNKNOWN",
+        "assessment_ref": null,
+        "standard_profile_ref": null,
+        "intended_use_ref": "SYNTHETIC-USE-TOILET-FLUSHING"
+      },
+      "qualified_envelope_ref": null,
+      "degraded_mode": "Zero service credit until the exact toilet-flushing use assessment is admitted."
+    },
+    {
+      "service_id": "sanitation",
+      "service_type": "SANITATION",
+      "service_name": "Sanitation access and safe downstream disposition",
+      "criticality": "TIER_0",
+      "functional_unit": "declared sanitation uses served with safe downstream disposition",
+      "intended_use": [
+        "shelter-sanitation"
+      ],
+      "intended_use_ref": null,
+      "point_of_use_ref": "SYNTHETIC-POINT-SANITATION",
+      "owner_id": "symtropy-sanitation-chain",
+      "quality_owner_id": null,
+      "evidence_state": "UNKNOWN",
+      "service_floor": {
+        "metric": "declared_sanitation_service_fraction",
+        "direction": "MINIMUM",
+        "target_value": null,
+        "unit": "fraction",
+        "window_hours": 72,
+        "threshold_source": "NOT_SET"
+      },
+      "depends_on_service_ids": [
+        "sanitation-water"
+      ],
+      "quality_admission": null,
+      "qualified_envelope_ref": null,
+      "degraded_mode": "Synthetic fixture only. No operating permission or physical service assertion is implied."
+    },
+    {
+      "service_id": "communications",
+      "service_type": "COMMUNICATIONS",
+      "service_name": "Local communications and store-and-forward coordination",
+      "criticality": "TIER_1",
+      "functional_unit": "hours of local service",
+      "intended_use": [
+        "shelter-operations-coordination"
+      ],
+      "intended_use_ref": null,
+      "point_of_use_ref": "SYNTHETIC-POINT-COMMUNICATIONS",
+      "owner_id": "symtropy-power-fabric-federation",
+      "quality_owner_id": null,
+      "evidence_state": "UNKNOWN",
+      "service_floor": {
+        "metric": "local_communications_availability",
+        "direction": "MINIMUM",
+        "target_value": null,
+        "unit": "fraction",
+        "window_hours": 72,
+        "threshold_source": "NOT_SET"
+      },
+      "depends_on_service_ids": [
+        "critical-electricity"
+      ],
+      "quality_admission": null,
+      "qualified_envelope_ref": null,
+      "degraded_mode": "Synthetic fixture only. No operating permission or physical service assertion is implied."
+    },
+    {
+      "service_id": "environmental-support",
+      "service_type": "ENVIRONMENTAL_SUPPORT",
+      "service_name": "Weather and indoor-environment protection service",
+      "criticality": "TIER_0",
+      "functional_unit": "protected occupant-hours under a declared synthetic envelope",
+      "intended_use": [
+        "weather-protection",
+        "thermal-habitability"
+      ],
+      "intended_use_ref": null,
+      "point_of_use_ref": "SYNTHETIC-POINT-ENVIRONMENTAL-SUPPORT",
+      "owner_id": "symtropy-habitability-trajectories",
+      "quality_owner_id": null,
+      "evidence_state": "UNKNOWN",
+      "service_floor": {
+        "metric": "protected_occupant_hours",
+        "direction": "MINIMUM",
+        "target_value": null,
+        "unit": "occupant-hour",
+        "window_hours": 72,
+        "threshold_source": "NOT_SET"
+      },
+      "depends_on_service_ids": [],
+      "quality_admission": null,
+      "qualified_envelope_ref": null,
+      "degraded_mode": "Synthetic fixture only. No operating permission or physical service assertion is implied."
+    },
+    {
+      "service_id": "repair-support",
+      "service_type": "REPAIR_SUPPORT",
+      "service_name": "Local maintenance, diagnosis and repair capability",
+      "criticality": "TIER_1",
+      "functional_unit": "qualified repair-support hours available",
+      "intended_use": [
+        "shelter-maintenance"
+      ],
+      "intended_use_ref": null,
+      "point_of_use_ref": "SYNTHETIC-POINT-REPAIR-SUPPORT",
+      "owner_id": "symtropy-human-field-capability",
+      "quality_owner_id": null,
+      "evidence_state": "UNKNOWN",
+      "service_floor": {
+        "metric": "qualified_repair_support_availability",
+        "direction": "MINIMUM",
+        "target_value": null,
+        "unit": "hours",
+        "window_hours": 72,
+        "threshold_source": "NOT_SET"
+      },
+      "depends_on_service_ids": [],
+      "quality_admission": null,
+      "qualified_envelope_ref": null,
+      "degraded_mode": "Synthetic fixture only. No operating permission or physical service assertion is implied."
+    }
+  ],
+  "claim_ceiling": "SYNTHETIC_PROFILE_STRUCTURE_ONLY",
+  "deployment_authorized": false
+}
