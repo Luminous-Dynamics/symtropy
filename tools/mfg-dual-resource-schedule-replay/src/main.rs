@@ -218,10 +218,7 @@ fn validate_case(case: &Case) -> Result<(), String> {
     for machine in &case.machines {
         if machine.resource_id.trim().is_empty()
             || !machine_ids.insert(machine.resource_id.as_str())
-            || !machine
-                .capabilities
-                .contains(&"CAP-INSPECTION".to_owned())
-                && machine.capabilities.is_empty()
+            || machine.capabilities.is_empty()
         {
             return Err(fail("machine_identity_or_capabilities_invalid"));
         }
@@ -833,14 +830,19 @@ mod tests {
 
     #[test]
     fn precedence_violation_fails_closed() {
-        let (case, mut certificate) = fixtures();
+        let (mut case, mut certificate) = fixtures();
         let predecessor = certificate
             .assignments
             .iter_mut()
             .find(|assignment| assignment.operation_id == "JOB-A-OP-0")
             .unwrap();
         predecessor.end_tick = 6;
-        certificate.assignments[0].mode_id = "MODE-A-0-M0".to_owned();
+        case.operations
+            .iter_mut()
+            .find(|operation| operation.operation_id == "JOB-A-OP-0")
+            .unwrap()
+            .modes[0]
+            .duration_ticks = 6;
         assert_eq!(
             validate_certificate(&case, &certificate),
             Err("precedence_violation".to_owned())
