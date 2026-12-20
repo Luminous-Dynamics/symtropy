@@ -505,8 +505,7 @@ impl MaterialPassport {
                         .is_some_and(|source| !source.is_empty())
             });
             let documented_test = self.tests.iter().any(|test| {
-                matches!(test.status, EvidenceStatus::Pass | EvidenceStatus::Fail)
-                    && test.result_artifact.is_some()
+                test.status == EvidenceStatus::Pass && test.result_artifact.is_some()
             });
             if !known_source
                 || self.identity.classification_state != FieldEvidenceState::Verified
@@ -542,6 +541,17 @@ impl MaterialValidationIssue {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn material_artifact(id: &str, byte: char) -> MaterialArtifactRef {
+        MaterialArtifactRef {
+            id: id.to_owned(),
+            media_type: "application/json".to_owned(),
+            digest: ArtifactDigest {
+                algorithm: crate::DigestAlgorithm::Sha256,
+                value: byte.to_string().repeat(64),
+            },
+        }
+    }
 
     fn unknown_fixture() -> MaterialPassport {
         MaterialPassport {
@@ -636,6 +646,71 @@ mod tests {
 
         let issue = passport.validate().expect_err("missing report must fail");
         assert_eq!(issue.code, "missing_material_test_result");
+    }
+
+    #[test]
+    fn failed_test_cannot_support_verified_passport_summary() {
+        let mut passport = unknown_fixture();
+        passport.evidence_state = FieldEvidenceState::Verified;
+        passport.identity.classification_state = FieldEvidenceState::Verified;
+        passport.identity.geological_classification = Some("granite".to_owned());
+        passport.identity.petrographic_report_ref =
+            Some(material_artifact("petrographic-report", 'a'));
+        passport.provenance = Some(MaterialProvenance {
+            source_type: MaterialSourceType::Quarry,
+            source_reference: Some("quarry-lot-001".to_owned()),
+            chain_of_custody_ref: None,
+            location_reference: None,
+            acquisition_date: None,
+        });
+        passport.geometry.raw_scan = Some(material_artifact("raw-scan", 'b'));
+        passport.geometry.registration_error_m = Some(0.001);
+        passport.tests.push(MaterialTestRecord {
+            id: "test-failed-001".to_owned(),
+            method: "uniaxial_compression".to_owned(),
+            standard: Some("project_selected_standard".to_owned()),
+            specimen_or_component_id: "MAT-FIXTURE-001".to_owned(),
+            laboratory: "laboratory-001".to_owned(),
+            accreditation_ref: None,
+            result_artifact: Some(material_artifact("failed-test-report", 'c')),
+            status: EvidenceStatus::Fail,
+        });
+
+        let issue = passport
+            .validate()
+            .expect_err("failed test cannot support verified passport status");
+        assert_eq!(issue.code, "unsubstantiated_material_evidence_state");
+    }
+
+    #[test]
+    fn verified_passport_with_passing_documented_test_is_structurally_valid() {
+        let mut passport = unknown_fixture();
+        passport.evidence_state = FieldEvidenceState::Verified;
+        passport.identity.classification_state = FieldEvidenceState::Verified;
+        passport.identity.geological_classification = Some("granite".to_owned());
+        passport.identity.petrographic_report_ref =
+            Some(material_artifact("petrographic-report", 'a'));
+        passport.provenance = Some(MaterialProvenance {
+            source_type: MaterialSourceType::Quarry,
+            source_reference: Some("quarry-lot-001".to_owned()),
+            chain_of_custody_ref: None,
+            location_reference: None,
+            acquisition_date: None,
+        });
+        passport.geometry.raw_scan = Some(material_artifact("raw-scan", 'b'));
+        passport.geometry.registration_error_m = Some(0.001);
+        passport.tests.push(MaterialTestRecord {
+            id: "test-pass-001".to_owned(),
+            method: "uniaxial_compression".to_owned(),
+            standard: Some("project_selected_standard".to_owned()),
+            specimen_or_component_id: "MAT-FIXTURE-001".to_owned(),
+            laboratory: "laboratory-001".to_owned(),
+            accreditation_ref: None,
+            result_artifact: Some(material_artifact("passing-test-report", 'c')),
+            status: EvidenceStatus::Pass,
+        });
+
+        assert!(passport.validate().is_ok());
     }
 
     #[test]
