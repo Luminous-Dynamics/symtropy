@@ -135,3 +135,13 @@ A software PASS proves only the declared contract behavior for its fixture. It d
 ## 13. Non-goals
 
 No automated statutory planning, land acquisition, relocation, water allocation, procurement, dispatch, construction or emergency authority. No private resident/worker data or sensitive live infrastructure telemetry. No claim that a concept region is available or suitable. No climate-proof/net-positive/better-than-SOTA claim without site-specific evidence and independent comparison.
+
+
+## Additional composition boundaries confirmed during v1.2 research
+
+ATLAS must reuse generic engines already tracked in Symtropy:
+
+- [#6025 — cross-scenario climate robustness, Pareto persistence and regret](https://github.com/Luminous-Dynamics/symtropy/issues/6025) owns the generic cross-scenario robustness method. The ATLAS follow-on adapter validates urban scenario IDs, candidate sets, per-scenario hard-feasibility status, objective units, evidence classes and observation periods, then prepares a handoff. ATLAS does not reimplement generic robust Pareto or regret calculations.
+- [#1892 — SPATIAL-VOI-001](https://github.com/Luminous-Dynamics/symtropy/issues/1892) owns generic decision-impact / value-of-information analysis. The ATLAS follow-on adapter validates urban possible-state sets, measurement-action cost/time units, source revision and mutually exclusive/exhaustive outcome partitions. ATLAS does not calculate generic information gain, EVSI or action ranking.
+
+The full local v1.2 package contains synthetic adapter fixtures for those interfaces. They validate handoff contracts only; they are not real-site scenario analyses or VOI calculations.
