@@ -1,0 +1,8 @@
+{
+  "dataset_id": "NEGATIVE-CORRUPT-HASH",
+  "split_policy": "rider_disjoint",
+  "records": [
+    "trace-001.json",
+    "trace-002-bad-hash.json"
+  ]
+}

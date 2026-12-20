@@ -1,0 +1,8 @@
+{
+  "dataset_id": "NEGATIVE-RIDER-SPLIT-LEAK",
+  "split_policy": "rider_disjoint",
+  "records": [
+    "trace-001.json",
+    "trace-002-split-leak.json"
+  ]
+}
