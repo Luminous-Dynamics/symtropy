@@ -371,11 +371,7 @@ fn evaluate(fixture: &Fixture) -> Result<Report, String> {
         let mut fim_upper_triangle_milli = Vec::with_capacity(DIM * (DIM + 1) / 2);
         for (row, fim_row) in fim.iter().enumerate() {
             for value in fim_row.iter().skip(row) {
-                fim_upper_triangle_milli.push(quantize(
-                    *value,
-                    quantization,
-                    "FIM entry",
-                )?);
+                fim_upper_triangle_milli.push(quantize(*value, quantization, "FIM entry")?);
             }
         }
 
@@ -483,12 +479,8 @@ mod tests {
         for (row, matrix_row) in matrix.iter().enumerate() {
             for value in matrix_row.iter().skip(row) {
                 result.push(
-                    quantize(
-                        *value,
-                        fixture.spectrum_quantization_per_unit,
-                        "FIM",
-                    )
-                    .expect("FIM entries must quantize"),
+                    quantize(*value, fixture.spectrum_quantization_per_unit, "FIM")
+                        .expect("FIM entries must quantize"),
                 );
             }
         }
