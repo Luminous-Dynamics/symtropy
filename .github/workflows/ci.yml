@@ -86,3 +86,18 @@ jobs:
 
     - name: Verify Workspace Build
       run: cargo check --workspace --all-targets
+
+    # The cycle-dynamic-envelope crate is intentionally standalone and is
+    # not a root workspace member. Qualify it explicitly at the exact PR head.
+    - name: Check Cargo Cycle Envelope Formatting
+      run: cargo fmt --manifest-path research/cycle-dynamic-envelope-v0.1/Cargo.toml -- --check
+
+    - name: Test Cargo Cycle Envelope
+      run: cargo test --manifest-path research/cycle-dynamic-envelope-v0.1/Cargo.toml --locked
+
+    - name: Clippy Cargo Cycle Envelope
+      run: cargo clippy --manifest-path research/cycle-dynamic-envelope-v0.1/Cargo.toml --all-targets --locked -- -D warnings
+
+    - name: Verify Cargo Cycle Envelope Independent Vectors
+      if: runner.os == 'Linux'
+      run: python3 research/cycle-dynamic-envelope-v0.1/tools/verify_known_cases.py
