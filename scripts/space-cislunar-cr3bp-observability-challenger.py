@@ -191,8 +191,11 @@ def window_sensitivity(
     sigma: float,
     characteristic_rate: float,
 ) -> np.ndarray:
+    # Sample the next W measurement epochs, j=1..W, after the
+    # current reference epoch. The current measurement is already in the
+    # current estimator state and is not counted again.
     local = integrate_local_window(
-        target_reference[start], window_length, interval_step, substeps, mu
+        target_reference[start], window_length + 1, interval_step, substeps, mu
     )
     scale = np.asarray(
         [1.0, 1.0, 1.0, characteristic_rate, characteristic_rate, characteristic_rate],
@@ -200,9 +203,9 @@ def window_sensitivity(
     )
     rows: list[np.ndarray] = []
     for offset in range(window_length):
-        state = local[offset, :STATE_DIM]
-        phi = local[offset, STATE_DIM:].reshape(STATE_DIM, STATE_DIM)
-        observer_state = observer_reference[start + offset]
+        state = local[offset + 1, :STATE_DIM]
+        phi = local[offset + 1, STATE_DIM:].reshape(STATE_DIM, STATE_DIM)
+        observer_state = observer_reference[start + offset + 1]
         rho_rotating = state[:3] - observer_state[:3]
         basis = rtn_basis_from_observer(observer_state, mu)
         rho_rtn = basis @ rho_rotating
@@ -240,7 +243,7 @@ def summarize_windows(
     max_condition = 0.0
 
     for start in range(0, intervals, stride):
-        if start + window_length > intervals + 1:
+        if start + window_length > intervals:
             continue
         matrix = window_sensitivity(
             target_reference,
