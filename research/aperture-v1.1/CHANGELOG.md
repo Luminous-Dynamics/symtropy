@@ -1,3 +1,14 @@
+## 2026-12-20 — Mechanical-door research frontier extension
+
+- Added a multidimensional performance index with non-compensable safety/structural/egress gates.
+- Added a mechanical-impedance response-surface research hypothesis and matched-comparator benchmark ladder.
+- Added statistical discipline: independent specimens, pilot variance, predeclared outcomes, confidence intervals and raw-trace retention.
+- Added a generalized 3D point-payload mass-properties tool that permits bookcase payload outside the nominal leaf footprint.
+- Added gravity overturning moment components and the ideal yaw inertial torque relation as explicitly bounded analytical utilities.
+- Added five 3D model test cases, a repository-local standard-library test runner and a benchmark scorecard CSV.
+- Corrected the outboard payload fixture to the analytically verified value 25.1245 kg·m² for its declared point mass and pivot coordinates.
+- No structural adequacy, bearing reaction, product performance or safety claim is made by the point-mass model.
+
 # Changelog
 
 ## 2026-12-20 — Mechanical Doors & Secret Architecture extension v0.1
