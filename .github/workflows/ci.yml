@@ -121,5 +121,41 @@ jobs:
       if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-cislunar-cr3bp-observability-challenger.py') != '' }}
       run: python3 scripts/space-cislunar-cr3bp-parity.py --rust /tmp/cr3bp-rust.json --python /tmp/cr3bp-python.json
 
+    # Vector SP-EOG/HOG is another independent Cargo workspace. Keep it in the
+    # cross-platform Rust matrix and run the NumPy/LAPACK challenger on Linux.
+    - name: Format Vector SP-EOG-HOG Benchmark
+      if: ${{ hashFiles('tools/space-vector-sp-eog-hog-bench/Cargo.toml') != '' }}
+      run: cargo fmt --manifest-path tools/space-vector-sp-eog-hog-bench/Cargo.toml -- --check
+
+    - name: Clippy Vector SP-EOG-HOG Benchmark
+      if: ${{ hashFiles('tools/space-vector-sp-eog-hog-bench/Cargo.toml') != '' }}
+      run: cargo clippy --manifest-path tools/space-vector-sp-eog-hog-bench/Cargo.toml --all-targets -- -D warnings
+
+    - name: Test Vector SP-EOG-HOG Benchmark
+      if: ${{ hashFiles('tools/space-vector-sp-eog-hog-bench/Cargo.toml') != '' }}
+      run: cargo test --manifest-path tools/space-vector-sp-eog-hog-bench/Cargo.toml
+
+    - name: Set up Python (Vector SP-EOG-HOG Challenger)
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-vector-sp-eog-hog-challenger.py') != '' }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install Pinned NumPy Challenger
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-vector-sp-eog-hog-challenger.py') != '' }}
+      run: python -m pip install --disable-pip-version-check --only-binary=:all: numpy==2.2.6
+
+    - name: Generate Rust Vector SP-EOG-HOG Receipt
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-vector-sp-eog-hog-challenger.py') != '' }}
+      run: cargo run --quiet --manifest-path tools/space-vector-sp-eog-hog-bench/Cargo.toml -- research/spacecraft/vector-sp-eog-hog-known-answer-v0.1.json > /tmp/vector-sp-eog-hog-rust.json
+
+    - name: Generate Independent NumPy Vector SP-EOG-HOG Receipt
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-vector-sp-eog-hog-challenger.py') != '' }}
+      run: python3 scripts/space-vector-sp-eog-hog-challenger.py --fixture research/spacecraft/vector-sp-eog-hog-known-answer-v0.1.json --output /tmp/vector-sp-eog-hog-python.json
+
+    - name: Compare Rust and NumPy Vector SP-EOG-HOG Receipts
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-vector-sp-eog-hog-challenger.py') != '' }}
+      run: python3 scripts/space-vector-sp-eog-hog-parity.py --rust /tmp/vector-sp-eog-hog-rust.json --python /tmp/vector-sp-eog-hog-python.json
+
     - name: Verify Workspace Build
       run: cargo check --workspace --all-targets
