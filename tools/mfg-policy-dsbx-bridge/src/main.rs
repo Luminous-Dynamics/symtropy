@@ -537,17 +537,14 @@ fn rank(
         let operation = operations
             .get(&(job_id.to_string(), machine_group.to_string()))
             .ok_or_else(|| fail("legal_action_has_no_matching_ready_operation"))?;
-        let candidates = required_array(
-            legal_action,
-            "machine_candidates",
-            "legal_action",
-        )?;
+        let candidates = required_array(legal_action, "machine_candidates", "legal_action")?;
         let machine_count = candidates.len();
         if operation.flexibility as usize != machine_count {
-            return Err(fail("ready_operation_flexibility_disagrees_with_legal_candidates"));
+            return Err(fail(
+                "ready_operation_flexibility_disagrees_with_legal_candidates",
+            ));
         }
-        let operation_processing =
-            operation_priority_processing(policy, operation, candidates)?;
+        let operation_processing = operation_priority_processing(policy, operation, candidates)?;
         let attributes = job_attributes.get(job_id);
         let primary_score = operation_score(
             policy,
