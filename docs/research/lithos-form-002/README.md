@@ -83,6 +83,7 @@ This creates a 3 × 3 concept matrix before any integrated selection. It makes t
 - [Programme graph JSON Schema](../../../crates/domains/symtropy-architecture/schema/programme_graph.schema.json) — machine-readable contract used by the typed Rust programme model.
 - [Multi-fidelity optimization and SOTA protocol](OPTIMIZATION_AND_SOTA_PROTOCOL.md) — exhaustive, NSGA-II, sequential and surrogate-assisted comparator suite.
 - [DECISION-001 value-of-information search](DECISION-001_VALUE_OF_INFORMATION.md) and [query benchmark manifest](decision_evaluation_manifest_v0.1.json) — choose the next evaluation, candidate and fidelity by decision relevance and information gain.
+- [Decision query selector](../../../crates/domains/symtropy-architecture/src/decision.rs), [query schema](../../../crates/domains/symtropy-architecture/schema/decision_query.schema.json) and [query queue fixture](../../../crates/domains/symtropy-architecture/fixtures/decision_query_queue.json) — executable hard-gate-first Pareto selection, not a BO model.
 - [Decision query schema](decision_evaluation_manifest.schema.json) — validates the value-of-information query and acquisition-policy contract.
 - [Digital thread and operational learning](DIGITAL_THREAD_AND_OPERATIONAL_LEARNING.md) — design-to-operation provenance, sensor quality, model calibration and post-occupancy evaluation.
 - [Geological material intelligence](MAT-001_GEOLOGICAL_MATERIAL_INTELLIGENCE.md) — per-component identity, scan lineage, condition, testing, reuse and disassembly.
