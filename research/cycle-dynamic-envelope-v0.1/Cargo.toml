@@ -1,0 +1,16 @@
+[package]
+name = "cycle-dynamic-envelope"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0 OR MIT"
+publish = false
+description = "Dependency-free analytic screening oracle for cargo-cycle longitudinal load and braking envelopes"
+
+[lib]
+path = "src/lib.rs"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = "warn"

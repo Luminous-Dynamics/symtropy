@@ -1,0 +1,4 @@
+case_id,mass_kg,wheelbase_m,cg_x_from_rear_m,cg_height_m,grade_rad,net_deceleration_mps2,front_brake_share,mu_front,mu_rear,expected_front_normal_n,expected_rear_normal_n,expected_brake_force_n,expected_front_force_n,expected_rear_force_n,expected_front_capacity_n,expected_rear_capacity_n,expected_friction_feasible,expected_rear_contact
+flat_dry,180,1.35,0.72,0.75,0,2.5,0.65,0.8,0.8,1191.4384,573.7586,450,292.5,157.5,953.15072,459.00688,true,true
+downhill_wet,190,1.35,0.78,0.85,0.08,2,0.6,0.35,0.3,1218.6151789798664,638.6890571115241,528.9021323864296,317.34127943185774,211.56085295457183,426.51531264295323,191.60671713345724,false,true
+rear_lift,180,1.2,0.95,1.0,0,6,0.7,0.8,0.8,2297.447625,-532.250625,1080,756,324,1837.9581,0,false,false
