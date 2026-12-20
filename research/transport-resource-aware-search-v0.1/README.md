@@ -5,7 +5,7 @@ This is an independent Python reference for the gap between static batch route s
 ## Run
 
 ```bash
-./run-tests.sh
+bash run-tests.sh
 python3 benchmark_resource_aware_search.py
 ```
 
