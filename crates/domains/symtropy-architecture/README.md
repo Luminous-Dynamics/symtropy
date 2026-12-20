@@ -14,6 +14,10 @@ First implementation slice for LITHOS-FORM-002.
 - Imported/architect-authored baseline support through explicit source-artifact identity.
 - JSON Schema and a checked-in Great Archive fixture for the candidate record.
 - Unit tests for valid/invalid rule applications, provenance-chain integrity, foreign/orphan evidence and fail-closed qualification.
+- Typed geological material passports with source/provenance, raw scans, derived geometry, tests, condition, properties and lifecycle references.
+- Material passport validation that prevents unsupported "verified" summaries, numeric properties without units/evidence and test PASS/FAIL records without result artifacts.
+- Typed spatial programme graph validation for zone definitions, relationships, forbidden adjacencies, route continuity and circulation access classes.
+- Checked-in JSON fixtures for candidate qualification, material passports and Great Archive programme zoning.
 
 ## Explicitly not included
 
