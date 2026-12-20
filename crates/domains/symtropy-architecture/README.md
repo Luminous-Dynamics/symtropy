@@ -22,6 +22,16 @@ First implementation slice for LITHOS-FORM-002.
 - Typed spatial programme graph validation for zone definitions, relationships, forbidden adjacencies, route continuity and circulation access classes.
 - Checked-in JSON fixtures for candidate qualification, material passports and Great Archive programme zoning.
 
+## Schemas and fixtures
+
+- `schema/candidate.schema.json` — candidate and evidence record.
+- `schema/programme_graph.schema.json` — spatial programme, zone, relationship and circulation record.
+- `fixtures/great_archive_candidate_unknown.json` — candidate with UNKNOWN hard evidence; must remain NOT_QUALIFIED.
+- `fixtures/material_passport_unknown.json` — unidentified component with no invented properties or tests.
+- `fixtures/great_archive_programme_graph.json` — shared 19-space Great Archive programme graph.
+
+The Rust sources contain 30 authored unit tests across grammar/evidence, material passports and programme graphs. They have not been executed until an exact-commit Cargo run is recorded.
+
 ## Explicitly not included
 
 - Solid/B-rep/mesh generation or geometric validity checking.
