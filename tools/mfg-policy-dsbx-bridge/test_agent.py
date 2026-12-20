@@ -169,15 +169,31 @@ class EnvelopeProjectionTests(unittest.TestCase):
             with self.subTest(profile=profile):
                 envelope = make_envelope(profile)
                 serialized = repr(envelope).lower()
-                for forbidden in (
+                forbidden_keys = {
                     "pending_events",
                     "scenario_id",
                     "seed",
                     "config_hash",
                     "dynamic_scenarios",
-                    "future-job",
-                ):
-                    self.assertNotIn(forbidden, serialized)
+                }
+
+                def collect_keys(value: Any) -> set[str]:
+                    if isinstance(value, dict):
+                        keys = {str(key).lower() for key in value}
+                        for child in value.values():
+                            keys.update(collect_keys(child))
+                        return keys
+                    if isinstance(value, list):
+                        keys: set[str] = set()
+                        for child in value:
+                            keys.update(collect_keys(child))
+                        return keys
+                    return set()
+
+                projected_keys = collect_keys(envelope)
+                self.assertTrue(forbidden_keys.isdisjoint(projected_keys))
+                for secret_value in ("secret-scenario", "secret-config", "123456", "future-job"):
+                    self.assertNotIn(secret_value, serialized)
         self.assertEqual(envelope["upstream_commit_sha"], DEFAULT_UPSTREAM_COMMIT)
 
     def test_legal_actions_are_copied_without_expanding_the_action_set(self) -> None:
