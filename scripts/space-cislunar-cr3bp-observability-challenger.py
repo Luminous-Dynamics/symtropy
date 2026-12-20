@@ -259,6 +259,7 @@ def summarize_windows(
         singular = np.linalg.svd(matrix, compute_uv=False)[::-1]
         sigma_min = float(singular[0])
         sigma_max = float(singular[-1])
+        # Standard SVD numerical-rank threshold: max(m,n) * eps * sigma_max.
         tolerance = multiplier * max(matrix.shape) * np.finfo(float).eps * sigma_max
         rank = int(np.count_nonzero(singular > tolerance))
         if rank < STATE_DIM:
