@@ -830,7 +830,6 @@ fn evaluate_episode(
         let mut path_energy = root.expected_energy_mj;
         let mut follow_up_independent_current = None;
         let mut follow_up_independent_root = None;
-        let mut follow_up_cost = 0u64;
         let mut follow_up_eligible = true;
         let mut leaf_receipts = Vec::new();
 
