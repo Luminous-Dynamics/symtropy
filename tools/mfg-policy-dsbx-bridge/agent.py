@@ -137,6 +137,10 @@ def build_decision_envelope(
                 "status": str(machine["status"]),
                 "available_from": float(machine["available_from"]),
                 "speed": float(machine["speed"]),
+                "busy_time": sum(
+                    max(0.0, float(segment["end"]) - float(segment["start"]))
+                    for segment in machine.get("schedule_segments", [])
+                ),
             }
         )
 
