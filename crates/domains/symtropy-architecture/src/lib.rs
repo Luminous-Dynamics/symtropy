@@ -471,6 +471,25 @@ impl RuleApplication {
                 "slope ratio must not be negative",
             ));
         }
+        if self.operator == RuleOperator::SpanCanopy {
+            let pitch = match self.parameters.get("roof_pitch_rad") {
+                Some(ParameterValue::AngleRadians(value)) => *value,
+                _ => {
+                    return Err(ValidationIssue::new(
+                        "invalid_roof_pitch",
+                        "rule_application.parameters.roof_pitch_rad",
+                        "roof pitch must be expressed in radians",
+                    ));
+                }
+            };
+            if !(0.0..=std::f64::consts::FRAC_PI_2).contains(&pitch) {
+                return Err(ValidationIssue::new(
+                    "invalid_roof_pitch",
+                    "rule_application.parameters.roof_pitch_rad",
+                    "roof pitch must be between horizontal and vertical",
+                ));
+            }
+        }
 
         Ok(())
     }
@@ -978,6 +997,21 @@ mod tests {
 
         let issue = application.validate().expect_err("unknown version must fail");
         assert_eq!(issue.code, "unsupported_rule_version");
+    }
+
+    #[test]
+    fn canopy_pitch_outside_geometric_domain_is_rejected() {
+        let mut application = ring_application();
+        application.operator = RuleOperator::SpanCanopy;
+        application.inputs[0].port = "gathering_field".to_owned();
+        application.parameters = BTreeMap::from([
+            ("clear_span_m".to_owned(), ParameterValue::LengthMeters(24.0)),
+            ("roof_pitch_rad".to_owned(), ParameterValue::AngleRadians(2.0)),
+        ]);
+        application.output = artifact("canopy-001", GeometryKind::Canopy, 'b');
+
+        let issue = application.validate().expect_err("invalid pitch must fail");
+        assert_eq!(issue.code, "invalid_roof_pitch");
     }
 
     #[test]
