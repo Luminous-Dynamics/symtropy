@@ -246,6 +246,14 @@ def main() -> int:
             DOCS / "material_nesting_benchmark.schema.json",
             DOCS / "material_nesting_benchmark_v0.1.json",
         ),
+        (
+            DOCS / "geometry_adapter_manifest.schema.json",
+            DOCS / "geometry_adapter_manifest_v0.1.json",
+        ),
+        (
+            DOCS / "decision_evaluation_manifest.schema.json",
+            DOCS / "decision_evaluation_manifest_v0.1.json",
+        ),
     ]
     for schema_path, fixture_path in schema_fixture_pairs:
         validate_schema(schema_path, fixture_path)
@@ -285,8 +293,28 @@ def main() -> int:
     if len(concepts["factorial_design"]["cells"]) != 9:
         raise ValueError("Great Archive concept corpus must contain nine factorial cells")
 
+    geometry_manifest = load_json(DOCS / "geometry_adapter_manifest_v0.1.json")
+    if geometry_manifest["external_suite"]["case_count"] != 5217:
+        raise ValueError("geometry benchmark snapshot must retain its declared case count")
+    if geometry_manifest["measured_lithos_results"]["suite_run"]:
+        raise ValueError("geometry manifest may not claim an unrecorded LITHOS suite run")
+
+    decision_manifest = load_json(DOCS / "decision_evaluation_manifest_v0.1.json")
+    if decision_manifest["acquisition_policy"]["single_weighted_scalar_verdict"]:
+        raise ValueError("decision policy must not collapse safety and design into one weighted scalar")
+    if decision_manifest["proposed_targets"]["false_acceptance_of_known_hard_failures"] != 0:
+        raise ValueError("decision manifest must retain zero false-acceptance target")
+
     manifest = load_json(DOCS / "benchmark_manifest_v0.2.json")
     metric_count = sum(len(suite["metrics"]) for suite in manifest["suites"])
+    suite_ids = {suite["id"] for suite in manifest["suites"]}
+    required_suites = {
+        "geometry_kernel_conformance",
+        "decision_value_of_information",
+    }
+    if not required_suites.issubset(suite_ids):
+        raise ValueError("cross-domain benchmark manifest is missing a new research suite")
+
     receipt = {
         "result": "pass",
         "receipt_kind": "lithos_static_contract_consistency",
@@ -297,6 +325,9 @@ def main() -> int:
         "great_archive_concepts": len(concepts["factorial_design"]["cells"]),
         "benchmark_suites": len(manifest["suites"]),
         "benchmark_metrics": metric_count,
+        "geometry_external_suite_cases": geometry_manifest["external_suite"]["case_count"],
+        "geometry_lithos_suite_run": geometry_manifest["measured_lithos_results"]["suite_run"],
+        "decision_query_policy_implemented": False,
         "physical_runs": None,
         "solver_runs": None,
         "rust_tests": "separately executed by cargo test",
