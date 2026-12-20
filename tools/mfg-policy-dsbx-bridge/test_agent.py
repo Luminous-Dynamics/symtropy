@@ -23,8 +23,8 @@ def fixture_observation() -> dict[str, Any]:
                 "operation": 0,
                 "machine_group": "CUT",
                 "process_time": 4.0,
-                "proc_time_by_machine": {"M-1": 4.0, "M-2": 1.0},
                 "remaining_work": 10.0,
+                "remaining_work_after_current": 5.0,
                 "remaining_ops": 2,
                 "flexibility": 2,
                 "priority": 1.0,
@@ -35,9 +35,9 @@ def fixture_observation() -> dict[str, Any]:
                 "job_id": "JOB-2",
                 "operation": 0,
                 "machine_group": "CUT",
-                "process_time": 2.0,
-                "proc_time_by_machine": {"M-1": 2.0},
-                "remaining_work": 4.0,
+                "process_time": 5.0,
+                "remaining_work": 5.0,
+                "remaining_work_after_current": 0.0,
                 "remaining_ops": 1,
                 "flexibility": 1,
                 "priority": 2.0,
@@ -75,18 +75,27 @@ def fixture_snapshot() -> dict[str, Any]:
         "jobs": [
             {
                 "job_id": "JOB-1",
+                "current_op_index": 0,
+                "ops": [
+                    {"proc_time_realized": 4.0},
+                    {"proc_time_realized": 5.0}
+                ],
                 "due_date": 24.0,
                 "weight": 1.0,
                 "status": "waiting",
             },
             {
                 "job_id": "JOB-2",
+                "current_op_index": 0,
+                "ops": [{"proc_time_realized": 5.0}],
                 "due_date": 16.0,
                 "weight": 5.0,
                 "status": "waiting",
             },
             {
                 "job_id": "FUTURE-JOB",
+                "current_op_index": 0,
+                "ops": [{"proc_time_realized": 1.0}],
                 "due_date": 12.0,
                 "weight": 1000.0,
                 "status": "not_arrived",
@@ -200,8 +209,8 @@ class EnvelopeProjectionTests(unittest.TestCase):
         envelope = make_envelope("L1")
         self.assertEqual(envelope["legal_actions"], fixture_legal_actions())
         self.assertEqual(
-            envelope["observation"]["ready_ops"][0]["proc_time_by_machine"],
-            {"M-1": 4.0, "M-2": 1.0},
+            envelope["observation"]["ready_ops"][0]["remaining_work_after_current"],
+            5.0,
         )
 
     def test_invalid_profile_is_rejected(self) -> None:
