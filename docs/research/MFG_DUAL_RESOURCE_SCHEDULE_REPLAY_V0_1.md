@@ -13,14 +13,14 @@ The verifier does not share scheduling or feasibility helpers with a future opti
 
 ## Frozen tiny case
 
-Three operations across one machine and two workers:
-- JOB-A-OP-0 uses MACHINE-0 only.
-- JOB-A-OP-1 uses MACHINE-0 and WORKER-0 concurrently, after JOB-A-OP-0.
+Three operations across **two machines and two workers**:
+- JOB-A-OP-0 uses MACHINE-0 only and begins in `IN_PROCESS` state with two ticks of residual work. A declared carry-in reservation fixes MACHINE-0 over [0,2); this assignment cannot be moved, rescheduled or replaced by a different mode.
+- JOB-A-OP-1 follows JOB-A-OP-0 and requires MACHINE-0 or MACHINE-1 together with WORKER-0. The two machine alternatives make a nontrivial resource choice available to the tiny oracle.
 - JOB-B-OP-0 uses WORKER-1 only.
 
-The transition into JOB-A-OP-1 requires one machine setup tick, one worker pool setup tick and one worker cleaning tick. Its process window permits a maximum three-tick gap after JOB-A-OP-0. The frozen certificate places the predecessor at [0,2), setup/cleaning at [3,5), and the joint operation at [5,7).
+The candidate certificate selects MACHINE-0 for JOB-A-OP-1. The transition into that operation requires one machine setup tick, one worker pool setup tick and one worker cleaning tick. Its process window permits a maximum three-tick gap after JOB-A-OP-0. The frozen candidate places the carry-in at [0,2), setup/cleaning at [3,5), and the joint operation at [5,7).
 
-Expected replay: three operations, makespan 7, machine setup 1 tick, worker setup 1 tick, cleaning 1 tick, and zero hard violations.
+Expected candidate replay: three operations, makespan 7, machine setup 1 tick, worker setup 1 tick, cleaning 1 tick, and zero hard violations.
 
 ## Replay invariants
 
@@ -34,18 +34,18 @@ Expected replay: three operations, makespan 7, machine setup 1 tick, worker setu
 - No transition may be omitted, duplicated, unrelated or silently free.
 - Input serialization order cannot change the report.
 
-This first package is intentionally narrower than #8322: it does not yet verify all 120 generated cases, arbitrary machine/worker sequences, carry-in WIP, whole-epoch capacity utilization, skill expiry events, or the tiny exact optimizer. Those are subsequent gates.
+This first package is intentionally narrower than #8322: it does not yet verify all 120 generated cases, arbitrary machine/worker sequences, whole-epoch capacity utilization or qualification expiry/decision-cut events. It now does verify one explicit in-process carry-in reservation and a tiny exhaustive mode/start oracle.
 
 ## Tiny exhaustive oracle result
 
-The current executable also enumerates every mode/start-time combination in the bounded three-operation case. For this fixture the operation modes are fixed and the horizon has 16 ticks, giving **3,600 candidate mode/start assignments**. The oracle derives setup/cleaning intervals from the case transition matrices, then submits every completed candidate to the independent replay verifier.
+The executable enumerates every mode/start-time combination for the two non-carry-in operations in the bounded three-operation case. JOB-A-OP-0 is fixed by the initial MACHINE-0 reservation at [0,2); JOB-A-OP-1 has two machine modes, and JOB-B-OP-0 has one worker-only mode. With a 16-tick horizon and operation durations of two and one ticks, this produces **480 candidate mode/start assignments**. For each candidate, the oracle derives setup/cleaning intervals from the case transition matrices, then submits the full certificate to the independent replay verifier.
 
 Frozen result:
 - Candidate certificate makespan: **7 ticks**.
 - Best feasible schedule makespan found by exhaustive search: **5 ticks**.
 - Candidate makespan regret: **2 ticks**.
-- Candidate combinations enumerated: **3,600**.
-- Feasible schedules accepted by independent replay: **528**.
+- Candidate combinations enumerated: **480**.
+- Feasible schedules accepted by independent replay: **to be recorded from the current exact-head run**.
 
 This is a tiny exactness/correctness envelope and an example of a nonoptimal candidate. It is not evidence of superiority over a production scheduler, large-instance optimization, or real manufacturing performance. The exhaustive oracle is not used as its own verifier: it derives candidate intervals, then each candidate is checked by the independent replay path.
 
@@ -56,7 +56,7 @@ The test suite mutates the candidate certificate to test duplicate/missing opera
 ## Next increments
 
 1. Add explicit worker qualification evidence and cutoff-bound eligibility via #8326/#8327.
-2. Add carry-in reservations and in-process operation replay.
+2. Extend carry-in reservation replay beyond the single fixed in-process machine operation.
 3. Generalize schedule replay to multiple jobs/machines/workers and all generated cases from #8323.
 4. Extend the tiny oracle objective beyond makespan to the declared tardiness/setup/cleaning vector while keeping independently frozen answers.
 5. Compose schedule outcome with #7223 accepted-output metrics and #7191 source-visible decision histories.
