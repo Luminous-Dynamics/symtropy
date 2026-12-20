@@ -720,7 +720,10 @@ impl CandidateRecord {
                     "derived artifact IDs must not collide with source or prior output IDs",
                 ));
             }
-            source_artifacts.insert(transformation.output.id.clone(), transformation.output.clone());
+            source_artifacts.insert(
+                transformation.output.id.clone(),
+                transformation.output.clone(),
+            );
         }
 
         if let Some(last) = self.transformations.last() {
