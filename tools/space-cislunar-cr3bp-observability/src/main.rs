@@ -149,14 +149,6 @@ fn norm3(value: [f64; 3]) -> f64 {
     dot3(value, value).sqrt()
 }
 
-fn state_position(state: &State) -> [f64; 3] {
-    [state[0], state[1], state[2]]
-}
-
-fn state_velocity(state: &State) -> [f64; 3] {
-    [state[3], state[4], state[5]]
-}
-
 fn target_initial_state(observer: &State, relative: &State) -> State {
     let mut target = [0.0; STATE_DIM];
     for i in 0..STATE_DIM {
@@ -881,6 +873,45 @@ mod tests {
                     (numerical - analytic[row][column]).abs() < 2.0e-6,
                     "row={row} col={column} numerical={numerical:e} analytic={:e}",
                     analytic[row][column]
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn integrated_stm_matches_finite_difference_flow_map() {
+        let input = fixture();
+        let mu = input.units.mass_parameter;
+        let state = [
+            0.9, 0.01, 0.15, 0.01, -0.18, 0.02,
+        ];
+        let horizon = 0.01;
+        let substeps = 40;
+        let local = propagate_local_window(state, 2, horizon, substeps, mu);
+        let phi = std::array::from_fn::<_, STATE_DIM, _>(|row| {
+            std::array::from_fn::<_, STATE_DIM, _>(|column| {
+                local[1][STATE_DIM + row * STATE_DIM + column]
+            })
+        });
+        let epsilon = 1.0e-6;
+        for column in 0..STATE_DIM {
+            let mut plus = state;
+            let mut minus = state;
+            plus[column] += epsilon;
+            minus[column] -= epsilon;
+            let mut plus_final = plus;
+            let mut minus_final = minus;
+            let step = horizon / substeps as f64;
+            for _ in 0..substeps {
+                plus_final = rk4_state_step(plus_final, step, mu);
+                minus_final = rk4_state_step(minus_final, step, mu);
+            }
+            for row in 0..STATE_DIM {
+                let numerical = (plus_final[row] - minus_final[row]) / (2.0 * epsilon);
+                assert!(
+                    (numerical - phi[row][column]).abs() < 2.0e-6,
+                    "row={row} col={column} numerical={numerical:e} STM={:e}",
+                    phi[row][column]
                 );
             }
         }
