@@ -8,6 +8,7 @@ pub const EARTH_EQUATORIAL_RADIUS_M: f64 = 6_378_137.0;
 pub const EARTH_MU_M3_S2: f64 = 3.986_004_418e14;
 pub const EARTH_ROTATION_RAD_S: f64 = 7.292_115_0e-5;
 pub const STANDARD_GRAVITY_M_S2: f64 = 9.806_65;
+pub const MODEL_ID: &str = "SPHERICAL_POINT_MASS_WGS84_EQ_RADIUS_EARTH_ROTATION_V0_1";
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum InputError {
@@ -37,6 +38,7 @@ pub struct NodeInput {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct NodeResult {
+    pub model_id: &'static str,
     pub epoch_tai_ns: i64,
     pub local_basis_id: String,
     pub radius_m: f64,
@@ -153,6 +155,7 @@ pub fn evaluate_node(input: NodeInput) -> Result<NodeResult, InputError> {
     let slant_range = slant_squared.max(0.0).sqrt();
 
     let result = NodeResult {
+        model_id: MODEL_ID,
         epoch_tai_ns: input.epoch_tai_ns,
         local_basis_id: input.local_basis_id.clone(),
         radius_m: radius,
@@ -336,6 +339,7 @@ mod tests {
     #[test]
     fn equatorial_400_km_known_answer() {
         let node = evaluate_node(input(0.0, 1.0)).unwrap();
+        assert_eq!(node.model_id, MODEL_ID);
         assert!((node.apparent_gravity_g - 0.881_025_456_940_731_2).abs() < 1.0e-12);
         assert!((node.earth_fixed_velocity_enu_m_s[0] - 494.269_544_897_55).abs() < 1.0e-9);
         assert!(
