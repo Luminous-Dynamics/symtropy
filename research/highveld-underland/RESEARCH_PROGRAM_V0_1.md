@@ -60,6 +60,16 @@ Use deterministic, versioned pipelines for geometry, network analysis, daylight 
 
 Outputs: frozen fixtures, independent oracles, sensitivity reports, evidence bundles, and reproducible design comparisons.
 
+## Existing Symtropy capability and reuse boundary
+
+The current repository already contains adjacent components. Reuse should be evaluated before creating another engine:
+
+- **symtropy-terrain** (crates/domains/symtropy-terrain): a Bevy/Rapier voxel terrain system with excavation/weathering events and substrate labels including bedrock, dolomite, pyrite tailings, and quartzite. This is useful for interactive terrain/excavation prototypes. It is not an engineering geological ground model, surveyed mine-plan reconciliation, calibrated geomechanics, a hydrogeological model, or a construction safety case.
+- **symtropy-basin** (crates/domains/symtropy-basin): a deterministic reference model with water, soil, atmosphere, heat, toxin, radiation, erosion, root-intrusion, and infrastructure state. Its default state variables are model parameters, not Johannesburg field measurements or a validated ecological/hydrological forecast.
+- **symtropy-math / symtropy-physics**: possible foundations for geometry and physical interaction, subject to exact use-case and numerical qualification.
+
+The first courtyard prototype is deliberately standalone and dependency-free. It must not be coupled to the voxel terrain renderer or basin model until contracts, units, source provenance, and validation boundaries are explicit. The next step is adapters and evidence contracts around proven capabilities, not a duplicate terrain or ecology engine.
+
 ## System roles
 
 - **Symtropy:** deterministic geometry, simulation orchestration, numerical fixtures, sensitivity analysis, and reproducible evaluation.
