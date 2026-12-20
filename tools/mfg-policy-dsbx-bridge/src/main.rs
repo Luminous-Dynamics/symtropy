@@ -83,6 +83,9 @@ struct RankedAction {
     job_id: String,
     machine_group: String,
     machine_id: String,
+    machine_status: String,
+    machine_available_from: f64,
+    effective_processing_time: f64,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -109,6 +112,7 @@ struct ReadyOperation {
     operation: u64,
     machine_group: String,
     process_time: f64,
+    processing_by_machine: BTreeMap<String, f64>,
     remaining_work: f64,
     remaining_ops: u64,
     flexibility: u64,
@@ -128,6 +132,7 @@ struct MachineState {
     group: String,
     status: String,
     available_from: f64,
+    speed: f64,
 }
 
 #[derive(Debug, Clone)]
@@ -135,9 +140,13 @@ struct Draft {
     job_id: String,
     machine_group: String,
     machine_id: String,
+    machine_status: String,
+    machine_available_from: f64,
+    effective_processing_time: f64,
     primary_score: f64,
     secondary_score: f64,
 }
+
 
 fn fail(message: impl Into<String>) -> String {
     message.into()
@@ -195,6 +204,24 @@ fn validate_schema(instance: &Value, schema_text: &str, label: &str) -> Result<(
         .map_err(|error| fail(format!("{label}_schema_validation:{error}")))
 }
 
+fn parse_processing_by_machine(item: &Value) -> Result<BTreeMap<String, f64>, String> {
+    let Some(raw) = item.get("proc_time_by_machine") else {
+        return Ok(BTreeMap::new());
+    };
+    let values = raw
+        .as_object()
+        .ok_or_else(|| fail("proc_time_by_machine_must_be_object"))?;
+    let mut output = BTreeMap::new();
+    for (machine_id, value) in values {
+        let duration = value
+            .as_f64()
+            .filter(|number| number.is_finite() && *number > 0.0)
+            .ok_or_else(|| fail("machine_processing_time_invalid"))?;
+        output.insert(machine_id.clone(), duration);
+    }
+    Ok(output)
+}
+
 fn parse_ready_operations(
     observation: &Value,
 ) -> Result<BTreeMap<(String, String), ReadyOperation>, String> {
@@ -206,6 +233,7 @@ fn parse_ready_operations(
             machine_group: required_string(item, "machine_group", "ready_operation")?
                 .to_string(),
             process_time: required_f64(item, "process_time", "ready_operation")?,
+            processing_by_machine: parse_processing_by_machine(item)?,
             remaining_work: required_f64(item, "remaining_work", "ready_operation")?,
             remaining_ops: required_u64(item, "remaining_ops", "ready_operation")?,
             flexibility: required_u64(item, "flexibility", "ready_operation")?,
@@ -263,38 +291,21 @@ fn parse_machines(envelope: &Value) -> Result<BTreeMap<String, MachineState>, St
     let mut machines = BTreeMap::new();
     for item in required_array(envelope, "machine_states", "decision_envelope")? {
         let machine_id = required_string(item, "machine_id", "machine_state")?.to_string();
+        let status = required_string(item, "status", "machine_state")?.to_string();
+        if !["idle", "busy", "down_pm", "down_breakdown"].contains(&status.as_str()) {
+            return Err(fail("machine_status_invalid"));
+        }
         let state = MachineState {
             group: required_string(item, "group", "machine_state")?.to_string(),
-            status: required_string(item, "status", "machine_state")?.to_string(),
+            status,
             available_from: required_f64(item, "available_from", "machine_state")?,
+            speed: required_f64(item, "speed", "machine_state")?,
         };
         if machines.insert(machine_id, state).is_some() {
             return Err(fail("machine_id_duplicate"));
         }
     }
     Ok(machines)
-}
-
-fn processing_time_for_machine(
-    item: &Value,
-    machine_id: &str,
-    fallback: f64,
-) -> Result<f64, String> {
-    let Some(times) = item.get("proc_time_by_machine") else {
-        return Ok(fallback);
-    };
-    let times = times
-        .as_object()
-        .ok_or_else(|| fail("proc_time_by_machine_must_be_object"))?;
-    if let Some(value) = times.get(machine_id) {
-        let time = value
-            .as_f64()
-            .filter(|number| number.is_finite() && *number > 0.0)
-            .ok_or_else(|| fail("machine_processing_time_invalid"))?;
-        Ok(time)
-    } else {
-        Ok(fallback)
-    }
 }
 
 fn operation_score(
@@ -403,28 +414,32 @@ fn rank(
             if machine.group != machine_group {
                 return Err(fail("legal_action_machine_group_mismatch"));
             }
-            let processing_time = processing_time_for_machine(
-                legal_action,
-                machine_id,
-                operation.process_time,
-            )?;
+            let raw_processing_time = operation
+                .processing_by_machine
+                .get(machine_id)
+                .copied()
+                .unwrap_or(operation.process_time);
+            let effective_processing_time = raw_processing_time / machine.speed;
             let attributes = job_attributes.get(job_id);
             let primary_score = operation_score(
                 policy,
                 operation,
                 attributes,
-                processing_time,
+                effective_processing_time,
                 current_time,
                 machine_count,
             )?;
-            // DynaSchedBench's LIT-style machine choice: earliest available_from,
-            // then machine identity; this is deliberately independent of the
-            // operation-priority rule.
+            // The machine-level tie-break follows DynaSchedBench's LIT convention:
+            // earliest available_from, then machine ID. Speed is already reflected
+            // in the machine-specific processing duration.
             let secondary_score = machine.available_from.max(current_time);
             drafts.push(Draft {
                 job_id: job_id.to_string(),
                 machine_group: machine_group.to_string(),
                 machine_id: machine_id.to_string(),
+                machine_status: machine.status.clone(),
+                machine_available_from: machine.available_from,
+                effective_processing_time,
                 primary_score,
                 secondary_score,
             });
@@ -458,6 +473,9 @@ fn rank(
             job_id: draft.job_id,
             machine_group: draft.machine_group,
             machine_id: draft.machine_id,
+            machine_status: draft.machine_status,
+            machine_available_from: draft.machine_available_from,
+            effective_processing_time: draft.effective_processing_time,
         });
     }
 
