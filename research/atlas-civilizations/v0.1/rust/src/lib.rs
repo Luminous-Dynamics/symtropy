@@ -67,9 +67,7 @@ fn metric_map(alternative: &Alternative) -> Result<BTreeMap<String, &Metric>, Ev
 
     for metric in &alternative.metrics {
         if metric.id.trim().is_empty() {
-            return Err(EvalError::InconsistentMetricSchema(
-                alternative.id.clone(),
-            ));
+            return Err(EvalError::InconsistentMetricSchema(alternative.id.clone()));
         }
 
         if map.insert(metric.id.clone(), metric).is_some() {
@@ -131,9 +129,7 @@ fn dominates(left: &Alternative, right: &Alternative) -> bool {
             return false;
         };
 
-        if left_metric.unit != right_metric.unit
-            || left_metric.direction != right_metric.direction
-        {
+        if left_metric.unit != right_metric.unit || left_metric.direction != right_metric.direction {
             return false;
         }
 
@@ -185,19 +181,12 @@ pub fn evaluate_portfolio(
         let metrics = metric_map(alternative)?;
         let schema = metrics
             .iter()
-            .map(|(metric_id, metric)| {
-                (
-                    metric_id.clone(),
-                    (metric.unit.clone(), metric.direction),
-                )
-            })
+            .map(|(metric_id, metric)| (metric_id.clone(), (metric.unit.clone(), metric.direction)))
             .collect::<BTreeMap<_, _>>();
 
         if let Some(expected) = &expected_schema {
             if &schema != expected {
-                return Err(EvalError::InconsistentMetricSchema(
-                    alternative.id.clone(),
-                ));
+                return Err(EvalError::InconsistentMetricSchema(alternative.id.clone()));
             }
         } else {
             expected_schema = Some(schema);
@@ -301,11 +290,8 @@ mod tests {
     fn pending_gate_blocks() {
         let mut repair = alternative("repair", 60.0, 40.0);
         repair.gates.insert("WATER".into(), GateState::Pending);
-        let result = evaluate_portfolio(
-            &[repair, alternative("infill", 85.0, 70.0)],
-            &required(),
-        )
-        .unwrap();
+        let result =
+            evaluate_portfolio(&[repair, alternative("infill", 85.0, 70.0)], &required()).unwrap();
 
         assert_eq!(result.blocked_ids, vec!["repair".to_string()]);
     }
@@ -389,10 +375,7 @@ mod tests {
         mismatched.metrics[0].unit = "minutes".into();
 
         assert!(matches!(
-            evaluate_portfolio(
-                &[alternative("base", 1.0, 1.0), mismatched],
-                &required()
-            ),
+            evaluate_portfolio(&[alternative("base", 1.0, 1.0), mismatched], &required()),
             Err(EvalError::InconsistentMetricSchema(_))
         ));
     }
