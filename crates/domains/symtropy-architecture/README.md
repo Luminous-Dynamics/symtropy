@@ -26,12 +26,14 @@ First implementation slice for LITHOS-FORM-002.
 
 - `schema/candidate.schema.json` — candidate and evidence record.
 - `schema/programme_graph.schema.json` — spatial programme, zone, relationship and circulation record.
+- `src/nesting.rs` — deterministic rectangular slab placement validator exercised against the checked-in synthetic nesting fixture.
 - `fixtures/great_archive_candidate_unknown.json` — candidate with UNKNOWN hard evidence; must remain NOT_QUALIFIED.
 - `fixtures/material_passport_unknown.json` — unidentified component with no invented properties or tests.
 - `fixtures/great_archive_programme_graph.json` — shared 19-space Great Archive programme graph.
+- `../../../../docs/research/lithos-form-002/material_nesting_benchmark_v0.1.json` — exact synthetic slab layouts and negative controls.
 - [Synthetic nesting benchmark schema](../../../../docs/research/lithos-form-002/material_nesting_benchmark.schema.json) and fixture — exact rectangular reference cases; not physical stone tests.
 
-The Rust sources contain 30 authored unit tests across grammar/evidence, material passports and programme graphs. They have not been executed until an exact-commit Cargo run is recorded.
+The Rust sources contain 43 authored unit tests across grammar/evidence, material passports, programme graphs and rectangular stock-layout validation. They have not been executed until an exact-commit Cargo run is recorded.
 
 ## Explicitly not included
 
