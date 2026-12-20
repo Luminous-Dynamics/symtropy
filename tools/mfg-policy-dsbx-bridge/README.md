@@ -102,7 +102,7 @@ DynaSchedBench's observability paradox is a hypothesis to measure, not a reason 
 - It does not certify that a simulator-legal machine is qualified for an external process, nor that a whole schedule is feasible under every future event.
 - The Rust CLI is a deterministic baseline selector, not a learned optimizer.
 - The tie-breaking protocol differs from the upstream PDR agent's random tie-break and must be reported.
-- The adapter is tested with a public-interface fake environment and the real Rust CLI; a full calibrated DynaSchedBench episode rollout is the next integration gate.
+- The focused Python tests use a fake environment to adversarially test the sanitizer and public agent protocol. CI additionally clones the exact DynaSchedBench source commit `08975bf4a0473c5dff9177393bc6743db9ddc946`, installs that source package, and runs a complete minimal-model episode for both native `PDRAgent(SPT, LIT, seed=42)` and the Symtropy bridge. Both resulting trajectories are recomputed through DynaSchedBench's own evaluator. This is a pinned simulator compatibility smoke, not a performance leaderboard result.
 - The upstream snapshot is used only as input to a field-by-field sanitizer. No hidden future stream or evaluator label crosses the policy envelope.
 
 This bridge remains part of Symtropy and follows the repository's own license. The upstream DynaSchedBench repository is Apache-2.0.
