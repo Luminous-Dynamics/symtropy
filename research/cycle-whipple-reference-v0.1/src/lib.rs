@@ -44,8 +44,7 @@ impl Matrix2 {
     }
 
     fn determinant(self) -> f64 {
-        self.values[0][0] * self.values[1][1]
-            - self.values[0][1] * self.values[1][0]
+        self.values[0][0] * self.values[1][1] - self.values[0][1] * self.values[1][0]
     }
 
     fn inverse(self) -> Result<Self, ModelError> {
@@ -56,9 +55,7 @@ impl Matrix2 {
             return Err(ModelError::NonFinite("mass_matrix_determinant"));
         }
 
-        if scale == 0.0
-            || determinant.abs() <= f64::EPSILON * scale * scale * 16.0
-        {
+        if scale == 0.0 || determinant.abs() <= f64::EPSILON * scale * scale * 16.0 {
             return Err(ModelError::SingularMassMatrix);
         }
 
@@ -83,14 +80,8 @@ impl Matrix2 {
 
     fn scaled(self, scalar: f64) -> Self {
         Self::new([
-            [
-                self.values[0][0] * scalar,
-                self.values[0][1] * scalar,
-            ],
-            [
-                self.values[1][0] * scalar,
-                self.values[1][1] * scalar,
-            ],
+            [self.values[0][0] * scalar, self.values[0][1] * scalar],
+            [self.values[1][0] * scalar, self.values[1][1] * scalar],
         ])
     }
 
@@ -175,22 +166,10 @@ impl CanonicalMatrices {
     /// source's published precision rather than claiming hidden precision.
     pub const fn meijaard_2007_benchmark() -> Self {
         Self {
-            mass: Matrix2::new([
-                [80.817, 2.319],
-                [2.319, 0.298],
-            ]),
-            damping: Matrix2::new([
-                [0.0, 33.866],
-                [-0.850, 1.685],
-            ]),
-            gravity_stiffness: Matrix2::new([
-                [-80.950, -2.600],
-                [-2.600, -0.803],
-            ]),
-            speed_stiffness: Matrix2::new([
-                [0.0, 76.597],
-                [0.0, 2.654],
-            ]),
+            mass: Matrix2::new([[80.817, 2.319], [2.319, 0.298]]),
+            damping: Matrix2::new([[0.0, 33.866], [-0.850, 1.685]]),
+            gravity_stiffness: Matrix2::new([[-80.950, -2.600], [-2.600, -0.803]]),
+            speed_stiffness: Matrix2::new([[0.0, 76.597], [0.0, 2.654]]),
             gravity_mps2: 9.81,
         }
     }
@@ -232,9 +211,7 @@ impl CanonicalMatrices {
         }
 
         let inverse_mass = self.validate()?;
-        let gravity_term = self
-            .gravity_stiffness
-            .scaled(self.gravity_mps2);
+        let gravity_term = self.gravity_stiffness.scaled(self.gravity_mps2);
         let speed_term = self.speed_stiffness.scaled(speed_mps * speed_mps);
         let total_stiffness = gravity_term.add(speed_term);
         let speed_damping = self.damping.scaled(speed_mps);
@@ -262,14 +239,8 @@ impl CanonicalMatrices {
         let b = [
             [0.0, 0.0],
             [0.0, 0.0],
-            [
-                inverse_mass.values[0][0],
-                inverse_mass.values[0][1],
-            ],
-            [
-                inverse_mass.values[1][0],
-                inverse_mass.values[1][1],
-            ],
+            [inverse_mass.values[0][0], inverse_mass.values[0][1]],
+            [inverse_mass.values[1][0], inverse_mass.values[1][1]],
         ];
 
         if a.iter().flatten().any(|value| !value.is_finite())
@@ -285,10 +256,7 @@ impl CanonicalMatrices {
     ///
     /// Returned in ascending order: [a0, a1, a2, a3, a4].
     /// The roots are the four eigenvalues of the linearized model.
-    pub fn characteristic_polynomial(
-        self,
-        speed_mps: f64,
-    ) -> Result<[f64; 5], ModelError> {
+    pub fn characteristic_polynomial(self, speed_mps: f64) -> Result<[f64; 5], ModelError> {
         if !speed_mps.is_finite() {
             return Err(ModelError::NonFinite("speed_mps"));
         }
@@ -345,8 +313,7 @@ fn polynomial_product(left: [f64; 3], right: [f64; 3]) -> [f64; 5] {
     let mut result = [0.0; 5];
     for left_index in 0..3 {
         for right_index in 0..3 {
-            result[left_index + right_index] +=
-                left[left_index] * right[right_index];
+            result[left_index + right_index] += left[left_index] * right[right_index];
         }
     }
     result
@@ -371,22 +338,13 @@ mod tests {
     fn standard_benchmark_canonical_matrices_match_published_values() {
         let model = benchmark();
 
-        assert_eq!(
-            model.mass.values,
-            [[80.817, 2.319], [2.319, 0.298]]
-        );
-        assert_eq!(
-            model.damping.values,
-            [[0.0, 33.866], [-0.850, 1.685]]
-        );
+        assert_eq!(model.mass.values, [[80.817, 2.319], [2.319, 0.298]]);
+        assert_eq!(model.damping.values, [[0.0, 33.866], [-0.850, 1.685]]);
         assert_eq!(
             model.gravity_stiffness.values,
             [[-80.950, -2.600], [-2.600, -0.803]]
         );
-        assert_eq!(
-            model.speed_stiffness.values,
-            [[0.0, 76.597], [0.0, 2.654]]
-        );
+        assert_eq!(model.speed_stiffness.values, [[0.0, 76.597], [0.0, 2.654]]);
         approx(model.gravity_mps2, 9.81, 0.0);
     }
 
@@ -394,14 +352,8 @@ mod tests {
     fn state_ordering_has_identity_kinematics_in_upper_right_block() {
         let state = benchmark().state_space(5.0).unwrap();
 
-        assert_eq!(
-            state.a[0],
-            [0.0, 0.0, 1.0, 0.0]
-        );
-        assert_eq!(
-            state.a[1],
-            [0.0, 0.0, 0.0, 1.0]
-        );
+        assert_eq!(state.a[0], [0.0, 0.0, 1.0, 0.0]);
+        assert_eq!(state.a[1], [0.0, 0.0, 0.0, 1.0]);
     }
 
     #[test]
@@ -464,10 +416,7 @@ mod tests {
         let mut model = benchmark();
         model.mass = Matrix2::new([[1.0, 2.0], [2.0, 4.0]]);
 
-        assert_eq!(
-            model.state_space(5.0),
-            Err(ModelError::SingularMassMatrix)
-        );
+        assert_eq!(model.state_space(5.0), Err(ModelError::SingularMassMatrix));
         assert_eq!(
             model.characteristic_polynomial(5.0),
             Err(ModelError::SingularMassMatrix)
