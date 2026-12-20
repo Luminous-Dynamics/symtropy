@@ -1,0 +1,37 @@
+name: Cycle Load Composition Rustfmt Export
+
+on:
+  push:
+    branches:
+      - research/cycle-whipple-fixed-frame-load-composition-v0.1
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cycle-load-composition-rustfmt-singleton
+  cancel-in-progress: true
+
+jobs:
+  format-export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install repository Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.96.0
+          components: rustfmt
+      - name: Apply canonical rustfmt formatting
+        run: cargo fmt --manifest-path research/cycle-whipple-reference-v0.1/Cargo.toml
+      - name: Commit formatter output to exact research branch
+        run: |
+          git add research/cycle-whipple-reference-v0.1/src/lib.rs research/cycle-whipple-reference-v0.1/src/load_composition.rs
+          if git diff --cached --quiet; then
+            echo "rustfmt produced no changes"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "style(cycle): format fixed-frame load composition"
+          git push origin "HEAD:research/cycle-whipple-fixed-frame-load-composition-v0.1"
