@@ -333,8 +333,14 @@ pub fn required_relation_manifest_sha256(
         obligation.allowed_exclusion_rule_refs.sort();
     }
     obligations.sort_by(|left, right| {
-        (left.obligation_id.as_str(), left.relation_family_ref.as_str())
-            .cmp(&(right.obligation_id.as_str(), right.relation_family_ref.as_str()))
+        (
+            left.obligation_id.as_str(),
+            left.relation_family_ref.as_str(),
+        )
+            .cmp(&(
+                right.obligation_id.as_str(),
+                right.relation_family_ref.as_str(),
+            ))
     });
     hash(&RelationManifestCommitment {
         schema: "AeroRequiredSourceRelationManifestCommitmentV0_1",
@@ -816,12 +822,18 @@ pub fn evaluate(input: &Input) -> Assessment {
         rejected = true;
         reasons.insert("OBLIGATION_DERIVATION_COMMITMENT_INVALID".to_owned());
     }
-    if input.required_relations.obligations.iter().any(|item| item.mandatory != item.hard_gate) {
+    if input
+        .required_relations
+        .obligations
+        .iter()
+        .any(|item| item.mandatory != item.hard_gate)
+    {
         rejected = true;
         reasons.insert("REQUIRED_RELATION_OBLIGATION_HARD_GATE_SEVERITY_MISMATCH".to_owned());
     }
     if input.required_relations.obligations.iter().any(|item| {
-        !valid_id(&item.obligation_id) || !valid_id(&item.requirement_source_ref)
+        !valid_id(&item.obligation_id)
+            || !valid_id(&item.requirement_source_ref)
             || !valid_id(&item.relation_family_ref)
     }) {
         rejected = true;
@@ -1090,7 +1102,8 @@ mod tests {
             window_start_unix_ms: 100,
             window_end_unix_ms: 150,
             as_known_at_unix_ms: 100,
-            decision_context_sha256: "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789".to_owned(),
+            decision_context_sha256:
+                "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789".to_owned(),
             source_system_ref: "system:materials".to_owned(),
         };
         let mut catalogue = SourceCatalogue {
@@ -1173,7 +1186,8 @@ mod tests {
                     obligation_kind: ObligationKindV0_1::EvidenceIntegrity,
                     mandatory: true,
                     hard_gate: true,
-                    requirement_source_ref: "claim-spec:/required_evidence_classes/structural-test".to_owned(),
+                    requirement_source_ref: "claim-spec:/required_evidence_classes/structural-test"
+                        .to_owned(),
                     relation_family_ref: "relation:material-lot".to_owned(),
                     required_projection_field_refs: vec!["field:lot:grade".to_owned()],
                     allowed_exclusion_rule_refs: vec![],
