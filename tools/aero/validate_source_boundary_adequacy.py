@@ -238,22 +238,32 @@ def evaluate(case: dict[str, Any]) -> tuple[str, list[str]]:
         elif exclusion["verification_status"] == "UNVERIFIED":
             unverified = True
             reasons.add("EXCLUSION_AUTHORITY_UNVERIFIED")
+        if exclusion["effective_from_unix_ms"] > scope["as_known_at_unix_ms"]:
+            rejected = True
+            reasons.add("EXCLUSION_NOT_YET_EFFECTIVE_AT_SELECTED_CUTOFF")
         if (
             exclusion["effective_until_unix_ms"] is not None
             and exclusion["effective_until_unix_ms"] <= scope["as_known_at_unix_ms"]
         ):
             rejected = True
             reasons.add("EXCLUSION_NOT_EFFECTIVE_AT_SELECTED_CUTOFF")
+        if exclusion["target_ref"] in expected_sources:
+            rejected = True
+            reasons.add("REQUIRED_SOURCE_FAMILY_CANNOT_BE_EXCLUDED")
 
     if owner["visibility_state"] == "COMPLETE" and observer is not None and observer["visibility_state"] == "COMPLETE":
         for source_ref in expected_sources:
-            if source_ref not in owner["source_family_refs"] or source_ref not in observer["source_family_refs"]:
+            owner_missing = source_ref not in owner["source_family_refs"]
+            observer_missing = source_ref not in observer["source_family_refs"]
+            if owner_missing and observer_missing:
                 boundary_gap = True
-                reasons.add("REQUIRED_SOURCE_FAMILY_MISSING:" + source_ref)
+                reasons.add("REQUIRED_SOURCE_FAMILY_MISSING_FROM_BOTH_CENSUSES:" + source_ref)
         for interface_ref in expected_interfaces:
-            if interface_ref not in owner["interface_refs"] or interface_ref not in observer["interface_refs"]:
+            owner_missing = interface_ref not in owner["interface_refs"]
+            observer_missing = interface_ref not in observer["interface_refs"]
+            if owner_missing and observer_missing:
                 boundary_gap = True
-                reasons.add("REQUIRED_INTERFACE_MISSING:" + interface_ref)
+                reasons.add("REQUIRED_INTERFACE_MISSING_FROM_BOTH_CENSUSES:" + interface_ref)
 
     if rejected:
         return "REJECTED", sorted(reasons)
