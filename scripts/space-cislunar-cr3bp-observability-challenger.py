@@ -136,18 +136,46 @@ def jacobi_constant(state: np.ndarray, mu: float) -> float:
     )
 
 
-def bearing_jacobian(relative_position: np.ndarray) -> np.ndarray:
-    x, y, z = relative_position
-    horizontal_sq = x * x + y * y
-    range_sq = horizontal_sq + z * z
+def rtn_basis_from_observer(observer_state: np.ndarray, mu: float) -> np.ndarray:
+    # Convert the Moon-to-observer state from the Earth-Moon rotating
+    # barycentric frame to the instantaneous Moon-centred inertial RTN frame.
+    moon_to_observer = np.asarray(
+        [observer_state[0] - (1.0 - mu), observer_state[1], observer_state[2]],
+        dtype=np.float64,
+    )
+    omega_cross_r = np.asarray(
+        [-moon_to_observer[1], moon_to_observer[0], 0.0], dtype=np.float64
+    )
+    inertial_velocity = observer_state[3:6] + omega_cross_r
+    radius = float(np.linalg.norm(moon_to_observer))
+    if not math.isfinite(radius) or radius <= np.finfo(float).tiny:
+        raise ValueError("observer coincides with the Moon; RTN radial axis undefined")
+    radial = moon_to_observer / radius
+    angular_momentum = np.cross(moon_to_observer, inertial_velocity)
+    angular_momentum_norm = float(np.linalg.norm(angular_momentum))
+    if not math.isfinite(angular_momentum_norm) or angular_momentum_norm <= np.finfo(float).tiny:
+        raise ValueError("observer Moon-centred angular momentum is degenerate")
+    normal = angular_momentum / angular_momentum_norm
+    transverse = np.cross(normal, radial)
+    transverse /= np.linalg.norm(transverse)
+    basis = np.vstack([radial, transverse, normal])
+    if not np.isfinite(basis).all():
+        raise ValueError("non-finite observer RTN basis")
+    return basis
+
+
+def bearing_jacobian_rtn(relative_rtn: np.ndarray) -> np.ndarray:
+    radial, transverse, normal = relative_rtn
+    horizontal_sq = radial * radial + transverse * transverse
+    range_sq = horizontal_sq + normal * normal
     horizontal = math.sqrt(horizontal_sq)
     if horizontal <= np.finfo(float).tiny or range_sq <= np.finfo(float).tiny:
-        raise ValueError("bearing Jacobian singular at line-of-sight singularity")
-    matrix = np.zeros((2, STATE_DIM), dtype=np.float64)
-    matrix[0, 0] = -y / horizontal_sq
-    matrix[0, 1] = x / horizontal_sq
-    matrix[1, 0] = -x * z / (range_sq * horizontal)
-    matrix[1, 1] = -y * z / (range_sq * horizontal)
+        raise ValueError("RTN bearing Jacobian singular at line-of-sight singularity")
+    matrix = np.zeros((2, 3), dtype=np.float64)
+    matrix[0, 0] = -transverse / horizontal_sq
+    matrix[0, 1] = radial / horizontal_sq
+    matrix[1, 0] = -radial * normal / (range_sq * horizontal)
+    matrix[1, 1] = -transverse * normal / (range_sq * horizontal)
     matrix[1, 2] = horizontal / range_sq
     return matrix
 
@@ -174,8 +202,15 @@ def window_sensitivity(
     for offset in range(window_length):
         state = local[offset, :STATE_DIM]
         phi = local[offset, STATE_DIM:].reshape(STATE_DIM, STATE_DIM)
-        rho = state[:3] - observer_reference[start + offset, :3]
-        block = bearing_jacobian(rho) @ phi
+        observer_state = observer_reference[start + offset]
+        rho_rotating = state[:3] - observer_state[:3]
+        basis = rtn_basis_from_observer(observer_state, mu)
+        rho_rtn = basis @ rho_rotating
+        h_rtn = bearing_jacobian_rtn(rho_rtn)
+        h_rotating = h_rtn @ basis
+        h_state = np.zeros((2, STATE_DIM), dtype=np.float64)
+        h_state[:, :3] = h_rotating
+        block = h_state @ phi
         rows.extend((block * scale[None, :] / sigma).tolist())
     matrix = np.asarray(rows, dtype=np.float64)
     if not np.isfinite(matrix).all():
@@ -338,6 +373,9 @@ def evaluate(fixture: dict[str, Any]) -> dict[str, Any]:
     mu = fixture["units"]["mass_parameter"]
     if not (0.0 < mu < 0.5):
         raise ValueError("invalid CR3BP mass parameter")
+    expected_frame = "instantaneous observer Moon-centred inertial RTN"
+    if fixture["numerical"]["measurement_frame"] != expected_frame:
+        raise ValueError("unsupported measurement frame; expected observer Moon-centred inertial RTN")
     scenarios = [evaluate_scenario(row, fixture) for row in fixture["scenarios"]]
     return {
         "schema_version": 1,
@@ -349,6 +387,7 @@ def evaluate(fixture: dict[str, Any]) -> dict[str, Any]:
         "length_unit_km": fixture["units"]["length_unit_km"],
         "time_unit_s": fixture["units"]["time_unit_s"],
         "measurement_sigma_rad": fixture["numerical"]["measurement_sigma_rad"],
+        "measurement_frame": fixture["numerical"]["measurement_frame"],
         "measurement_intervals_per_orbit": fixture["numerical"]["measurement_intervals_per_orbit"],
         "integration_substeps_per_measurement_interval": fixture["numerical"]["integration_substeps_per_measurement_interval"],
         "spectrum_method": "NumPy/LAPACK SVD of independently integrated, noise-whitened local-window sensitivity; no Gramian eigendecomposition",
