@@ -179,6 +179,10 @@ struct ReplayReport {
     machine_setup_ticks: u64,
     worker_setup_ticks: u64,
     worker_cleaning_ticks: u64,
+    tiny_oracle_best_makespan_ticks: u64,
+    tiny_oracle_candidate_count: usize,
+    tiny_oracle_feasible_schedule_count: usize,
+    candidate_makespan_regret_ticks: u64,
     hard_violations: usize,
     physical_schedule_verified: bool,
     production_release_authorized: bool,
@@ -741,12 +745,235 @@ fn validate_certificate(
         machine_setup_ticks,
         worker_setup_ticks,
         worker_cleaning_ticks,
+        tiny_oracle_best_makespan_ticks: 0,
+        tiny_oracle_candidate_count: 0,
+        tiny_oracle_feasible_schedule_count: 0,
+        candidate_makespan_regret_ticks: 0,
         hard_violations: 0,
         physical_schedule_verified: false,
         production_release_authorized: false,
         machine_commands_issued: false,
         claim_ceiling: "Synthetic deterministic schedule-certificate replay only; no physical execution or product acceptance claim.",
     })
+}
+
+#[derive(Debug, Clone, Default)]
+struct OracleOutcome {
+    best_makespan_ticks: Option<u64>,
+    candidate_count: usize,
+    feasible_schedule_count: usize,
+}
+
+fn derive_resource_transitions(
+    case: &Case,
+    assignments: &[Assignment],
+) -> Result<Vec<ResourceTransition>, String> {
+    let operation_by_id: HashMap<&str, &Operation> = case
+        .operations
+        .iter()
+        .map(|operation| (operation.operation_id.as_str(), operation))
+        .collect();
+    let mut transitions = Vec::new();
+
+    for machine in &case.machines {
+        let mut sequence: Vec<(&Assignment, &Operation)> = assignments
+            .iter()
+            .filter_map(|assignment| {
+                let operation = operation_by_id[assignment.operation_id.as_str()];
+                let mode = operation
+                    .modes
+                    .iter()
+                    .find(|mode| mode.mode_id == assignment.mode_id)?;
+                (mode.machine_id.as_deref() == Some(machine.resource_id.as_str()))
+                    .then_some((assignment, operation))
+            })
+            .collect();
+        sequence.sort_by_key(|(assignment, _)| (assignment.start_tick, assignment.operation_id.as_str()));
+
+        let mut previous_family = machine.initial_setup_family_id.as_str();
+        let mut previous_end_tick = 0_u64;
+        for (assignment, operation) in sequence {
+            let next_family = operation
+                .setup_family_id
+                .as_deref()
+                .ok_or_else(|| fail("oracle_machine_operation_missing_setup_family"))?;
+            let setup = machine
+                .setup_transitions
+                .iter()
+                .find(|setup| {
+                    setup.from_setup_family_id == previous_family
+                        && setup.to_setup_family_id == next_family
+                })
+                .ok_or_else(|| fail("oracle_machine_setup_transition_missing"))?;
+            if setup.duration_ticks > 0 {
+                let start_tick = assignment
+                    .start_tick
+                    .checked_sub(setup.duration_ticks)
+                    .ok_or_else(|| fail("oracle_machine_setup_before_horizon"))?;
+                if start_tick < previous_end_tick {
+                    return Err(fail("oracle_machine_setup_overlaps_previous_operation"));
+                }
+                transitions.push(ResourceTransition {
+                    transition_id: format!(
+                        "ORACLE-MACHINE-SETUP-{}-{}",
+                        machine.resource_id, operation.operation_id
+                    ),
+                    transition_type: TransitionType::MachineSetup,
+                    resource_id: machine.resource_id.clone(),
+                    owner_operation_id: operation.operation_id.clone(),
+                    from_state: previous_family.to_owned(),
+                    to_state: next_family.to_owned(),
+                    start_tick,
+                    end_tick: assignment.start_tick,
+                });
+            }
+            previous_family = next_family;
+            previous_end_tick = assignment.end_tick;
+        }
+    }
+
+    for worker in &case.workers {
+        let mut sequence: Vec<(&Assignment, &Operation)> = assignments
+            .iter()
+            .filter_map(|assignment| {
+                let operation = operation_by_id[assignment.operation_id.as_str()];
+                let mode = operation
+                    .modes
+                    .iter()
+                    .find(|mode| mode.mode_id == assignment.mode_id)?;
+                (mode.worker_id.as_deref() == Some(worker.worker_id.as_str()))
+                    .then_some((assignment, operation))
+            })
+            .collect();
+        sequence.sort_by_key(|(assignment, _)| (assignment.start_tick, assignment.operation_id.as_str()));
+
+        let mut previous_pool = worker.initial_pool_id.as_str();
+        let mut previous_end_tick = 0_u64;
+        for (assignment, operation) in sequence {
+            let next_pool = operation
+                .pool_id
+                .as_deref()
+                .ok_or_else(|| fail("oracle_worker_operation_missing_pool"))?;
+            let required = worker
+                .transitions
+                .iter()
+                .find(|transition| {
+                    transition.from_pool_id == previous_pool
+                        && transition.to_pool_id == next_pool
+                })
+                .ok_or_else(|| fail("oracle_worker_pool_transition_missing"))?;
+            let total_transition_ticks = required
+                .setup_ticks
+                .checked_add(required.cleaning_ticks)
+                .ok_or_else(|| fail("oracle_worker_transition_duration_overflow"))?;
+            let transition_start = assignment
+                .start_tick
+                .checked_sub(total_transition_ticks)
+                .ok_or_else(|| fail("oracle_worker_transition_before_horizon"))?;
+            if transition_start < previous_end_tick {
+                return Err(fail("oracle_worker_transition_overlaps_previous_operation"));
+            }
+
+            if required.setup_ticks > 0 {
+                let setup_end = assignment.start_tick - required.cleaning_ticks;
+                transitions.push(ResourceTransition {
+                    transition_id: format!(
+                        "ORACLE-WORKER-SETUP-{}-{}",
+                        worker.worker_id, operation.operation_id
+                    ),
+                    transition_type: TransitionType::WorkerSetup,
+                    resource_id: worker.worker_id.clone(),
+                    owner_operation_id: operation.operation_id.clone(),
+                    from_state: previous_pool.to_owned(),
+                    to_state: next_pool.to_owned(),
+                    start_tick: transition_start,
+                    end_tick: setup_end,
+                });
+            }
+            if required.cleaning_ticks > 0 {
+                let cleaning_start = assignment.start_tick - required.cleaning_ticks;
+                transitions.push(ResourceTransition {
+                    transition_id: format!(
+                        "ORACLE-WORKER-CLEAN-{}-{}",
+                        worker.worker_id, operation.operation_id
+                    ),
+                    transition_type: TransitionType::WorkerCleaning,
+                    resource_id: worker.worker_id.clone(),
+                    owner_operation_id: operation.operation_id.clone(),
+                    from_state: previous_pool.to_owned(),
+                    to_state: next_pool.to_owned(),
+                    start_tick: cleaning_start,
+                    end_tick: assignment.start_tick,
+                });
+            }
+            previous_pool = next_pool;
+            previous_end_tick = assignment.end_tick;
+        }
+    }
+
+    Ok(transitions)
+}
+
+fn enumerate_tiny_schedules(
+    case: &Case,
+    operation_index: usize,
+    assignments: &mut Vec<Assignment>,
+    outcome: &mut OracleOutcome,
+) {
+    if operation_index == case.operations.len() {
+        outcome.candidate_count += 1;
+        let Ok(transitions) = derive_resource_transitions(case, assignments) else {
+            return;
+        };
+        let certificate = ScheduleCertificate {
+            json_schema: "https://json-schema.org/draft/2020-12/schema".to_owned(),
+            schema_id: "mfg-dual-resource-schedule-certificate-v0.1".to_owned(),
+            certificate_id: "CERT-EXHAUSTIVE-TINY-ORACLE".to_owned(),
+            case_id: case.case_id.clone(),
+            assignments: assignments.clone(),
+            transitions,
+        };
+        if let Ok(report) = validate_certificate(case, &certificate) {
+            outcome.feasible_schedule_count += 1;
+            outcome.best_makespan_ticks = Some(
+                outcome
+                    .best_makespan_ticks
+                    .map_or(report.makespan_ticks, |best| best.min(report.makespan_ticks)),
+            );
+        }
+        return;
+    }
+
+    let operation = &case.operations[operation_index];
+    for mode in &operation.modes {
+        for start_tick in 0..case.horizon_ticks {
+            let end_tick = start_tick + mode.duration_ticks;
+            if end_tick > case.horizon_ticks {
+                continue;
+            }
+            assignments.push(Assignment {
+                operation_id: operation.operation_id.clone(),
+                mode_id: mode.mode_id.clone(),
+                start_tick,
+                end_tick,
+            });
+            enumerate_tiny_schedules(case, operation_index + 1, assignments, outcome);
+            assignments.pop();
+        }
+    }
+}
+
+fn exact_tiny_oracle(case: &Case) -> Result<OracleOutcome, String> {
+    validate_case(case)?;
+    if case.operations.len() > 8 || case.horizon_ticks > 16 {
+        return Err(fail("tiny_exact_oracle_envelope_exceeded"));
+    }
+    let mut outcome = OracleOutcome::default();
+    enumerate_tiny_schedules(case, 0, &mut Vec::new(), &mut outcome);
+    if outcome.feasible_schedule_count == 0 || outcome.best_makespan_ticks.is_none() {
+        return Err(fail("tiny_exact_oracle_found_no_feasible_schedule"));
+    }
+    Ok(outcome)
 }
 
 fn load() -> Result<ReplayReport, String> {
@@ -760,7 +987,16 @@ fn load() -> Result<ReplayReport, String> {
         .map_err(|error| fail(format!("case_deserialize:{error}")))?;
     let certificate: ScheduleCertificate = serde_json::from_value(certificate_value)
         .map_err(|error| fail(format!("certificate_deserialize:{error}")))?;
-    validate_certificate(&case, &certificate)
+    let mut report = validate_certificate(&case, &certificate)?;
+    let oracle = exact_tiny_oracle(&case)?;
+    let best = oracle
+        .best_makespan_ticks
+        .ok_or_else(|| fail("tiny_exact_oracle_missing_best_makespan"))?;
+    report.tiny_oracle_best_makespan_ticks = best;
+    report.tiny_oracle_candidate_count = oracle.candidate_count;
+    report.tiny_oracle_feasible_schedule_count = oracle.feasible_schedule_count;
+    report.candidate_makespan_regret_ticks = report.makespan_ticks - best;
+    Ok(report)
 }
 
 fn main() -> ExitCode {
@@ -802,6 +1038,16 @@ mod tests {
         assert!(!report.physical_schedule_verified);
         assert!(!report.production_release_authorized);
         assert!(!report.machine_commands_issued);
+    }
+
+    #[test]
+    fn exhaustive_tiny_oracle_finds_better_schedule_than_frozen_candidate() {
+        let report = load().expect("candidate and exact oracle");
+        assert_eq!(report.makespan_ticks, 7);
+        assert_eq!(report.tiny_oracle_best_makespan_ticks, 5);
+        assert_eq!(report.candidate_makespan_regret_ticks, 2);
+        assert_eq!(report.tiny_oracle_candidate_count, 3_600);
+        assert!(report.tiny_oracle_feasible_schedule_count > 0);
     }
 
     #[test]
