@@ -6,7 +6,7 @@
 //! This module validates result envelopes and fail-closed status semantics. It
 //! does not implement a B-rep kernel, geometry backend or physical metrology.
 
-use crate::{ArtifactDigest, DigestAlgorithm};
+use crate::ArtifactDigest;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
