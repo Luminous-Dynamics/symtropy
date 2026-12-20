@@ -1,10 +1,9 @@
 use serde::{Deserialize, Serialize};
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::collections::{HashMap, HashSet};
 use std::process::ExitCode;
 
-const CASE_JSON: &str = include_str!(
-    "../../../fixtures/manufacturing/mfg_worker_qualification_cutoff_case_v0_1.json"
-);
+const CASE_JSON: &str =
+    include_str!("../../../fixtures/manufacturing/mfg_worker_qualification_cutoff_case_v0_1.json");
 const ANSWERS_JSON: &str = include_str!(
     "../../../fixtures/manufacturing/mfg_worker_qualification_cutoff_answers_v0_1.json"
 );
@@ -169,7 +168,9 @@ fn validate_case(case: &Case) -> Result<(), String> {
                 .insert(receipt.receipt_id.as_str(), receipt)
                 .is_some()
         {
-            return Err(fail("qualification_receipt_identity_scope_or_validity_invalid"));
+            return Err(fail(
+                "qualification_receipt_identity_scope_or_validity_invalid",
+            ));
         }
         let scope = &receipt.scope;
         if [
@@ -206,7 +207,9 @@ fn validate_case(case: &Case) -> Result<(), String> {
                 || target.observed_epoch > receipt.observed_epoch
                 || !superseded_targets.insert(target_id)
             {
-                return Err(fail("qualification_supersession_scope_order_or_fanout_invalid"));
+                return Err(fail(
+                    "qualification_supersession_scope_order_or_fanout_invalid",
+                ));
             }
         }
     }
@@ -286,14 +289,14 @@ fn evaluate_request(
         .map(|receipt| receipt.receipt_id.clone())
         .collect();
 
-    let make_result = |eligible: bool,
-                       reason_code: &str,
-                       supporting_receipt_ids: Vec<String>| EligibilityResult {
-        request_id: request.request_id.clone(),
-        eligible,
-        reason_code: reason_code.to_owned(),
-        active_receipt_ids: active_receipt_ids.clone(),
-        supporting_receipt_ids,
+    let make_result = |eligible: bool, reason_code: &str, supporting_receipt_ids: Vec<String>| {
+        EligibilityResult {
+            request_id: request.request_id.clone(),
+            eligible,
+            reason_code: reason_code.to_owned(),
+            active_receipt_ids: active_receipt_ids.clone(),
+            supporting_receipt_ids,
+        }
     };
 
     if active.is_empty() {
@@ -343,7 +346,11 @@ fn evaluate_request(
     }) {
         return make_result(false, "EXPIRES_DURING_OPERATION", Vec::new());
     }
-    make_result(false, "VALIDITY_WINDOW_DOES_NOT_COVER_OPERATION", Vec::new())
+    make_result(
+        false,
+        "VALIDITY_WINDOW_DOES_NOT_COVER_OPERATION",
+        Vec::new(),
+    )
 }
 
 fn evaluate(case: &Case) -> Result<Report, String> {
@@ -453,18 +460,41 @@ mod tests {
     #[test]
     fn late_correction_does_not_authorize_the_prior_cut() {
         let case = fixture();
-        let before = case.requests.iter().find(|request| request.request_id == "REQ-A-CUT-1").unwrap();
-        let after = case.requests.iter().find(|request| request.request_id == "REQ-A-CUT-2").unwrap();
-        assert_eq!(evaluate_request(before, &case.receipts).reason_code, "VISIBLE_UNKNOWN");
-        assert_eq!(evaluate_request(after, &case.receipts).reason_code, "ADMITTED_SCOPE_AND_INTERVAL_MATCH");
+        let before = case
+            .requests
+            .iter()
+            .find(|request| request.request_id == "REQ-A-CUT-1")
+            .unwrap();
+        let after = case
+            .requests
+            .iter()
+            .find(|request| request.request_id == "REQ-A-CUT-2")
+            .unwrap();
+        assert_eq!(
+            evaluate_request(before, &case.receipts).reason_code,
+            "VISIBLE_UNKNOWN"
+        );
+        assert_eq!(
+            evaluate_request(after, &case.receipts).reason_code,
+            "ADMITTED_SCOPE_AND_INTERVAL_MATCH"
+        );
     }
 
     #[test]
     fn future_receipt_mutation_does_not_change_earlier_eligibility() {
         let mut case = fixture();
-        let request = case.requests.iter().find(|request| request.request_id == "REQ-A-CUT-1").unwrap().clone();
+        let request = case
+            .requests
+            .iter()
+            .find(|request| request.request_id == "REQ-A-CUT-1")
+            .unwrap()
+            .clone();
         let before = evaluate_request(&request, &case.receipts);
-        let correction = case.receipts.iter_mut().find(|receipt| receipt.receipt_id == "Q-A-CORRECTION").unwrap();
+        let correction = case
+            .receipts
+            .iter_mut()
+            .find(|receipt| receipt.receipt_id == "Q-A-CORRECTION")
+            .unwrap();
         correction.disposition = ReceiptDisposition::Revoked;
         let after = evaluate_request(&request, &case.receipts);
         assert_eq!(before, after);
@@ -474,7 +504,11 @@ mod tests {
     fn wrong_worker_and_wrong_revision_do_not_transfer_qualification() {
         let report = build_report().expect("known answers");
         for request_id in ["REQ-WRONG-WORKER", "REQ-WRONG-REVISION"] {
-            let result = report.results.iter().find(|result| result.request_id == request_id).unwrap();
+            let result = report
+                .results
+                .iter()
+                .find(|result| result.request_id == request_id)
+                .unwrap();
             assert!(!result.eligible);
             assert_eq!(result.reason_code, "NO_VISIBLE_OR_ACTIVE_RECEIPT");
         }
@@ -483,7 +517,11 @@ mod tests {
     #[test]
     fn conflicted_receipt_blocks_an_otherwise_admitted_scope() {
         let report = build_report().expect("known answers");
-        let result = report.results.iter().find(|result| result.request_id == "REQ-CONFLICT").unwrap();
+        let result = report
+            .results
+            .iter()
+            .find(|result| result.request_id == "REQ-CONFLICT")
+            .unwrap();
         assert!(!result.eligible);
         assert_eq!(result.reason_code, "VISIBLE_CONFLICT");
     }
@@ -491,7 +529,11 @@ mod tests {
     #[test]
     fn operation_that_outlives_qualification_is_not_eligible() {
         let report = build_report().expect("known answers");
-        let result = report.results.iter().find(|result| result.request_id == "REQ-EXPIRES").unwrap();
+        let result = report
+            .results
+            .iter()
+            .find(|result| result.request_id == "REQ-EXPIRES")
+            .unwrap();
         assert!(!result.eligible);
         assert_eq!(result.reason_code, "EXPIRES_DURING_OPERATION");
     }
@@ -499,8 +541,16 @@ mod tests {
     #[test]
     fn revocation_only_applies_after_its_receipt_arrives() {
         let report = build_report().expect("known answers");
-        let before = report.results.iter().find(|result| result.request_id == "REQ-REVOKE-BEFORE").unwrap();
-        let after = report.results.iter().find(|result| result.request_id == "REQ-REVOKE-AFTER").unwrap();
+        let before = report
+            .results
+            .iter()
+            .find(|result| result.request_id == "REQ-REVOKE-BEFORE")
+            .unwrap();
+        let after = report
+            .results
+            .iter()
+            .find(|result| result.request_id == "REQ-REVOKE-AFTER")
+            .unwrap();
         assert!(before.eligible);
         assert!(!after.eligible);
         assert_eq!(after.reason_code, "VISIBLE_REVOKED");
