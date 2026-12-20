@@ -36,6 +36,8 @@ Preserve DynaSchedBench's event-generator calibration (including SESC/SSI config
 
 The benchmark's trajectory metrics allow schedule outcomes to be separated from plan disturbance: makespan, flow time, tardiness/weighted tardiness, throughput, utilization, changed-operation ratio, start-time shifts, reschedule steps/frequency, and schedule-edit intensity. Retain raw trajectories and recompute metrics from them.
 
+Add a **cross-variant generalization suite** using the 2026 [Job Shop Scheduling Benchmark: Environments and Instances for Learning and Non-Learning Methods](https://link.springer.com/article/10.1007/s10472-026-10007-3) and its [open-source artifacts](https://github.com/ai-for-decision-making-tue/Job_Shop_Scheduling_Benchmark_Environments_and_Instances). This platform includes JSP, FSP, FJSP and assembly job-shop families, as well as sequence-dependent setup times and online-arrival variants, with heuristic, metaheuristic, exact and DRL methods. Use it to test generalization beyond DynaSchedBench's calibrated DFJSP setting—especially SDST, online arrivals, assembly constraints, and routing flexibility. Keep it as a distinct suite with each task's original objective and constraints; do not pool raw scores across benchmark families.
+
 Matched dynamic tournament:
 - Native PDR rule × machine-rule grid from DynaSchedBench.
 - Fixed-interval rolling horizon and event-triggered rolling horizon.
