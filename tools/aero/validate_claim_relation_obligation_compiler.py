@@ -380,7 +380,11 @@ def main() -> int:
     if manifest["derived_from_obligation_manifest_sha256"] != fixture["expected_obligation_manifest_sha256"]:
         raise SystemExit("FAIL: independent claim obligation manifest commitment mismatch")
     if manifest["manifest_sha256"] != fixture["expected_relation_manifest_sha256"]:
-        raise SystemExit("FAIL: compiled relation manifest differs from frozen output")
+        raise SystemExit(
+            "FAIL: compiled relation manifest differs from frozen output: "
+            f"actual={manifest['manifest_sha256']} "
+            f"expected={fixture['expected_relation_manifest_sha256']}"
+        )
     if len(derive_obligations(spec)) != fixture["expected_obligation_count"]:
         raise SystemExit("FAIL: derived obligation count differs")
     if sum(1 for item in derive_obligations(spec) if item["mandatory"]) != fixture["expected_mandatory_obligation_count"]:
