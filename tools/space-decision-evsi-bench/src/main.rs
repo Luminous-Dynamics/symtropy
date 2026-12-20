@@ -205,7 +205,7 @@ struct ActionRisk {
 #[derive(Debug)]
 struct EvsiCalculation {
     baseline_action_id: String,
-    baseline_risk_numerator_ppm: u128,
+    baseline_risk_numerator_ppm_squared: u128,
     post_risk_numerator_ppm_squared: u128,
     gross_evsi_q32: u64,
     outcome_receipts: Vec<OutcomeReceipt>,
@@ -421,7 +421,7 @@ fn calculate_evsi(
 
     Ok(EvsiCalculation {
         baseline_action_id: baseline.action_id,
-        baseline_risk_numerator_ppm: baseline.weighted_loss_numerator,
+        baseline_risk_numerator_ppm_squared: baseline.weighted_loss_numerator,
         post_risk_numerator_ppm_squared: post_risk,
         gross_evsi_q32,
         outcome_receipts: outcomes,
@@ -895,7 +895,7 @@ fn evaluate_episode(
             ineligibility_reasons: row.ineligibility_reasons.clone(),
             baseline_optimal_action_id: row.calculation.baseline_action_id.clone(),
             baseline_bayes_risk_numerator_ppm_squared: u64::try_from(
-                row.calculation.baseline_risk_numerator_ppm * PROBABILITY_PPM,
+                row.calculation.baseline_risk_numerator_ppm_squared,
             )
             .unwrap_or(u64::MAX),
             expected_post_observation_risk_numerator_ppm_squared: u64::try_from(
@@ -927,8 +927,7 @@ fn evaluate_episode(
         .first()
         .ok_or("candidate has no proposals")?
         .calculation
-        .baseline_risk_numerator_ppm
-        * PROBABILITY_PPM;
+        .baseline_risk_numerator_ppm_squared;
     Ok(EpisodeScore {
         episode_id: candidate.episode_id.clone(),
         candidate_disposition: candidate.disposition,
@@ -1471,6 +1470,10 @@ mod tests {
             ],
         );
         let result = calculate_evsi(&hypotheses, &actions, &model).unwrap();
+        assert_eq!(
+            result.baseline_risk_numerator_ppm_squared,
+            50 * PROBABILITY_PPM * PROBABILITY_PPM
+        );
         assert_eq!(result.gross_evsi_q32, 39 * Q32_ONE as u64);
         assert_eq!(result.action_change_outcome_count, 1);
     }
