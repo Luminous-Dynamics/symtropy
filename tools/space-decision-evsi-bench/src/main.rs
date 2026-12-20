@@ -253,18 +253,22 @@ fn round_ratio(numerator: u128, denominator: u128) -> Result<u128, String> {
 
 fn q32_signed(value: u128) -> Result<u64, String> {
     let scaled = round_ratio(
-        value.checked_mul(Q32_ONE).ok_or_else(|| "Q32 scaling overflow".to_string())?,
+        value
+            .checked_mul(Q32_ONE)
+            .ok_or_else(|| "Q32 scaling overflow".to_string())?,
         PROBABILITY_PPM * PROBABILITY_PPM,
     )?;
     u64::try_from(scaled).map_err(|_| "Q32 EVSI does not fit u64".into())
 }
 
 fn checked_add(left: u128, right: u128, label: &str) -> Result<u128, String> {
-    left.checked_add(right).ok_or_else(|| format!("{label} overflow"))
+    left.checked_add(right)
+        .ok_or_else(|| format!("{label} overflow"))
 }
 
 fn checked_mul(left: u128, right: u128, label: &str) -> Result<u128, String> {
-    left.checked_mul(right).ok_or_else(|| format!("{label} overflow"))
+    left.checked_mul(right)
+        .ok_or_else(|| format!("{label} overflow"))
 }
 
 fn mean_u64(values: &[u64]) -> Option<u64> {
@@ -298,13 +302,21 @@ fn optimal_action(
     for action in actions {
         let mut risk = 0u128;
         for (hypothesis_id, prior) in priors {
-            let likelihood = match likelihoods {
-                Some(rows) => u128::from(*rows.get(hypothesis_id)
-                    .ok_or_else(|| format!("likelihood row omits hypothesis {hypothesis_id}"))?),
-                None => PROBABILITY_PPM,
-            };
-            let loss = u128::from(*action.loss_by_hypothesis_milliunits.get(hypothesis_id)
-                .ok_or_else(|| format!("action {} omits loss for {hypothesis_id}", action.action_id))?);
+            let likelihood =
+                match likelihoods {
+                    Some(rows) => u128::from(*rows.get(hypothesis_id).ok_or_else(|| {
+                        format!("likelihood row omits hypothesis {hypothesis_id}")
+                    })?),
+                    None => PROBABILITY_PPM,
+                };
+            let loss = u128::from(
+                *action
+                    .loss_by_hypothesis_milliunits
+                    .get(hypothesis_id)
+                    .ok_or_else(|| {
+                        format!("action {} omits loss for {hypothesis_id}", action.action_id)
+                    })?,
+            );
             let term = checked_mul(
                 checked_mul(u128::from(*prior), likelihood, "prior × likelihood")?,
                 loss,
@@ -333,8 +345,14 @@ fn calculate_evsi(
     actions: &[DecisionAction],
     proposal: &ProposalModel,
 ) -> Result<EvsiCalculation, String> {
-    let priors: BTreeMap<String, u32> = hypotheses.iter()
-        .map(|hypothesis| (hypothesis.hypothesis_id.clone(), hypothesis.prior_probability_ppm))
+    let priors: BTreeMap<String, u32> = hypotheses
+        .iter()
+        .map(|hypothesis| {
+            (
+                hypothesis.hypothesis_id.clone(),
+                hypothesis.prior_probability_ppm,
+            )
+        })
         .collect();
     let baseline = optimal_action(actions, &priors, None)?;
     let mut post_risk = 0u128;
@@ -344,13 +362,30 @@ fn calculate_evsi(
 
     for (outcome_id, likelihoods) in &proposal.outcome_likelihoods {
         let action = optimal_action(actions, &priors, Some(likelihoods))?;
-        let outcome_probability = priors.iter().try_fold(0u128, |total, (hypothesis_id, prior)| {
-            let likelihood = u128::from(*likelihoods.get(hypothesis_id)
-                .ok_or_else(|| format!("{outcome_id}: likelihood omits {hypothesis_id}"))?);
-            checked_add(total, checked_mul(u128::from(*prior), likelihood, "outcome probability")?, "outcome probability sum")
-        })?;
-        outcome_probability_total = checked_add(outcome_probability_total, outcome_probability, "total outcome probability")?;
-        post_risk = checked_add(post_risk, action.weighted_loss_numerator, "expected post-observation risk")?;
+        let outcome_probability =
+            priors
+                .iter()
+                .try_fold(0u128, |total, (hypothesis_id, prior)| {
+                    let likelihood =
+                        u128::from(*likelihoods.get(hypothesis_id).ok_or_else(|| {
+                            format!("{outcome_id}: likelihood omits {hypothesis_id}")
+                        })?);
+                    checked_add(
+                        total,
+                        checked_mul(u128::from(*prior), likelihood, "outcome probability")?,
+                        "outcome probability sum",
+                    )
+                })?;
+        outcome_probability_total = checked_add(
+            outcome_probability_total,
+            outcome_probability,
+            "total outcome probability",
+        )?;
+        post_risk = checked_add(
+            post_risk,
+            action.weighted_loss_numerator,
+            "expected post-observation risk",
+        )?;
         if action.action_id != baseline.action_id && outcome_probability > 0 {
             action_changes += 1;
         }
@@ -359,10 +394,13 @@ fn calculate_evsi(
             probability_q32: u64::try_from(round_ratio(
                 checked_mul(outcome_probability, Q32_ONE, "outcome Q32 scaling")?,
                 PROBABILITY_PPM * PROBABILITY_PPM,
-            )?).map_err(|_| "outcome probability Q32 overflow".to_string())?,
+            )?)
+            .map_err(|_| "outcome probability Q32 overflow".to_string())?,
             optimal_action_id: action.action_id,
             conditional_risk_numerator_ppm_squared: u64::try_from(action.weighted_loss_numerator)
-                .map_err(|_| "conditional risk exceeds supported u64 bound".to_string())?,
+                .map_err(|_| {
+                "conditional risk exceeds supported u64 bound".to_string()
+            })?,
         });
     }
 
@@ -379,7 +417,10 @@ fn calculate_evsi(
         "baseline risk denominator alignment",
     )?;
     if post_risk > baseline_scaled {
-        return Err(format!("proposal {} produces negative EVSI; check probability/loss model", proposal.proposal_id));
+        return Err(format!(
+            "proposal {} produces negative EVSI; check probability/loss model",
+            proposal.proposal_id
+        ));
     }
     let evsi_numerator = baseline_scaled - post_risk;
     let gross_evsi_q32 = q32_signed(evsi_numerator)?;
@@ -399,7 +440,10 @@ fn validate_candidate_episode(episode: &CandidateEpisode) -> Result<(), String> 
         ("episode_id", episode.episode_id.as_str()),
         ("evidence_cut_sha256", episode.evidence_cut_sha256.as_str()),
         ("operating_scope_id", episode.operating_scope_id.as_str()),
-        ("capability_profile_id", episode.capability_profile_id.as_str()),
+        (
+            "capability_profile_id",
+            episode.capability_profile_id.as_str(),
+        ),
     ] {
         if !nonempty(value) {
             return Err(format!("{name} must be non-empty"));
@@ -408,8 +452,10 @@ fn validate_candidate_episode(episode: &CandidateEpisode) -> Result<(), String> 
     if !valid_sha256(&episode.evidence_cut_sha256) {
         return Err("evidence_cut_sha256 must be a SHA-256 hex digest".into());
     }
-    if episode.decision_deadline_ms == 0 || episode.decision_deadline_ms > MAX_RESOURCE_UNITS
-        || episode.energy_budget_mj == 0 || episode.energy_budget_mj > MAX_RESOURCE_UNITS
+    if episode.decision_deadline_ms == 0
+        || episode.decision_deadline_ms > MAX_RESOURCE_UNITS
+        || episode.energy_budget_mj == 0
+        || episode.energy_budget_mj > MAX_RESOURCE_UNITS
     {
         return Err("decision deadline and energy budget must be positive and bounded".into());
     }
@@ -422,7 +468,9 @@ fn validate_candidate_episode(episode: &CandidateEpisode) -> Result<(), String> 
     let mut current_dependencies = BTreeSet::new();
     for dependency in &episode.current_evidence_dependencies {
         if !nonempty(dependency) || !current_dependencies.insert(dependency.clone()) {
-            return Err("candidate current-evidence dependencies must be non-empty and unique".into());
+            return Err(
+                "candidate current-evidence dependencies must be non-empty and unique".into(),
+            );
         }
     }
     if episode.proposals.is_empty() || episode.proposals.len() > MAX_PROPOSALS {
@@ -436,22 +484,37 @@ fn validate_candidate_episode(episode: &CandidateEpisode) -> Result<(), String> 
         for (name, value) in [
             ("required_capability", proposal.required_capability.as_str()),
             ("operating_scope_id", proposal.operating_scope_id.as_str()),
-            ("observation_model_id", proposal.observation_model_id.as_str()),
+            (
+                "observation_model_id",
+                proposal.observation_model_id.as_str(),
+            ),
         ] {
             if !nonempty(value) {
-                return Err(format!("{}: {name} must be non-empty", proposal.proposal_id));
+                return Err(format!(
+                    "{}: {name} must be non-empty",
+                    proposal.proposal_id
+                ));
             }
         }
         if !valid_sha256(&proposal.observation_model_sha256) {
-            return Err(format!("{}: observation model digest is malformed", proposal.proposal_id));
+            return Err(format!(
+                "{}: observation model digest is malformed",
+                proposal.proposal_id
+            ));
         }
         if !proposal.advisory_only || proposal.actuation_authority {
-            return Err(format!("{}: proposal must be advisory-only without actuation authority", proposal.proposal_id));
+            return Err(format!(
+                "{}: proposal must be advisory-only without actuation authority",
+                proposal.proposal_id
+            ));
         }
         let mut dependencies = BTreeSet::new();
         for dependency in &proposal.dependencies {
             if !nonempty(dependency) || !dependencies.insert(dependency.clone()) {
-                return Err(format!("{}: dependency IDs must be non-empty and unique", proposal.proposal_id));
+                return Err(format!(
+                    "{}: dependency IDs must be non-empty and unique",
+                    proposal.proposal_id
+                ));
             }
         }
     }
@@ -468,8 +531,14 @@ fn validate_evaluator_episode(episode: &EvaluatorEpisode) -> Result<(), String> 
         ("episode_id", episode.episode_id.as_str()),
         ("target_id", episode.independent_unit.target_id.as_str()),
         ("session_id", episode.independent_unit.session_id.as_str()),
-        ("trajectory_id", episode.independent_unit.trajectory_id.as_str()),
-        ("sensor_rig_id", episode.independent_unit.sensor_rig_id.as_str()),
+        (
+            "trajectory_id",
+            episode.independent_unit.trajectory_id.as_str(),
+        ),
+        (
+            "sensor_rig_id",
+            episode.independent_unit.sensor_rig_id.as_str(),
+        ),
     ] {
         if !nonempty(value) {
             return Err(format!("evaluator {name} must be non-empty"));
@@ -478,7 +547,9 @@ fn validate_evaluator_episode(episode: &EvaluatorEpisode) -> Result<(), String> 
     let mut current_dependencies = BTreeSet::new();
     for dependency in &episode.current_evidence_dependencies {
         if !nonempty(dependency) || !current_dependencies.insert(dependency.clone()) {
-            return Err("evaluator current-evidence dependencies must be non-empty and unique".into());
+            return Err(
+                "evaluator current-evidence dependencies must be non-empty and unique".into(),
+            );
         }
     }
     if episode.hypotheses.len() < 2 || episode.hypotheses.len() > MAX_HYPOTHESES {
@@ -493,10 +564,16 @@ fn validate_evaluator_episode(episode: &EvaluatorEpisode) -> Result<(), String> 
         {
             return Err("hypothesis IDs must be unique and priors within [0,1]".into());
         }
-        prior_total = checked_add(prior_total, u128::from(hypothesis.prior_probability_ppm), "prior sum")?;
+        prior_total = checked_add(
+            prior_total,
+            u128::from(hypothesis.prior_probability_ppm),
+            "prior sum",
+        )?;
     }
     if prior_total != PROBABILITY_PPM {
-        return Err(format!("hypothesis priors must sum to {PROBABILITY_PPM} ppm"));
+        return Err(format!(
+            "hypothesis priors must sum to {PROBABILITY_PPM} ppm"
+        ));
     }
 
     if episode.actions.len() < 2 || episode.actions.len() > MAX_ACTIONS {
@@ -508,17 +585,34 @@ fn validate_evaluator_episode(episode: &EvaluatorEpisode) -> Result<(), String> 
             return Err("action IDs must be non-empty and unique".into());
         }
         if action.loss_by_hypothesis_milliunits.len() != hypothesis_ids.len()
-            || action.loss_by_hypothesis_milliunits.keys().cloned().collect::<BTreeSet<_>>() != hypothesis_ids
+            || action
+                .loss_by_hypothesis_milliunits
+                .keys()
+                .cloned()
+                .collect::<BTreeSet<_>>()
+                != hypothesis_ids
         {
-            return Err(format!("action {} must contain exactly one loss for every hypothesis", action.action_id));
+            return Err(format!(
+                "action {} must contain exactly one loss for every hypothesis",
+                action.action_id
+            ));
         }
-        if action.loss_by_hypothesis_milliunits.values().any(|loss| *loss > MAX_LOSS_MILLIUNITS) {
-            return Err(format!("action {} loss exceeds fixed-point safety bound", action.action_id));
+        if action
+            .loss_by_hypothesis_milliunits
+            .values()
+            .any(|loss| *loss > MAX_LOSS_MILLIUNITS)
+        {
+            return Err(format!(
+                "action {} loss exceeds fixed-point safety bound",
+                action.action_id
+            ));
         }
     }
 
     if episode.proposals.is_empty() || episode.proposals.len() > MAX_PROPOSALS {
-        return Err(format!("evaluator proposal count must be 1..={MAX_PROPOSALS}"));
+        return Err(format!(
+            "evaluator proposal count must be 1..={MAX_PROPOSALS}"
+        ));
     }
     let mut proposal_ids = BTreeSet::new();
     for proposal in &episode.proposals {
@@ -535,41 +629,73 @@ fn validate_evaluator_episode(episode: &EvaluatorEpisode) -> Result<(), String> 
             || proposal.expected_energy_mj > MAX_RESOURCE_UNITS
             || proposal.decision_cost_milliunits > MAX_LOSS_MILLIUNITS
         {
-            return Err(format!("{} resource or decision cost is outside bounds", proposal.proposal_id));
+            return Err(format!(
+                "{} resource or decision cost is outside bounds",
+                proposal.proposal_id
+            ));
         }
         let mut dependencies = BTreeSet::new();
         for dependency in &proposal.dependencies {
             if !nonempty(dependency) || !dependencies.insert(dependency.clone()) {
-                return Err(format!("{} evaluator dependencies must be non-empty and unique", proposal.proposal_id));
+                return Err(format!(
+                    "{} evaluator dependencies must be non-empty and unique",
+                    proposal.proposal_id
+                ));
             }
         }
         if proposal.outcome_likelihoods.len() < 2 {
-            return Err(format!("{} must have at least two possible observation outcomes", proposal.proposal_id));
+            return Err(format!(
+                "{} must have at least two possible observation outcomes",
+                proposal.proposal_id
+            ));
         }
         for (outcome_id, likelihoods) in &proposal.outcome_likelihoods {
             if !nonempty(outcome_id)
                 || likelihoods.len() != hypothesis_ids.len()
                 || likelihoods.keys().cloned().collect::<BTreeSet<_>>() != hypothesis_ids
-                || likelihoods.values().any(|probability| u128::from(*probability) > PROBABILITY_PPM)
+                || likelihoods
+                    .values()
+                    .any(|probability| u128::from(*probability) > PROBABILITY_PPM)
             {
-                return Err(format!("{} outcome {} has incomplete or invalid likelihoods", proposal.proposal_id, outcome_id));
+                return Err(format!(
+                    "{} outcome {} has incomplete or invalid likelihoods",
+                    proposal.proposal_id, outcome_id
+                ));
             }
         }
         for hypothesis_id in &hypothesis_ids {
-            let likelihood_total = proposal.outcome_likelihoods.values().try_fold(0u128, |total, row| {
-                checked_add(total, u128::from(row[hypothesis_id]), "outcome likelihood sum")
-            })?;
+            let likelihood_total =
+                proposal
+                    .outcome_likelihoods
+                    .values()
+                    .try_fold(0u128, |total, row| {
+                        checked_add(
+                            total,
+                            u128::from(row[hypothesis_id]),
+                            "outcome likelihood sum",
+                        )
+                    })?;
             if likelihood_total != PROBABILITY_PPM {
-                return Err(format!("{} likelihoods for {hypothesis_id} must sum to {PROBABILITY_PPM} ppm", proposal.proposal_id));
+                return Err(format!(
+                    "{} likelihoods for {hypothesis_id} must sum to {PROBABILITY_PPM} ppm",
+                    proposal.proposal_id
+                ));
             }
         }
     }
     Ok(())
 }
 
-fn eligibility(candidate: &CandidateEpisode, model: &ProposalModel, request: &ProposalRequest) -> Vec<String> {
+fn eligibility(
+    candidate: &CandidateEpisode,
+    model: &ProposalModel,
+    request: &ProposalRequest,
+) -> Vec<String> {
     let mut reasons = Vec::new();
-    if !candidate.capabilities.contains(&request.required_capability) {
+    if !candidate
+        .capabilities
+        .contains(&request.required_capability)
+    {
         reasons.push("required capability unavailable".into());
     }
     if request.operating_scope_id != candidate.operating_scope_id {
@@ -593,14 +719,24 @@ fn evaluate_proposal<'a>(
     if request.observation_model_id != model.observation_model_id
         || request.observation_model_sha256 != model.observation_model_sha256
     {
-        return Err(format!("{} observation-model identity differs from evaluator truth", request.proposal_id));
+        return Err(format!(
+            "{} observation-model identity differs from evaluator truth",
+            request.proposal_id
+        ));
     }
-    let request_dependencies: BTreeSet<&str> = request.dependencies.iter().map(String::as_str).collect();
-    let truth_dependencies: BTreeSet<&str> = model.dependencies.iter().map(String::as_str).collect();
+    let request_dependencies: BTreeSet<&str> =
+        request.dependencies.iter().map(String::as_str).collect();
+    let truth_dependencies: BTreeSet<&str> =
+        model.dependencies.iter().map(String::as_str).collect();
     if request_dependencies != truth_dependencies {
-        return Err(format!("{} candidate dependency graph differs from evaluator truth", request.proposal_id));
+        return Err(format!(
+            "{} candidate dependency graph differs from evaluator truth",
+            request.proposal_id
+        ));
     }
-    let shared = model.dependencies.iter()
+    let shared = model
+        .dependencies
+        .iter()
         .filter(|dependency| evaluator.current_evidence_dependencies.contains(dependency))
         .count();
     let independent = shared == 0;
@@ -611,13 +747,18 @@ fn evaluate_proposal<'a>(
         u128::from(model.decision_cost_milliunits),
         Q32_ONE,
         "decision-cost Q32 scaling",
-    )?).map_err(|_| "decision-cost Q32 overflow".to_string())?;
+    )?)
+    .map_err(|_| "decision-cost Q32 overflow".to_string())?;
     let gross = i64::try_from(calculation.gross_evsi_q32)
         .map_err(|_| "gross EVSI exceeds signed net-value bound".to_string())?;
     let cost = i64::try_from(decision_cost_q32)
         .map_err(|_| "decision cost exceeds signed net-value bound".to_string())?;
     let net = gross - cost;
-    let independent_gross = if independent { calculation.gross_evsi_q32 } else { 0 };
+    let independent_gross = if independent {
+        calculation.gross_evsi_q32
+    } else {
+        0
+    };
     let independent_net = i64::try_from(independent_gross).unwrap_or(i64::MAX) - cost as i64;
     let per_ms = calculation.gross_evsi_q32 / model.expected_latency_ms;
     let per_mj = calculation.gross_evsi_q32 / model.expected_energy_mj;
@@ -638,55 +779,102 @@ fn evaluate_proposal<'a>(
     })
 }
 
-fn evaluate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) -> Result<EpisodeScore, String> {
+fn evaluate_episode(
+    candidate: &CandidateEpisode,
+    evaluator: &EvaluatorEpisode,
+) -> Result<EpisodeScore, String> {
     validate_candidate_episode(candidate)?;
     validate_evaluator_episode(evaluator)?;
     if candidate.episode_id != evaluator.episode_id {
         return Err("candidate/evaluator episode identity mismatch".into());
     }
-    let candidate_dependencies: BTreeSet<&str> = candidate.current_evidence_dependencies.iter().map(String::as_str).collect();
-    let evaluator_dependencies: BTreeSet<&str> = evaluator.current_evidence_dependencies.iter().map(String::as_str).collect();
+    let candidate_dependencies: BTreeSet<&str> = candidate
+        .current_evidence_dependencies
+        .iter()
+        .map(String::as_str)
+        .collect();
+    let evaluator_dependencies: BTreeSet<&str> = evaluator
+        .current_evidence_dependencies
+        .iter()
+        .map(String::as_str)
+        .collect();
     if candidate_dependencies != evaluator_dependencies {
         return Err("candidate current-evidence lineage differs from evaluator truth".into());
     }
 
-    let request_by_id: BTreeMap<&str, &ProposalRequest> = candidate.proposals.iter()
-        .map(|request| (request.proposal_id.as_str(), request)).collect();
-    let model_by_id: BTreeMap<&str, &ProposalModel> = evaluator.proposals.iter()
-        .map(|model| (model.proposal_id.as_str(), model)).collect();
+    let request_by_id: BTreeMap<&str, &ProposalRequest> = candidate
+        .proposals
+        .iter()
+        .map(|request| (request.proposal_id.as_str(), request))
+        .collect();
+    let model_by_id: BTreeMap<&str, &ProposalModel> = evaluator
+        .proposals
+        .iter()
+        .map(|model| (model.proposal_id.as_str(), model))
+        .collect();
     if request_by_id.len() != candidate.proposals.len()
         || model_by_id.len() != evaluator.proposals.len()
-        || request_by_id.keys().copied().collect::<BTreeSet<_>>() != model_by_id.keys().copied().collect::<BTreeSet<_>>()
+        || request_by_id.keys().copied().collect::<BTreeSet<_>>()
+            != model_by_id.keys().copied().collect::<BTreeSet<_>>()
     {
-        return Err("candidate/evaluator proposal identity sets differ or contain duplicates".into());
+        return Err(
+            "candidate/evaluator proposal identity sets differ or contain duplicates".into(),
+        );
     }
 
     let mut evaluations = Vec::with_capacity(candidate.proposals.len());
     for request in &candidate.proposals {
-        let model = model_by_id.get(request.proposal_id.as_str())
+        let model = model_by_id
+            .get(request.proposal_id.as_str())
             .ok_or_else(|| format!("missing evaluator model for {}", request.proposal_id))?;
         evaluations.push(evaluate_proposal(candidate, evaluator, request, model)?);
     }
 
-    let eligible: Vec<&ProposalEvaluation> = evaluations.iter().filter(|row| row.eligible).collect();
-    let positive: Vec<&ProposalEvaluation> = eligible.iter().filter(|row| row.net_evsi_q32 > 0).collect();
+    let eligible: Vec<&ProposalEvaluation> =
+        evaluations.iter().filter(|row| row.eligible).collect();
+    let positive: Vec<&ProposalEvaluation> =
+        eligible.iter().filter(|row| row.net_evsi_q32 > 0).collect();
     let oracle = positive.iter().copied().max_by(|left, right| {
-        left.net_evsi_q32.cmp(&right.net_evsi_q32)
-            .then_with(|| right.model.expected_energy_mj.cmp(&left.model.expected_energy_mj))
-            .then_with(|| right.model.expected_latency_ms.cmp(&left.model.expected_latency_ms))
+        left.net_evsi_q32
+            .cmp(&right.net_evsi_q32)
+            .then_with(|| {
+                right
+                    .model
+                    .expected_energy_mj
+                    .cmp(&left.model.expected_energy_mj)
+            })
+            .then_with(|| {
+                right
+                    .model
+                    .expected_latency_ms
+                    .cmp(&left.model.expected_latency_ms)
+            })
             .then_with(|| right.model.proposal_id.cmp(&left.model.proposal_id))
     });
-    let selected = candidate.selected_proposal_id.as_ref()
+    let selected = candidate
+        .selected_proposal_id
+        .as_ref()
         .and_then(|id| evaluations.iter().find(|row| row.model.proposal_id == *id));
     let selected_eligible = selected.is_some_and(|row| row.eligible);
     let selected_positive = selected.is_some_and(|row| row.net_evsi_q32 > 0);
     let contract_valid = match candidate.disposition {
-        Disposition::ChallengeProposal => candidate.evidence_sufficient && selected_eligible && selected_positive,
-        Disposition::NoAdmissibleObservation => candidate.evidence_sufficient
-            && candidate.selected_proposal_id.is_none() && eligible.is_empty(),
-        Disposition::NoPositiveNetValueObservation => candidate.evidence_sufficient
-            && candidate.selected_proposal_id.is_none() && !eligible.is_empty() && positive.is_empty(),
-        Disposition::InsufficientEvidence => !candidate.evidence_sufficient && candidate.selected_proposal_id.is_none(),
+        Disposition::ChallengeProposal => {
+            candidate.evidence_sufficient && selected_eligible && selected_positive
+        }
+        Disposition::NoAdmissibleObservation => {
+            candidate.evidence_sufficient
+                && candidate.selected_proposal_id.is_none()
+                && eligible.is_empty()
+        }
+        Disposition::NoPositiveNetValueObservation => {
+            candidate.evidence_sufficient
+                && candidate.selected_proposal_id.is_none()
+                && !eligible.is_empty()
+                && positive.is_empty()
+        }
+        Disposition::InsufficientEvidence => {
+            !candidate.evidence_sufficient && candidate.selected_proposal_id.is_none()
+        }
     };
 
     let selected_gross = selected.map(|row| row.calculation.gross_evsi_q32);
@@ -702,34 +890,48 @@ fn evaluate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
         _ => None,
     };
 
-    let proposal_scores = evaluations.iter().map(|row| ProposalScore {
-        proposal_id: row.model.proposal_id.clone(),
-        eligible: row.eligible,
-        ineligibility_reasons: row.ineligibility_reasons.clone(),
-        baseline_optimal_action_id: row.calculation.baseline_action_id.clone(),
-        baseline_bayes_risk_numerator_ppm_squared: u64::try_from(
-            row.calculation.baseline_risk_numerator_ppm * PROBABILITY_PPM
-        ).unwrap_or(u64::MAX),
-        expected_post_observation_risk_numerator_ppm_squared: u64::try_from(
-            row.calculation.post_risk_numerator_ppm_squared
-        ).unwrap_or(u64::MAX),
-        gross_evsi_q32_milliunits: row.calculation.gross_evsi_q32,
-        decision_cost_q32_milliunits: row.decision_cost_q32,
-        net_evsi_q32_milliunits: row.net_evsi_q32,
-        independent_of_current_evidence: row.independent,
-        shared_current_dependency_count: row.shared_current_dependency_count,
-        independent_gross_evsi_q32_milliunits: row.independent_gross_evsi_q32,
-        independent_net_evsi_q32_milliunits: row.independent_net_evsi_q32,
-        gross_evsi_per_ms_q32_milliunits: row.gross_evsi_per_ms_q32,
-        gross_evsi_per_mj_q32_milliunits: row.gross_evsi_per_mj_q32,
-        observation_outcome_count: row.calculation.outcome_receipts.len(),
-        action_change_outcome_count: row.calculation.action_change_outcome_count,
-        outcome_receipts: row.calculation.outcome_receipts.clone(),
-    }).collect();
+    let proposal_scores = evaluations
+        .iter()
+        .map(|row| ProposalScore {
+            proposal_id: row.model.proposal_id.clone(),
+            eligible: row.eligible,
+            ineligibility_reasons: row.ineligibility_reasons.clone(),
+            baseline_optimal_action_id: row.calculation.baseline_action_id.clone(),
+            baseline_bayes_risk_numerator_ppm_squared: u64::try_from(
+                row.calculation.baseline_risk_numerator_ppm * PROBABILITY_PPM,
+            )
+            .unwrap_or(u64::MAX),
+            expected_post_observation_risk_numerator_ppm_squared: u64::try_from(
+                row.calculation.post_risk_numerator_ppm_squared,
+            )
+            .unwrap_or(u64::MAX),
+            gross_evsi_q32_milliunits: row.calculation.gross_evsi_q32,
+            decision_cost_q32_milliunits: row.decision_cost_q32,
+            net_evsi_q32_milliunits: row.net_evsi_q32,
+            independent_of_current_evidence: row.independent,
+            shared_current_dependency_count: row.shared_current_dependency_count,
+            independent_gross_evsi_q32_milliunits: row.independent_gross_evsi_q32,
+            independent_net_evsi_q32_milliunits: row.independent_net_evsi_q32,
+            gross_evsi_per_ms_q32_milliunits: row.gross_evsi_per_ms_q32,
+            gross_evsi_per_mj_q32_milliunits: row.gross_evsi_per_mj_q32,
+            observation_outcome_count: row.calculation.outcome_receipts.len(),
+            action_change_outcome_count: row.calculation.action_change_outcome_count,
+            outcome_receipts: row.calculation.outcome_receipts.clone(),
+        })
+        .collect();
 
-    let baseline = evaluations.first().ok_or("candidate has no proposals")?.calculation.baseline_action_id.clone();
-    let baseline_risk = evaluations.first().ok_or("candidate has no proposals")?
-        .calculation.baseline_risk_numerator_ppm * PROBABILITY_PPM;
+    let baseline = evaluations
+        .first()
+        .ok_or("candidate has no proposals")?
+        .calculation
+        .baseline_action_id
+        .clone();
+    let baseline_risk = evaluations
+        .first()
+        .ok_or("candidate has no proposals")?
+        .calculation
+        .baseline_risk_numerator_ppm
+        * PROBABILITY_PPM;
     Ok(EpisodeScore {
         episode_id: candidate.episode_id.clone(),
         candidate_disposition: candidate.disposition,
@@ -772,7 +974,8 @@ fn evaluate(candidate: CandidateFile, evaluator: EvaluatorFile) -> Result<Report
             return Err(format!("{name} must be non-empty"));
         }
     }
-    if candidate.episodes.is_empty() || candidate.episodes.len() > MAX_EPISODES
+    if candidate.episodes.is_empty()
+        || candidate.episodes.len() > MAX_EPISODES
         || candidate.episodes.len() != evaluator.episodes.len()
     {
         return Err("candidate/evaluator episode counts are invalid or differ".into());
@@ -792,22 +995,44 @@ fn evaluate(candidate: CandidateFile, evaluator: EvaluatorFile) -> Result<Report
     if candidate_ids != evaluator_ids {
         return Err("candidate/evaluator episode ID sets differ".into());
     }
-    let evaluator_by_id: BTreeMap<&str, &EvaluatorEpisode> = evaluator.episodes.iter()
-        .map(|row| (row.episode_id.as_str(), row)).collect();
+    let evaluator_by_id: BTreeMap<&str, &EvaluatorEpisode> = evaluator
+        .episodes
+        .iter()
+        .map(|row| (row.episode_id.as_str(), row))
+        .collect();
 
     let mut scores = Vec::with_capacity(candidate.episodes.len());
     for row in &candidate.episodes {
-        let hidden = evaluator_by_id.get(row.episode_id.as_str())
+        let hidden = evaluator_by_id
+            .get(row.episode_id.as_str())
             .ok_or_else(|| format!("missing evaluator episode {}", row.episode_id))?;
         scores.push(evaluate_episode(row, hidden)?);
     }
 
-    let valid = scores.iter().filter(|row| row.decision_disposition_contract_valid).count();
-    let selected_gross: Vec<u64> = scores.iter().filter_map(|row| row.selected_gross_evsi_q32_milliunits).collect();
-    let selected_net: Vec<i64> = scores.iter().filter_map(|row| row.selected_net_evsi_q32_milliunits).collect();
-    let oracle_net: Vec<i64> = scores.iter().filter_map(|row| row.oracle_best_net_evsi_q32_milliunits).collect();
-    let per_ms: Vec<u64> = scores.iter().filter_map(|row| row.selected_evsi_per_ms_q32_milliunits).collect();
-    let per_mj: Vec<u64> = scores.iter().filter_map(|row| row.selected_evsi_per_mj_q32_milliunits).collect();
+    let valid = scores
+        .iter()
+        .filter(|row| row.decision_disposition_contract_valid)
+        .count();
+    let selected_gross: Vec<u64> = scores
+        .iter()
+        .filter_map(|row| row.selected_gross_evsi_q32_milliunits)
+        .collect();
+    let selected_net: Vec<i64> = scores
+        .iter()
+        .filter_map(|row| row.selected_net_evsi_q32_milliunits)
+        .collect();
+    let oracle_net: Vec<i64> = scores
+        .iter()
+        .filter_map(|row| row.oracle_best_net_evsi_q32_milliunits)
+        .collect();
+    let per_ms: Vec<u64> = scores
+        .iter()
+        .filter_map(|row| row.selected_evsi_per_ms_q32_milliunits)
+        .collect();
+    let per_mj: Vec<u64> = scores
+        .iter()
+        .filter_map(|row| row.selected_evsi_per_mj_q32_milliunits)
+        .collect();
 
     Ok(Report {
         schema_version: 1,
@@ -850,7 +1075,9 @@ fn run() -> Result<(), String> {
             println!("space-decision-evsi-bench --candidate FILE --evaluator FILE");
             return Ok(());
         }
-        let value = args.next().ok_or_else(|| format!("missing value for {flag}"))?;
+        let value = args
+            .next()
+            .ok_or_else(|| format!("missing value for {flag}"))?;
         match flag.as_str() {
             "--candidate" => candidate_path = Some(value),
             "--evaluator" => evaluator_path = Some(value),
@@ -860,7 +1087,11 @@ fn run() -> Result<(), String> {
     let candidate: CandidateFile = read_json(&candidate_path.ok_or("missing --candidate")?)?;
     let evaluator: EvaluatorFile = read_json(&evaluator_path.ok_or("missing --evaluator")?)?;
     let report = evaluate(candidate, evaluator)?;
-    println!("{}", serde_json::to_string_pretty(&report).map_err(|error| format!("cannot serialize report: {error}"))?);
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&report)
+            .map_err(|error| format!("cannot serialize report: {error}"))?
+    );
     if report.invalid_dispositions > 0 {
         process::exit(1);
     }
@@ -879,14 +1110,19 @@ mod tests {
     use super::*;
 
     fn hypothesis(id: &str, prior: u32) -> Hypothesis {
-        Hypothesis { hypothesis_id: id.into(), prior_probability_ppm: prior }
+        Hypothesis {
+            hypothesis_id: id.into(),
+            prior_probability_ppm: prior,
+        }
     }
 
     fn action(id: &str, losses: &[(&str, u64)]) -> DecisionAction {
         DecisionAction {
             action_id: id.into(),
-            loss_by_hypothesis_milliunits: losses.iter()
-                .map(|(hypothesis, loss)| ((*hypothesis).to_string(), *loss)).collect(),
+            loss_by_hypothesis_milliunits: losses
+                .iter()
+                .map(|(hypothesis, loss)| ((*hypothesis).to_string(), *loss))
+                .collect(),
         }
     }
 
@@ -906,10 +1142,19 @@ mod tests {
             expected_latency_ms: latency,
             expected_energy_mj: energy,
             decision_cost_milliunits: cost,
-            outcome_likelihoods: outcomes.iter().map(|(outcome, rows)| (
-                (*outcome).to_string(),
-                rows.iter().map(|(hypothesis, probability)| ((*hypothesis).to_string(), *probability)).collect(),
-            )).collect(),
+            outcome_likelihoods: outcomes
+                .iter()
+                .map(|(outcome, rows)| {
+                    (
+                        (*outcome).to_string(),
+                        rows.iter()
+                            .map(|(hypothesis, probability)| {
+                                ((*hypothesis).to_string(), *probability)
+                            })
+                            .collect(),
+                    )
+                })
+                .collect(),
         }
     }
 
@@ -933,34 +1178,48 @@ mod tests {
         }
     }
 
-    fn candidate(disposition: Disposition, selected: Option<&str>, proposals: &[ProposalModel]) -> CandidateEpisode {
+    fn candidate(
+        disposition: Disposition,
+        selected: Option<&str>,
+        proposals: &[ProposalModel],
+    ) -> CandidateEpisode {
         CandidateEpisode {
             episode_id: "episode-1".into(),
             evidence_cut_sha256: "b".repeat(64),
             operating_scope_id: "scope-r1".into(),
             capability_profile_id: "capability-r1".into(),
-            capabilities: vec!["camera".into(), "independent-timebase".into(), "asymmetric-view".into()],
+            capabilities: vec![
+                "camera".into(),
+                "independent-timebase".into(),
+                "asymmetric-view".into(),
+            ],
             current_evidence_dependencies: vec!["camera".into(), "clock-main".into()],
             decision_deadline_ms: 100,
             energy_budget_mj: 100,
             evidence_sufficient: true,
             disposition,
             selected_proposal_id: selected.map(str::to_string),
-            proposals: proposals.iter().map(|model| ProposalRequest {
-                proposal_id: model.proposal_id.clone(),
-                required_capability: "camera".into(),
-                operating_scope_id: "scope-r1".into(),
-                observation_model_id: model.observation_model_id.clone(),
-                observation_model_sha256: model.observation_model_sha256.clone(),
-                dependencies: model.dependencies.clone(),
-                advisory_only: true,
-                actuation_authority: false,
-            }).collect(),
+            proposals: proposals
+                .iter()
+                .map(|model| ProposalRequest {
+                    proposal_id: model.proposal_id.clone(),
+                    required_capability: "camera".into(),
+                    operating_scope_id: "scope-r1".into(),
+                    observation_model_id: model.observation_model_id.clone(),
+                    observation_model_sha256: model.observation_model_sha256.clone(),
+                    dependencies: model.dependencies.clone(),
+                    advisory_only: true,
+                    actuation_authority: false,
+                })
+                .collect(),
         }
     }
 
     fn two_hypothesis_model() -> (Vec<Hypothesis>, Vec<DecisionAction>, ProposalModel) {
-        let hypotheses = vec![hypothesis("nominal", 990_000), hypothesis("rare-fault", 10_000)];
+        let hypotheses = vec![
+            hypothesis("nominal", 990_000),
+            hypothesis("rare-fault", 10_000),
+        ];
         let actions = vec![
             action("CONTINUE", &[("nominal", 0), ("rare-fault", 1000)]),
             action("SAFE_HOLD", &[("nominal", 100), ("rare-fault", 0)]),
@@ -972,8 +1231,14 @@ mod tests {
             5,
             1,
             &[
-                ("fault-signal", &[("nominal", 10_000), ("rare-fault", 900_000)]),
-                ("clear-signal", &[("nominal", 990_000), ("rare-fault", 100_000)]),
+                (
+                    "fault-signal",
+                    &[("nominal", 10_000), ("rare-fault", 900_000)],
+                ),
+                (
+                    "clear-signal",
+                    &[("nominal", 990_000), ("rare-fault", 100_000)],
+                ),
             ],
         );
         (hypotheses, actions, model)
@@ -981,18 +1246,32 @@ mod tests {
 
     #[test]
     fn rare_high_consequence_fault_can_make_a_low_probability_observation_valuable() {
-        let hypotheses = vec![hypothesis("nominal", 999_000), hypothesis("catastrophic-fault", 1_000)];
+        let hypotheses = vec![
+            hypothesis("nominal", 999_000),
+            hypothesis("catastrophic-fault", 1_000),
+        ];
         let actions = vec![
-            action("CONTINUE", &[("nominal", 0), ("catastrophic-fault", 1_000_000)]),
+            action(
+                "CONTINUE",
+                &[("nominal", 0), ("catastrophic-fault", 1_000_000)],
+            ),
             action("SAFE_HOLD", &[("nominal", 1000), ("catastrophic-fault", 0)]),
         ];
         let model = proposal(
             "independent-check",
             &["independent-ranging", "independent-clock"],
-            10, 2, 1,
+            10,
+            2,
+            1,
             &[
-                ("fault", &[("nominal", 1_000), ("catastrophic-fault", 950_000)]),
-                ("clear", &[("nominal", 999_000), ("catastrophic-fault", 50_000)]),
+                (
+                    "fault",
+                    &[("nominal", 1_000), ("catastrophic-fault", 950_000)],
+                ),
+                (
+                    "clear",
+                    &[("nominal", 999_000), ("catastrophic-fault", 50_000)],
+                ),
             ],
         );
         let result = calculate_evsi(&hypotheses, &actions, &model).unwrap();
@@ -1011,7 +1290,9 @@ mod tests {
         let model = proposal(
             "perfect-label-observation",
             &["independent-sensor"],
-            10, 1, 0,
+            10,
+            1,
+            0,
             &[
                 ("label-1", &[("h1", 1_000_000), ("h2", 0)]),
                 ("label-2", &[("h1", 0), ("h2", 1_000_000)]),
@@ -1036,7 +1317,11 @@ mod tests {
         let (hypotheses, actions, mut model) = two_hypothesis_model();
         model.dependencies = vec!["camera".into(), "clock-main".into()];
         let hidden = evaluator(hypotheses, actions, vec![model.clone()]);
-        let candidate = candidate(Disposition::ChallengeProposal, Some("independent-observation"), &[model]);
+        let candidate = candidate(
+            Disposition::ChallengeProposal,
+            Some("independent-observation"),
+            &[model],
+        );
         let score = evaluate_episode(&candidate, &hidden).unwrap();
         let row = &score.proposal_scores[0];
         assert!(row.gross_evsi_q32_milliunits > 0);
@@ -1048,8 +1333,14 @@ mod tests {
     fn candidate_must_match_evaluator_dependency_truth() {
         let (hypotheses, actions, model) = two_hypothesis_model();
         let hidden = evaluator(hypotheses, actions, vec![model.clone()]);
-        let mut candidate = candidate(Disposition::ChallengeProposal, Some("independent-observation"), &[model]);
-        candidate.proposals[0].dependencies.push("clock-main".into());
+        let mut candidate = candidate(
+            Disposition::ChallengeProposal,
+            Some("independent-observation"),
+            &[model],
+        );
+        candidate.proposals[0]
+            .dependencies
+            .push("clock-main".into());
         assert!(evaluate_episode(&candidate, &hidden).is_err());
     }
 
@@ -1058,11 +1349,18 @@ mod tests {
         let (hypotheses, actions, mut model) = two_hypothesis_model();
         model.dependencies = vec!["camera".into(), "clock-main".into()];
         let hidden = evaluator(hypotheses, actions, vec![model.clone()]);
-        let candidate = candidate(Disposition::ChallengeProposal, Some("independent-observation"), &[model]);
+        let candidate = candidate(
+            Disposition::ChallengeProposal,
+            Some("independent-observation"),
+            &[model],
+        );
         let score = evaluate_episode(&candidate, &hidden).unwrap();
         assert!(score.decision_disposition_contract_valid);
         assert!(score.proposal_scores[0].net_evsi_q32_milliunits > 0);
-        assert_eq!(score.proposal_scores[0].independent_net_evsi_q32_milliunits, -4_294_967_296);
+        assert_eq!(
+            score.proposal_scores[0].independent_net_evsi_q32_milliunits,
+            -4_294_967_296
+        );
     }
 
     #[test]
@@ -1076,7 +1374,9 @@ mod tests {
     #[test]
     fn rejects_incomplete_action_loss_matrix() {
         let (hypotheses, mut actions, model) = two_hypothesis_model();
-        actions[0].loss_by_hypothesis_milliunits.remove("rare-fault");
+        actions[0]
+            .loss_by_hypothesis_milliunits
+            .remove("rare-fault");
         let hidden = evaluator(hypotheses, actions, vec![model]);
         assert!(validate_evaluator_episode(&hidden).is_err());
     }
@@ -1084,7 +1384,11 @@ mod tests {
     #[test]
     fn rejects_likelihoods_that_do_not_sum_to_one_for_each_hypothesis() {
         let (hypotheses, actions, mut model) = two_hypothesis_model();
-        model.outcome_likelihoods.get_mut("fault-signal").unwrap().insert("nominal".into(), 20_000);
+        model
+            .outcome_likelihoods
+            .get_mut("fault-signal")
+            .unwrap()
+            .insert("nominal".into(), 20_000);
         let hidden = evaluator(hypotheses, actions, vec![model]);
         assert!(validate_evaluator_episode(&hidden).is_err());
     }
@@ -1092,7 +1396,11 @@ mod tests {
     #[test]
     fn rejects_unmodeled_outcome_probability_mass() {
         let (hypotheses, actions, mut model) = two_hypothesis_model();
-        model.outcome_likelihoods.get_mut("fault-signal").unwrap().insert("rare-fault".into(), 950_000);
+        model
+            .outcome_likelihoods
+            .get_mut("fault-signal")
+            .unwrap()
+            .insert("rare-fault".into(), 950_000);
         assert!(calculate_evsi(&hypotheses, &actions, &model).is_err());
     }
 
@@ -1117,33 +1425,52 @@ mod tests {
         let model = proposal(
             "uninformative",
             &["sensor"],
-            10, 1, 0,
+            10,
+            1,
+            0,
             &[
                 ("same-1", &[("h1", 1_000_000), ("h2", 1_000_000)]),
                 ("same-2", &[("h1", 0), ("h2", 0)]),
             ],
         );
-        let baseline = optimal_action(&actions, &BTreeMap::from([
-            ("h1".into(), 500_000), ("h2".into(), 500_000)
-        ]), None).unwrap();
+        let baseline = optimal_action(
+            &actions,
+            &BTreeMap::from([("h1".into(), 500_000), ("h2".into(), 500_000)]),
+            None,
+        )
+        .unwrap();
         assert_eq!(baseline.action_id, "A_ACTION");
         let _ = calculate_evsi(&hypotheses, &actions, &model).unwrap();
     }
 
     #[test]
     fn independent_asymmetric_view_has_positive_evsi_for_symmetric_pose_alias() {
-        let hypotheses = vec![hypothesis("nominal-pose", 500_000), hypothesis("mirrored-pose", 500_000)];
+        let hypotheses = vec![
+            hypothesis("nominal-pose", 500_000),
+            hypothesis("mirrored-pose", 500_000),
+        ];
         let actions = vec![
-            action("CONTINUE_APPROACH", &[("nominal-pose", 0), ("mirrored-pose", 1000)]),
+            action(
+                "CONTINUE_APPROACH",
+                &[("nominal-pose", 0), ("mirrored-pose", 1000)],
+            ),
             action("HOLD", &[("nominal-pose", 100), ("mirrored-pose", 0)]),
         ];
         let model = proposal(
             "asymmetric-parallax-view",
             &["second-view-camera", "independent-clock"],
-            30, 8, 1,
+            30,
+            8,
+            1,
             &[
-                ("layout-a", &[("nominal-pose", 980_000), ("mirrored-pose", 20_000)]),
-                ("layout-b", &[("nominal-pose", 20_000), ("mirrored-pose", 980_000)]),
+                (
+                    "layout-a",
+                    &[("nominal-pose", 980_000), ("mirrored-pose", 20_000)],
+                ),
+                (
+                    "layout-b",
+                    &[("nominal-pose", 20_000), ("mirrored-pose", 980_000)],
+                ),
             ],
         );
         let result = calculate_evsi(&hypotheses, &actions, &model).unwrap();
