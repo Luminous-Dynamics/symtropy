@@ -1460,11 +1460,7 @@ mod tests {
             .get_mut("uncertain")
             .and_then(|models| models.first_mut())
             .unwrap();
-        follow_up.dependencies = vec![
-            "camera".into(),
-            "clock-main".into(),
-            "range-head".into(),
-        ];
+        follow_up.dependencies = vec!["camera".into(), "clock-main".into(), "range-head".into()];
 
         let receipt = evaluate_episode(
             &candidate(100, &["camera", "clock-main", "range-head"]),
