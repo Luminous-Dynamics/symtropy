@@ -21,7 +21,7 @@ The benchmark intentionally uses only three analytical controls:
 | Single observer, constant line of sight | 4 | 2 | Range and radial-speed directions remain unobservable |
 | Two observers, known transverse baseline | 6 | 0 | The idealized known baseline breaks the single-observer scale gauge |
 
-The rank threshold is relative to the largest eigenvalue and is frozen in the JSON fixture. The receipt includes all six eigenvalues, the upper triangle of the dimensionless FIM, nullity and scale-gauge residual. It does not reduce observability to trace or determinant.
+The rank threshold is relative to the largest singular value and is frozen in the JSON fixture. The Rust evaluator performs a one-sided Jacobi SVD directly on the whitened sensitivity matrix; it does not form the Gramian before computing the spectrum. The receipt includes all six singular values, the upper triangle of the dimensionless FIM, nullity and scale-gauge residual. The independent Python challenger uses NumPy/LAPACK SVD, providing a different numerical algorithm. It does not reduce observability to trace or determinant.
 
 ## Run
 
@@ -33,11 +33,12 @@ cargo test --manifest-path tools/space-range-observability-bench/Cargo.toml
 cargo clippy --manifest-path tools/space-range-observability-bench/Cargo.toml --all-targets -- -D warnings
 cargo run --quiet --manifest-path tools/space-range-observability-bench/Cargo.toml -- \
   --fixture research/spacecraft/range-observability-known-answer-v0.1.json
+python -m pip install numpy==2.2.6
 python3 scripts/space-range-observability-challenger.py \
   --fixture research/spacecraft/range-observability-known-answer-v0.1.json
 ```
 
-The Rust evaluator and pure-Python challenger independently compute their receipts. The dedicated workflow compares the quantized FIM and spectrum reports byte-for-byte.
+The Rust evaluator and NumPy/LAPACK challenger independently assemble the sensitivity matrix and compute its spectrum using different SVD algorithms. The dedicated workflow compares the quantized FIM and singular-value reports byte-for-byte.
 
 ## Interpretation ceiling
 
