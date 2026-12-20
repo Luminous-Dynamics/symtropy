@@ -271,7 +271,9 @@ def summarize_windows(
         condition = sigma_max / sigma_min if sigma_min > 0.0 else float("1e300")
         max_condition = max(max_condition, condition)
         windows.append({
-            "start_measurement_index": start,
+            "reference_epoch_index": start,
+            "first_measurement_index": start + 1,
+            "last_measurement_index": start + window_length,
             "rank": rank,
             "singular_values": singular.tolist(),
             "condition_number": condition,
@@ -394,6 +396,10 @@ def evaluate(fixture: dict[str, Any]) -> dict[str, Any]:
         "measurement_frame": fixture["numerical"]["measurement_frame"],
         "measurement_intervals_per_orbit": fixture["numerical"]["measurement_intervals_per_orbit"],
         "integration_substeps_per_measurement_interval": fixture["numerical"]["integration_substeps_per_measurement_interval"],
+        "window_stride_measurements": fixture["numerical"]["window_stride_measurements"],
+        "window_lengths": fixture["numerical"]["window_lengths"],
+        "rank_relative_tolerance_multiplier": fixture["numerical"]["rank_relative_tolerance_multiplier"],
+        "state_transition_method": "independently integrated CR3BP variational equations with DOP853; identity STM reset at each window reference epoch",
         "spectrum_method": "NumPy/LAPACK SVD of independently integrated, noise-whitened local-window sensitivity; no Gramian eigendecomposition",
         "scenarios": scenarios,
         "passed": all(row["passed"] for row in scenarios),
