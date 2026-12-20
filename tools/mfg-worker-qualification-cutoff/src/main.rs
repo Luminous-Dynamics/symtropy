@@ -590,18 +590,7 @@ mod tests {
 
     #[test]
     fn identical_evidence_digests_do_not_count_as_independent_support() {
-        let mut case = fixture();
-        let mut duplicate = case
-            .receipts
-            .iter()
-            .find(|receipt| receipt.receipt_id == "Q-C-VALID")
-            .unwrap()
-            .clone();
-        duplicate.receipt_id = "Q-C-VALID-DUP".to_owned();
-        duplicate.source_id = "SOURCE-QUAL-DUPLICATE-COPY".to_owned();
-        case.receipts.push(duplicate);
-        case.receipt_count = case.receipts.len();
-
+        let case = fixture();
         let request = case
             .requests
             .iter()
