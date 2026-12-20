@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [ "main", "stabilize/*" ]
+    branches: [ "main", "stabilize/*", "research/**" ]
   pull_request:
     branches: [ "main" ]
 
@@ -83,6 +83,189 @@ jobs:
     - name: Test Airborne Energy Observability Oracle
       if: ${{ hashFiles('tools/airborne-energy-observability-validator/Cargo.toml') != '' }}
       run: cargo test --locked -p airborne-energy-observability-validator
+
+    # Standalone CFI-Space research crates are intentionally outside the
+    # production workspace. Validate them explicitly so they cannot be
+    # silently omitted from the normal cross-platform matrix.
+    - name: Format Cislunar CR3BP Benchmark
+      if: ${{ hashFiles('tools/space-cislunar-cr3bp-observability/Cargo.toml') != '' }}
+      run: cargo fmt --manifest-path tools/space-cislunar-cr3bp-observability/Cargo.toml -- --check
+
+    - name: Clippy Cislunar CR3BP Benchmark
+      if: ${{ hashFiles('tools/space-cislunar-cr3bp-observability/Cargo.toml') != '' }}
+      run: cargo clippy --manifest-path tools/space-cislunar-cr3bp-observability/Cargo.toml --all-targets -- -D warnings
+
+    - name: Test Cislunar CR3BP Benchmark
+      if: ${{ hashFiles('tools/space-cislunar-cr3bp-observability/Cargo.toml') != '' }}
+      run: cargo test --manifest-path tools/space-cislunar-cr3bp-observability/Cargo.toml
+
+    - name: Set up Python (CFI-Space challenger)
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-cislunar-cr3bp-observability-challenger.py') != '' }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install Pinned SciPy Challenger Dependencies
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-cislunar-cr3bp-observability-challenger.py') != '' }}
+      run: python -m pip install --disable-pip-version-check --only-binary=:all: numpy==2.2.6 scipy==1.15.3
+
+    - name: Generate Rust Cislunar CR3BP Receipt
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-cislunar-cr3bp-observability-challenger.py') != '' }}
+      run: cargo run --quiet --manifest-path tools/space-cislunar-cr3bp-observability/Cargo.toml -- --fixture research/spacecraft/cislunar-cr3bp-observability-known-answer-v0.1.json --output /tmp/cr3bp-rust.json
+
+    - name: Generate Independent SciPy Cislunar Receipt
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-cislunar-cr3bp-observability-challenger.py') != '' }}
+      run: python3 scripts/space-cislunar-cr3bp-observability-challenger.py --fixture research/spacecraft/cislunar-cr3bp-observability-known-answer-v0.1.json --output /tmp/cr3bp-python.json
+
+    - name: Compare Rust and SciPy Cislunar Receipts
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-cislunar-cr3bp-observability-challenger.py') != '' }}
+      run: python3 scripts/space-cislunar-cr3bp-parity.py --rust /tmp/cr3bp-rust.json --python /tmp/cr3bp-python.json
+
+    # Vector SP-EOG/HOG is another independent Cargo workspace. Keep it in the
+    # cross-platform Rust matrix and run the NumPy/LAPACK challenger on Linux.
+    - name: Format Vector SP-EOG-HOG Benchmark
+      if: ${{ hashFiles('tools/space-vector-sp-eog-hog-bench/Cargo.toml') != '' }}
+      run: cargo fmt --manifest-path tools/space-vector-sp-eog-hog-bench/Cargo.toml -- --check
+
+    - name: Clippy Vector SP-EOG-HOG Benchmark
+      if: ${{ hashFiles('tools/space-vector-sp-eog-hog-bench/Cargo.toml') != '' }}
+      run: cargo clippy --manifest-path tools/space-vector-sp-eog-hog-bench/Cargo.toml --all-targets -- -D warnings
+
+    - name: Test Vector SP-EOG-HOG Benchmark
+      if: ${{ hashFiles('tools/space-vector-sp-eog-hog-bench/Cargo.toml') != '' }}
+      run: cargo test --manifest-path tools/space-vector-sp-eog-hog-bench/Cargo.toml
+
+    - name: Set up Python (Vector SP-EOG-HOG Challenger)
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-vector-sp-eog-hog-challenger.py') != '' }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install Pinned NumPy Challenger
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-vector-sp-eog-hog-challenger.py') != '' }}
+      run: python -m pip install --disable-pip-version-check --only-binary=:all: numpy==2.2.6
+
+    - name: Generate Rust Vector SP-EOG-HOG Receipt
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-vector-sp-eog-hog-challenger.py') != '' }}
+      run: cargo run --quiet --manifest-path tools/space-vector-sp-eog-hog-bench/Cargo.toml -- research/spacecraft/vector-sp-eog-hog-known-answer-v0.1.json > /tmp/vector-sp-eog-hog-rust.json
+
+    - name: Generate Independent NumPy Vector SP-EOG-HOG Receipt
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-vector-sp-eog-hog-challenger.py') != '' }}
+      run: python3 scripts/space-vector-sp-eog-hog-challenger.py --fixture research/spacecraft/vector-sp-eog-hog-known-answer-v0.1.json --output /tmp/vector-sp-eog-hog-python.json
+
+    - name: Compare Rust and NumPy Vector SP-EOG-HOG Receipts
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-vector-sp-eog-hog-challenger.py') != '' }}
+      run: python3 scripts/space-vector-sp-eog-hog-parity.py --rust /tmp/vector-sp-eog-hog-rust.json --python /tmp/vector-sp-eog-hog-python.json
+
+    # Planar modality/network known answers make the difference between
+    # instantaneous geometry and dynamical observability explicit.
+    - name: Format Measurement-Network Observability Benchmark
+      if: ${{ hashFiles('tools/space-measurement-network-observability/Cargo.toml') != '' }}
+      run: cargo fmt --manifest-path tools/space-measurement-network-observability/Cargo.toml -- --check
+
+    - name: Clippy Measurement-Network Observability Benchmark
+      if: ${{ hashFiles('tools/space-measurement-network-observability/Cargo.toml') != '' }}
+      run: cargo clippy --manifest-path tools/space-measurement-network-observability/Cargo.toml --all-targets -- -D warnings
+
+    - name: Test Measurement-Network Observability Benchmark
+      if: ${{ hashFiles('tools/space-measurement-network-observability/Cargo.toml') != '' }}
+      run: cargo test --manifest-path tools/space-measurement-network-observability/Cargo.toml
+
+    - name: Set up Python (Measurement-Network Challenger)
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-measurement-network-observability-challenger.py') != '' }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install Pinned NumPy (Measurement-Network Challenger)
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-measurement-network-observability-challenger.py') != '' }}
+      run: python -m pip install --disable-pip-version-check --only-binary=:all: numpy==2.2.6
+
+    - name: Generate Rust Measurement-Network Receipt
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-measurement-network-observability-challenger.py') != '' }}
+      run: cargo run --quiet --manifest-path tools/space-measurement-network-observability/Cargo.toml -- research/spacecraft/measurement-network-observability-known-answer-v0.1.json > /tmp/measurement-network-rust.json
+
+    - name: Generate NumPy Measurement-Network Receipt
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-measurement-network-observability-challenger.py') != '' }}
+      run: python3 scripts/space-measurement-network-observability-challenger.py --fixture research/spacecraft/measurement-network-observability-known-answer-v0.1.json --output /tmp/measurement-network-python.json
+
+    - name: Compare Measurement-Network Receipts
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-measurement-network-observability-challenger.py') != '' }}
+      run: python3 scripts/space-measurement-network-observability-parity.py --rust /tmp/measurement-network-rust.json --python /tmp/measurement-network-python.json
+
+    # Distributed fusion validates common-prior accounting, correlation-aware
+    # CI, and finite-round consensus over connected and disconnected graphs.
+    - name: Format Distributed Consensus Benchmark
+      if: ${{ hashFiles('tools/space-distributed-consensus-bench/Cargo.toml') != '' }}
+      run: cargo fmt --manifest-path tools/space-distributed-consensus-bench/Cargo.toml -- --check
+
+    - name: Clippy Distributed Consensus Benchmark
+      if: ${{ hashFiles('tools/space-distributed-consensus-bench/Cargo.toml') != '' }}
+      run: cargo clippy --manifest-path tools/space-distributed-consensus-bench/Cargo.toml --all-targets -- -D warnings
+
+    - name: Test Distributed Consensus Benchmark
+      if: ${{ hashFiles('tools/space-distributed-consensus-bench/Cargo.toml') != '' }}
+      run: cargo test --manifest-path tools/space-distributed-consensus-bench/Cargo.toml
+
+    - name: Set up Python (Distributed Consensus Challenger)
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-distributed-consensus-challenger.py') != '' }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install Pinned NumPy (Distributed Consensus Challenger)
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-distributed-consensus-challenger.py') != '' }}
+      run: python -m pip install --disable-pip-version-check --only-binary=:all: numpy==2.2.6
+
+    - name: Generate Rust Distributed Consensus Receipt
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-distributed-consensus-challenger.py') != '' }}
+      run: cargo run --quiet --manifest-path tools/space-distributed-consensus-bench/Cargo.toml -- research/spacecraft/distributed-consensus-known-answer-v0.1.json > /tmp/distributed-consensus-rust.json
+
+    - name: Generate NumPy Distributed Consensus Receipt
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-distributed-consensus-challenger.py') != '' }}
+      run: python3 scripts/space-distributed-consensus-challenger.py --fixture research/spacecraft/distributed-consensus-known-answer-v0.1.json --output /tmp/distributed-consensus-python.json
+
+    - name: Compare Distributed Consensus Receipts
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-distributed-consensus-challenger.py') != '' }}
+      run: python3 scripts/space-distributed-consensus-parity.py --rust /tmp/distributed-consensus-rust.json --python /tmp/distributed-consensus-python.json
+
+    - name: Format Distributed Consensus Benchmark
+      if: ${{ hashFiles('tools/space-distributed-consensus-bench/Cargo.toml') != '' }}
+      run: cargo fmt --manifest-path tools/space-distributed-consensus-bench/Cargo.toml -- --check
+
+    - name: Clippy Distributed Consensus Benchmark
+      if: ${{ hashFiles('tools/space-distributed-consensus-bench/Cargo.toml') != '' }}
+      run: cargo clippy --manifest-path tools/space-distributed-consensus-bench/Cargo.toml --all-targets -- -D warnings
+
+    - name: Test Distributed Consensus Benchmark
+      if: ${{ hashFiles('tools/space-distributed-consensus-bench/Cargo.toml') != '' }}
+      run: cargo test --manifest-path tools/space-distributed-consensus-bench/Cargo.toml
+
+    - name: Set up Python (Distributed Consensus Challenger)
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-distributed-consensus-challenger.py') != '' }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install Pinned NumPy (Distributed Consensus Challenger)
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-distributed-consensus-challenger.py') != '' }}
+      run: python -m pip install --disable-pip-version-check --only-binary=:all: numpy==2.2.6
+
+    - name: Generate Rust Distributed Consensus Receipt
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-distributed-consensus-challenger.py') != '' }}
+      run: cargo run --quiet --manifest-path tools/space-distributed-consensus-bench/Cargo.toml -- research/spacecraft/distributed-consensus-known-answer-v0.1.json > /tmp/distributed-consensus-rust.json
+
+    - name: Generate NumPy Distributed Consensus Receipt
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-distributed-consensus-challenger.py') != '' }}
+      run: python3 scripts/space-distributed-consensus-challenger.py --fixture research/spacecraft/distributed-consensus-known-answer-v0.1.json --output /tmp/distributed-consensus-python.json
+
+    - name: Compare Distributed Consensus Receipts
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-distributed-consensus-challenger.py') != '' }}
+      run: python3 scripts/space-distributed-consensus-parity.py --rust /tmp/distributed-consensus-rust.json --python /tmp/distributed-consensus-python.json
+
+    - name: Run Seeded Distributed Consensus NEES and Coverage Monte Carlo
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-distributed-consensus-monte-carlo.py') != '' }}
+      run: python3 scripts/space-distributed-consensus-monte-carlo.py --fixture research/spacecraft/distributed-consensus-known-answer-v0.1.json --trials 20000 --seed 20261220 --output /tmp/distributed-consensus-monte-carlo.json
 
     - name: Verify Workspace Build
       run: cargo check --workspace --all-targets
