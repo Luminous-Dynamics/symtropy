@@ -507,6 +507,8 @@ pub enum EvidenceStatus {
 pub struct EvidenceRecord {
     pub id: String,
     pub claim_id: String,
+    /// Exact candidate artifact evaluated by this evidence record.
+    pub subject: ArtifactRef,
     pub status: EvidenceStatus,
     pub method: String,
     pub tool: String,
@@ -535,6 +537,7 @@ impl EvidenceRecord {
             ));
         }
 
+        self.subject.validate()?;
         self.input_digest.validate()?;
         if matches!(self.status, EvidenceStatus::Pass | EvidenceStatus::Fail) {
             self.result_digest
@@ -561,6 +564,8 @@ impl EvidenceRecord {
 pub struct CandidateRecord {
     pub id: String,
     pub artifact: ArtifactRef,
+    /// External source artifacts from which this candidate is derived.
+    pub source_artifacts: Vec<ArtifactRef>,
     pub constraints: Vec<ConstraintRequirement>,
     pub evidence: Vec<EvidenceRecord>,
     pub transformations: Vec<RuleApplication>,
@@ -620,8 +625,41 @@ impl CandidateRecord {
             }
         }
 
+        let mut source_artifacts = BTreeMap::new();
+        for source in &self.source_artifacts {
+            source.validate()?;
+            if source_artifacts.insert(source.id.clone(), source.clone()).is_some() {
+                return Err(ValidationIssue::new(
+                    "duplicate_source_artifact_id",
+                    "candidate.source_artifacts",
+                    "source artifact IDs must be unique",
+                ));
+            }
+        }
+
+        let mut known_claims = BTreeSet::new();
+        for constraint in &self.constraints {
+            for claim in &constraint.required_claims {
+                known_claims.insert(claim.as_str());
+            }
+        }
+
         let mut evidence_ids = BTreeSet::new();
         for evidence in &self.evidence {
+            if !known_claims.contains(evidence.claim_id.as_str()) {
+                return Err(ValidationIssue::new(
+                    "orphan_evidence_claim",
+                    "candidate.evidence.claim_id",
+                    "evidence must refer to a claim required by this candidate",
+                ));
+            }
+            if evidence.subject != self.artifact {
+                return Err(ValidationIssue::new(
+                    "evidence_subject_mismatch",
+                    "candidate.evidence.subject",
+                    "candidate-level evidence must reference the exact candidate artifact",
+                ));
+            }
             if !evidence_ids.insert(evidence.id.as_str()) {
                 return Err(ValidationIssue::new(
                     "duplicate_evidence_id",
@@ -642,6 +680,44 @@ impl CandidateRecord {
                 ));
             }
             transformation.validate()?;
+
+            for input in &transformation.inputs {
+                match source_artifacts.get(&input.artifact.id) {
+                    Some(known) if known == &input.artifact => {}
+                    _ => {
+                        return Err(ValidationIssue::new(
+                            "untracked_transformation_input",
+                            "candidate.transformations.inputs",
+                            "every rule input must exactly match a source or preceding transformation output",
+                        ));
+                    }
+                }
+            }
+
+            if source_artifacts.contains_key(&transformation.output.id) {
+                return Err(ValidationIssue::new(
+                    "duplicate_derived_artifact_id",
+                    "candidate.transformations.output",
+                    "derived artifact IDs must not collide with source or prior output IDs",
+                ));
+            }
+            source_artifacts.insert(transformation.output.id.clone(), transformation.output.clone());
+        }
+
+        if let Some(last) = self.transformations.last() {
+            if last.output != self.artifact {
+                return Err(ValidationIssue::new(
+                    "candidate_output_mismatch",
+                    "candidate.artifact",
+                    "candidate artifact must exactly match the final transformation output",
+                ));
+            }
+        } else if !source_artifacts.values().any(|artifact| artifact == &self.artifact) {
+            return Err(ValidationIssue::new(
+                "missing_candidate_origin",
+                "candidate.source_artifacts",
+                "an externally authored candidate must be recorded as a source artifact",
+            ));
         }
 
         Ok(())
@@ -662,7 +738,9 @@ impl CandidateRecord {
                         let records: Vec<&EvidenceRecord> = self
                             .evidence
                             .iter()
-                            .filter(|record| record.claim_id == *claim_id)
+                            .filter(|record| {
+                                record.claim_id == *claim_id && record.subject == self.artifact
+                            })
                             .collect();
                         (claim_id.clone(), aggregate_evidence(&records))
                     })
@@ -807,7 +885,7 @@ mod tests {
                 ("inner_radius_m".to_owned(), ParameterValue::LengthMeters(8.0)),
                 ("outer_radius_m".to_owned(), ParameterValue::LengthMeters(16.0)),
             ]),
-            output: artifact("civic-enclosure-001", GeometryKind::CivicEnclosure, 'b'),
+            output: artifact("candidate-001", GeometryKind::CivicEnclosure, 'f'),
             generator: "lithos-grammar".to_owned(),
             generator_version: "0.1.0".to_owned(),
             generator_build_digest: digest('c'),
@@ -818,6 +896,7 @@ mod tests {
         EvidenceRecord {
             id: id.to_owned(),
             claim_id: claim_id.to_owned(),
+            subject: artifact("candidate-001", GeometryKind::CivicEnclosure, 'f'),
             status,
             method: "independent_fixture_check".to_owned(),
             tool: "symtropy-architecture-tests".to_owned(),
@@ -832,6 +911,11 @@ mod tests {
         CandidateRecord {
             id: "great-archive-candidate-001".to_owned(),
             artifact: artifact("candidate-001", GeometryKind::CivicEnclosure, 'f'),
+            source_artifacts: vec![artifact(
+                "gathering-field-001",
+                GeometryKind::CivicGatheringField,
+                'a',
+            )],
             constraints: vec![ConstraintRequirement {
                 id: "life-safety-precheck".to_owned(),
                 level: RequirementLevel::Hard,
@@ -845,6 +929,37 @@ mod tests {
     #[test]
     fn valid_ring_application_satisfies_typed_contract() {
         assert!(ring_application().validate().is_ok());
+    }
+
+    #[test]
+    fn candidate_requires_a_connected_provenance_chain() {
+        let mut record = candidate(Vec::new());
+        record.transformations[0].inputs[0].artifact.digest = digest('z');
+
+        let issue = record.validate().expect_err("untracked input must fail");
+        assert_eq!(issue.code, "untracked_transformation_input");
+    }
+
+    #[test]
+    fn candidate_output_must_match_final_transformation() {
+        let mut record = candidate(Vec::new());
+        record.artifact.digest = digest('9');
+
+        let issue = record.validate().expect_err("mismatched output must fail");
+        assert_eq!(issue.code, "evidence_subject_mismatch");
+    }
+
+    #[test]
+    fn evidence_for_another_candidate_cannot_qualify_this_candidate() {
+        let mut record = candidate(vec![evidence(
+            EvidenceStatus::Pass,
+            "egress-precheck",
+            "evidence-001",
+        )]);
+        record.evidence[0].subject = artifact("other-candidate", GeometryKind::CivicEnclosure, '9');
+
+        let issue = record.validate().expect_err("foreign evidence must fail");
+        assert_eq!(issue.code, "evidence_subject_mismatch");
     }
 
     #[test]
