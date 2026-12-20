@@ -287,11 +287,7 @@ fn jacobi_eigenvalues(matrix: Matrix6) -> Result<[f64; DIM], String> {
                 } else {
                     let aip = row[p];
                     let aiq = row[q];
-                    Some((
-                        index,
-                        cosine * aip - sine * aiq,
-                        sine * aip + cosine * aiq,
-                    ))
+                    Some((index, cosine * aip - sine * aiq, sine * aip + cosine * aiq))
                 }
             })
             .collect::<Vec<_>>();
