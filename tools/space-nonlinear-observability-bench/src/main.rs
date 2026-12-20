@@ -201,8 +201,7 @@ fn sigma_point_weights(parameters: &SigmaPointParameters) -> Result<SigmaPointWe
         return Err("invalid sigma-point scaling: n + lambda must be positive".into());
     }
     let mean_center = lambda / denominator;
-    let covariance_center =
-        mean_center + 1.0 - parameters.alpha.powi(2) + parameters.beta;
+    let covariance_center = mean_center + 1.0 - parameters.alpha.powi(2) + parameters.beta;
     let side = 1.0 / (2.0 * denominator);
     Ok(SigmaPointWeights {
         lambda,
@@ -224,7 +223,8 @@ fn sigma_point_regression_sensitivity(
     let center_y = measurement(scenario, center_x);
     let plus_y = measurement(scenario, plus_x);
     let minus_y = measurement(scenario, minus_x);
-    let predicted_mean = weights.mean_center * center_y + weights.side * plus_y + weights.side * minus_y;
+    let predicted_mean =
+        weights.mean_center * center_y + weights.side * plus_y + weights.side * minus_y;
 
     let cross_covariance = weights.covariance_center * 0.0 * (center_y - predicted_mean)
         + weights.side * spread * (plus_y - predicted_mean)
@@ -298,7 +298,11 @@ fn evaluate_scenario(
             let separation =
                 (probe_measurement - partner_measurement).abs() / scenario.measurement_sigma;
             let distinct = (partner - scenario.alias_probe_x).abs() > NUMERIC_TOLERANCE;
-            (Some(partner), Some(separation), distinct && separation <= 1.0e-9)
+            (
+                Some(partner),
+                Some(separation),
+                distinct && separation <= 1.0e-9,
+            )
         } else {
             (None, None, false)
         };
@@ -313,7 +317,11 @@ fn evaluate_scenario(
     } else {
         "NO_SECOND_ORDER_RESPONSE"
     };
-    let branch_disposition = if alias_pair { "RETAIN_BOTH" } else { "NO_DISTINCT_QUADRATIC_ALIAS" };
+    let branch_disposition = if alias_pair {
+        "RETAIN_BOTH"
+    } else {
+        "NO_DISTINCT_QUADRATIC_ALIAS"
+    };
 
     let expected = &scenario.expected;
     let first_order_micro = quantize(
@@ -341,13 +349,31 @@ fn evaluate_scenario(
         EpsilonStar::Unbounded | EpsilonStar::Undefined => None,
     };
     let exposure_ratio_nano = exposure_ratio
-        .map(|value| quantize(value, fixture.quantization.ratio_per_unit, "curvature exposure"))
+        .map(|value| {
+            quantize(
+                value,
+                fixture.quantization.ratio_per_unit,
+                "curvature exposure",
+            )
+        })
         .transpose()?;
     let alias_partner_micro = alias_partner
-        .map(|value| quantize(value, fixture.quantization.epsilon_per_unit, "alias partner"))
+        .map(|value| {
+            quantize(
+                value,
+                fixture.quantization.epsilon_per_unit,
+                "alias partner",
+            )
+        })
         .transpose()?;
     let alias_separation_nano = alias_separation_sigma
-        .map(|value| quantize(value, fixture.quantization.ratio_per_unit, "alias separation"))
+        .map(|value| {
+            quantize(
+                value,
+                fixture.quantization.ratio_per_unit,
+                "alias separation",
+            )
+        })
         .transpose()?;
     let passed = first_order_disposition == expected.first_order_disposition
         && curvature_disposition == expected.curvature_disposition
@@ -412,7 +438,8 @@ fn evaluate(fixture: &Fixture) -> Result<Report, String> {
 
 fn parse_args() -> Result<(String, Option<String>), String> {
     let mut args = env::args().skip(1);
-    let mut fixture = "research/spacecraft/nonlinear-observability-known-answer-v0.1.json".to_string();
+    let mut fixture =
+        "research/spacecraft/nonlinear-observability-known-answer-v0.1.json".to_string();
     let mut output = None;
     while let Some(flag) = args.next() {
         match flag.as_str() {
@@ -492,8 +519,8 @@ mod tests {
         let weights = sigma_point_weights(&input.sigma_point_parameters).unwrap();
         for scenario in &input.scenarios {
             let sensitivity = sigma_point_regression_sensitivity(scenario, weights).unwrap();
-            let exact = scenario.linear_coefficient
-                + 2.0 * scenario.quadratic_coefficient * scenario.mean;
+            let exact =
+                scenario.linear_coefficient + 2.0 * scenario.quadratic_coefficient * scenario.mean;
             assert!((sensitivity - exact).abs() < 1.0e-10);
         }
     }
