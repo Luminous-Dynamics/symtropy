@@ -1,0 +1,710 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/docs/research/schemas/health_cold_chain_service_adapter_v0.1.schema.json",
+  "title": "Health Cold-Chain Service Adapter T0 v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "evidence_class",
+    "mission",
+    "intended_use",
+    "appliance",
+    "pqs_listing",
+    "commissioning",
+    "thermal_envelope",
+    "monitoring",
+    "evidence_bindings",
+    "external_references",
+    "power_dependency",
+    "service_claim",
+    "governance",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "health-cold-chain-service-adapter/0.1"
+    },
+    "profile_id": {
+      "type": "string",
+      "pattern": "^SYNTHETIC-COLD-CHAIN-[A-Z0-9-]+$"
+    },
+    "evidence_class": {
+      "const": "SYNTHETIC_FIXTURE"
+    },
+    "mission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "facility_profile_ref",
+        "mission_ref",
+        "mission_duration_hours",
+        "demand_basis"
+      ],
+      "properties": {
+        "facility_profile_ref": {
+          "const": "SYNTHETIC-CLINIC-001"
+        },
+        "mission_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mission_duration_hours": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8760
+        },
+        "demand_basis": {
+          "const": "SYNTHETIC_ONLY"
+        }
+      }
+    },
+    "intended_use": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "programme_class",
+        "programme_profile_ref",
+        "product_use_profile_ref",
+        "excursion_policy_ref",
+        "competent_authority_ref",
+        "stock_disposition_authority_ref"
+      ],
+      "properties": {
+        "programme_class": {
+          "const": "VACCINE_IMMUNIZATION"
+        },
+        "programme_profile_ref": {
+          "const": null
+        },
+        "product_use_profile_ref": {
+          "const": null
+        },
+        "excursion_policy_ref": {
+          "const": null
+        },
+        "competent_authority_ref": {
+          "const": null
+        },
+        "stock_disposition_authority_ref": {
+          "const": null
+        }
+      }
+    },
+    "appliance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "appliance_ref",
+        "manufacturer",
+        "model",
+        "variant",
+        "appliance_class",
+        "hardware_revision",
+        "firmware_revision",
+        "configuration_revision"
+      ],
+      "properties": {
+        "appliance_ref": {
+          "type": "string",
+          "pattern": "^SYNTHETIC-APPLIANCE-[A-Z0-9-]+$"
+        },
+        "manufacturer": {
+          "const": "SYNTHETIC-MANUFACTURER"
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "variant": {
+          "type": "string",
+          "minLength": 1
+        },
+        "appliance_class": {
+          "enum": [
+            "COMPRESSION_REFRIGERATOR",
+            "ICE_LINED_REFRIGERATOR",
+            "SOLAR_DIRECT_DRIVE_REFRIGERATOR",
+            "ABSORPTION_REFRIGERATOR",
+            "OTHER_VACCINE_REFRIGERATION"
+          ]
+        },
+        "hardware_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "firmware_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "configuration_revision": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "pqs_listing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "catalogue_family",
+        "catalogue_code",
+        "product_record_uri",
+        "listing_status",
+        "snapshot_digest",
+        "snapshot_as_of",
+        "valid_until"
+      ],
+      "properties": {
+        "catalogue_family": {
+          "const": "WHO_IMD_PQS_E003"
+        },
+        "catalogue_code": {
+          "const": null
+        },
+        "product_record_uri": {
+          "const": null
+        },
+        "listing_status": {
+          "const": "UNKNOWN"
+        },
+        "snapshot_digest": {
+          "const": null
+        },
+        "snapshot_as_of": {
+          "const": null
+        },
+        "valid_until": {
+          "const": null
+        }
+      }
+    },
+    "commissioning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "commissioning_record_ref",
+        "temperature_mapping_ref",
+        "mapping_revision",
+        "mapped_configuration_revision",
+        "loading_configuration_ref",
+        "verification_report_ref",
+        "verified_at"
+      ],
+      "properties": {
+        "status": {
+          "const": "UNKNOWN"
+        },
+        "commissioning_record_ref": {
+          "const": null
+        },
+        "temperature_mapping_ref": {
+          "const": null
+        },
+        "mapping_revision": {
+          "const": null
+        },
+        "mapped_configuration_revision": {
+          "const": null
+        },
+        "loading_configuration_ref": {
+          "const": null
+        },
+        "verification_report_ref": {
+          "const": null
+        },
+        "verified_at": {
+          "const": null
+        }
+      }
+    },
+    "thermal_envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "qualification_ref",
+        "product_use_profile_ref",
+        "qualified_min_milli_c",
+        "qualified_max_milli_c",
+        "freeze_threshold_milli_c",
+        "allowed_excursion_seconds",
+        "holdover_seconds",
+        "ambient_test_min_milli_c",
+        "ambient_test_max_milli_c",
+        "source_record_ref"
+      ],
+      "properties": {
+        "status": {
+          "const": "UNKNOWN"
+        },
+        "qualification_ref": {
+          "const": null
+        },
+        "product_use_profile_ref": {
+          "const": null
+        },
+        "qualified_min_milli_c": {
+          "const": null
+        },
+        "qualified_max_milli_c": {
+          "const": null
+        },
+        "freeze_threshold_milli_c": {
+          "const": null
+        },
+        "allowed_excursion_seconds": {
+          "const": null
+        },
+        "holdover_seconds": {
+          "const": null
+        },
+        "ambient_test_min_milli_c": {
+          "const": null
+        },
+        "ambient_test_max_milli_c": {
+          "const": null
+        },
+        "source_record_ref": {
+          "const": null
+        }
+      }
+    },
+    "monitoring": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "system_status",
+        "e006_reference",
+        "measurement_channel",
+        "passport_binding",
+        "stream_binding",
+        "condition_binding",
+        "uncertainty_binding",
+        "invalidation_binding"
+      ],
+      "properties": {
+        "system_status": {
+          "const": "UNKNOWN"
+        },
+        "e006_reference": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "category",
+            "category_uri",
+            "product_code",
+            "product_record_uri",
+            "status"
+          ],
+          "properties": {
+            "category": {
+              "const": "WHO_IMD_PQS_E006"
+            },
+            "category_uri": {
+              "const": "https://extranet.who.int/prequal/immunization-devices/e006-temperature-monitoring-devices"
+            },
+            "product_code": {
+              "const": null
+            },
+            "product_record_uri": {
+              "const": null
+            },
+            "status": {
+              "const": "UNKNOWN"
+            }
+          }
+        },
+        "measurement_channel": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "owner_id",
+            "proposal_ref",
+            "channel_profile_id",
+            "binding_state",
+            "raw_or_derived"
+          ],
+          "properties": {
+            "owner_id": {
+              "const": "mycelix-cold-chain-measurand"
+            },
+            "proposal_ref": {
+              "const": "https://github.com/Luminous-Dynamics/mycelix/issues/7126"
+            },
+            "channel_profile_id": {
+              "const": null
+            },
+            "binding_state": {
+              "const": "PROPOSED_NOT_ADMITTED"
+            },
+            "raw_or_derived": {
+              "const": "NOT_YET_FROZEN"
+            }
+          }
+        },
+        "passport_binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "owner_id",
+            "schema_version",
+            "instrument_record_ref",
+            "calibration_record_ref",
+            "installation_record_ref",
+            "sample_observation_refs",
+            "binding_state",
+            "receipt_ref",
+            "content_digest"
+          ],
+          "properties": {
+            "owner_id": {
+              "const": "mycelix-instrument-passport"
+            },
+            "schema_version": {
+              "const": "mycelix.building-instrument-passport/0.1"
+            },
+            "instrument_record_ref": {
+              "const": null
+            },
+            "calibration_record_ref": {
+              "const": null
+            },
+            "installation_record_ref": {
+              "const": null
+            },
+            "sample_observation_refs": {
+              "type": "array",
+              "maxItems": 0
+            },
+            "binding_state": {
+              "const": "REFERENCE_ONLY"
+            },
+            "receipt_ref": {
+              "const": null
+            },
+            "content_digest": {
+              "const": null
+            }
+          }
+        },
+        "stream_binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "owner_id",
+            "stream_id",
+            "clock_domain_id",
+            "boot_epoch_id",
+            "binding_state",
+            "series_receipt_ref",
+            "content_digest"
+          ],
+          "properties": {
+            "owner_id": {
+              "const": "mycelix-stream-timebase"
+            },
+            "stream_id": {
+              "const": null
+            },
+            "clock_domain_id": {
+              "const": null
+            },
+            "boot_epoch_id": {
+              "const": null
+            },
+            "binding_state": {
+              "const": "REFERENCE_ONLY"
+            },
+            "series_receipt_ref": {
+              "const": null
+            },
+            "content_digest": {
+              "const": null
+            }
+          }
+        },
+        "condition_binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "owner_id",
+            "condition_profile_ref",
+            "binding_state",
+            "receipt_ref",
+            "content_digest"
+          ],
+          "properties": {
+            "owner_id": {
+              "const": "mycelix-condition-applicability"
+            },
+            "condition_profile_ref": {
+              "const": null
+            },
+            "binding_state": {
+              "const": "REFERENCE_ONLY"
+            },
+            "receipt_ref": {
+              "const": null
+            },
+            "content_digest": {
+              "const": null
+            }
+          }
+        },
+        "uncertainty_binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "owner_id",
+            "uncertainty_budget_ref",
+            "binding_state",
+            "receipt_ref",
+            "content_digest"
+          ],
+          "properties": {
+            "owner_id": {
+              "const": "mycelix-uncertainty"
+            },
+            "uncertainty_budget_ref": {
+              "const": null
+            },
+            "binding_state": {
+              "const": "REFERENCE_ONLY"
+            },
+            "receipt_ref": {
+              "const": null
+            },
+            "content_digest": {
+              "const": null
+            }
+          }
+        },
+        "invalidation_binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "owner_id",
+            "dependency_graph_ref",
+            "currentness_state",
+            "binding_state",
+            "receipt_ref",
+            "content_digest"
+          ],
+          "properties": {
+            "owner_id": {
+              "const": "mycelix-metrology-invalidation"
+            },
+            "dependency_graph_ref": {
+              "const": null
+            },
+            "currentness_state": {
+              "const": "UNKNOWN"
+            },
+            "binding_state": {
+              "const": "REFERENCE_ONLY"
+            },
+            "receipt_ref": {
+              "const": null
+            },
+            "content_digest": {
+              "const": null
+            }
+          }
+        }
+      }
+    },
+    "evidence_bindings": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "owner_id",
+          "work_item_ref",
+          "role",
+          "binding_state",
+          "schema_uri",
+          "contract_revision",
+          "output_receipt_ref",
+          "content_digest"
+        ],
+        "properties": {
+          "owner_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "work_item_ref": {
+            "type": "string",
+            "format": "uri"
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1
+          },
+          "binding_state": {
+            "const": "REFERENCE_ONLY"
+          },
+          "schema_uri": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contract_revision": {
+            "const": null
+          },
+          "output_receipt_ref": {
+            "const": null
+          },
+          "content_digest": {
+            "const": null
+          }
+        }
+      }
+    },
+    "external_references": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reference_id",
+          "title",
+          "url",
+          "role",
+          "binding_state",
+          "product_or_site_evidence"
+        ],
+        "properties": {
+          "reference_id": {
+            "enum": [
+              "WHO-IMD-PQS-E003",
+              "WHO-IMD-PQS-E006"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1
+          },
+          "binding_state": {
+            "const": "REFERENCE_ONLY"
+          },
+          "product_or_site_evidence": {
+            "const": false
+          }
+        }
+      }
+    },
+    "power_dependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "owner_id",
+        "work_item_ref",
+        "binding_state",
+        "power_trace_ref",
+        "power_configuration_revision",
+        "interruption_semantics",
+        "thermal_failure_inferred"
+      ],
+      "properties": {
+        "owner_id": {
+          "const": "symtropy-power-system-resilience"
+        },
+        "work_item_ref": {
+          "const": "https://github.com/Luminous-Dynamics/symtropy/issues/3418"
+        },
+        "binding_state": {
+          "const": "REFERENCE_ONLY"
+        },
+        "power_trace_ref": {
+          "const": null
+        },
+        "power_configuration_revision": {
+          "const": null
+        },
+        "interruption_semantics": {
+          "const": "DEPENDENCY_EVENT_ONLY"
+        },
+        "thermal_failure_inferred": {
+          "const": false
+        }
+      }
+    },
+    "service_claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "disposition",
+        "credit_state",
+        "stock_disposition",
+        "thermal_excursion_decision"
+      ],
+      "properties": {
+        "status": {
+          "const": "NOT_ASSESSABLE"
+        },
+        "disposition": {
+          "const": "NOT_ASSESSABLE_T0_SYNTHETIC_ONLY"
+        },
+        "credit_state": {
+          "const": "NO_CREDIT_NOT_ASSESSABLE"
+        },
+        "stock_disposition": {
+          "const": "NOT_AUTHORIZED"
+        },
+        "thermal_excursion_decision": {
+          "const": "NOT_AUTHORIZED"
+        }
+      }
+    },
+    "governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "competent_authority_ref",
+        "physical_work_authorized",
+        "device_commands_authorized",
+        "clinical_decision_authorized",
+        "stock_release_authorized"
+      ],
+      "properties": {
+        "competent_authority_ref": {
+          "const": null
+        },
+        "physical_work_authorized": {
+          "const": false
+        },
+        "device_commands_authorized": {
+          "const": false
+        },
+        "clinical_decision_authorized": {
+          "const": false
+        },
+        "stock_release_authorized": {
+          "const": false
+        }
+      }
+    },
+    "claim_ceiling": {
+      "const": "SYNTHETIC_ADAPTER_CONFORMANCE_ONLY"
+    }
+  }
+}
