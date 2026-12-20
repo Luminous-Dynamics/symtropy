@@ -1,6 +1,6 @@
 # Analytical Fixture HU-DAY-001 — Rectangular Courtyard Sky-View Factor
 
-**Status:** research prototype contract. The Rust source is standalone and is not yet a workspace crate.
+**Status:** research prototype contract. The Rust source is standalone and is not yet a workspace crate. It includes a closed-form center-point sky-view factor and a single-sun-position wall-occlusion check.
 
 ## Question
 
@@ -35,6 +35,10 @@ All dimensions must use the same unit. The result is dimensionless and lies in [
 | 10 | 20 | 5 | 0.669500039657535 |
 | 10 | 20 | 10 | 0.360737482246160 |
 
+## Companion direct-sun visibility check
+
+The prototype also accepts one supplied solar altitude and azimuth and determines whether the sun's center clears the first courtyard wall from the center floor point. Azimuth is clockwise from north. This does not calculate solar position, sun-path duration, weather, direct normal irradiance, or annual sunlight exposure. Tests cover a square-court wall horizon and the directional difference between the 10 m and 20 m dimensions of a rectangular court.
+
 ## Required properties
 
 - Zero wall height returns 1.
@@ -43,6 +47,7 @@ All dimensions must use the same unit. The result is dimensionless and lies in [
 - Swapping width and length preserves SVF.
 - Uniformly scaling all dimensions preserves SVF.
 - Invalid/non-finite inputs are rejected.
+- Direct-sun visibility rejects below-horizon sun and solar altitudes outside [0°, 90°], and correctly distinguishes directional wall horizons.
 - Closed-form output agrees with an independently implemented azimuth midpoint integral within 2e-9 for frozen test cases.
 
 ## Rust execution
@@ -56,7 +61,7 @@ rustc --edition=2024 --test prototypes/rectangular_court_svf.rs -o /tmp/court-sv
 
 ## Claim boundary
 
-This is not daylight autonomy, annual sunlight exposure, daylight factor, glare, direct-sun duration, circadian exposure, or a plant-growth model. It samples only one point and assumes an idealized court and isotropic sky. It cannot qualify occupied space.
+This is not daylight autonomy, annual sunlight exposure, daylight factor, glare, annual direct-sun duration, circadian exposure, or a plant-growth model. It samples only one point, assumes an idealized court and isotropic sky for SVF, and tests only a single externally supplied solar position for wall occlusion. It cannot qualify occupied space.
 
 Use it only as a cheap early geometry screen. Final daylight analysis must use an IES LM-83-23-compatible annual method (or a documented equivalent), include sky/weather, glazing, reflectance, shading, surrounding obstructions, glare, and all regularly occupied spaces, and be cross-checked against a trusted daylight engine.
 
