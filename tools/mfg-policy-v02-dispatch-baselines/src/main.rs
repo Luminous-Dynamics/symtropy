@@ -1231,7 +1231,7 @@ mod tests {
     #[test]
     fn unknown_qualification_and_failed_resource_are_not_ranked() {
         let mut frame = sample_frame();
-        frame["static_case"]["resources"][1]["initial_qualifications"][0]["disposition"] =
+        frame["static_case"]["resources"][0]["initial_qualifications"][0]["disposition"] =
             Value::from("UNKNOWN");
         frame["observable_history"][0]["resource_events"] = json!([{
             "source_event_id": "FAIL-B",
