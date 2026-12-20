@@ -24,6 +24,9 @@ Optimize the complete installed opening across motion quality, structural suppor
 - [Product architecture](docs/01-mechanical-door-systems.md)
 - [Motion model and benchmark protocol](docs/02-motion-and-measurement-protocol.md)
 - [Motion impedance and support loads](docs/05-motion-impedance-and-support-loads.md)
+- [Performance index and research frontier](docs/05-performance-index-and-research-frontier.md)
+- [3D payload model and uncertainty](docs/06-system-model-and-uncertainty.md)
+- [Benchmark scorecard](data/benchmark-scorecard.csv)
 - [Secret architecture and life-safety gates](docs/03-secret-architecture-and-life-safety.md)
 - [Aperture House demonstrator](docs/04-house-demonstrator.md)
 - [Competitive evidence register](data/competitive-evidence.csv)
@@ -35,6 +38,7 @@ Optimize the complete installed opening across motion quality, structural suppor
 - [Motion impedance/support-load tool](tools/motion_dynamics.py)
 - [Passport validator](tools/validate_passport.py)
 - [Development test dependencies](requirements-dev.txt)
+- [One-command research test runner](run_tests.py)
 
 ## Reproduction
 
@@ -47,7 +51,7 @@ python tools/validate_passport.py data/synthetic_reference_case.json
 python tools/validate_passport.py data/motion-passport-template.json
 ```
 
-The Python tools are independent research references. They are not Symtropy runtime dependencies, hardware controllers, structural calculators or certification tools.
+The Python tools are independent research references. They are not Symtropy runtime dependencies, hardware controllers, structural calculators or certification tools. The standalone runner executes the standard-library unit tests; the GitHub workflow additionally installs the declared development validator and runs the Motion Passport contract checks.
 
 ## Evidence classes
 
