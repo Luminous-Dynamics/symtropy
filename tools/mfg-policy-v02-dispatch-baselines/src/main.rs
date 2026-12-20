@@ -801,8 +801,13 @@ fn viable_resource_count(
             .is_some_and(|value| value == "ADMISSIBLE");
         let lane_available = state.availability_status == "AVAILABLE"
             && state.capacity_units_total > 0
-            && (state.active_operation_id.is_none()
-                || state.active_operation_id.as_deref() == Some(resource_id));
+            && if state.active_operation_id.is_none() {
+                state.capacity_units_remaining > 0
+            } else {
+                state.active_operation_id.as_deref() == Some(operation_id)
+                    && state.capacity_units_used > 0
+                    && state.capacity_units_remaining == 0
+            };
         if capable && qualified && lane_available {
             count += 1;
         }
@@ -1283,16 +1288,12 @@ mod tests {
     #[test]
     fn scarcity_first_prioritizes_the_operation_with_fewer_viable_routes() {
         let mut frame = sample_frame();
-        frame["static_case"]["resources"][1]["initial_qualifications"][0]["disposition"] =
-            Value::from("BLOCKED");
+        frame["static_case"]["jobs"][0]["operations"][0]["eligible_resource_ids"] =
+            json!(["RESOURCE-A"]);
         let output = rank(Policy::ScarcityFirst, &frame, None).unwrap();
-        assert!(
-            output
-                .candidates
-                .iter()
-                .all(|candidate| candidate.resource_id == "RESOURCE-A")
-        );
         assert_eq!(output.candidates[0].operation_id, "OP-1");
+        assert_eq!(output.candidates[0].resource_id, "RESOURCE-A");
+        assert_eq!(output.candidates[0].remaining_job_work_ticks, 1);
     }
 
     #[test]
