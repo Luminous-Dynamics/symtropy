@@ -21,12 +21,13 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["rank", "primary_score", "secondary_score", "job_id", "machine_group", "machine_id"],
+        "required": ["rank", "primary_score", "secondary_score", "job_id", "operation_index", "machine_group", "machine_id", "machine_status", "machine_available_from", "effective_processing_time"],
         "properties": {
           "rank": {"type": "integer", "minimum": 1},
           "primary_score": {"type": "number"},
           "secondary_score": {"type": "number"},
           "job_id": {"type": "string", "minLength": 1},
+          "operation_index": {"type": "integer", "minimum": 0},
           "machine_group": {"type": "string", "minLength": 1},
           "machine_id": {"type": "string", "minLength": 1}
         }
