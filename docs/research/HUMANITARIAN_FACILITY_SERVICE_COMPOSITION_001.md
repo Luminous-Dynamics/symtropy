@@ -170,3 +170,14 @@ For every water service, the intended-use reference on the service must exactly 
 The T0 schema is synthetic-only. Owner bindings remain REFERENCE_ONLY; measured/independently verified service evidence, attached owner receipts and use-quality admission are rejected in this T0 profile. A later measured profile requires a separately versioned schema and owner-authenticated adapter, not a mutation of this synthetic fixture.
 
 Additional adversarial cases cover measured-evidence promotion, attached synthetic receipts, unbound potable-quality assertions, intended-use substitution, sanitation-owner misbinding and non-potable use without quality admission.
+
+
+## T0 companion facility fixtures
+
+The T0 corpus now includes three separate, generalized synthetic facility classes under the same schema and claim ceiling:
+
+- `humanitarian_clinic_synthetic_v0.1.json` — primary-care clinic with critical power, potable drinking water, cold chain, sanitation and communications.
+- `humanitarian_community_water_point_synthetic_v0.1.json` — pump/auxiliary power, drinking water at a declared collection point, local communications and repair support.
+- `humanitarian_temporary_shelter_synthetic_v0.1.json` — critical electricity, drinking water, separate personal-hygiene water, sanitation, communications, environmental support and repair support.
+
+Each water service remains use-specific and receives zero credit while quality admission is unknown. Shelter sanitation, environmental support and repair capability remain separate outcomes. The companion profiles are synthetic structural fixtures only; they do not establish population needs, safety thresholds, service capacity, shelter suitability, repair availability or operational readiness. The T0 workflow validates and uploads one deterministic receipt per facility profile.
