@@ -147,7 +147,7 @@ impl ParameterValue {
         }
     }
 
-    fn validate(self, path: &str) -> Result<(), ValidationIssue> {
+    fn validate(self, path: &'static str) -> Result<(), ValidationIssue> {
         match self {
             Self::LengthMeters(value) if !value.is_finite() || value <= 0.0 => {
                 Err(ValidationIssue::new(
