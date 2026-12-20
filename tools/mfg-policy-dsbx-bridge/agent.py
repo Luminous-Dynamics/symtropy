@@ -88,10 +88,9 @@ def build_decision_envelope(
             raise ValueError(f"snapshot operation list is invalid for job {job_id}")
         remaining_after_current = sum(
             float(
-                future_op.get(
-                    "proc_time_realized",
-                    future_op.get("proc_time_nominal", 0.0),
-                )
+                future_op.get("proc_time_realized")
+                or future_op.get("proc_time_nominal")
+                or 0.0
             )
             for future_op in job_ops[current_index + 1 :]
         )
