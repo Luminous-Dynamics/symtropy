@@ -1215,8 +1215,8 @@ mod tests {
     fn exhaustive_tiny_oracle_finds_better_schedule_than_frozen_candidate() {
         let report = load().expect("candidate and exact oracle");
         assert_eq!(report.makespan_ticks, 7);
-        assert_eq!(report.tiny_oracle_best_makespan_ticks, 5);
-        assert_eq!(report.candidate_makespan_regret_ticks, 2);
+        assert_eq!(report.tiny_oracle_best_makespan_ticks, 4);
+        assert_eq!(report.candidate_makespan_regret_ticks, 3);
         assert_eq!(report.tiny_oracle_candidate_count, 480);
         assert!(report.tiny_oracle_feasible_schedule_count > 0);
     }
