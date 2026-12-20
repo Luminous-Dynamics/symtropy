@@ -362,7 +362,9 @@ fn validate_case(case: &Case) -> Result<(), String> {
         match operation.initial_state {
             OperationState::InProcess => {
                 if operation.remaining_work_ticks.unwrap_or(0) == 0 || operation.modes.len() != 1 {
-                    return Err(fail("in_process_operation_requires_remaining_work_and_one_frozen_mode"));
+                    return Err(fail(
+                        "in_process_operation_requires_remaining_work_and_one_frozen_mode",
+                    ));
                 }
             }
             OperationState::Ready | OperationState::Committed => {
@@ -378,7 +380,11 @@ fn validate_case(case: &Case) -> Result<(), String> {
     for reservation in &case.initial_reservations {
         if reservation.operation_id.trim().is_empty()
             || reservation.resource_id.trim().is_empty()
-            || !interval_is_valid(reservation.start_tick, reservation.end_tick, case.horizon_ticks)
+            || !interval_is_valid(
+                reservation.start_tick,
+                reservation.end_tick,
+                case.horizon_ticks,
+            )
             || reservation.start_tick != 0
             || !carry_in_resource_keys.insert((
                 reservation.resource_type,
@@ -396,7 +402,9 @@ fn validate_case(case: &Case) -> Result<(), String> {
         if operation.initial_state != OperationState::InProcess
             || operation.remaining_work_ticks != Some(reservation.end_tick - reservation.start_tick)
         {
-            return Err(fail("carry_in_reservation_not_bound_to_in_process_operation"));
+            return Err(fail(
+                "carry_in_reservation_not_bound_to_in_process_operation",
+            ));
         }
         let resource_exists = match reservation.resource_type {
             ResourceType::Machine => case
@@ -431,10 +439,16 @@ fn validate_case(case: &Case) -> Result<(), String> {
             }
             let actual: BTreeSet<(ResourceType, &str)> = reservations
                 .iter()
-                .map(|reservation| (reservation.resource_type, reservation.resource_id.as_str()))
+                .map(|reservation| {
+                    (reservation.resource_type, reservation.resource_id.as_str())
+                })
                 .collect();
-            if actual != expected || mode.duration_ticks != operation.remaining_work_ticks.unwrap_or(0) {
-                return Err(fail("carry_in_reservation_resource_bundle_or_duration_mismatch"));
+            if actual != expected
+                || mode.duration_ticks != operation.remaining_work_ticks.unwrap_or(0)
+            {
+                return Err(fail(
+                    "carry_in_reservation_resource_bundle_or_duration_mismatch",
+                ));
             }
         }
     }
@@ -539,8 +553,12 @@ fn validate_certificate(
                     reservation.start_tick != assignment.start_tick
                         || reservation.end_tick != assignment.end_tick
                         || match reservation.resource_type {
-                            ResourceType::Machine => mode.machine_id.as_deref() != Some(reservation.resource_id.as_str()),
-                            ResourceType::Worker => mode.worker_id.as_deref() != Some(reservation.resource_id.as_str()),
+                            ResourceType::Machine => {
+                                mode.machine_id.as_deref() != Some(reservation.resource_id.as_str())
+                            }
+                            ResourceType::Worker => {
+                                mode.worker_id.as_deref() != Some(reservation.resource_id.as_str())
+                            }
                         }
                 })
             {
