@@ -439,9 +439,7 @@ fn validate_case(case: &Case) -> Result<(), String> {
             }
             let actual: BTreeSet<(ResourceType, &str)> = reservations
                 .iter()
-                .map(|reservation| {
-                    (reservation.resource_type, reservation.resource_id.as_str())
-                })
+                .map(|reservation| (reservation.resource_type, reservation.resource_id.as_str()))
                 .collect();
             if actual != expected
                 || mode.duration_ticks != operation.remaining_work_ticks.unwrap_or(0)
