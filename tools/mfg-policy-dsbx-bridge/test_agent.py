@@ -258,8 +258,10 @@ class EnvelopeProjectionTests(unittest.TestCase):
         class FakeEnvironment:
             _sim = object()
 
-            def get_snapshot(self) -> dict[str, Any]:
-                return {"jobs": [], "machines": [], "time": 0.0}
+            def get_snapshot(self) -> Any:
+                from types import SimpleNamespace
+
+                return SimpleNamespace(jobs=[], machines=[], time=0.0)
 
             def get_light_state(self) -> dict[str, Any]:
                 raise AssertionError("private light-state path must be hidden")
