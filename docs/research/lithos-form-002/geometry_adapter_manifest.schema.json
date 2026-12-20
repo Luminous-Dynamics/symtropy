@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/research/lithos-form-002/docs/research/lithos-form-002/geometry_adapter_manifest.schema.json",
+  "title": "LITHOS Geometry Adapter Benchmark Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "programme",
+    "status",
+    "snapshot_date",
+    "external_suite",
+    "benchmark_snapshot",
+    "candidate_backends",
+    "tolerance_layers",
+    "mandatory_lithos_subset",
+    "proposed_targets",
+    "measured_lithos_results"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "programme": {
+      "const": "LITHOS-GEOM-001"
+    },
+    "status": {
+      "const": "proposed_benchmark_plan_not_run"
+    },
+    "snapshot_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "external_suite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "url",
+        "contract_url",
+        "case_count",
+        "strict_tolerance_mm",
+        "tolerance_semantics",
+        "status"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "contract_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "case_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "strict_tolerance_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "tolerance_semantics": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "benchmark_snapshot": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "backend",
+          "version",
+          "strict_pass_fraction",
+          "displayed_speed_ms",
+          "source_kind"
+        ],
+        "properties": {
+          "backend": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "strict_pass_fraction": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "displayed_speed_ms": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "source_kind": {
+            "const": "external_suite_snapshot"
+          }
+        }
+      }
+    },
+    "candidate_backends": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "backend",
+          "version",
+          "project_url",
+          "status"
+        ],
+        "properties": {
+          "backend": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "project_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "tolerance_layers": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "mandatory_lithos_subset": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "proposed_targets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "declared_mandatory_subset_strict_pass_fraction",
+        "great_archive_mandatory_geometry_fixture_pass_fraction",
+        "false_success_geometry_count",
+        "unsupported_or_timeout_marked_pass_count",
+        "adapter_result_envelope_completeness",
+        "external_full_suite_required_for_any_full_suite_claim"
+      ],
+      "properties": {
+        "declared_mandatory_subset_strict_pass_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "great_archive_mandatory_geometry_fixture_pass_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "false_success_geometry_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unsupported_or_timeout_marked_pass_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "adapter_result_envelope_completeness": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "external_full_suite_required_for_any_full_suite_claim": {
+          "type": "boolean"
+        }
+      }
+    },
+    "measured_lithos_results": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adapter_implemented",
+        "backend_selected",
+        "suite_run",
+        "application_fixture_run",
+        "physical_or_fabrication_validation"
+      ],
+      "properties": {
+        "adapter_implemented": {
+          "type": "boolean"
+        },
+        "backend_selected": {
+          "type": "boolean"
+        },
+        "suite_run": {
+          "type": "boolean"
+        },
+        "application_fixture_run": {
+          "type": "boolean"
+        },
+        "physical_or_fabrication_validation": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}
