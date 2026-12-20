@@ -946,7 +946,7 @@ mod tests {
         record.artifact.digest = digest('9');
 
         let issue = record.validate().expect_err("mismatched output must fail");
-        assert_eq!(issue.code, "evidence_subject_mismatch");
+        assert_eq!(issue.code, "candidate_output_mismatch");
     }
 
     #[test]
