@@ -885,11 +885,7 @@ pub struct ValidationIssue {
 }
 
 impl ValidationIssue {
-    fn new(
-        code: &'static str,
-        path: impl Into<String>,
-        message: &'static str,
-    ) -> Self {
+    fn new(code: &'static str, path: impl Into<String>, message: &'static str) -> Self {
         Self {
             code,
             path: path.into(),
