@@ -81,6 +81,23 @@ agent.py provides SymtropyDynaSchedAgent, implementing the public reset(scenario
 
 The adapter uses public env.get_snapshot() only to create a sanitized projection. The raw environment object is never passed to the Rust ranker. A CLI timeout or error produces no fabricated action; an empty legal-action set returns None so the environment can advance. The adapter rechecks the exact selected tuple against the legal-action set before returning it.
 
+### Paired multi-seed benchmark runner
+
+benchmark_sweep.py runs native DynaSchedBench PDR and the Symtropy bridge on matched event streams. It generates each seed's stream twice and requires identical SHA-256 digests; both agents then receive deep copies of the exact same event objects. It stores the seed-specific input-model digest and event-stream digest, the full event stream, native and Symtropy raw trajectories with content hashes, DynaSchedBench evaluator metrics per episode, paired deltas per seed, and grouped means with normal-approximation 95% intervals.
+
+Example from the bridge package directory:
+
+    python benchmark_sweep.py \
+      --seeds 42,43,44 \
+      --operation-rules SPT,MWKR,FIFO \
+      --machine-rules LIT,LWL,SPT \
+      --profiles L1,L2,L3 \
+      --output-dir results/dsbx-paired-sweep
+
+For a full native PDR grid, use SPT,LPT,MWKR,LWKR,MOPNR,LOPNR,FIFO,LIFO. Keep the generated manifest, events, JSONL episode results, paired summary and raw trajectories with any reported result.
+
+**Interpretation warning:** native DynaSchedBench PDR uses seeded Python random tie-breaking; Symtropy uses deterministic identity/order tie-breaking. The sweep records this difference. Unless tie behavior is harmonized or shown not to affect the task distribution, treat paired deltas as a comparison of policy-plus-tie-protocol variants, not a pure operation-rule effect. The 95% interval is a normal approximation; for formal claims use paired bootstrap or an appropriate small-sample procedure, stratified by benchmark family.
+
 ## Evaluation plan
 
 Use DynaSchedBench's generation, event streams, simulator, built-in PDR, GA/DE/PSO/CMA-ES/SA/TS/MOEA/NSGA-II agents, LLM agents and trajectory metrics as the external comparison substrate. Preserve its calibrated SESC/SSI configuration and report event profile, observability setting, seeds and metric definitions.
