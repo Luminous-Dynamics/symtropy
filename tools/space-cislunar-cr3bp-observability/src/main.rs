@@ -152,11 +152,7 @@ fn norm3(value: [f64; 3]) -> f64 {
 }
 
 fn target_initial_state(observer: &State, relative: &State) -> State {
-    let mut target = [0.0; STATE_DIM];
-    for i in 0..STATE_DIM {
-        target[i] = observer[i] + relative[i];
-    }
-    target
+    std::array::from_fn(|index| observer[index] + relative[index])
 }
 
 fn jacobi_constant(state: &State, mu: f64) -> f64 {
@@ -235,8 +231,8 @@ fn cr3bp_jacobian(state: &State, mu: f64) -> Matrix6 {
         + 3.0 * c2 * z * z * inv_r2_fifth;
 
     let mut matrix = [[0.0_f64; STATE_DIM]; STATE_DIM];
-    for i in 0..3 {
-        matrix[i][i + 3] = 1.0;
+    for (index, row) in matrix.iter_mut().take(3).enumerate() {
+        row[index + 3] = 1.0;
     }
     matrix[3][0] = u_xx;
     matrix[3][1] = u_xy;
@@ -324,27 +320,37 @@ fn rk4_state_step(state: State, step: f64, mu: f64) -> State {
 fn augmented_from_state(state: State) -> Augmented {
     let mut augmented = [0.0_f64; AUG_DIM];
     augmented[..STATE_DIM].copy_from_slice(&state);
-    for row in 0..STATE_DIM {
-        augmented[STATE_DIM + row * STATE_DIM + row] = 1.0;
+    for (index, value) in augmented[STATE_DIM..].iter_mut().enumerate() {
+        if index / STATE_DIM == index % STATE_DIM {
+            *value = 1.0;
+        }
     }
     augmented
 }
 
 fn augmented_derivative(augmented: &Augmented, mu: f64) -> Augmented {
-    let state: State = std::array::from_fn(|i| augmented[i]);
+    let state: State = std::array::from_fn(|index| augmented[index]);
     let state_dot = cr3bp_state_derivative(&state, mu);
     let jacobian = cr3bp_jacobian(&state, mu);
+    let phi: Matrix6 = std::array::from_fn(|row| {
+        std::array::from_fn(|column| {
+            augmented[STATE_DIM + row * STATE_DIM + column]
+        })
+    });
+    let phi_dot: Matrix6 = std::array::from_fn(|row| {
+        std::array::from_fn(|column| {
+            jacobian[row]
+                .iter()
+                .zip(phi.iter())
+                .map(|(coefficient, phi_row)| coefficient * phi_row[column])
+                .sum()
+        })
+    });
     let mut derivative = [0.0_f64; AUG_DIM];
     derivative[..STATE_DIM].copy_from_slice(&state_dot);
-    for row in 0..STATE_DIM {
-        for column in 0..STATE_DIM {
-            let mut value = 0.0;
-            for inner in 0..STATE_DIM {
-                value += jacobian[row][inner]
-                    * augmented[STATE_DIM + inner * STATE_DIM + column];
-            }
-            derivative[STATE_DIM + row * STATE_DIM + column] = value;
-        }
+    for (row, phi_dot_row) in phi_dot.iter().enumerate() {
+        let start = STATE_DIM + row * STATE_DIM;
+        derivative[start..start + STATE_DIM].copy_from_slice(phi_dot_row);
     }
     derivative
 }
@@ -503,9 +509,9 @@ fn build_window_sensitivity(
     );
     let mut rows = Vec::with_capacity(2 * window_length);
     let scale = [1.0, 1.0, 1.0, characteristic_rate, characteristic_rate, characteristic_rate];
-    for offset in 0..window_length {
-        let state: State = std::array::from_fn(|i| local[offset][i]);
-        let observer = observer_reference[start + offset];
+    let observer_window = &observer_reference[start..start + window_length];
+    for (local_row, observer) in local.iter().zip(observer_window.iter()) {
+        let state: State = std::array::from_fn(|index| local_row[index]);
         let relative_rotating = [
             state[0] - observer[0],
             state[1] - observer[1],
@@ -523,13 +529,15 @@ fn build_window_sensitivity(
         });
         for measurement_row in h_rotating {
             let mut row = [0.0_f64; STATE_DIM];
-            for column in 0..STATE_DIM {
-                let mut value = 0.0;
-                for inner in 0..3 {
-                    value += measurement_row[inner]
-                        * local[offset][STATE_DIM + inner * STATE_DIM + column];
-                }
-                row[column] = value * scale[column] / sigma;
+            for (column, output) in row.iter_mut().enumerate() {
+                let value = measurement_row
+                    .iter()
+                    .enumerate()
+                    .map(|(inner, sensitivity)| {
+                        sensitivity * local_row[STATE_DIM + inner * STATE_DIM + column]
+                    })
+                    .sum::<f64>();
+                *output = value * scale[column] / sigma;
             }
             if row.iter().any(|value| !value.is_finite()) {
                 return Err("non-finite whitened sensitivity row".into());
@@ -706,9 +714,7 @@ fn evaluate_scenario(
     let mut rate_sum = 0.0_f64;
     let mut relative_range_min = f64::INFINITY;
     let mut relative_range_max = 0.0_f64;
-    for index in 0..=intervals {
-        let observer = observer_reference[index];
-        let target = target_reference[index];
+    for (observer, target) in observer_reference.iter().zip(target_reference.iter()) {
         jacobi_observer_max_drift = jacobi_observer_max_drift.max(
             (jacobi_constant(&observer, mu) - jacobi_observer_initial).abs(),
         );
