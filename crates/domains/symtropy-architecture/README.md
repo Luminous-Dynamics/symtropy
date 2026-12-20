@@ -97,3 +97,7 @@ cargo clippy -p symtropy-architecture --all-targets -- -D warnings
 ```
 
 No compile, test, rustfmt or Clippy result is claimed by this research branch until those commands have actually run.
+
+## Latest exact-head validation
+
+[CI validation receipt](../../../docs/research/lithos-form-002/CI_VALIDATION_RECEIPT_2026-12-20.md): pinned Rust 1.96.0, 76 tests passed, formatting and strict Clippy passed.
