@@ -259,13 +259,13 @@ mod tests {
             (loaded.gravity_stiffness, expected_gravity),
             (loaded.speed_stiffness, expected_speed),
         ] {
-            for row in 0..2 {
-                for column in 0..2 {
+            for (row, expected_row) in expected.iter().enumerate() {
+                for (column, expected_value) in expected_row.iter().enumerate() {
                     assert!(
-                        (actual.values[row][column] - expected[row][column]).abs() < 1.0e-9,
+                        (actual.values[row][column] - expected_value).abs() < 1.0e-9,
                         "matrix [{row},{column}] actual={} expected={}",
                         actual.values[row][column],
-                        expected[row][column]
+                        expected_value
                     );
                 }
             }
