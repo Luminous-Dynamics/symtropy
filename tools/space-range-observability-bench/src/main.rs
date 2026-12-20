@@ -5,8 +5,8 @@ use serde::{Deserialize, Serialize};
 use std::{env, fs, process};
 
 const DIM: usize = 6;
-const MAX_JACOBI_SWEEPS: usize = 512;
-const JACOBI_RELATIVE_TOLERANCE: f64 = 1.0e-14;
+const MAX_SVD_SWEEPS: usize = 1024;
+const SVD_RELATIVE_TOLERANCE: f64 = 1.0e-14;
 const SCALE_GAUGE_MAX_RESIDUAL: f64 = 1.0e-8;
 
 type Matrix6 = [[f64; DIM]; DIM];
@@ -52,6 +52,7 @@ struct Report {
     measurement_model: String,
     dynamics_model: String,
     state_coordinates: String,
+    spectrum_method: String,
     rank_relative_tolerance_ppb: u64,
     spectrum_quantization_per_unit: u64,
     scenarios: Vec<ScenarioReceipt>,
@@ -68,7 +69,7 @@ struct ScenarioReceipt {
     observed_nullity: usize,
     expected_rank: usize,
     expected_nullity: usize,
-    eigenvalues_milli: Vec<i64>,
+    singular_values_milli: Vec<i64>,
     fim_upper_triangle_milli: Vec<i64>,
     scale_gauge_residual_ppb: u64,
     expect_scale_gauge: bool,
@@ -168,11 +169,16 @@ fn validate_fixture(fixture: &Fixture) -> Result<(), String> {
     Ok(())
 }
 
-fn build_fim(fixture: &Fixture, scenario: &Scenario) -> Result<Matrix6, String> {
-    let mut fim = [[0.0_f64; DIM]; DIM];
+fn build_sensitivity(
+    fixture: &Fixture,
+    scenario: &Scenario,
+) -> Result<Vec<[f64; DIM]>, String> {
+    let mut rows = Vec::with_capacity(
+        scenario.observation_times_s.len() * scenario.observer_positions_m.len() * 3,
+    );
     let length_scale = fixture.state_scale.reference_length_m;
     let time_scale = fixture.state_scale.reference_time_s;
-    let inverse_variance = 1.0 / scenario.angular_sigma_rad.powi(2);
+    let inverse_sigma = 1.0 / scenario.angular_sigma_rad;
 
     for time in &scenario.observation_times_s {
         let normalized_time = *time / time_scale;
@@ -203,29 +209,43 @@ fn build_fim(fixture: &Fixture, scenario: &Scenario) -> Result<Matrix6, String> 
                 }
             }
 
-            // z_r = r_0/L and z_v = v_0*T/L. The dimensionless
-            // bearing Jacobian is (L/range) P [I, (t/T) I].
-            let coefficient = length_scale / range;
-            let mut jacobian = [[0.0_f64; DIM]; 3];
-            for row in 0..3 {
+            // Whiten the tangent-plane bearing Jacobian by sigma directly.
+            // Keep A, not only A^T A, so weak directions are not lost by
+            // squaring the condition number before spectral analysis.
+            let coefficient = length_scale / range * inverse_sigma;
+            for measurement_axis in 0..3 {
+                let mut row = [0.0_f64; DIM];
                 for axis in 0..3 {
-                    jacobian[row][axis] = coefficient * projector[row][axis];
-                    jacobian[row][axis + 3] = coefficient * normalized_time * projector[row][axis];
+                    row[axis] = coefficient * projector[measurement_axis][axis];
+                    row[axis + 3] =
+                        coefficient * normalized_time * projector[measurement_axis][axis];
                 }
-            }
-
-            for (row, fim_row) in fim.iter_mut().enumerate() {
-                for (column, fim_value) in fim_row.iter_mut().enumerate() {
-                    let contribution = jacobian
-                        .iter()
-                        .map(|measurement_row| measurement_row[row] * measurement_row[column])
-                        .sum::<f64>();
-                    *fim_value += contribution * inverse_variance;
+                if row.iter().any(|value| !value.is_finite()) {
+                    return Err(format!(
+                        "{}: non-finite whitened sensitivity row",
+                        scenario.scenario_id
+                    ));
                 }
+                rows.push(row);
             }
         }
     }
 
+    if rows.is_empty() {
+        return Err(format!("{}: sensitivity matrix is empty", scenario.scenario_id));
+    }
+    Ok(rows)
+}
+
+fn build_fim(sensitivity: &[[f64; DIM]]) -> Result<Matrix6, String> {
+    let mut fim = [[0.0_f64; DIM]; DIM];
+    for sensitivity_row in sensitivity {
+        for (row, fim_row) in fim.iter_mut().enumerate() {
+            for (column, fim_value) in fim_row.iter_mut().enumerate() {
+                *fim_value += sensitivity_row[row] * sensitivity_row[column];
+            }
+        }
+    }
     for fim_row in &fim {
         for value in fim_row {
             finite(*value, "FIM entry")?;
@@ -234,87 +254,82 @@ fn build_fim(fixture: &Fixture, scenario: &Scenario) -> Result<Matrix6, String> 
     Ok(fim)
 }
 
-fn jacobi_eigenvalues(matrix: Matrix6) -> Result<[f64; DIM], String> {
-    let mut values = matrix;
-    for _ in 0..MAX_JACOBI_SWEEPS {
-        let mut p = 0usize;
-        let mut q = 1usize;
-        let mut largest_off_diagonal = 0.0_f64;
-        let mut largest_diagonal = 1.0_f64;
+// One-sided Jacobi SVD. Orthogonalizing columns of the whitened sensitivity
+// matrix preserves small singular values without forming A^T A.
+fn one_sided_jacobi_singular_values(
+    sensitivity: &[[f64; DIM]],
+) -> Result<[f64; DIM], String> {
+    let mut work = sensitivity.to_vec();
+    let mut converged = false;
 
-        for (row, values_row) in values.iter().enumerate() {
-            largest_diagonal = largest_diagonal.max(values_row[row].abs());
-            for (column, value) in values_row.iter().enumerate().skip(row + 1) {
-                let magnitude = value.abs();
-                if magnitude > largest_off_diagonal {
-                    largest_off_diagonal = magnitude;
-                    p = row;
-                    q = column;
+    for _ in 0..MAX_SVD_SWEEPS {
+        let mut rotated = false;
+        for p in 0..DIM {
+            for q in (p + 1)..DIM {
+                let mut alpha = 0.0_f64;
+                let mut beta = 0.0_f64;
+                let mut gamma = 0.0_f64;
+                for row in &work {
+                    alpha += row[p] * row[p];
+                    beta += row[q] * row[q];
+                    gamma += row[p] * row[q];
                 }
-            }
-        }
-        if largest_off_diagonal <= JACOBI_RELATIVE_TOLERANCE * largest_diagonal {
-            let mut eigenvalues = [0.0_f64; DIM];
-            for (index, values_row) in values.iter().enumerate() {
-                eigenvalues[index] = values_row[index];
-                finite(eigenvalues[index], "FIM eigenvalue")?;
-            }
-            eigenvalues.sort_by(f64::total_cmp);
-            return Ok(eigenvalues);
-        }
+                finite(alpha, "SVD column norm")?;
+                finite(beta, "SVD column norm")?;
+                finite(gamma, "SVD cross product")?;
+                if alpha <= f64::MIN_POSITIVE || beta <= f64::MIN_POSITIVE {
+                    continue;
+                }
+                let scale = (alpha * beta).sqrt();
+                if gamma.abs() <= SVD_RELATIVE_TOLERANCE * scale {
+                    continue;
+                }
 
-        let app = values[p][p];
-        let aqq = values[q][q];
-        let apq = values[p][q];
-        if apq == 0.0 {
-            continue;
-        }
-        let tau = (aqq - app) / (2.0 * apq);
-        let tangent = if tau >= 0.0 {
-            1.0 / (tau + (1.0 + tau * tau).sqrt())
-        } else {
-            -1.0 / (-tau + (1.0 + tau * tau).sqrt())
-        };
-        let cosine = 1.0 / (1.0 + tangent * tangent).sqrt();
-        let sine = tangent * cosine;
-
-        let row_updates = values
-            .iter()
-            .enumerate()
-            .filter_map(|(index, row)| {
-                if index == p || index == q {
-                    None
+                let tau = (beta - alpha) / (2.0 * gamma);
+                let tangent = if tau >= 0.0 {
+                    1.0 / (tau + (1.0 + tau * tau).sqrt())
                 } else {
-                    let aip = row[p];
-                    let aiq = row[q];
-                    Some((index, cosine * aip - sine * aiq, sine * aip + cosine * aiq))
+                    -1.0 / (-tau + (1.0 + tau * tau).sqrt())
+                };
+                let cosine = 1.0 / (1.0 + tangent * tangent).sqrt();
+                let sine = tangent * cosine;
+                for row in &mut work {
+                    let left = row[p];
+                    let right = row[q];
+                    row[p] = cosine * left - sine * right;
+                    row[q] = sine * left + cosine * right;
                 }
-            })
-            .collect::<Vec<_>>();
-        for (index, new_ip, new_iq) in row_updates {
-            values[index][p] = new_ip;
-            values[p][index] = new_ip;
-            values[index][q] = new_iq;
-            values[q][index] = new_iq;
+                rotated = true;
+            }
         }
-
-        values[p][p] = app - tangent * apq;
-        values[q][q] = aqq + tangent * apq;
-        values[p][q] = 0.0;
-        values[q][p] = 0.0;
+        if !rotated {
+            converged = true;
+            break;
+        }
     }
-    Err("Jacobi eigensolver did not converge within the sweep budget".into())
+    if !converged {
+        return Err("one-sided Jacobi SVD did not converge within the sweep budget".into());
+    }
+
+    let mut singular_values = [0.0_f64; DIM];
+    for (column, singular_value) in singular_values.iter_mut().enumerate() {
+        let norm_squared = work.iter().map(|row| row[column] * row[column]).sum::<f64>();
+        *singular_value = norm_squared.sqrt();
+        finite(*singular_value, "singular value")?;
+    }
+    singular_values.sort_by(f64::total_cmp);
+    Ok(singular_values)
 }
 
 fn scale_gauge_residual(
     fixture: &Fixture,
     scenario: &Scenario,
-    fim: &Matrix6,
-    maximum_eigenvalue: f64,
+    sensitivity: &[[f64; DIM]],
+    maximum_singular_value: f64,
 ) -> Result<f64, String> {
     if scenario.observer_positions_m.len() != 1
         || vec_norm3(scenario.observer_positions_m[0]) > 1.0e-12
-        || maximum_eigenvalue <= 0.0
+        || maximum_singular_value <= 0.0
     {
         return Ok(0.0);
     }
@@ -326,18 +341,12 @@ fn scale_gauge_residual(
         gauge[axis + 3] = scenario.relative_velocity_mps[axis] * time_scale / length_scale;
     }
     let gauge_norm = gauge.iter().map(|value| value * value).sum::<f64>().sqrt();
-    let mut product = [0.0_f64; DIM];
-    for row in 0..DIM {
-        for column in 0..DIM {
-            product[row] += fim[row][column] * gauge[column];
-        }
-    }
-    let product_norm = product
+    let residual_squared = sensitivity
         .iter()
-        .map(|value| value * value)
-        .sum::<f64>()
-        .sqrt();
-    Ok(product_norm / (maximum_eigenvalue * gauge_norm.max(f64::MIN_POSITIVE)))
+        .map(|row| row.iter().zip(gauge.iter()).map(|(a, b)| a * b).sum::<f64>().powi(2))
+        .sum::<f64>();
+    let residual = residual_squared.sqrt();
+    Ok(residual / (maximum_singular_value * gauge_norm.max(f64::MIN_POSITIVE)))
 }
 
 fn evaluate(fixture: &Fixture) -> Result<Report, String> {
@@ -346,34 +355,29 @@ fn evaluate(fixture: &Fixture) -> Result<Report, String> {
     let mut all_passed = true;
 
     for scenario in &fixture.scenarios {
-        let fim = build_fim(fixture, scenario)?;
-        let eigenvalues = jacobi_eigenvalues(fim)?;
-        let maximum = eigenvalues[DIM - 1].max(0.0);
-        let negative_tolerance = maximum * fixture.rank_relative_tolerance;
-        if eigenvalues.iter().any(|value| *value < -negative_tolerance) {
-            return Err(format!(
-                "{}: computed FIM is materially non-positive-semidefinite",
-                scenario.scenario_id
-            ));
-        }
-        let rank_threshold = maximum * fixture.rank_relative_tolerance;
-        let observed_rank = eigenvalues
+        let sensitivity = build_sensitivity(fixture, scenario)?;
+        let singular_values = one_sided_jacobi_singular_values(&sensitivity)?;
+        let fim = build_fim(&sensitivity)?;
+        let maximum = singular_values[DIM - 1];
+        let rank_threshold = maximum * fixture.rank_relative_tolerance.sqrt();
+        let observed_rank = singular_values
             .iter()
             .filter(|value| **value > rank_threshold)
             .count();
         let observed_nullity = DIM - observed_rank;
-        let gauge_residual = scale_gauge_residual(fixture, scenario, &fim, maximum)?;
-        let gauge_passed =
-            !scenario.expect_scale_gauge || gauge_residual <= SCALE_GAUGE_MAX_RESIDUAL;
-        let rank_passed = observed_rank == scenario.expected_rank
-            && observed_nullity == scenario.expected_nullity;
+        let gauge_residual =
+            scale_gauge_residual(fixture, scenario, &sensitivity, maximum)?;
+        let gauge_passed = !scenario.expect_scale_gauge
+            || gauge_residual <= SCALE_GAUGE_MAX_RESIDUAL;
+        let rank_passed =
+            observed_rank == scenario.expected_rank && observed_nullity == scenario.expected_nullity;
         let passed = rank_passed && gauge_passed;
         all_passed &= passed;
 
         let quantization = fixture.spectrum_quantization_per_unit;
-        let mut eigenvalues_milli = Vec::with_capacity(DIM);
-        for value in eigenvalues {
-            eigenvalues_milli.push(quantize(value.max(0.0), quantization, "eigenvalue")?);
+        let mut singular_values_milli = Vec::with_capacity(DIM);
+        for value in singular_values {
+            singular_values_milli.push(quantize(value, quantization, "singular value")?);
         }
         let mut fim_upper_triangle_milli = Vec::with_capacity(DIM * (DIM + 1) / 2);
         for (row, fim_row) in fim.iter().enumerate() {
@@ -390,7 +394,7 @@ fn evaluate(fixture: &Fixture) -> Result<Report, String> {
             observed_nullity,
             expected_rank: scenario.expected_rank,
             expected_nullity: scenario.expected_nullity,
-            eigenvalues_milli,
+            singular_values_milli,
             fim_upper_triangle_milli,
             scale_gauge_residual_ppb: quantize(gauge_residual, 1.0e9, "scale gauge residual")?
                 .max(0) as u64,
@@ -405,6 +409,7 @@ fn evaluate(fixture: &Fixture) -> Result<Report, String> {
         measurement_model: fixture.measurement_model.clone(),
         dynamics_model: fixture.dynamics_model.clone(),
         state_coordinates: "z=[r0/L, v0*T/L], dimensionless".into(),
+        spectrum_method: "direct one-sided Jacobi SVD of whitened sensitivity A; FIM A^T A retained only as a receipt".into(),
         rank_relative_tolerance_ppb: quantize(
             fixture.rank_relative_tolerance,
             1.0e9,
@@ -419,7 +424,7 @@ fn evaluate(fixture: &Fixture) -> Result<Report, String> {
         .max(0) as u64,
         scenarios: receipts,
         passed: all_passed,
-        claim_boundary: "synthetic local constant-velocity bearing-FIM check only; not orbital dynamics, global identifiability, calibrated uncertainty, physical sensor validation, or maneuver safety".into(),
+        claim_boundary: "synthetic local constant-velocity bearing sensitivity check only; not orbital dynamics, global identifiability, calibrated uncertainty, physical sensor validation, or maneuver safety".into(),
     })
 }
 
@@ -481,7 +486,8 @@ mod tests {
     }
 
     fn quantized_fim(fixture: &Fixture, scenario: &Scenario) -> Vec<i64> {
-        let matrix = build_fim(fixture, scenario).expect("FIM must build");
+        let sensitivity = build_sensitivity(fixture, scenario).expect("sensitivity must build");
+        let matrix = build_fim(&sensitivity).expect("FIM must build");
         let mut result = Vec::new();
         for (row, matrix_row) in matrix.iter().enumerate() {
             for value in matrix_row.iter().skip(row) {
@@ -492,6 +498,22 @@ mod tests {
             }
         }
         result
+    }
+
+    #[test]
+    fn direct_svd_preserves_weak_singular_values_without_gramian_squaring() {
+        let singular = [1.0, 1.0e-2, 1.0e-4, 1.0e-6, 1.0e-8, 1.0e-12];
+        let mut matrix = Vec::new();
+        for row in 0..DIM {
+            let mut values = [0.0; DIM];
+            values[row] = singular[row];
+            matrix.push(values);
+        }
+        let observed = one_sided_jacobi_singular_values(&matrix).unwrap();
+        for (actual, expected) in observed.iter().zip(singular.iter()) {
+            let relative_error = (actual - expected).abs() / expected;
+            assert!(relative_error < 1.0e-10, "actual={actual:e}, expected={expected:e}");
+        }
     }
 
     #[test]
