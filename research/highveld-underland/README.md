@@ -84,6 +84,7 @@ Useful precedents and frameworks:
 - South African Water Sensitive Urban Design and SuDS guidance integrates stormwater quantity, quality, amenity, and biodiversity: https://wsudsa.org/resources/
 - Gauteng's mining legacy requires basin- and site-specific mine-water and geotechnical assessment; the national acid-mine-drainage review documents potential flooding, corrosion, and localised subsidence mechanisms: https://www.dmre.gov.za/Portals/0/Resource%20Center/Reports%20and%20Other%20Documents/2010_Report_Interministerial%20Committee_Acid%20Mine%20Drainage.pdf
 - Egoli Granite Grassland is a distinctive, threatened Gauteng ecosystem; ecological screening must use current site-specific layers and specialist surveys: https://nba.sanbi.org.za/content/terrestrial/ter_ets.html
+- A December 2026 exploratory Johannesburg grassland study illustrates why soil carbon and ecological value must be measured separately: https://doi.org/10.3390/land15122393
 
 ## Initial deliverables
 
