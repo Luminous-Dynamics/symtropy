@@ -1,0 +1,106 @@
+# LITHOS-FORM-002 — Evidence-Carrying Architectural System
+
+**Status:** research specification + first domain-model implementation  
+**Version:** 0.2.0  
+**Branch:** `research/lithos-form-002`  
+**Parent:** `research/lithos-form-001` / PR #8289  
+**Date:** 2026-12-20
+
+## Executive proposition
+
+LITHOS is not intended to replace professional architectural authoring, BIM, structural analysis, energy simulation, daylight simulation, quantity surveying, or community governance. It is a **typed orchestration and evidence layer** connecting those disciplines around a generative architectural grammar.
+
+The central object is not a render or a mesh. It is a versioned design candidate whose intent, context, spatial graph, grammar transformations, geometry, assemblies, material passports, analysis runs, decisions, and operational observations remain traceably connected.
+
+A candidate is not qualified because it looks plausible or receives a high optimization score. It is qualified only when every declared hard requirement has passing, scoped evidence. Missing evidence, unknown conditions, and unrun tests are not passes.
+
+## What changed from FORM-001
+
+FORM-001 established the research language and prototype brief. FORM-002 makes five changes:
+
+1. **Typed operations, not named gestures.** Every grammar rule declares named input ports, accepted domain types, required parameter types, output type, rule version, and provenance.
+2. **Constraint-first qualification.** Hard constraints are evaluated independently of aesthetic or performance objectives. Unknown is a first-class state and blocks qualification.
+3. **Interoperability rather than reinvention.** LITHOS should exchange building information through open standards and delegate specialist simulation to validated engines.
+4. **Orthogonal design axes.** Tectonic direction, spatial parti, and site/climate response must be varied independently. This prevents an unfair competition in which one style is accidentally given the best plan.
+5. **A building lifecycle thread.** Components retain identity through procurement, fabrication, construction, inspection, repair, replacement, reuse, and post-occupancy review.
+
+## The industry frontier
+
+| Capability | Established practice / comparator | LITHOS relationship |
+|---|---|---|
+| Early site and massing analysis | Autodesk Forma provides area, sun-hours, daylight-potential, wind, and microclimate analyses | Integrate results and their assumptions; do not recreate a proprietary or validated solver |
+| Parametric architectural modelling | Rhino/Grasshopper and related computational design workflows | Add typed architectural semantics, rule preconditions, evidence state, and reproducible candidate lineage |
+| Daylight and building-energy analysis | Ladybug Tools / Honeybee connect design models to Radiance, OpenStudio, and EnergyPlus | Use as specialist analysis adapters; preserve model, weather file, simulation settings, and result provenance |
+| Open BIM exchange | IFC 4.3.2.0 / ISO 16739-1:2024 | Use IFC as an exchange boundary, not as LITHOS's internal grammar |
+| Information delivery requirements | buildingSMART IDS 1.0 | Use IDS for machine-checkable IFC property/classification requirements; add separate geometry, dynamic, and external-data checks where IDS is not designed to operate |
+| Whole-life carbon | RICS Whole Life Carbon Assessment, 2nd edition; EN 15978-aligned methods; EU Level(s) | Preserve system boundary, lifecycle modules, quantities, sources, assumptions, and uncertainty |
+| Circular material recovery | Material passports and the D5 digital circular workflow | Extend component identity into design-time geometry matching, structural qualification, deconstruction, and reuse |
+| Post-occupancy learning | AIA Design for Discovery and established POE practice | Bind original design claims to measured building use, comfort, utilities, repair, and adaptation |
+
+The competitive distinction is **not** that these tools are inadequate. They are strong within their respective domains. The research opportunity is to make cross-domain decisions auditable, composable, reproducible, and persistent over the life of a building.
+
+## Research hypothesis
+
+A typed, constraint-first, provenance-preserving architectural grammar can improve:
+
+- the proportion of design decisions with inspectable evidence;
+- the rate at which invalid rule transformations are detected;
+- the diversity of viable design families;
+- the time required to trace an element from design intent to material source and maintenance procedure;
+- the quality of comparisons between architect-led, parametric, grammar-assisted, and reuse-first workflows;
+
+without worsening programme fit, accessibility, safety, environmental performance, lifecycle cost, or cultural accountability.
+
+This is a **falsifiable hypothesis**, not a result or a claim of superiority.
+
+## Critical design-science correction: separate the axes
+
+The original three architectural directions are tectonic/design-language families:
+
+- A — Lithic Classicism
+- B — Geological Organicism
+- C — Tectonic Futurism
+
+The Great Archive brief also names three spatial compositions:
+
+- The Strata Archive
+- The Luminous Cloister
+- The Memory Ring
+
+These are not the same classification. A spatial parti is not a style. FORM-002 therefore requires a factorial comparison: test each tectonic family against each spatial parti, rather than tying one parti to one style. Site response and material availability are additional controlled factors.
+
+This creates a 3 × 3 concept matrix before any integrated selection. It makes the competition more scientifically useful and reduces confounding.
+
+## Work packages
+
+| ID | Work | Deliverable |
+|---|---|---|
+| FORM-002 | Executable grammar contract | Typed operators, named ports, typed parameters, fail-closed validation |
+| DATA-001 | Open information exchange | IFC 4.3 / IDS boundary and explicit limitations |
+| MAT-001 | Geological/material intelligence | Material passport, scanned component geometry, condition and reuse evidence |
+| LIGHT-001 | Luminous architecture | Climate files, daylight, glare, solar, ventilation, thermal and water analysis |
+| CULTURE-001 | Living symbolism | Participatory methods, permissions, attribution, plural interpretation and dissent |
+| TIME-001 | Lifecycle evidence thread | Fabrication, as-built records, inspection, repair, replacement, adaptation and POE |
+| ARCH-001 | Great Archive competition | 3 × 3 concept matrix, common brief, plans/sections, comparative evidence |
+| PORTFOLIO-001 | Institutional network | Shared services, distributed access, phased delivery and portfolio-level performance |
+
+## Implementation boundary
+
+The first Rust crate, `symtropy-architecture`, is a **domain model and qualification core**. It does not generate a building mesh, solve a structure, determine code compliance, or run an environmental simulation. It formalizes the data and fail-closed decision rules needed to integrate such engines later.
+
+No runner, compilation result, structural analysis, environmental simulation, physical prototype, or community approval is claimed by this branch.
+
+## Primary references
+
+- Huang et al. (2025), *Performance-Driven Generative Design in Buildings: A Systematic Review*, Buildings 15(24), 4556. https://doi.org/10.3390/buildings15244556
+- Huang, Zhu & Wu (2026), *A Performance-Driven framework for building form generation based on 3D shape Grammar: A case study in BIPV performance*, Energy and Buildings 363, 117584. https://doi.org/10.1016/j.enbuild.2026.117584
+- De Wolf et al. (2024), *D5 digital circular workflow: five digital steps towards matchmaking for material reuse in construction*, npj Materials Sustainability 2, 36. https://doi.org/10.1038/s44296-024-00034-8
+- *Nested stone pasts and futures: stone reuse prototyping at St Leonard’s Hill* (2025). https://doi.org/10.1007/s44150-025-00149-z
+- buildingSMART International, IFC 4.3.2.0 / ISO 16739-1:2024. https://www.buildingsmart.org/standards/bsi-standards/industry-foundation--classes/
+- buildingSMART International, Information Delivery Specification (IDS 1.0). https://www.buildingsmart.org/standards/bsi-standards/information-delivery-specification-ids/
+- RICS, Whole Life Carbon Assessment, 2nd edition. https://www.rics.org/profession-standards/rics-standards-and-guidance/sector-standards/construction-standards/whole-life-carbon-assessment
+- European Commission, Level(s). https://green-forum.ec.europa.eu/green-business/levels/quick-introduction-levels_en
+- AIA, Design for Discovery. https://www.aia.org/design-excellence/aia-framework-for-design-excellence/discovery
+- Ladybug Tools, Honeybee. https://www.ladybug.tools/honeybee.html
+- National Laboratory of the Rockies, OpenStudio. https://www.nlr.gov/buildings/openstudio
+- Autodesk, Forma features. https://www.autodesk.com/products/forma/product-details
