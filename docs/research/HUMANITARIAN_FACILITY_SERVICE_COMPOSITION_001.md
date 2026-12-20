@@ -297,3 +297,68 @@ Consequences for the profile:
 - The cold-chain service owner in T0 is the service-trajectory composer (#3894), not the power-federation owner. The actual specialist refrigeration evidence provider remains an explicit owner gap.
 - Communications service delivery likewise remains UNKNOWN in T0; #6214 owns federation/authority scope, not a validated telecom-availability model. #3894 can consume an owner-supplied communication trace but cannot create one.
 - T0 physical electricity outputs reference #3418, which owns grid/island/black-start and critical-load qualification. Owner bindings remain REFERENCE_ONLY with no output receipts or physical claims.
+
+
+## T1 cold-chain service qualification protocol (proposed)
+
+### Normative/product references are not measured service evidence
+
+WHO IMD-PQS E003 covers vaccine refrigerators/freezers and their distinct appliance technologies, energy sources and holdover characteristics. E006 covers temperature monitoring devices, event loggers and equipment-monitoring systems. The current E006 page states that all vaccine refrigerators require at least Level 1 equipment monitoring; its 2026 transition calls for EMS across all vaccine refrigerators. These are device/product requirements and monitoring conventions, not proof that a particular installed unit has been commissioned correctly or maintained within range.
+
+WHO references:
+- E003: https://extranet.who.int/prequal/immunization-devices/e003-refrigerators-and-freezers
+- E006: https://extranet.who.int/prequal/immunization-devices/e006-temperature-monitoring-devices
+- E006 logger / EMS specifications include DL01, EM01, DS01 and product-specific verification protocols, listed on the E006 page.
+
+E003 illustrates why the benchmark must use a declared appliance model: some non-lined compression products have a stated minimum holdover under specified conditions of four hours, while many ice-lined designs can maintain acceptable temperature for at least 20 hours without power; other models and designs have different envelopes. These values must not be converted into universal holdover assumptions.
+
+### Required frozen context-of-use bundle
+
+Every T1 cold-chain trajectory binds:
+
+1. Exact appliance manufacturer, model, variant, serial/asset identity, firmware/controller revision, PQS product ID/status where applicable, manufacture date and maintenance/repair history.
+2. Exact use profile and responsible immunization/clinical programme, product manufacturer's labelled conditions, freeze sensitivity, load/stock arrangement and approved excursion/disposition procedure. A vaccine cold-chain envelope must not be generalized to all medicines or biologics.
+3. Commissioning and temperature-mapping report for the installed appliance, including loading configuration and sensor positions covering mapped warm/cold points; retain the exact profile revision and source artifact digest.
+4. Raw temperature/event logger records, logger identity/revision, timebase/clock state, data completeness/coverage, placement, calibration/capability evidence where applicable, alarms and backup readings. Missing logger intervals stay UNKNOWN; interpolation cannot be silently promoted to observation.
+5. Energy inputs: actual power-source trace and voltage/quality where required, appliance-specific electrical draw, backup/solar/battery configuration, usable energy and common-cause dependencies from #3418 and its specialist electrical owners.
+6. Ambient/environment profile, door-opening/use pattern, thermal load, airflow/placement and any declared environmental preconditions.
+7. Local operator/technician capability, approved contingency steps, spares, escalation route and maintenance/repair/requalification evidence, with #8081 used for capability composition rather than invented technician availability.
+
+### Frozen T1 matched trials
+
+On a safe unoccupied test arrangement with thermal surrogate loads—not clinical stock—compare the exact same initial state and byte-identical disturbance traces:
+
+- B0: datasheet/nameplate and power-availability-only classification.
+- B1: appliance-specific declared holdover model using the exact manufacturer/PQS product envelope.
+- B2: instrumented independent logger time-series plus appliance/commissioning evidence.
+- B3: evidence-bound composition of power, appliance, logger, maintenance and use-specific programme outputs.
+
+Stress families include mains loss at different thermal states and ambient conditions; repeated/intermittent power; brownout or out-of-envelope supply where safe and approved by the test protocol; power restored before thermal recovery; logger battery/data-path loss; clock reset/time drift; stale or missing records; sensor relocation; door/load changes; freeze event; and repair followed by incomplete requalification. Electrical and thermal challenges require a qualified test facility and an approved risk assessment.
+
+### Outcomes and anti-shortcut metrics
+
+Report separately:
+
+- degree-hours above and below the exact product/use-specific qualified envelope;
+- freeze-exposure duration/events and any other product-specific excursion predicate;
+- time from outage to first envelope breach, not nominal runtime-to-empty alone;
+- actual holdover and thermal recovery time, with model error against independent instrumentation;
+- temperature-record coverage, missing intervals, timestamp monotonicity and uncertainty;
+- alarm detection delay, false/missed alarms and independent evidence-path common causes;
+- repair diagnosis, access, parts delay, repair duration and post-repair remapping/requalification;
+- service disposition: `QUALIFIED_FOR_DECLARED_USE`, `EXCURSION_PENDING_COMPETENT_DISPOSITION`, `NOT_QUALIFIED`, `UNKNOWN` or `NOT_ASSESSABLE` according to owner-defined rules; CRF must not adjudicate whether affected vaccine/medicine stock may be used.
+
+Proposed gates, to be preregistered with the specialist owner before physical testing:
+- zero false-positive `QUALIFIED_FOR_DECLARED_USE` when the exact appliance, applicable envelope, logger coverage, authority or required evidence is missing, stale, conflicted or revoked;
+- zero generic 2–8 °C inference where the exact product/use profile does not specify that range;
+- 100% detection of seeded logger gaps, timebase discontinuity, sensor/profile revision mismatch and missing commissioning/temperature-mapping evidence;
+- 100% paired input and event digest equality across benchmark arms;
+- thermal prediction error and uncertainty coverage reported against the independent reference, with acceptance limits set from the exact model/use risk and measurement system—not invented by the T0 composition layer.
+
+### Explicit ownership gap
+
+No dedicated Luminous medical-refrigeration/vaccine-appliance dynamic model owner was identified in the current repository audit. #3894 owns service consequence propagation; #3418 owns electrical system qualification; WHO IMD-PQS E003/E006 provide external product/monitoring specifications; Mycelix metrology owners qualify measurement evidence. None of these, alone, is a validated as-installed refrigeration thermal model. T1 therefore requires a specific appliance/model output provider or an independently qualified measured thermal trajectory. Until then, clinic cold-chain status remains NOT_ASSESSED and receives no service credit.
+
+### Research rationale
+
+NIST's 29 September 2026 lifeline-resilience paper identifies a remaining gap in consistent system-level objectives and guidance for interdependent service continuity and recovery. This supports CRF's composition-level focus but does not validate this implementation: https://www.nist.gov/publications/advancing-resilience-across-lifeline-infrastructure-systems-need-consistent-guidance
