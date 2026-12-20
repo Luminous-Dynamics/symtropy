@@ -1,0 +1,405 @@
+{
+  "schema_version": "0.1.0",
+  "programme": "LITHOS-ARCH-001",
+  "title": "Great Archive common programme and operational graph",
+  "status": "site_independent_brief_hypothesis",
+  "dimensions": "no_area_or_capacity_values_assumed_before_archival_brief_and_site_selection",
+  "zone_codes": {
+    "P": "public",
+    "R": "controlled_research",
+    "C": "protected_collections",
+    "S": "staff_and_conservation",
+    "L": "logistics_and_building_services",
+    "O": "public_landscape_and_external_space"
+  },
+  "spaces": [
+    {
+      "id": "forecourt",
+      "zone": "O",
+      "purpose": "arrival, gathering, accessible outdoor approach",
+      "requirements": [
+        "shade_and_weather_protection",
+        "accessible_connections",
+        "climate_and_hydrology_response"
+      ]
+    },
+    {
+      "id": "main_entrance",
+      "zone": "P",
+      "purpose": "welcoming arrival and orientation",
+      "requirements": [
+        "legibility",
+        "equivalent_access",
+        "security_without_intimidation"
+      ]
+    },
+    {
+      "id": "orientation_hall",
+      "zone": "P",
+      "purpose": "visitor orientation and distribution",
+      "requirements": [
+        "clear_wayfinding",
+        "uncontrolled_public_use",
+        "multiple_egress_strategy"
+      ]
+    },
+    {
+      "id": "hall_of_memory",
+      "zone": "P",
+      "purpose": "major public civic room",
+      "requirements": [
+        "human_scale_at_edges",
+        "acoustic_control",
+        "daylight_and_glare_strategy",
+        "multiple_accessible_exits"
+      ]
+    },
+    {
+      "id": "public_reading",
+      "zone": "P",
+      "purpose": "general reading and public access to knowledge",
+      "requirements": [
+        "daylight_control",
+        "quiet_acoustics",
+        "accessible_services"
+      ]
+    },
+    {
+      "id": "exhibition_gallery",
+      "zone": "P",
+      "purpose": "public exhibition and interpretation",
+      "requirements": [
+        "flexible_display",
+        "lighting_control",
+        "environmental_limits_for_exhibits"
+      ]
+    },
+    {
+      "id": "learning_rooms",
+      "zone": "P",
+      "purpose": "education, workshops and community activity",
+      "requirements": [
+        "flexible_furniture",
+        "acoustic_separation",
+        "accessible_storage_and_amenities"
+      ]
+    },
+    {
+      "id": "public_amenities",
+      "zone": "P",
+      "purpose": "toilets, rest, hydration and visitor support",
+      "requirements": [
+        "clear_wayfinding",
+        "accessible_provision",
+        "near_public_route"
+      ]
+    },
+    {
+      "id": "staffed_research_gate",
+      "zone": "R",
+      "purpose": "controlled transition to research areas",
+      "requirements": [
+        "staff_visibility",
+        "access_logging",
+        "dignified_transition"
+      ]
+    },
+    {
+      "id": "specialist_reading",
+      "zone": "R",
+      "purpose": "supervised use of restricted or fragile materials",
+      "requirements": [
+        "staff_supervision",
+        "controlled_lighting",
+        "collection_handling_protocol"
+      ]
+    },
+    {
+      "id": "consultation_rooms",
+      "zone": "R",
+      "purpose": "research consultation and specialist access",
+      "requirements": [
+        "privacy",
+        "acoustic_control",
+        "staffed_access"
+      ]
+    },
+    {
+      "id": "digitization_lab",
+      "zone": "S",
+      "purpose": "digitization and imaging operations",
+      "requirements": [
+        "lighting_control",
+        "dust_and_vibration_management",
+        "equipment_services"
+      ]
+    },
+    {
+      "id": "conservation_lab",
+      "zone": "S",
+      "purpose": "conservation and treatment work",
+      "requirements": [
+        "specialist_environment",
+        "cleaning_and_waste_procedure",
+        "equipment_services"
+      ]
+    },
+    {
+      "id": "intake_receiving",
+      "zone": "L",
+      "purpose": "secure intake of incoming materials",
+      "requirements": [
+        "controlled_loading",
+        "weather_protection",
+        "chain_of_custody"
+      ]
+    },
+    {
+      "id": "quarantine",
+      "zone": "C",
+      "purpose": "isolation of incoming materials before integration",
+      "requirements": [
+        "separate_air_and_pest_procedure_as_required",
+        "controlled_access",
+        "inspection"
+      ]
+    },
+    {
+      "id": "secure_collections",
+      "zone": "C",
+      "purpose": "protected long-term storage",
+      "requirements": [
+        "collection_specific_environment",
+        "fire_and_water_risk_strategy",
+        "redundant_monitoring",
+        "security_and_continuity"
+      ]
+    },
+    {
+      "id": "building_plant",
+      "zone": "L",
+      "purpose": "environmental, power, water and life-safety services",
+      "requirements": [
+        "independent_service_zones",
+        "maintainable_access",
+        "continuity_and_alarm_strategy"
+      ]
+    },
+    {
+      "id": "staff_workspaces",
+      "zone": "S",
+      "purpose": "administration and archive operations",
+      "requirements": [
+        "staff_access",
+        "daylight_and_comfort",
+        "operational_adjacency"
+      ]
+    },
+    {
+      "id": "service_yard",
+      "zone": "L",
+      "purpose": "loading, waste, maintenance and service access",
+      "requirements": [
+        "separate_service_approach",
+        "secure_perimeter",
+        "vehicle_and_pedestrian_safety"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "forecourt",
+      "to": "main_entrance",
+      "type": "accessible_public_route",
+      "priority": "required"
+    },
+    {
+      "from": "main_entrance",
+      "to": "orientation_hall",
+      "type": "direct_public_adjacency",
+      "priority": "required"
+    },
+    {
+      "from": "orientation_hall",
+      "to": "hall_of_memory",
+      "type": "public_route",
+      "priority": "preferred"
+    },
+    {
+      "from": "orientation_hall",
+      "to": "public_reading",
+      "type": "public_route",
+      "priority": "required"
+    },
+    {
+      "from": "orientation_hall",
+      "to": "exhibition_gallery",
+      "type": "public_route",
+      "priority": "required"
+    },
+    {
+      "from": "orientation_hall",
+      "to": "learning_rooms",
+      "type": "public_route",
+      "priority": "required"
+    },
+    {
+      "from": "orientation_hall",
+      "to": "public_amenities",
+      "type": "public_route",
+      "priority": "required"
+    },
+    {
+      "from": "public_reading",
+      "to": "staffed_research_gate",
+      "type": "staffed_controlled_transition",
+      "priority": "preferred"
+    },
+    {
+      "from": "staffed_research_gate",
+      "to": "specialist_reading",
+      "type": "controlled_route",
+      "priority": "required"
+    },
+    {
+      "from": "specialist_reading",
+      "to": "consultation_rooms",
+      "type": "staffed_research_adjacency",
+      "priority": "preferred"
+    },
+    {
+      "from": "intake_receiving",
+      "to": "quarantine",
+      "type": "secure_collection_transfer",
+      "priority": "required"
+    },
+    {
+      "from": "quarantine",
+      "to": "conservation_lab",
+      "type": "controlled_processing",
+      "priority": "required"
+    },
+    {
+      "from": "conservation_lab",
+      "to": "secure_collections",
+      "type": "controlled_transfer",
+      "priority": "required"
+    },
+    {
+      "from": "secure_collections",
+      "to": "specialist_reading",
+      "type": "staffed_supervised_release",
+      "priority": "required"
+    },
+    {
+      "from": "digitization_lab",
+      "to": "secure_collections",
+      "type": "controlled_material_transfer",
+      "priority": "preferred"
+    },
+    {
+      "from": "service_yard",
+      "to": "intake_receiving",
+      "type": "separate_service_route",
+      "priority": "required"
+    },
+    {
+      "from": "service_yard",
+      "to": "building_plant",
+      "type": "maintainable_service_route",
+      "priority": "required"
+    },
+    {
+      "from": "staff_workspaces",
+      "to": "conservation_lab",
+      "type": "staff_route",
+      "priority": "preferred"
+    },
+    {
+      "from": "staff_workspaces",
+      "to": "staffed_research_gate",
+      "type": "staff_route",
+      "priority": "preferred"
+    }
+  ],
+  "forbidden_relationships": [
+    {
+      "from": "secure_collections",
+      "to": "hall_of_memory",
+      "type": "uncontrolled_public_adjacency",
+      "reason": "collections must not open directly into a public atrium or uncontrolled civic hall"
+    },
+    {
+      "from": "intake_receiving",
+      "to": "orientation_hall",
+      "type": "shared_uncontrolled_route",
+      "reason": "incoming collection transfer must not cross uncontrolled visitor circulation"
+    },
+    {
+      "from": "service_yard",
+      "to": "forecourt",
+      "type": "unmanaged_vehicle_pedestrian_conflict",
+      "reason": "service and public arrival require designed separation"
+    }
+  ],
+  "circulation_systems": [
+    {
+      "id": "public",
+      "sequence": [
+        "forecourt",
+        "main_entrance",
+        "orientation_hall"
+      ],
+      "rule": "all principal public destinations have qualified equivalent-access routes",
+      "access_class": "public"
+    },
+    {
+      "id": "research",
+      "sequence": [
+        "staffed_research_gate",
+        "specialist_reading",
+        "consultation_rooms"
+      ],
+      "rule": "controlled and staffed access",
+      "access_class": "controlled_research"
+    },
+    {
+      "id": "collections",
+      "sequence": [
+        "service_yard",
+        "intake_receiving",
+        "quarantine",
+        "conservation_lab",
+        "secure_collections"
+      ],
+      "rule": "secure chain of custody; no uncontrolled public crossing",
+      "access_class": "collections"
+    },
+    {
+      "id": "staff",
+      "sequence": [
+        "staff_workspaces",
+        "conservation_lab"
+      ],
+      "rule": "maintainable access without compromising collection security",
+      "access_class": "staff"
+    },
+    {
+      "id": "emergency",
+      "sequence": [],
+      "rule": "project-specific egress and emergency access strategy determined by local code and qualified professionals",
+      "access_class": "emergency"
+    }
+  ],
+  "unknowns_to_resolve": [
+    "archive mission, collection types, quantities, growth and retention policy",
+    "collection-specific environmental and security criteria",
+    "staffing model, opening hours and public service model",
+    "site boundary, survey, access, land rights and planning constraints",
+    "geotechnical, hydrological, ecological and heritage conditions",
+    "local climate files and future climate scenarios",
+    "applicable fire, accessibility, structural and building regulations",
+    "budget, cost year, procurement and material availability",
+    "disaster continuity, off-site storage and digital preservation strategy"
+  ]
+}
