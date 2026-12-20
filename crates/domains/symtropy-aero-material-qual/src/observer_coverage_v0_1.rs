@@ -59,7 +59,7 @@ const INCOMPLETE_FIELDS: &[&str] = &[
     "retention_available",
 ];
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub enum CoverageStatus {
     QualifiedCompleteForScope,
     Incomplete,
@@ -80,7 +80,7 @@ impl CoverageStatus {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub enum ReplayConsequence {
     AllowScopedAbsenceInference,
     Abstain,
