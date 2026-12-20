@@ -189,7 +189,6 @@ struct Draft {
     machine_selection_score: f64,
 }
 
-
 fn fail(message: impl Into<String>) -> String {
     message.into()
 }
@@ -638,7 +637,6 @@ fn rank(
         claim_ceiling: CLAIM_CEILING,
     })
 }
-
 
 fn run() -> Result<(), String> {
     let args: Vec<String> = std::env::args().collect();
