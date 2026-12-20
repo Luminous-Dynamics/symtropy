@@ -175,20 +175,6 @@ struct MachineState {
     busy_time: f64,
 }
 
-#[derive(Debug, Clone)]
-struct Draft {
-    job_id: String,
-    machine_group: String,
-    machine_id: String,
-    operation_index: u64,
-    machine_status: String,
-    machine_available_from: f64,
-    machine_busy_time: f64,
-    effective_processing_time: f64,
-    primary_score: f64,
-    machine_selection_score: f64,
-}
-
 fn fail(message: impl Into<String>) -> String {
     message.into()
 }
