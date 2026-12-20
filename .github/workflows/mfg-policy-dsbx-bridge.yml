@@ -1,0 +1,40 @@
+name: Manufacturing Policy DynaSchedBench Bridge
+on:
+  pull_request:
+    paths:
+      - "schemas/manufacturing/dsbx_policy_*.schema.json"
+      - "tools/mfg-policy-dsbx-bridge/**"
+      - ".github/workflows/mfg-policy-dsbx-bridge.yml"
+  push:
+    branches:
+      - research/mfg-policy-dsbx-interop
+    paths:
+      - "schemas/manufacturing/dsbx_policy_*.schema.json"
+      - "tools/mfg-policy-dsbx-bridge/**"
+      - ".github/workflows/mfg-policy-dsbx-bridge.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check Rust formatting
+        run: cargo fmt --manifest-path tools/mfg-policy-dsbx-bridge/Cargo.toml -- --check
+      - name: Rust contract and adversarial tests
+        run: cargo test --manifest-path tools/mfg-policy-dsbx-bridge/Cargo.toml
+      - name: Build release CLI
+        run: cargo build --release --manifest-path tools/mfg-policy-dsbx-bridge/Cargo.toml
+      - name: Python projection and agent protocol tests
+        working-directory: tools/mfg-policy-dsbx-bridge
+        env:
+          SYMTROPY_DSBX_BRIDGE_BIN: \${{ github.workspace }}/tools/mfg-policy-dsbx-bridge/target/release/mfg-policy-dsbx-bridge
+        run: python -m unittest -v test_agent.py
+      - name: Strict Clippy
+        run: cargo clippy --manifest-path tools/mfg-policy-dsbx-bridge/Cargo.toml -- -D warnings
