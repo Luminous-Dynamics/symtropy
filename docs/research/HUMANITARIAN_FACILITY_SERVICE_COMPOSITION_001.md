@@ -364,3 +364,18 @@ No dedicated Luminous medical-refrigeration/vaccine-appliance dynamic model owne
 ### Research rationale
 
 NIST's 29 September 2026 lifeline-resilience paper identifies a remaining gap in consistent system-level objectives and guidance for interdependent service continuity and recovery. This supports CRF's composition-level focus but does not validate this implementation: https://www.nist.gov/publications/advancing-resilience-across-lifeline-infrastructure-systems-need-consistent-guidance
+
+
+## Dependency-reference semantics and buffered service (T0/T1 boundary)
+
+In schema v0.1, `depends_on_service_ids` is a **reference inventory only**. It asserts that a relationship is in the declared scenario graph; it does not encode ALL/ANY semantics, thresholds, propagation latency, common-cause closure, physical resource conservation, partial degradation, buffer state or an immediate failure rule. T0 only verifies that referenced IDs exist.
+
+This distinction is essential for service continuity:
+- A power outage may not immediately interrupt a cold-chain service while the exact appliance remains within its validated thermal envelope.
+- A pump outage may not immediately interrupt point-of-use water while usable, quality-admitted storage and gravity/pressure delivery remain sufficient.
+- A communications outage may leave local operation/store-and-forward intact while external synchronization is unavailable.
+- A service may degrade partially before it breaches a declared floor; binary healthy/failed propagation is insufficient.
+
+At T1, every dependency used in an executable trajectory must resolve to the existing owner-native dependency semantics and evidence: typed relationship, ALL/ANY or threshold logic, latency, buffer/resource state, failure domain, timebase, valid scope and applicable model revision. Use Symtropy #3894 for service propagation, #1739 for event/resource timing, and the relevant water/power/thermal/communications owner for physical state. A missing or ambiguous relation is `UNKNOWN` / `NOT_ASSESSABLE`, never an inferred immediate failure or an assumed healthy path.
+
+Do not implement a second dependency graph or resource ledger in this profile. The profile stores references; owners provide the executable semantics and receipts.
