@@ -320,8 +320,29 @@ class HumanitarianFacilityProfileTests(unittest.TestCase):
         self.assertTrue({"POTABLE_WATER", "NONPOTABLE_WATER", "SANITATION", "ENVIRONMENTAL_SUPPORT", "REPAIR_SUPPORT"}.issubset(service_types))
         result = validate_profile(profile, self.schema)
         self.assertEqual(result["service_dispositions"]["drinking-water"], "ZERO_CREDIT_QUALITY_NOT_ADMITTED_OR_UNKNOWN")
-        self.assertEqual(result["service_dispositions"]["hygiene-water"], "ZERO_CREDIT_QUALITY_NOT_ADMITTED_OR_UNKNOWN")
-        self.assertEqual(result["service_dispositions"]["sanitation"], "UNKNOWN_NO_CREDIT")
+        self.assertEqual(result["service_dispositions"]["sanitation-water"], "ZERO_CREDIT_QUALITY_NOT_ADMITTED_OR_UNKNOWN")
+        self.assertEqual(result["service_dispositions"]["sanitation-water"], "ZERO_CREDIT_QUALITY_NOT_ADMITTED_OR_UNKNOWN")
+        sanitation = next(s for s in profile["services"] if s["service_id"] == "sanitation")
+        self.assertEqual(sanitation["depends_on_service_ids"], ["sanitation-water"])
+        water = next(s for s in profile["services"] if s["service_id"] == "sanitation-water")
+        self.assertEqual(water["intended_use"], ["toilet-flushing"])
+
+    def test_companion_service_floor_units_match_the_declared_metric(self):
+        water_point = json.loads((ROOT / "docs/research/fixtures/humanitarian_community_water_point_synthetic_v0.1.json").read_text())
+        shelter_profile = json.loads((ROOT / "docs/research/fixtures/humanitarian_temporary_shelter_synthetic_v0.1.json").read_text())
+        for profile, expected in [
+            (water_point, {"pump-power": "fraction", "communications": "fraction", "repair-support": "hours"}),
+            (shelter_profile, {"critical-electricity": "fraction", "communications": "fraction", "sanitation": "fraction", "repair-support": "hours", "environmental-support": "occupant-hour"}),
+        ]:
+            by_id = {s["service_id"]: s for s in profile["services"]}
+            for service_id, unit in expected.items():
+                self.assertEqual(by_id[service_id]["service_floor"]["unit"], unit, (profile["profile_id"], service_id))
+
+    def test_shelter_toilet_flushing_water_is_not_personal_hygiene_water(self):
+        profile = json.loads((ROOT / "docs/research/fixtures/humanitarian_temporary_shelter_synthetic_v0.1.json").read_text())
+        sanitation_water = next(s for s in profile["services"] if s["service_id"] == "sanitation-water")
+        self.assertEqual(sanitation_water["intended_use"], ["toilet-flushing"])
+        self.assertNotIn("personal-hygiene", sanitation_water["intended_use"])
 
 if __name__ == "__main__":
     unittest.main()
