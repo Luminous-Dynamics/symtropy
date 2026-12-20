@@ -22,7 +22,9 @@ pub use nesting::{NestingCandidate, NestingValidationIssue};
 pub mod geometry;
 pub use geometry::{GeometryAdapterResult, GeometryResultValidationIssue};
 pub mod decision;
-pub use decision::{EvaluationQuery, EvaluationSelectionReceipt, DecisionValidationIssue, select_next_evaluation};
+pub use decision::{
+    DecisionValidationIssue, EvaluationQuery, EvaluationSelectionReceipt, select_next_evaluation,
+};
 
 /// Content-digest algorithm used to identify an immutable artifact.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
