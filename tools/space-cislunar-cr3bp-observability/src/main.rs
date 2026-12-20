@@ -655,6 +655,8 @@ fn summarize_windows(
         let singular = one_sided_jacobi_singular_values(&rows)?;
         let sigma_min = singular[0];
         let sigma_max = singular[STATE_DIM - 1];
+        // Standard SVD numerical-rank threshold: max(m,n) * eps * sigma_max.
+        // The fixture multiplier defaults to one and is explicit in the receipt.
         let tolerance = numerical.rank_relative_tolerance_multiplier
             * rows.len().max(STATE_DIM) as f64
             * f64::EPSILON
