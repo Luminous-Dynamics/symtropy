@@ -847,7 +847,9 @@ fn derive_resource_transitions(
                     .then_some((assignment, operation))
             })
             .collect();
-        sequence.sort_by_key(|(assignment, _)| (assignment.start_tick, assignment.operation_id.as_str()));
+        sequence.sort_by_key(|(assignment, _)| {
+            (assignment.start_tick, assignment.operation_id.as_str())
+        });
 
         let mut previous_pool = worker.initial_pool_id.as_str();
         let mut previous_end_tick = 0_u64;
