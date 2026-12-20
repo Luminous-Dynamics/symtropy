@@ -185,3 +185,96 @@ Each water service remains use-specific and receives zero credit while quality a
 ### T0 companion-profile semantic review
 
 The community water-point and temporary-shelter fixtures use service-floor units that match their declared metric dimensions (fractions for availability/service fractions, hours for repair-support duration, occupant-hours for protected occupancy). The shelter's sanitation dependency is explicitly linked to a separate non-potable toilet-flushing water service; personal-hygiene water is not used as a proxy for sanitation functionality. Both toilet-flushing water and sanitation remain independently uncredited while their respective use-quality and downstream-disposition evidence is unknown.
+
+
+## Benchmark protocol and external baseline crosswalk (T0.4 planning)
+
+### What is being compared
+
+CRF is an application/composition layer. It is not a competing hydraulic, electrical, clinical, sanitation or shelter-physics solver. Compare it on whether it preserves semantics, evidence boundaries, authorities and per-service outcomes when specialist outputs are composed into one facility mission.
+
+### External standards and specialist baselines
+
+| Reference | What it legitimately provides | CRF comparison boundary |
+|---|---|---|
+| WHO/UNICEF WASH FIT, 2nd edition (2022) | Risk-based continuous improvement for healthcare water, sanitation, hand hygiene, environmental cleaning, healthcare waste and selected energy/building-management elements. | Preserve WASH FIT assessments and actions; evaluate time-resolved service continuity and evidence binding. WASH FIT is not a hydraulic or energy solver. |
+| Sphere Handbook (2018) | Humanitarian Charter, Protection Principles, Core Humanitarian Standard and minimum standards for WASH, food/nutrition, shelter/settlement and health. | Use applicable standards as normative/service requirements, with local applicability review. Sphere is not a facility simulation engine. |
+| NIST lifeline resilience (2026) | Research on interdependent water, wastewater, electric power, fuel, communications and transportation service continuity and recovery; identifies need for more consistent system-level guidance. | Treat cross-sector service objectives, recovery and organizational action as the key research gap; do not claim this profile alone closes it. |
+| EPA WNTR 1.5.0 / EPANET | Water-distribution network hydraulics and resilience simulation. | Consume the exact model outputs and validation envelopes; assess delivered water service and quality admission separately. |
+| NLR REopt API v3 / REopt.jl | Techno-economic optimization for building, campus, community and microgrid energy systems. | Consume optimal system options and energy trajectories; test whether critical facility services are actually met. |
+| OGC SensorThings API 2.0 (published 30 November 2026) | Open, geospatial sensing/observation and measurement-context interoperability aligned with OGC/ISO observation concepts. | Use as a read-only observation exchange route; it does not itself certify calibration, admissibility, safety or action authority. |
+| ISO 37123:2019 (confirmed current in 2025) | Comparable city/municipal resilience indicators. | Map facility outcome vectors to municipal indicators without replacing the facility-level time-series evidence. |
+| OCDS / OC4IDS 0.9.5 | Structured disclosure of public contracting and infrastructure project lifecycle information. | Connect project, contract and amendment records to verified commissioning/service outcomes; schema validity is not evidence quality. |
+
+Official references:
+- WHO WASH FIT: https://www.who.int/publications/i/item/9789240043237
+- Sphere Handbook: https://spherestandards.org/handbook/
+- NIST, *Advancing Resilience Across Lifeline Infrastructure Systems* (29 September 2026): https://www.nist.gov/publications/advancing-resilience-across-lifeline-infrastructure-systems-need-consistent-guidance
+- EPA WNTR: https://usepa.github.io/WNTR/
+- NLR REopt API: https://developer.nlr.gov/docs/energy-optimization/reopt/
+- OGC SensorThings API 2.0 announcement (30 November 2026): https://www.ogc.org/announcement/sensorthings-api-version-2-0-standard/
+- ISO 37123:2019: https://www.iso.org/standard/70428.html
+- OC4IDS schema reference: https://standard.open-contracting.org/infrastructure/latest/en/reference/
+- OCDS: https://www.open-contracting.org/data-standard/
+
+### Matched benchmark arms
+
+Every arm receives the same facility profile, service demands, model revisions, exogenous event trace, resource budget, evaluation horizon and observation/information budget:
+
+1. **B0 — Asset/readiness baseline:** asset inventory, static capacity and a conventional readiness checklist. Diagnostic only; it is expected to miss time-dependent failures.
+2. **B1 — Siloed specialist plans:** each domain is optimized independently; outputs are joined after optimization.
+3. **B2 — Best-of-breed manual orchestration:** existing specialist tools and competent human coordination, using the same evidence and resources.
+4. **B3 — Local-first service modules:** local operation and explicit manual fallback under loss of cloud/upstream connectivity.
+5. **B4 — Shared-resource/hybrid architecture:** shared pumps, buses, inverters, storage, communications and common-cause dependencies are represented once and tested.
+6. **B5 — Federated repair/resupply:** local spares, regional crews, logistics constraints, opt-in resource offers and explicit authority boundaries.
+7. **B6 — Evidence-bound composition:** owner-native outputs are joined through exact revisions, use-specific admission, time semantics, uncertainty and revocation dependencies.
+8. **B7 — Perfect-information oracle:** tiny-suite upper bound only. It sees the frozen hidden state and is never represented as an implementable policy.
+
+No arm may receive privileged future events, hidden ground truth, extra repair resources or different model revisions unless the difference is explicitly the experimental treatment.
+
+### Outcome vector and metric definitions
+
+Report a per-service, per-zone and per-facility outcome vector. Never collapse a mandatory service breach into a compensating readiness percentage.
+
+| Dimension | Primary metrics |
+|---|---|
+| Service continuity | Demand, delivered, unmet and stored quantities by interval/use; first floor breach; hours below floor; integrated service deficit; time to first and stable restoration. |
+| Potable/non-potable water | Delivered litres at named points, pressure/flow where applicable, source identity, intended-use profile, quality disposition and zero-credit state when unadmitted. |
+| Energy | Load-side kWh and critical-load intervals served; storage state/usable reserve and common-cause dependencies from the energy owner. |
+| Cold chain | Degree-hours outside the exact appliance-qualified envelope; no generic universal temperature limit. |
+| Sanitation | Declared sanitation uses served and safe downstream treatment/disposal evidence, separate from flush-water availability. |
+| Shelter/environment | Protected occupant-hours only where qualified physical/environmental evidence and a competent threshold owner exist; otherwise UNKNOWN/NOT_ASSESSED. |
+| Repairability | Detection/diagnosis time, access delay, technician skill, spare/consumable availability, repair time, post-repair verification and repeat failure. |
+| Distribution/equity | Worst service zone/site, p10/p50/p90 service by declared aggregate cohort, longest deprivation duration and cross-zone displacement. No identifiable beneficiary records. |
+| Evidence integrity | False service-floor passes, stale/revoked inputs, exact revision/digest reconstruction, unit/time/use preservation, abstention and targeted invalidation. |
+| Governance | Unauthorized authority transitions, consent/revocation handling, grievance/correction completeness and local operation during federation partition. |
+| Lifecycle/logistics | Capital and operating cost, maintenance labour, carried/cached/resupply burden, replacement parts, downtime and environmental effects where evidence supports them. |
+
+### Statistical and benchmark-integrity protocol
+
+- Freeze scenario, facility, event, model, policy, resource, observation and scoring digests before evaluation.
+- Use paired trials: every arm receives byte-identical exogenous events, initial conditions, model revisions, resource constraints and evaluation windows.
+- Split by scenario family, facility class, topology, hazard sequence and time period; do not rely on random row splits of near-duplicate time-series windows.
+- Preserve positive, valid-failure, malformed-input, stale-evidence, revocation, common-cause and authority-negative controls.
+- Use an independently implemented exact oracle for small DAG/resource cases. Candidate and oracle must not share the same core evaluator implementation.
+- Keep deterministic reference cases separate from stochastic model ensembles. Choose stochastic sample counts using a declared precision/power criterion; publish intervals and calibration diagnostics.
+- Record all abstentions, blocked cases, invalid inputs, timeouts and missing owner outputs. They cannot be silently dropped from denominators or counted as zero service demand.
+- Retain all candidate outputs and incumbent wins/ties. Publish per-scenario results, Pareto fronts and worst-case outcomes.
+- Run ablations for provenance/validity, common-cause modelling, local fallback, repairability, uncertainty and distributional constraints to identify which composition mechanisms contribute value.
+
+### Proposed qualification gates (targets, not achieved)
+
+- 100% exact known-answer agreement on frozen synthetic oracle cases.
+- Zero critical false-positive service passes when required quality, calibration, authority, owner receipt or applicability evidence is absent.
+- Zero potable/non-potable cross-use credit and zero unknown-to-healthy/available coercions.
+- Zero unauthorized authority escalations or model-originated physical actions.
+- 100% preservation of declared in-scope service dependencies, or an explicit UNKNOWN/INCOMPLETE disposition.
+- 100% preservation of per-service and worst-site outputs; no compensatory scalar pass.
+- 100% exact paired-input digest equality across benchmark arms.
+- 100% exact parent revision/digest reconstruction for claims that are declared review-eligible; corrections/revocations invalidate affected descendants only.
+- Deterministic replay for frozen deterministic fixtures; stochastic claims carry seed, distribution, sample count and uncertainty interval.
+- A superiority claim requires a pre-registered primary endpoint, comparison with the strongest applicable baseline, independent evaluation and a practically meaningful improvement without violating any hard service/evidence/governance gate. Otherwise report a tie, trade-off or incumbent win.
+
+### SOTA boundary
+
+CRF should not claim to outperform WNTR on hydraulics, REopt on energy optimization, WASH FIT on its normative quality-improvement role, Sphere on humanitarian standards, SensorThings on observation interoperability, or ISO 37123 on city indicator definitions. Its testable differentiator is the **evidence-qualified, non-compensatory composition of owner-native service outcomes through time**, including repair, distribution, uncertainty, governance and change invalidation. T0 validates only synthetic profile/contract conformance; T1/T2/T3/T4 gates remain separate.
