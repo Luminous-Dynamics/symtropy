@@ -146,5 +146,65 @@ class HumanitarianFacilityProfileTests(unittest.TestCase):
         self.assertEqual(result["composition_disposition"], "INCOMPLETE_NEEDS_OWNER_OUTPUTS_OR_CORRECTION")
 
 
+    def test_t0_rejects_non_synthetic_evidence_class(self):
+        p = copy.deepcopy(self.fixture)
+        p["evidence_class"] = "MEASURED_PROFILE"
+        result = validate_profile(p, self.schema)
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("SYNTHETIC_FIXTURE" in e for e in result["errors"]))
+
+    def test_t0_rejects_attached_owner_receipts(self):
+        p = copy.deepcopy(self.fixture)
+        binding = p["owner_bindings"][0]
+        binding["binding_state"] = "OUTPUT_RECEIPT_ATTACHED"
+        binding["output_contract_revision"] = "0.1"
+        binding["output_receipt_ref"] = "urn:synthetic:receipt:must-not-promote"
+        result = validate_profile(p, self.schema)
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("must remain REFERENCE_ONLY" in e for e in result["errors"]))
+
+    def test_admitted_water_quality_requires_exact_owner_receipt(self):
+        p = copy.deepcopy(self.fixture)
+        water = next(s for s in p["services"] if s["service_id"] == "drinking-water")
+        water["evidence_state"] = "OBSERVED"
+        water["quality_admission"] = {
+            "disposition": "ADMITTED_FOR_DECLARED_USE",
+            "assessment_ref": "urn:synthetic:assessment:unbound",
+            "standard_profile_ref": "urn:synthetic:standard:profile",
+            "intended_use_ref": water["intended_use_ref"],
+        }
+        result = validate_profile(p, self.schema)
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("without an attached owner receipt" in e for e in result["errors"]))
+
+    def test_water_quality_intended_use_reference_must_match(self):
+        p = copy.deepcopy(self.fixture)
+        water = next(s for s in p["services"] if s["service_id"] == "drinking-water")
+        water["quality_admission"]["intended_use_ref"] = "SYNTHETIC-USE-IRRIGATION"
+        result = validate_profile(p, self.schema)
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("must exactly match" in e for e in result["errors"]))
+
+    def test_sanitation_uses_sanitation_owner(self):
+        sanitation = next(s for s in self.fixture["services"] if s["service_id"] == "sanitation")
+        self.assertEqual(sanitation["owner_id"], "symtropy-sanitation-chain")
+        owner = next(b for b in self.fixture["owner_bindings"] if b["owner_id"] == sanitation["owner_id"])
+        self.assertIn("/issues/4902", owner["work_item_ref"])
+
+    def test_sanitation_uses_a_separate_nonpotable_water_service(self):
+        p = copy.deepcopy(self.fixture)
+        sanitation = next(s for s in p["services"] if s["service_id"] == "sanitation")
+        self.assertEqual(sanitation["depends_on_service_ids"], ["sanitation-water"])
+        water = next(s for s in p["services"] if s["service_id"] == "sanitation-water")
+        self.assertEqual(water["service_type"], "NONPOTABLE_WATER")
+        self.assertEqual(water["intended_use"], ["clinical-sanitation"])
+
+    def test_nonpotable_water_without_use_quality_admission_gets_zero_credit(self):
+        result = validate_profile(copy.deepcopy(self.fixture), self.schema)
+        self.assertEqual(
+            result["service_dispositions"]["sanitation-water"],
+            "ZERO_CREDIT_QUALITY_NOT_ADMITTED_OR_UNKNOWN",
+        )
+
 if __name__ == "__main__":
     unittest.main()
