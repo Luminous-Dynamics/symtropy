@@ -485,8 +485,10 @@ fn metropolis_matrix(adjacency: &Matrix4) -> Result<Matrix4, String> {
             return Err("Metropolis matrix is not row stochastic".into());
         }
     }
-    for column in 0..AGENTS {
-        let column_sum = weights.iter().map(|row| row[column]).sum::<f64>();
+    let column_sums: Vector4 = std::array::from_fn(|column| {
+        weights.iter().map(|row| row[column]).sum::<f64>()
+    });
+    for column_sum in column_sums {
         if (column_sum - 1.0).abs() > 1.0e-12 {
             return Err("Metropolis matrix is not column stochastic".into());
         }
@@ -832,16 +834,20 @@ fn evaluate(fixture: &Fixture) -> Result<Report, String> {
 }
 
 fn information_distance(left: Information, right: Information) -> f64 {
-    let mut squared = 0.0;
-    for row in 0..N {
-        for column in 0..N {
-            squared += (left.precision[row][column] - right.precision[row][column]).powi(2);
-        }
-    }
-    for row in 0..N {
-        squared += (left.information_vector[row] - right.information_vector[row]).powi(2);
-    }
-    squared.sqrt()
+    let precision_error = left
+        .precision
+        .iter()
+        .flatten()
+        .zip(right.precision.iter().flatten())
+        .map(|(a, b)| (a - b).powi(2))
+        .sum::<f64>();
+    let vector_error = left
+        .information_vector
+        .iter()
+        .zip(right.information_vector.iter())
+        .map(|(a, b)| (a - b).powi(2))
+        .sum::<f64>();
+    (precision_error + vector_error).sqrt()
 }
 
 fn main() {
