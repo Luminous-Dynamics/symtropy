@@ -52,10 +52,10 @@ def main() -> int:
         key=lambda error: (list(error.absolute_path), error.message),
     )
     if errors:
-        details = "\\n".join(
+        details = "; ".join(
             f"{list(error.absolute_path)}: {error.message}" for error in errors
         )
-        raise AssertionError(f"synthetic example violates schema:\\n{details}")
+        raise AssertionError(f"synthetic example violates schema: {details}")
     assert schema["$schema"] == "https://json-schema.org/draft/2020-12/schema"
     assert schema["properties"]["evidence_class"]["enum"] == [
         "synthetic", "analyst_assumption", "publicly_reported", "measured", "independent_test"
