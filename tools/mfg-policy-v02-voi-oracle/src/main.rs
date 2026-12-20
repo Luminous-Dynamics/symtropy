@@ -9,10 +9,8 @@ const PROBLEM_SCHEMA_JSON: &str =
 const RECEIPT_SCHEMA_JSON: &str =
     include_str!("../../../schemas/manufacturing/mfg_policy_v02_voi_receipt.schema.json");
 
-const PROBLEM_SCHEMA_ID: &str =
-    "https://luminousdynamics.io/schemas/mfg-policy-v0.2-voi-problem";
-const RECEIPT_SCHEMA_ID: &str =
-    "https://luminousdynamics.io/schemas/mfg-policy-v0.2-voi-receipt";
+const PROBLEM_SCHEMA_ID: &str = "https://luminousdynamics.io/schemas/mfg-policy-v0.2-voi-problem";
+const RECEIPT_SCHEMA_ID: &str = "https://luminousdynamics.io/schemas/mfg-policy-v0.2-voi-receipt";
 const BENCHMARK_ID: &str = "MFG-POLICY-V02-CHALLENGE-001";
 const PPM: i128 = 1_000_000;
 const PPM_SQUARED: i128 = 1_000_000_000_000;
@@ -147,10 +145,7 @@ fn digest_value(value: &Value) -> Result<String, String> {
     Ok(format!("{:x}", Sha256::digest(bytes)))
 }
 
-fn unique_string_set(
-    items: &[(String, String)],
-    duplicate_code: &str,
-) -> Result<(), String> {
+fn unique_string_set(items: &[(String, String)], duplicate_code: &str) -> Result<(), String> {
     let mut seen = BTreeSet::new();
     for (value, _) in items {
         if !seen.insert(value.clone()) {
@@ -250,10 +245,8 @@ fn parse_problem(input: &Value) -> Result<Problem, String> {
         let latency_ms = required_u64(item, "latency_ms", "query")?;
         let mut outcomes = Vec::new();
         let mut outcome_ids = BTreeSet::new();
-        let mut likelihood_sum_by_world: BTreeMap<String, i128> = world_id_set
-            .iter()
-            .map(|id| (id.clone(), 0))
-            .collect();
+        let mut likelihood_sum_by_world: BTreeMap<String, i128> =
+            world_id_set.iter().map(|id| (id.clone(), 0)).collect();
 
         for outcome in required_array(item, "outcomes", "query")? {
             let outcome_id = required_string(outcome, "outcome_id", "outcome")?.to_string();
@@ -289,7 +282,9 @@ fn parse_problem(input: &Value) -> Result<Problem, String> {
         }
 
         if likelihood_sum_by_world.values().any(|sum| *sum != PPM) {
-            return Err(fail("query_outcome_likelihoods_must_sum_to_one_million_per_world"));
+            return Err(fail(
+                "query_outcome_likelihoods_must_sum_to_one_million_per_world",
+            ));
         }
         queries.push(Query {
             id: query_id,
@@ -318,11 +313,7 @@ fn best_action_for_numerators(
 ) -> Result<(String, i128), String> {
     action_values
         .iter()
-        .max_by(|left, right| {
-            left.1
-                .cmp(right.1)
-                .then_with(|| right.0.cmp(left.0))
-        })
+        .max_by(|left, right| left.1.cmp(right.1).then_with(|| right.0.cmp(left.0)))
         .map(|(action, value)| (action.clone(), *value))
         .ok_or_else(|| fail("action_value_table_empty"))
 }
@@ -392,12 +383,7 @@ fn evaluate_query(
         .worlds
         .iter()
         .map(|world| {
-            let best = world
-                .utility_by_action
-                .values()
-                .copied()
-                .max()
-                .unwrap_or(0);
+            let best = world.utility_by_action.values().copied().max().unwrap_or(0);
             world.probability_ppm * best
         })
         .sum::<i128>();
@@ -465,13 +451,7 @@ fn evaluate_problem(problem_value: &Value) -> Result<Receipt, String> {
         .worlds
         .iter()
         .map(|world| {
-            world.probability_ppm
-                * world
-                    .utility_by_action
-                    .values()
-                    .copied()
-                    .max()
-                    .unwrap_or(0)
+            world.probability_ppm * world.utility_by_action.values().copied().max().unwrap_or(0)
         })
         .sum::<i128>();
     let perfect_information_gain = perfect_information_numerator - prior_best_numerator;
@@ -526,9 +506,10 @@ fn run() -> Result<(), String> {
     if args.len() != 2 {
         return Err("usage: mfg-policy-v02-voi-oracle <evaluator-only-voi-problem.json>".into());
     }
-    let bytes = std::fs::read(&args[1]).map_err(|error| fail(format!("voi_problem_read:{error}")))?;
-    let problem: Value =
-        serde_json::from_slice(&bytes).map_err(|error| fail(format!("voi_problem_json:{error}")))?;
+    let bytes =
+        std::fs::read(&args[1]).map_err(|error| fail(format!("voi_problem_read:{error}")))?;
+    let problem: Value = serde_json::from_slice(&bytes)
+        .map_err(|error| fail(format!("voi_problem_json:{error}")))?;
     let receipt = evaluate_problem(&problem)?;
     let output = serde_json::to_value(&receipt)
         .map_err(|error| fail(format!("voi_receipt_serialize:{error}")))?;
@@ -641,8 +622,14 @@ mod tests {
             .find(|query| query.query_id == "NOISY-INSPECTION")
             .unwrap();
         assert_eq!(noisy.gross_evsi_numerator, "4500000000000");
-        assert!(noisy.gross_evsi_numerator.parse::<i128>().unwrap()
-            <= receipt.perfect_information_gain_numerator.parse::<i128>().unwrap() * PPM);
+        assert!(
+            noisy.gross_evsi_numerator.parse::<i128>().unwrap()
+                <= receipt
+                    .perfect_information_gain_numerator
+                    .parse::<i128>()
+                    .unwrap()
+                    * PPM
+        );
     }
 
     #[test]
