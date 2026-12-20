@@ -93,11 +93,11 @@
   ],
   "proposed_targets": {
     "declared_mandatory_subset_strict_pass_fraction": 0.995,
-    "required_great_archive_fixture_pass_fraction": 1,
     "false_success_geometry_count": 0,
     "unsupported_or_timeout_marked_pass_count": 0,
     "adapter_result_envelope_completeness": 1,
-    "external_full_suite_required_for_any_full_suite_claim": true
+    "external_full_suite_required_for_any_full_suite_claim": true,
+    "great_archive_mandatory_geometry_fixture_pass_fraction": 1
   },
   "measured_lithos_results": {
     "adapter_implemented": false,
