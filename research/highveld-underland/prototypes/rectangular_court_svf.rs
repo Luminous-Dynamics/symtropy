@@ -19,6 +19,7 @@ pub enum CourtGeometryError {
     NonPositivePlanDimension,
     NegativeWallHeight,
     ResultOutOfRange,
+    InvalidSolarAltitude,
 }
 
 /// Returns the diffuse-sky view factor at the center of a rectangular court.
@@ -66,6 +67,70 @@ pub fn rectangular_court_center_svf(
         return Err(CourtGeometryError::ResultOutOfRange);
     }
     Ok(value)
+}
+
+
+/// Returns whether the sun's center clears the courtyard walls at the center
+/// of the floor for one supplied solar position.
+///
+/// Azimuth is degrees clockwise from north (0° north, 90° east).
+/// Altitude is degrees above the horizon and must be in [0°, 90°].
+/// This function does not calculate the solar position; it only tests
+/// geometric occlusion for the supplied position.
+pub fn rectangular_court_center_sun_visible(
+    width: f64,
+    length: f64,
+    wall_height: f64,
+    solar_altitude_degrees: f64,
+    solar_azimuth_degrees: f64,
+) -> Result<bool, CourtGeometryError> {
+    if !width.is_finite()
+        || !length.is_finite()
+        || !wall_height.is_finite()
+        || !solar_altitude_degrees.is_finite()
+        || !solar_azimuth_degrees.is_finite()
+    {
+        return Err(CourtGeometryError::NonFiniteInput);
+    }
+    if width <= 0.0 || length <= 0.0 {
+        return Err(CourtGeometryError::NonPositivePlanDimension);
+    }
+    if wall_height < 0.0 {
+        return Err(CourtGeometryError::NegativeWallHeight);
+    }
+    if !(0.0..=90.0).contains(&solar_altitude_degrees) {
+        return Err(CourtGeometryError::InvalidSolarAltitude);
+    }
+    if solar_altitude_degrees == 0.0 {
+        return Ok(false);
+    }
+    if wall_height == 0.0 {
+        return Ok(true);
+    }
+
+    let azimuth = solar_azimuth_degrees.to_radians();
+    let east_component = azimuth.sin().abs();
+    let north_component = azimuth.cos().abs();
+    let half_width = width * 0.5;
+    let half_length = length * 0.5;
+
+    let distance_to_east_west_wall = if east_component == 0.0 {
+        f64::INFINITY
+    } else {
+        half_width / east_component
+    };
+    let distance_to_north_south_wall = if north_component == 0.0 {
+        f64::INFINITY
+    } else {
+        half_length / north_component
+    };
+    let distance_to_first_wall =
+        distance_to_east_west_wall.min(distance_to_north_south_wall);
+
+    let wall_horizon_degrees = wall_height
+        .atan2(distance_to_first_wall)
+        .to_degrees();
+    Ok(solar_altitude_degrees >= wall_horizon_degrees)
 }
 
 #[cfg(test)]
@@ -169,6 +234,52 @@ mod tests {
         let original = rectangular_court_center_svf(10.0, 20.0, 7.0).unwrap();
         let scaled = rectangular_court_center_svf(100.0, 200.0, 70.0).unwrap();
         close(original, scaled, 1e-14);
+    }
+
+
+    #[test]
+    fn direct_sun_is_blocked_below_wall_horizon() {
+        assert_eq!(
+            rectangular_court_center_sun_visible(10.0, 10.0, 5.0, 44.9, 0.0),
+            Ok(false)
+        );
+        assert_eq!(
+            rectangular_court_center_sun_visible(10.0, 10.0, 5.0, 45.1, 0.0),
+            Ok(true)
+        );
+    }
+
+    #[test]
+    fn rectangular_court_has_directional_horizon() {
+        // North/south ray crosses the 20 m dimension; east/west crosses 10 m.
+        assert_eq!(
+            rectangular_court_center_sun_visible(10.0, 20.0, 5.0, 27.0, 0.0),
+            Ok(true)
+        );
+        assert_eq!(
+            rectangular_court_center_sun_visible(10.0, 20.0, 5.0, 27.0, 90.0),
+            Ok(false)
+        );
+    }
+
+    #[test]
+    fn zero_wall_height_admits_above_horizon_sun_only() {
+        assert_eq!(
+            rectangular_court_center_sun_visible(10.0, 20.0, 0.0, 10.0, 180.0),
+            Ok(true)
+        );
+        assert_eq!(
+            rectangular_court_center_sun_visible(10.0, 20.0, 0.0, 0.0, 180.0),
+            Ok(false)
+        );
+    }
+
+    #[test]
+    fn rejects_invalid_solar_altitude() {
+        assert_eq!(
+            rectangular_court_center_sun_visible(10.0, 20.0, 5.0, 91.0, 0.0),
+            Err(CourtGeometryError::InvalidSolarAltitude)
+        );
     }
 
     #[test]
