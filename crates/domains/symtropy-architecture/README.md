@@ -28,6 +28,14 @@ Initial Rust domain implementation for LITHOS-FORM-002.
 - Circulation route continuity and access-class checks.
 - Great Archive programme fixture with 19 spaces, 19 relationships and explicit forbidden relationships.
 
+### Geometry adapter result envelope
+
+- Typed Rust result records for operation, backend/adapter build identity, inputs/outputs, units, coordinate frame, tolerances, topology validity, unsupported features, diagnostics and explicit status.
+- PASS requires an output artifact and valid topology with no unsupported features.
+- UNSUPPORTED and TIMEOUT require no output artifact and explicit unsupported/diagnostic records.
+- A schema-example fixture cannot be reported as a measured backend run.
+- This validates the result contract only; no B-rep kernel or geometry adapter has been selected or qualified.
+
 ### Decision-focused evaluation queries
 
 - Typed evaluation queries bind candidate artifact, claim, evaluator/version, fidelity, cost basis, information-gain estimate and decision relevance.
@@ -66,7 +74,7 @@ Research-level material fixtures and benchmarks:
 - [Geometry adapter conformance protocol](../../../docs/research/lithos-form-002/GEOMETRY_ADAPTER_CONFORMANCE_v0.2.md) and manifest/schema.
 - [Decision value-of-information protocol](../../../docs/research/lithos-form-002/DECISION-001_VALUE_OF_INFORMATION.md) and query manifest/schema.
 
-The source currently contains 67 authored unit tests across grammar/evidence, material passports, spatial programmes, rectangular stock-layout validation and decision-query selection. **They have not been executed.** A JSON fixture being committed or fetched is not a substitute for a Cargo test run.
+The source currently contains 76 authored unit tests across grammar/evidence, material passports, spatial programmes, rectangular stock-layout validation, decision-query selection and geometry result validation. **They have not been executed.** A JSON fixture being committed or fetched is not a substitute for a Cargo test run.
 
 ## Explicitly not included
 
