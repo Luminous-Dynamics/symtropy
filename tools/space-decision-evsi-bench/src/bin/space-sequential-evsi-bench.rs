@@ -178,12 +178,6 @@ struct ActionRisk {
     numerator: u128,
 }
 
-#[derive(Debug)]
-struct CheckedProposal<'a> {
-    request: &'a ProposalRequest,
-    model: &'a ObservationModel,
-}
-
 fn fail(message: impl std::fmt::Display) -> ! {
     eprintln!("space-sequential-evsi-bench: {message}");
     process::exit(2);
