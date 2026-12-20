@@ -658,14 +658,14 @@ mod tests {
                 "ready_ops": [
                     {
                         "job_id": "JOB-1", "operation": 0, "machine_group": "CUT",
-                        "process_time": 4.0, "proc_time_by_machine": {"M-1": 4.0, "M-2": 1.0},
-                        "remaining_work": 10.0, "remaining_ops": 2, "flexibility": 2,
+                        "process_time": 4.0,
+                        "remaining_work": 10.0, "remaining_work_after_current": 5.0, "remaining_ops": 2, "flexibility": 2,
                         "priority": 1.0, "release_time": 0.0, "arrival_time": 0.0
                     },
                     {
                         "job_id": "JOB-2", "operation": 0, "machine_group": "CUT",
-                        "process_time": 2.0, "proc_time_by_machine": {"M-1": 2.0},
-                        "remaining_work": 4.0, "remaining_ops": 1, "flexibility": 1,
+                        "process_time": 5.0,
+                        "remaining_work": 5.0, "remaining_work_after_current": 0.0, "remaining_ops": 1, "flexibility": 1,
                         "priority": 2.0, "release_time": 2.0, "arrival_time": 2.0
                     }
                 ],
@@ -676,8 +676,8 @@ mod tests {
                 {"job_id": "JOB-2", "machine_group": "CUT", "machine_candidates": ["M-1"]}
             ],
             "machine_states": [
-                {"machine_id": "M-1", "group": "CUT", "status": "busy", "available_from": 12.0, "speed": 1.0, "busy_time": 4.0},
-                {"machine_id": "M-2", "group": "CUT", "status": "idle", "available_from": 10.0, "speed": 1.0, "busy_time": 0.0}
+                {"machine_id": "M-1", "group": "CUT", "status": "busy", "available_from": 12.0, "speed": 0.5, "busy_time": 4.0},
+                {"machine_id": "M-2", "group": "CUT", "status": "idle", "available_from": 10.0, "speed": 2.0, "busy_time": 0.0}
             ],
             "claim_ceiling": "Sanitized DynaSchedBench policy decision only. This envelope contains no pending-event stream, scenario seed, scenario ID, evaluator label or external qualification proof; selected actions remain simulator proposals and are not production authorization."
         });
