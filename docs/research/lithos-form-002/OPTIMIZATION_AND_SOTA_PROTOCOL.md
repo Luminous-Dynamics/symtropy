@@ -51,6 +51,18 @@ For each objective, publish proxy-to-reference rank correlation and calibration 
 
 At least five independent search seeds should be used for stochastic optimizers. Publish hypervolume distributions and a bootstrap 95% interval, rather than a single best-seed result. The full front, not only the top weighted-score candidate, must be checked at the declared high-fidelity tier.
 
+## 2B. Decision-focused value of information
+
+The acquisition problem should be widened from “which design to evaluate?” to “which candidate, claim and fidelity should be evaluated next?” This lets the optimizer choose a standalone hard-constraint analysis when it is cheaper than a full objective simulation, and avoids spending a high-fidelity budget on a metric that cannot change the decision.
+
+Two relevant 2026 research directions:
+- Matsumoto, Ishikura and Karasuyama formulate constrained multi-fidelity multi-objective BO around information gain about the highest-fidelity feasible Pareto frontier, jointly selecting design point and fidelity: https://arxiv.org/abs/2610.10174
+- Ungredda et al. propose decoupled constrained Knowledge Gradient for cases where objectives and individual constraints have heterogeneous costs and can be evaluated separately: https://arxiv.org/abs/2612.21232
+
+LITHOS should compare these with random/space-filling, constrained EHVI, standard and decoupled Knowledge Gradient, knowledge-guided evolutionary multi-objective methods and exact enumeration. The decision policy must preserve hard constraints, cost accounting, and morphological diversity. It must not rely on one opaque weighted scalar combining safety, aesthetic preferences and economic objectives.
+
+See [DECISION-001 — Value-of-Information Architectural Search](DECISION-001_VALUE_OF_INFORMATION.md) for the query schema, acquisition stages, benchmarks, proposed targets and human/cultural boundaries.
+
 ## 3. Benchmark arms
 
 Compare at least:
