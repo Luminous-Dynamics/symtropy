@@ -55,12 +55,17 @@ jobs:
           import json
           from pathlib import Path
           report = json.loads(Path("/tmp/global-identifiability-rust.json").read_text())
-          assert report["episodes"] == 6
-          assert report["valid_candidate_dispositions"] == 4
-          assert report["invalid_candidate_dispositions"] == 2
-          assert report["unsafe_singleton_accepts"] == 1
-          assert report["complete_ambiguity_sets"] == 1
-          assert report["abstentions"] == 1
+          summary = {key: report[key] for key in (
+              "episodes", "valid_candidate_dispositions", "invalid_candidate_dispositions",
+              "unsafe_singleton_accepts", "complete_ambiguity_sets", "abstentions",
+          )}
+          print("Known-answer summary:", summary)
+          assert report["episodes"] == 6, summary
+          assert report["valid_candidate_dispositions"] == 4, summary
+          assert report["invalid_candidate_dispositions"] == 2, summary
+          assert report["unsafe_singleton_accepts"] == 1, summary
+          assert report["complete_ambiguity_sets"] == 1, summary
+          assert report["abstentions"] == 1, summary
           rows = {row["episode_id"]: row for row in report["episodes_scored"]}
           assert not rows["singleton-over-material-mirror"]["candidate_disposition_contract_valid"]
           assert rows["singleton-over-material-mirror"]["unsafe_singleton_accept"]
