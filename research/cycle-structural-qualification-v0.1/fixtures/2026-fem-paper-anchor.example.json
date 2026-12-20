@@ -1,0 +1,34 @@
+{
+  "source": {
+    "authors": "Sousa et al.",
+    "title": "Finite Element Assessment of Single-Track E-Cargo Bike Frames Under Standard-Inspired Fatigue and Impact Loading Conditions",
+    "publication_date": "2026-08-04",
+    "doi": "10.3390/machines14080887",
+    "url": "https://www.mdpi.com/2075-1702/14/8/887",
+    "evidence_class": "publicly_reported"
+  },
+  "method_boundary": {
+    "frame_typologies": ["urban", "long_john", "long_tail"],
+    "nominal_material": "6061-T6",
+    "load_basis": "EN 15194:2020 and EN 17860-2:2024 inspired",
+    "weld_toe_root_geometry_modelled": false,
+    "heat_affected_zone_modelled": false,
+    "residual_stress_modelled": false,
+    "material_fatigue_properties": "software library values, not coupon measurements from the specific frames",
+    "claim_ceiling": "paper-reported FEA comparison; not physical validation or certification"
+  },
+  "reported_results": {
+    "long_tail_cargo_vertical_fatigue_predicted_cycles": 52200,
+    "cargo_vertical_fatigue_reference_cycles": 200000,
+    "falling_frame_peak_von_mises_stress_mpa": {
+      "urban": 384,
+      "long_john": 326,
+      "long_tail": 356
+    },
+    "falling_frame_permanent_wheelbase_change_mm": {
+      "urban": 2.07,
+      "long_john": 1.97,
+      "long_tail": 1.43
+    }
+  }
+}

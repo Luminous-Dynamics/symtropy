@@ -1,0 +1,46 @@
+{
+  "schema_version": "0.1",
+  "record_id": "synthetic-longtail-cargo-platform-fatigue-example",
+  "evidence_class": "synthetic",
+  "configuration": {
+    "architecture": "long_tail",
+    "configuration_id": "example-only-v0",
+    "cad_revision": "not_provided",
+    "cad_sha256": null,
+    "article_serial": null,
+    "material": {
+      "alloy": "6061",
+      "temper": "T6",
+      "batch_ref": null,
+      "evidence_ref": null
+    },
+    "weld_evidence_refs": []
+  },
+  "model": {
+    "solver": "not_run",
+    "solver_version": "not_run",
+    "element_formulation": "not_selected",
+    "mesh_manifest_ref": null,
+    "weld_model": "unknown",
+    "material_model": "unknown",
+    "boundary_condition_ref": null,
+    "mesh_convergence_ref": null
+  },
+  "load_case": {
+    "load_case_id": "synthetic-cargo-platform-vertical-fatigue",
+    "case_type": "cargo_platform_fatigue",
+    "standard_reference": "EN 17860-2",
+    "standard_edition": "not_confirmed",
+    "load_definition_ref": null,
+    "load_evidence_class": "analyst_assumption",
+    "cargo_configuration_ref": null
+  },
+  "analysis": {
+    "analysis_type": "not_run",
+    "status": "not_run",
+    "run_id": null,
+    "raw_output_sha256": null
+  },
+  "results": [],
+  "claim_ceiling": "Synthetic schema fixture only; no CAD, solver run, material coupon, weld qualification, physical test or conformity claim."
+}
