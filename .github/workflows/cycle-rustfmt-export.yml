@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: cycle-rustfmt-export-\${{ github.ref }}
+  group: rustfmt-export-cycle-rustfmt-export
   cancel-in-progress: true
 
 jobs:
@@ -24,7 +24,7 @@ jobs:
           components: rustfmt
       - name: Apply canonical rustfmt formatting
         run: cargo fmt --manifest-path research/cycle-dynamic-envelope-v0.1/Cargo.toml
-      - name: Commit formatter output to this research branch
+      - name: Commit formatter output to exact research branch
         run: |
           git add research/cycle-dynamic-envelope-v0.1/src/lib.rs
           if git diff --cached --quiet; then
@@ -34,4 +34,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "style(cycle): apply Rust 1.96 rustfmt to analytic envelope"
-          git push origin "HEAD:\${GITHUB_REF_NAME}"
+          git push origin "HEAD:research/cycle-dynamic-braking-envelope-v0.1"
