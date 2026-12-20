@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/mfg_dual_resource_schedule_certificate_v0_1.schema.json",
+  "title": "Tiny dual-resource schedule certificate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "schema_id", "certificate_id", "case_id", "assignments", "transitions"],
+  "properties": {
+    "$schema": {"const": "https://json-schema.org/draft/2020-12/schema"},
+    "schema_id": {"const": "mfg-dual-resource-schedule-certificate-v0.1"},
+    "certificate_id": {"type": "string", "minLength": 1},
+    "case_id": {"type": "string", "minLength": 1},
+    "assignments": {"type": "array", "items": {"$ref": "#/$defs/assignment"}},
+    "transitions": {"type": "array", "items": {"$ref": "#/$defs/transition"}}
+  },
+  "$defs": {
+    "assignment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["operation_id", "mode_id", "start_tick", "end_tick"],
+      "properties": {
+        "operation_id": {"type": "string"},
+        "mode_id": {"type": "string"},
+        "start_tick": {"type": "integer", "minimum": 0},
+        "end_tick": {"type": "integer", "minimum": 1}
+      }
+    },
+    "transition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["transition_id", "transition_type", "resource_id", "owner_operation_id", "from_state", "to_state", "start_tick", "end_tick"],
+      "properties": {
+        "transition_id": {"type": "string"},
+        "transition_type": {"enum": ["MACHINE_SETUP", "WORKER_SETUP", "WORKER_CLEANING"]},
+        "resource_id": {"type": "string"},
+        "owner_operation_id": {"type": "string"},
+        "from_state": {"type": "string"},
+        "to_state": {"type": "string"},
+        "start_tick": {"type": "integer", "minimum": 0},
+        "end_tick": {"type": "integer", "minimum": 1}
+      }
+    }
+  }
+}
