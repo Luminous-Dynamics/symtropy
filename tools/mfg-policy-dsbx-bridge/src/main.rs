@@ -158,6 +158,7 @@ struct ReadyOperation {
     flexibility: u64,
     priority: f64,
     release_time: f64,
+    is_emergency: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -251,6 +252,10 @@ fn parse_ready_operations(
             flexibility: required_u64(item, "flexibility", "ready_operation")?,
             priority: required_f64(item, "priority", "ready_operation")?,
             release_time: required_f64(item, "release_time", "ready_operation")?,
+            is_emergency: item
+                .get("is_emergency")
+                .and_then(Value::as_bool)
+                .ok_or_else(|| fail("ready_operation_is_emergency_missing_or_invalid"))?,
         };
         if operation.process_time <= 0.0
             || operation.flexibility == 0
@@ -338,7 +343,8 @@ fn operation_score(
     current_time: f64,
     machine_count: usize,
 ) -> Result<f64, String> {
-    let remaining_work = operation.remaining_work_after_current.max(1e-9);
+    let total_remaining_work = operation.remaining_work.max(1e-9);
+    let remaining_work_after_current = operation.remaining_work_after_current;
     let due_date = || {
         job.map(|value| value.due_date)
             .ok_or_else(|| fail("policy_requires_due_date_in_observation_profile"))
@@ -348,21 +354,29 @@ fn operation_score(
             .ok_or_else(|| fail("policy_requires_job_weight_in_observation_profile"))
     };
 
-    match policy {
-        Policy::Spt => Ok(operation_processing),
-        Policy::Edd => due_date(),
-        Policy::Mwkr => Ok(-operation.remaining_work),
-        Policy::Lwkr => Ok(operation.remaining_work),
-        Policy::LeastSlack => Ok(due_date()? - current_time - operation.remaining_work),
-        Policy::CriticalRatio => Ok((due_date()? - current_time) / remaining_work),
-        Policy::ScarcityFirst => Ok(machine_count as f64),
-        Policy::ValueDensity => Ok(-(weight()? / remaining_work)),
-        Policy::PriorityFirst => Ok(operation.priority),
-        Policy::Fifo => Ok(operation.release_time),
-        Policy::Lifo => Ok(-operation.release_time),
-        Policy::Lpt => Ok(-operation_processing),
-        Policy::Mopnr => Ok(-(operation.remaining_ops as f64)),
-        Policy::Lopnr => Ok(operation.remaining_ops as f64),
+    let internal_priority = match policy {
+        Policy::Spt => operation_processing,
+        Policy::Edd => due_date()?,
+        Policy::Mwkr => -remaining_work_after_current,
+        Policy::Lwkr => remaining_work_after_current,
+        Policy::LeastSlack => due_date()? - current_time - total_remaining_work,
+        Policy::CriticalRatio => (due_date()? - current_time) / total_remaining_work,
+        Policy::ScarcityFirst => machine_count as f64,
+        Policy::ValueDensity => -(weight()? / total_remaining_work),
+        Policy::PriorityFirst => operation.priority,
+        Policy::Fifo => operation.release_time,
+        Policy::Lifo => -operation.release_time,
+        Policy::Lpt => -operation_processing,
+        Policy::Mopnr => -(operation.remaining_ops as f64),
+        Policy::Lopnr => operation.remaining_ops as f64,
+    };
+
+    if operation.is_emergency {
+        // Matches DynaSchedBench compute_job_priority(): emergency jobs receive
+        // a dominant base score while preserving rule-specific internal order.
+        Ok(-1_000_000_000.0 + internal_priority.clamp(-1_000.0, 1_000.0))
+    } else {
+        Ok(internal_priority)
     }
 }
 
@@ -645,13 +659,15 @@ mod tests {
                     {
                         "job_id": "JOB-1", "operation": 0, "machine_group": "CUT",
                         "process_time": 4.0,
-                        "remaining_work": 10.0, "remaining_work_after_current": 5.0, "remaining_ops": 2, "flexibility": 2,
+                        "remaining_work": 10.0, "remaining_work_after_current": 5.0, "remaining_ops": 2,
+                        "is_emergency": false, "flexibility": 2,
                         "priority": 1.0, "release_time": 0.0, "arrival_time": 0.0
                     },
                     {
                         "job_id": "JOB-2", "operation": 0, "machine_group": "CUT",
                         "process_time": 5.0,
-                        "remaining_work": 5.0, "remaining_work_after_current": 0.0, "remaining_ops": 1, "flexibility": 1,
+                        "remaining_work": 5.0, "remaining_work_after_current": 0.0, "remaining_ops": 1,
+                        "is_emergency": false, "flexibility": 1,
                         "priority": 2.0, "release_time": 2.0, "arrival_time": 2.0
                     }
                 ],
@@ -745,11 +761,24 @@ mod tests {
 
     #[test]
     fn native_mwkr_and_lwkr_use_work_after_current_operation() {
-        let input = envelope("L1");
+        let mut input = envelope("L1");
+        input["observation"]["ready_ops"][0]["remaining_work"] = Value::from(2.0);
+        input["observation"]["ready_ops"][0]["remaining_work_after_current"] = Value::from(9.0);
+        input["observation"]["ready_ops"][1]["remaining_work"] = Value::from(20.0);
+        input["observation"]["ready_ops"][1]["remaining_work_after_current"] = Value::from(1.0);
         let mwkr = rank(Policy::Mwkr, MachineRule::Lit, &input).unwrap();
         assert_eq!(mwkr.selected_action.as_ref().unwrap().job_id, "JOB-1");
         let lwkr = rank(Policy::Lwkr, MachineRule::Lit, &input).unwrap();
         assert_eq!(lwkr.selected_action.as_ref().unwrap().job_id, "JOB-2");
+    }
+
+    #[test]
+    fn emergency_job_precedence_dominates_native_operation_rule_ordering() {
+        let mut input = envelope("L1");
+        input["observation"]["ready_ops"][1]["is_emergency"] = Value::from(true);
+        let output = rank(Policy::Spt, MachineRule::Lit, &input).unwrap();
+        assert_eq!(output.selected_action.as_ref().unwrap().job_id, "JOB-2");
+        assert!(output.candidates[0].primary_score < -999_000_000.0);
     }
 
     #[test]
