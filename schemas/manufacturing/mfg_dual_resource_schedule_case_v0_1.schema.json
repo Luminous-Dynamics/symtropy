@@ -4,101 +4,387 @@
   "title": "Tiny dual-resource schedule replay case",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "schema_id", "case_id", "horizon_ticks", "machines", "workers", "operations", "process_windows"],
+  "required": [
+    "$schema",
+    "schema_id",
+    "case_id",
+    "horizon_ticks",
+    "machines",
+    "workers",
+    "operations",
+    "initial_reservations",
+    "process_windows"
+  ],
   "properties": {
-    "$schema": {"const": "https://json-schema.org/draft/2020-12/schema"},
-    "schema_id": {"const": "mfg-dual-resource-schedule-case-v0.1"},
-    "case_id": {"type": "string", "minLength": 1},
-    "horizon_ticks": {"type": "integer", "minimum": 1},
-    "machines": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/machine"}},
-    "workers": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/worker"}},
-    "operations": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/operation"}},
-    "process_windows": {"type": "array", "items": {"$ref": "#/$defs/processWindow"}}
+    "$schema": {
+      "const": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "schema_id": {
+      "const": "mfg-dual-resource-schedule-case-v0.1"
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "horizon_ticks": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "machines": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "$ref": "#/$defs/machine"
+      }
+    },
+    "workers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/worker"
+      }
+    },
+    "operations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/operation"
+      }
+    },
+    "process_windows": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/processWindow"
+      }
+    },
+    "initial_reservations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/carryInReservation"
+      }
+    }
   },
   "$defs": {
     "interval": {
-      "type": "object", "additionalProperties": false,
-      "required": ["start_tick", "end_tick"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start_tick",
+        "end_tick"
+      ],
       "properties": {
-        "start_tick": {"type": "integer", "minimum": 0},
-        "end_tick": {"type": "integer", "minimum": 1}
+        "start_tick": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_tick": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     },
     "machineSetup": {
-      "type": "object", "additionalProperties": false,
-      "required": ["from_setup_family_id", "to_setup_family_id", "duration_ticks"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from_setup_family_id",
+        "to_setup_family_id",
+        "duration_ticks"
+      ],
       "properties": {
-        "from_setup_family_id": {"type": "string"},
-        "to_setup_family_id": {"type": "string"},
-        "duration_ticks": {"type": "integer", "minimum": 0}
+        "from_setup_family_id": {
+          "type": "string"
+        },
+        "to_setup_family_id": {
+          "type": "string"
+        },
+        "duration_ticks": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
     "workerTransition": {
-      "type": "object", "additionalProperties": false,
-      "required": ["from_pool_id", "to_pool_id", "setup_ticks", "cleaning_ticks"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from_pool_id",
+        "to_pool_id",
+        "setup_ticks",
+        "cleaning_ticks"
+      ],
       "properties": {
-        "from_pool_id": {"type": "string"},
-        "to_pool_id": {"type": "string"},
-        "setup_ticks": {"type": "integer", "minimum": 0},
-        "cleaning_ticks": {"type": "integer", "minimum": 0}
+        "from_pool_id": {
+          "type": "string"
+        },
+        "to_pool_id": {
+          "type": "string"
+        },
+        "setup_ticks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cleaning_ticks": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
     "machine": {
-      "type": "object", "additionalProperties": false,
-      "required": ["resource_id", "capabilities", "initial_setup_family_id", "availability", "setup_transitions"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resource_id",
+        "capabilities",
+        "initial_setup_family_id",
+        "availability",
+        "setup_transitions"
+      ],
       "properties": {
-        "resource_id": {"type": "string"},
-        "capabilities": {"type": "array", "items": {"type": "string"}},
-        "initial_setup_family_id": {"type": "string"},
-        "availability": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/interval"}},
-        "setup_transitions": {"type": "array", "items": {"$ref": "#/$defs/machineSetup"}}
+        "resource_id": {
+          "type": "string"
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "initial_setup_family_id": {
+          "type": "string"
+        },
+        "availability": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/interval"
+          }
+        },
+        "setup_transitions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/machineSetup"
+          }
+        }
       }
     },
     "worker": {
-      "type": "object", "additionalProperties": false,
-      "required": ["worker_id", "skills", "initial_pool_id", "availability", "transitions"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "worker_id",
+        "skills",
+        "initial_pool_id",
+        "availability",
+        "transitions"
+      ],
       "properties": {
-        "worker_id": {"type": "string"},
-        "skills": {"type": "array", "items": {"type": "string"}},
-        "initial_pool_id": {"type": "string"},
-        "availability": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/interval"}},
-        "transitions": {"type": "array", "items": {"$ref": "#/$defs/workerTransition"}}
+        "worker_id": {
+          "type": "string"
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "initial_pool_id": {
+          "type": "string"
+        },
+        "availability": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/interval"
+          }
+        },
+        "transitions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/workerTransition"
+          }
+        }
       }
     },
     "mode": {
-      "type": "object", "additionalProperties": false,
-      "required": ["mode_id", "machine_id", "worker_id", "duration_ticks"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode_id",
+        "machine_id",
+        "worker_id",
+        "duration_ticks"
+      ],
       "properties": {
-        "mode_id": {"type": "string"},
-        "machine_id": {"type": ["string", "null"]},
-        "worker_id": {"type": ["string", "null"]},
-        "duration_ticks": {"type": "integer", "minimum": 1}
+        "mode_id": {
+          "type": "string"
+        },
+        "machine_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "worker_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "duration_ticks": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     },
     "operation": {
-      "type": "object", "additionalProperties": false,
-      "required": ["operation_id", "job_id", "predecessor_operation_ids", "operation_type", "required_capability", "required_skill_id", "setup_family_id", "pool_id", "modes"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "job_id",
+        "predecessor_operation_ids",
+        "operation_type",
+        "required_capability",
+        "required_skill_id",
+        "setup_family_id",
+        "pool_id",
+        "initial_state",
+        "remaining_work_ticks",
+        "modes"
+      ],
       "properties": {
-        "operation_id": {"type": "string"},
-        "job_id": {"type": "string"},
-        "predecessor_operation_ids": {"type": "array", "items": {"type": "string"}},
-        "operation_type": {"enum": ["MACHINE_ONLY", "WORKER_ONLY", "MACHINE_AND_WORKER"]},
-        "required_capability": {"type": ["string", "null"]},
-        "required_skill_id": {"type": ["string", "null"]},
-        "setup_family_id": {"type": ["string", "null"]},
-        "pool_id": {"type": ["string", "null"]},
-        "modes": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/mode"}}
+        "operation_id": {
+          "type": "string"
+        },
+        "job_id": {
+          "type": "string"
+        },
+        "predecessor_operation_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "operation_type": {
+          "enum": [
+            "MACHINE_ONLY",
+            "WORKER_ONLY",
+            "MACHINE_AND_WORKER"
+          ]
+        },
+        "required_capability": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "required_skill_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "setup_family_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pool_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "modes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/mode"
+          }
+        },
+        "initial_state": {
+          "enum": [
+            "READY",
+            "IN_PROCESS",
+            "COMMITTED"
+          ]
+        },
+        "remaining_work_ticks": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
       }
     },
     "processWindow": {
-      "type": "object", "additionalProperties": false,
-      "required": ["from_operation_id", "to_operation_id", "minimum_lag_ticks", "maximum_lag_ticks", "out_of_window_disposition"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from_operation_id",
+        "to_operation_id",
+        "minimum_lag_ticks",
+        "maximum_lag_ticks",
+        "out_of_window_disposition"
+      ],
       "properties": {
-        "from_operation_id": {"type": "string"},
-        "to_operation_id": {"type": "string"},
-        "minimum_lag_ticks": {"type": "integer", "minimum": 0},
-        "maximum_lag_ticks": {"type": "integer", "minimum": 0},
-        "out_of_window_disposition": {"type": "string", "minLength": 1}
+        "from_operation_id": {
+          "type": "string"
+        },
+        "to_operation_id": {
+          "type": "string"
+        },
+        "minimum_lag_ticks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maximum_lag_ticks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "out_of_window_disposition": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "carryInReservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resource_type",
+        "resource_id",
+        "operation_id",
+        "start_tick",
+        "end_tick"
+      ],
+      "properties": {
+        "resource_type": {
+          "enum": [
+            "MACHINE",
+            "WORKER"
+          ]
+        },
+        "resource_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "start_tick": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_tick": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     }
   }
