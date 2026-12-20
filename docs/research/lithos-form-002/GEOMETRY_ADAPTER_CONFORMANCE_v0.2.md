@@ -91,6 +91,19 @@ Each call must record:
 
 An adapter must not replace an unsupported kernel operation with a different geometry algorithm while reporting it as the kernel's result. Any fallback must be explicit, separately versioned and separately measured.
 
+## 4A. Machine-readable result envelope
+
+The repository includes a strict [Geometry Adapter Result Schema](geometry_adapter_result.schema.json), with [synthetic PASS](geometry_adapter_result_pass_fixture.json) and [UNSUPPORTED](geometry_adapter_result_unsupported_fixture.json) examples. Both are marked `schema_example_only` and are not measured backend results.
+
+The schema enforces:
+- PASS requires a non-null output artifact, valid topology and no unsupported-feature entries.
+- UNSUPPORTED requires a null output artifact, an UNKNOWN/NOT_APPLICABLE topology state and at least one declared unsupported feature.
+- TIMEOUT requires a null output artifact, unknown topology and a diagnostic.
+- FAIL carries an invalid topology state.
+- Numerical tolerance, units, coordinate frame, tool/build identity and input artifact lineage are explicit.
+
+The static contract validator checks both examples and confirms they cannot be interpreted as measured geometry runs.
+
 ## 5. Conformance test architecture
 
 ### Level G0 — Serialization and identity
