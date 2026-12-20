@@ -7,7 +7,7 @@
 //! qualify an observer, or establish physical completeness. Real qualification
 //! remains owned by BASALT and the relevant source owners.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeSet;
 
