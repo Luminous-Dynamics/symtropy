@@ -13,6 +13,9 @@
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
+pub mod material;
+pub use material::{MaterialPassport, MaterialValidationIssue};
+
 /// Content-digest algorithm used to identify an immutable artifact.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
