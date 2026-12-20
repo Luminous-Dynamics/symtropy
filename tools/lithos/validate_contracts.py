@@ -258,6 +258,14 @@ def main() -> int:
             CRATE / "schema" / "decision_query.schema.json",
             CRATE / "fixtures" / "decision_query_queue.json",
         ),
+        (
+            DOCS / "geometry_adapter_result.schema.json",
+            DOCS / "geometry_adapter_result_pass_fixture.json",
+        ),
+        (
+            DOCS / "geometry_adapter_result.schema.json",
+            DOCS / "geometry_adapter_result_unsupported_fixture.json",
+        ),
     ]
     for schema_path, fixture_path in schema_fixture_pairs:
         validate_schema(schema_path, fixture_path)
@@ -296,6 +304,26 @@ def main() -> int:
     concepts = load_json(DOCS / "great_archive_concepts_v0.1.json")
     if len(concepts["factorial_design"]["cells"]) != 9:
         raise ValueError("Great Archive concept corpus must contain nine factorial cells")
+
+    geometry_pass_example = load_json(DOCS / "geometry_adapter_result_pass_fixture.json")
+    geometry_unsupported_example = load_json(
+        DOCS / "geometry_adapter_result_unsupported_fixture.json"
+    )
+    for example in (geometry_pass_example, geometry_unsupported_example):
+        if example["fixture_status"] != "schema_example_only":
+            raise ValueError("geometry result examples must not imply measured backend results")
+    if (
+        geometry_pass_example["status"] != "pass"
+        or geometry_pass_example["output_artifact"] is None
+        or geometry_pass_example["topology_validity"] != "valid"
+    ):
+        raise ValueError("PASS geometry example must include output and valid topology")
+    if (
+        geometry_unsupported_example["status"] != "unsupported"
+        or geometry_unsupported_example["output_artifact"] is not None
+        or not geometry_unsupported_example["unsupported_feature_ids"]
+    ):
+        raise ValueError("UNSUPPORTED geometry example must have no output and name the unsupported feature")
 
     geometry_manifest = load_json(DOCS / "geometry_adapter_manifest_v0.1.json")
     if geometry_manifest["external_suite"]["case_count"] != 5217:
@@ -360,6 +388,7 @@ def main() -> int:
         "benchmark_suites": len(manifest["suites"]),
         "benchmark_metrics": metric_count,
         "geometry_external_suite_cases": geometry_manifest["external_suite"]["case_count"],
+        "geometry_result_status_examples_checked": 2,
         "geometry_lithos_suite_run": geometry_manifest["measured_lithos_results"]["suite_run"],
         "decision_query_selector_implemented": True,
         "information_gain_model_implemented": False,
