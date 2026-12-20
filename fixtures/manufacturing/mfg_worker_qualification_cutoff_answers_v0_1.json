@@ -3,7 +3,7 @@
   "schema_id": "mfg-worker-qualification-cutoff-answers-v0.1",
   "benchmark_id": "MFG-WORKER-QUALIFICATION-CUTOFF-001",
   "evidence_class": "synthetic_offline",
-  "answer_count": 10,
+  "answer_count": 12,
   "answers": [
     {
       "request_id": "REQ-A-CUT-1",
@@ -94,6 +94,26 @@
     },
     {
       "request_id": "REQ-REVOKE-AFTER",
+      "eligible": false,
+      "reason_code": "VISIBLE_REVOKED",
+      "active_receipt_ids": [
+        "Q-B-REVOKED"
+      ],
+      "supporting_receipt_ids": []
+    },
+    {
+      "request_id": "REQ-REVOKE-HISTORICAL",
+      "eligible": true,
+      "reason_code": "ADMITTED_SCOPE_AND_INTERVAL_MATCH",
+      "active_receipt_ids": [
+        "Q-B-ADMITTED"
+      ],
+      "supporting_receipt_ids": [
+        "Q-B-ADMITTED"
+      ]
+    },
+    {
+      "request_id": "REQ-REVOKE-DURING",
       "eligible": false,
       "reason_code": "VISIBLE_REVOKED",
       "active_receipt_ids": [
