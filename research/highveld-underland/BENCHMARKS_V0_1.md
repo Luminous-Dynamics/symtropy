@@ -49,6 +49,10 @@ All targets below are project hypotheses. Establish site-specific baselines befo
 
 ### Important interpretation
 
+A December 2026 exploratory study of a 1,516 m² re-established Johannesburg Highveld grassland reported mean soil organic carbon and soil organic matter concentrations 14.6% and 20.0% below retained lawn controls two years after establishment. The authors lacked pre-intervention soil-carbon measurements, so the comparison cannot establish that restoration caused a carbon loss or gain. Its ecological-value calculator also was not a field-measured species-diversity or ecosystem-function measure. Therefore, this programme keeps habitat condition, species composition, soil carbon, soil function, and ecological connectivity as separate indicators; it does not assume that grassland restoration immediately increases soil carbon. Source: https://doi.org/10.3390/land15122393.
+
+### Important interpretation
+
 - The 75% daylight ambition is aligned with the upper WELL/LEED daylight reference tier, not a guarantee of health outcomes.
 - The 300 m nature-access distance is a project target, not a universal regulatory threshold.
 - The 30% water, energy, and whole-life-carbon reductions are stretch hypotheses. They must be compared against a measured or defensible matched baseline.
