@@ -1,0 +1,30 @@
+name: Manufacturing Policy v0.2 Exact Value of Information Oracle
+on:
+  pull_request:
+    paths:
+      - "schemas/manufacturing/mfg_policy_v02_voi_*.schema.json"
+      - "tools/mfg-policy-v02-voi-oracle/**"
+      - ".github/workflows/mfg-policy-v02-voi-oracle.yml"
+  push:
+    branches:
+      - research/mfg-policy-v02-voi-oracle
+    paths:
+      - "schemas/manufacturing/mfg_policy_v02_voi_*.schema.json"
+      - "tools/mfg-policy-v02-voi-oracle/**"
+      - ".github/workflows/mfg-policy-v02-voi-oracle.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check formatting
+        run: cargo fmt --manifest-path tools/mfg-policy-v02-voi-oracle/Cargo.toml -- --check
+      - name: Exact EVSI/EVPI arithmetic and adversarial tests
+        run: cargo test --manifest-path tools/mfg-policy-v02-voi-oracle/Cargo.toml
+      - name: Strict Clippy
+        run: cargo clippy --manifest-path tools/mfg-policy-v02-voi-oracle/Cargo.toml -- -D warnings
