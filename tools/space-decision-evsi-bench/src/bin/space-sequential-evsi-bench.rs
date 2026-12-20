@@ -201,14 +201,17 @@ fn round_ratio(numerator: u128, denominator: u128) -> Result<u128, String> {
     if denominator == 0 {
         return Err("fixed-point division by zero".into());
     }
-    numerator.checked_add(denominator / 2)
+    numerator
+        .checked_add(denominator / 2)
         .ok_or_else(|| "fixed-point rounding overflow".to_string())
         .map(|value| value / denominator)
 }
 
 fn q32_unsigned(numerator: u128, denominator: u128) -> Result<u64, String> {
     let value = round_ratio(
-        numerator.checked_mul(Q32).ok_or_else(|| "Q32 scaling overflow".to_string())?,
+        numerator
+            .checked_mul(Q32)
+            .ok_or_else(|| "Q32 scaling overflow".to_string())?,
         denominator,
     )?;
     u64::try_from(value).map_err(|_| "Q32 result exceeds u64".into())
@@ -218,21 +221,25 @@ fn q32_signed(numerator: i128, denominator: i128) -> Result<i64, String> {
     if denominator <= 0 {
         return Err("signed fixed-point division requires positive denominator".into());
     }
-    let magnitude = numerator.unsigned_abs()
+    let magnitude = numerator
+        .unsigned_abs()
         .checked_mul(Q32)
         .ok_or_else(|| "signed Q32 scaling overflow".to_string())?;
     let rounded = round_ratio(magnitude, denominator as u128)?;
-    let signed = i128::try_from(rounded).map_err(|_| "signed Q32 result exceeds i128".to_string())?;
+    let signed =
+        i128::try_from(rounded).map_err(|_| "signed Q32 result exceeds i128".to_string())?;
     let result = if numerator < 0 { -signed } else { signed };
     i64::try_from(result).map_err(|_| "signed Q32 result exceeds i64".into())
 }
 
 fn checked_add(left: u128, right: u128, label: &str) -> Result<u128, String> {
-    left.checked_add(right).ok_or_else(|| format!("{label} overflow"))
+    left.checked_add(right)
+        .ok_or_else(|| format!("{label} overflow"))
 }
 
 fn checked_mul(left: u128, right: u128, label: &str) -> Result<u128, String> {
-    left.checked_mul(right).ok_or_else(|| format!("{label} overflow"))
+    left.checked_mul(right)
+        .ok_or_else(|| format!("{label} overflow"))
 }
 
 fn optimal_action_from_joint_mass(
@@ -243,15 +250,25 @@ fn optimal_action_from_joint_mass(
     for action in actions {
         let mut risk = 0u128;
         for (hypothesis_id, joint_mass) in joint_mass_by_hypothesis {
-            let loss = *action.loss_by_hypothesis_milliunits.get(hypothesis_id)
+            let loss = *action
+                .loss_by_hypothesis_milliunits
+                .get(hypothesis_id)
                 .ok_or_else(|| format!("action {} omits {hypothesis_id}", action.action_id))?;
-            let term = checked_mul(*joint_mass, u128::from(loss), "joint probability × action loss")?;
+            let term = checked_mul(
+                *joint_mass,
+                u128::from(loss),
+                "joint probability × action loss",
+            )?;
             risk = checked_add(risk, term, "action risk")?;
         }
-        let candidate = ActionRisk { action_id: action.action_id.clone(), numerator: risk };
+        let candidate = ActionRisk {
+            action_id: action.action_id.clone(),
+            numerator: risk,
+        };
         let replace = best.as_ref().is_none_or(|current| {
             candidate.numerator < current.numerator
-                || (candidate.numerator == current.numerator && candidate.action_id < current.action_id)
+                || (candidate.numerator == current.numerator
+                    && candidate.action_id < current.action_id)
         });
         if replace {
             best = Some(candidate);
@@ -264,26 +281,32 @@ fn make_root_joint_masses(
     hypotheses: &[Hypothesis],
     root_likelihoods: &BTreeMap<String, u32>,
 ) -> BTreeMap<String, u128> {
-    hypotheses.iter().map(|hypothesis| {
-        (
-            hypothesis.hypothesis_id.clone(),
-            u128::from(hypothesis.prior_probability_ppm)
-                * u128::from(root_likelihoods[&hypothesis.hypothesis_id]),
-        )
-    }).collect()
+    hypotheses
+        .iter()
+        .map(|hypothesis| {
+            (
+                hypothesis.hypothesis_id.clone(),
+                u128::from(hypothesis.prior_probability_ppm)
+                    * u128::from(root_likelihoods[&hypothesis.hypothesis_id]),
+            )
+        })
+        .collect()
 }
 
 fn make_leaf_joint_masses(
     root_joint: &BTreeMap<String, u128>,
     follow_up_likelihoods: Option<&BTreeMap<String, u32>>,
 ) -> BTreeMap<String, u128> {
-    root_joint.iter().map(|(hypothesis, mass)| {
-        let adjusted = match follow_up_likelihoods {
-            Some(likelihoods) => *mass * u128::from(likelihoods[hypothesis]),
-            None => *mass * PPM,
-        };
-        (hypothesis.clone(), adjusted)
-    }).collect()
+    root_joint
+        .iter()
+        .map(|(hypothesis, mass)| {
+            let adjusted = match follow_up_likelihoods {
+                Some(likelihoods) => *mass * u128::from(likelihoods[hypothesis]),
+                None => *mass * PPM,
+            };
+            (hypothesis.clone(), adjusted)
+        })
+        .collect()
 }
 
 fn validate_proposal_request(request: &ProposalRequest) -> Result<(), String> {
@@ -295,121 +318,234 @@ fn validate_proposal_request(request: &ProposalRequest) -> Result<(), String> {
         || !request.advisory_only
         || request.actuation_authority
     {
-        return Err(format!("{} candidate proposal identity/authority invalid", request.proposal_id));
+        return Err(format!(
+            "{} candidate proposal identity/authority invalid",
+            request.proposal_id
+        ));
     }
     let dependencies: BTreeSet<&str> = request.dependencies.iter().map(String::as_str).collect();
-    if dependencies.len() != request.dependencies.len() || dependencies.iter().any(|value| !nonempty(value)) {
-        return Err(format!("{} candidate dependency list invalid", request.proposal_id));
+    if dependencies.len() != request.dependencies.len()
+        || dependencies.iter().any(|value| !nonempty(value))
+    {
+        return Err(format!(
+            "{} candidate dependency list invalid",
+            request.proposal_id
+        ));
     }
     Ok(())
 }
 
-fn validate_model(model: &ObservationModel, hypothesis_ids: &BTreeSet<String>) -> Result<(), String> {
-    if !nonempty(&model.proposal_id) || !nonempty(&model.observation_model_id)
+fn validate_model(
+    model: &ObservationModel,
+    hypothesis_ids: &BTreeSet<String>,
+) -> Result<(), String> {
+    if !nonempty(&model.proposal_id)
+        || !nonempty(&model.observation_model_id)
         || !valid_sha256(&model.observation_model_sha256)
-        || model.expected_latency_ms == 0 || model.expected_latency_ms > MAX_RESOURCE
-        || model.expected_energy_mj == 0 || model.expected_energy_mj > MAX_RESOURCE
+        || model.expected_latency_ms == 0
+        || model.expected_latency_ms > MAX_RESOURCE
+        || model.expected_energy_mj == 0
+        || model.expected_energy_mj > MAX_RESOURCE
         || model.decision_cost_milliunits > MAX_LOSS
     {
-        return Err(format!("{} observation model identity/resource bounds invalid", model.proposal_id));
+        return Err(format!(
+            "{} observation model identity/resource bounds invalid",
+            model.proposal_id
+        ));
     }
     let dependencies: BTreeSet<&str> = model.dependencies.iter().map(String::as_str).collect();
-    if dependencies.len() != model.dependencies.len() || dependencies.iter().any(|value| !nonempty(value)) {
-        return Err(format!("{} evaluator dependencies invalid", model.proposal_id));
+    if dependencies.len() != model.dependencies.len()
+        || dependencies.iter().any(|value| !nonempty(value))
+    {
+        return Err(format!(
+            "{} evaluator dependencies invalid",
+            model.proposal_id
+        ));
     }
     if model.outcome_likelihoods.len() < 2 || model.outcome_likelihoods.len() > MAX_OUTCOMES {
         return Err(format!("{} outcome count invalid", model.proposal_id));
     }
     let mut outcome_ids = BTreeSet::new();
     for (outcome_id, likelihoods) in &model.outcome_likelihoods {
-        if !nonempty(outcome_id) || outcome_id.contains("::") || !outcome_ids.insert(outcome_id.as_str()) {
-            return Err(format!("{} outcome ID invalid or reserved delimiter present", model.proposal_id));
+        if !nonempty(outcome_id)
+            || outcome_id.contains("::")
+            || !outcome_ids.insert(outcome_id.as_str())
+        {
+            return Err(format!(
+                "{} outcome ID invalid or reserved delimiter present",
+                model.proposal_id
+            ));
         }
         if likelihoods.len() != hypothesis_ids.len()
             || likelihoods.keys().cloned().collect::<BTreeSet<_>>() != *hypothesis_ids
             || likelihoods.values().any(|value| u128::from(*value) > PPM)
         {
-            return Err(format!("{} / {} likelihood vector incomplete or out of range", model.proposal_id, outcome_id));
+            return Err(format!(
+                "{} / {} likelihood vector incomplete or out of range",
+                model.proposal_id, outcome_id
+            ));
         }
     }
     for hypothesis_id in hypothesis_ids {
-        let sum: u128 = model.outcome_likelihoods.values()
-            .map(|rows| u128::from(rows[hypothesis_id])).sum();
+        let sum: u128 = model
+            .outcome_likelihoods
+            .values()
+            .map(|rows| u128::from(rows[hypothesis_id]))
+            .sum();
         if sum != PPM {
-            return Err(format!("{} likelihoods for {} must sum to one million ppm", model.proposal_id, hypothesis_id));
+            return Err(format!(
+                "{} likelihoods for {} must sum to one million ppm",
+                model.proposal_id, hypothesis_id
+            ));
         }
     }
     Ok(())
 }
 
-fn validate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) -> Result<(), String> {
+fn validate_episode(
+    candidate: &CandidateEpisode,
+    evaluator: &EvaluatorEpisode,
+) -> Result<(), String> {
     if candidate.episode_id != evaluator.episode_id {
         return Err("candidate/evaluator episode mismatch".into());
     }
     for (name, value) in [
         ("target_id", evaluator.independent_unit.target_id.as_str()),
         ("session_id", evaluator.independent_unit.session_id.as_str()),
-        ("trajectory_id", evaluator.independent_unit.trajectory_id.as_str()),
-        ("sensor_rig_id", evaluator.independent_unit.sensor_rig_id.as_str()),
+        (
+            "trajectory_id",
+            evaluator.independent_unit.trajectory_id.as_str(),
+        ),
+        (
+            "sensor_rig_id",
+            evaluator.independent_unit.sensor_rig_id.as_str(),
+        ),
     ] {
         if !nonempty(value) {
-            return Err(format!("{} evaluator independent-unit {name} is empty", candidate.episode_id));
+            return Err(format!(
+                "{} evaluator independent-unit {name} is empty",
+                candidate.episode_id
+            ));
         }
     }
     for (name, value) in [
         ("episode_id", candidate.episode_id.as_str()),
-        ("evidence_cut_sha256", candidate.evidence_cut_sha256.as_str()),
+        (
+            "evidence_cut_sha256",
+            candidate.evidence_cut_sha256.as_str(),
+        ),
         ("operating_scope_id", candidate.operating_scope_id.as_str()),
-        ("capability_profile_id", candidate.capability_profile_id.as_str()),
+        (
+            "capability_profile_id",
+            candidate.capability_profile_id.as_str(),
+        ),
     ] {
         if !nonempty(value) {
             return Err(format!("candidate {name} must be non-empty"));
         }
     }
     if !valid_sha256(&candidate.evidence_cut_sha256)
-        || candidate.decision_deadline_ms == 0 || candidate.decision_deadline_ms > MAX_RESOURCE
-        || candidate.energy_budget_mj == 0 || candidate.energy_budget_mj > MAX_RESOURCE
+        || candidate.decision_deadline_ms == 0
+        || candidate.decision_deadline_ms > MAX_RESOURCE
+        || candidate.energy_budget_mj == 0
+        || candidate.energy_budget_mj > MAX_RESOURCE
     {
-        return Err(format!("{} candidate evidence/resource bounds invalid", candidate.episode_id));
+        return Err(format!(
+            "{} candidate evidence/resource bounds invalid",
+            candidate.episode_id
+        ));
     }
     let capabilities: BTreeSet<&str> = candidate.capabilities.iter().map(String::as_str).collect();
-    if capabilities.len() != candidate.capabilities.len() || capabilities.iter().any(|value| !nonempty(value)) {
-        return Err(format!("{} candidate capability set invalid", candidate.episode_id));
+    if capabilities.len() != candidate.capabilities.len()
+        || capabilities.iter().any(|value| !nonempty(value))
+    {
+        return Err(format!(
+            "{} candidate capability set invalid",
+            candidate.episode_id
+        ));
     }
-    let current_dependencies: BTreeSet<&str> = candidate.current_evidence_dependencies.iter().map(String::as_str).collect();
-    let evaluator_dependencies: BTreeSet<&str> = evaluator.current_evidence_dependencies.iter().map(String::as_str).collect();
+    let current_dependencies: BTreeSet<&str> = candidate
+        .current_evidence_dependencies
+        .iter()
+        .map(String::as_str)
+        .collect();
+    let evaluator_dependencies: BTreeSet<&str> = evaluator
+        .current_evidence_dependencies
+        .iter()
+        .map(String::as_str)
+        .collect();
     if current_dependencies.len() != candidate.current_evidence_dependencies.len()
         || evaluator_dependencies.len() != evaluator.current_evidence_dependencies.len()
         || current_dependencies.iter().any(|value| !nonempty(value))
         || evaluator_dependencies.iter().any(|value| !nonempty(value))
         || current_dependencies != evaluator_dependencies
     {
-        return Err(format!("{} current evidence dependency set mismatch or duplicate", candidate.episode_id));
+        return Err(format!(
+            "{} current evidence dependency set mismatch or duplicate",
+            candidate.episode_id
+        ));
     }
 
-    if evaluator.hypotheses.len() < 2 || evaluator.actions.len() < 2 || evaluator.root_models.is_empty() {
-        return Err(format!("{} evaluator decision model incomplete", candidate.episode_id));
-    }
-    let hypothesis_ids: BTreeSet<String> = evaluator.hypotheses.iter()
-        .map(|row| row.hypothesis_id.clone()).collect();
-    if hypothesis_ids.len() != evaluator.hypotheses.len()
-        || evaluator.hypotheses.iter().any(|row| !nonempty(&row.hypothesis_id)
-            || u128::from(row.prior_probability_ppm) > PPM)
-        || evaluator.hypotheses.iter().map(|row| u128::from(row.prior_probability_ppm)).sum::<u128>() != PPM
+    if evaluator.hypotheses.len() < 2
+        || evaluator.actions.len() < 2
+        || evaluator.root_models.is_empty()
     {
-        return Err(format!("{} evaluator hypothesis IDs/prior distribution invalid", candidate.episode_id));
+        return Err(format!(
+            "{} evaluator decision model incomplete",
+            candidate.episode_id
+        ));
     }
-    let action_ids: BTreeSet<String> = evaluator.actions.iter().map(|row| row.action_id.clone()).collect();
+    let hypothesis_ids: BTreeSet<String> = evaluator
+        .hypotheses
+        .iter()
+        .map(|row| row.hypothesis_id.clone())
+        .collect();
+    if hypothesis_ids.len() != evaluator.hypotheses.len()
+        || evaluator
+            .hypotheses
+            .iter()
+            .any(|row| !nonempty(&row.hypothesis_id) || u128::from(row.prior_probability_ppm) > PPM)
+        || evaluator
+            .hypotheses
+            .iter()
+            .map(|row| u128::from(row.prior_probability_ppm))
+            .sum::<u128>()
+            != PPM
+    {
+        return Err(format!(
+            "{} evaluator hypothesis IDs/prior distribution invalid",
+            candidate.episode_id
+        ));
+    }
+    let action_ids: BTreeSet<String> = evaluator
+        .actions
+        .iter()
+        .map(|row| row.action_id.clone())
+        .collect();
     if action_ids.len() != evaluator.actions.len() {
-        return Err(format!("{} evaluator action IDs duplicated", candidate.episode_id));
+        return Err(format!(
+            "{} evaluator action IDs duplicated",
+            candidate.episode_id
+        ));
     }
     for action in &evaluator.actions {
         if !nonempty(&action.action_id)
             || action.loss_by_hypothesis_milliunits.len() != hypothesis_ids.len()
-            || action.loss_by_hypothesis_milliunits.keys().cloned().collect::<BTreeSet<_>>() != hypothesis_ids
-            || action.loss_by_hypothesis_milliunits.values().any(|loss| *loss > MAX_LOSS)
+            || action
+                .loss_by_hypothesis_milliunits
+                .keys()
+                .cloned()
+                .collect::<BTreeSet<_>>()
+                != hypothesis_ids
+            || action
+                .loss_by_hypothesis_milliunits
+                .values()
+                .any(|loss| *loss > MAX_LOSS)
         {
-            return Err(format!("{} action {} loss matrix invalid", candidate.episode_id, action.action_id));
+            return Err(format!(
+                "{} action {} loss matrix invalid",
+                candidate.episode_id, action.action_id
+            ));
         }
     }
 
@@ -420,94 +556,183 @@ fn validate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
     for model in &evaluator.root_models {
         validate_model(model, &hypothesis_ids)?;
         if !root_model_ids.insert(model.proposal_id.as_str()) {
-            return Err(format!("{} root proposal IDs duplicated", candidate.episode_id));
+            return Err(format!(
+                "{} root proposal IDs duplicated",
+                candidate.episode_id
+            ));
         }
     }
-    let selected_root = evaluator.root_models.iter()
+    let selected_root = evaluator
+        .root_models
+        .iter()
         .find(|model| model.proposal_id == candidate.root_proposal_id)
-        .ok_or_else(|| format!("{} selected root proposal absent from evaluator catalogue", candidate.episode_id))?;
-    if candidate.follow_up_by_root_outcome.keys().cloned().collect::<BTreeSet<_>>()
-        != selected_root.outcome_likelihoods.keys().cloned().collect::<BTreeSet<_>>()
+        .ok_or_else(|| {
+            format!(
+                "{} selected root proposal absent from evaluator catalogue",
+                candidate.episode_id
+            )
+        })?;
+    if candidate
+        .follow_up_by_root_outcome
+        .keys()
+        .cloned()
+        .collect::<BTreeSet<_>>()
+        != selected_root
+            .outcome_likelihoods
+            .keys()
+            .cloned()
+            .collect::<BTreeSet<_>>()
     {
-        return Err(format!("{} follow-up choice keys must exactly cover root outcomes", candidate.episode_id));
+        return Err(format!(
+            "{} follow-up choice keys must exactly cover root outcomes",
+            candidate.episode_id
+        ));
     }
 
     let mut all_model_ids = BTreeSet::from([selected_root.proposal_id.as_str()]);
     let mut follow_outcome_keys = BTreeSet::new();
     for (root_outcome, models) in &evaluator.follow_up_models_by_root_outcome {
         if !selected_root.outcome_likelihoods.contains_key(root_outcome) {
-            return Err(format!("{} follow-up catalogue contains unknown root outcome", candidate.episode_id));
+            return Err(format!(
+                "{} follow-up catalogue contains unknown root outcome",
+                candidate.episode_id
+            ));
         }
         if !follow_outcome_keys.insert(root_outcome.as_str()) {
-            return Err(format!("{} duplicate follow-up catalogue outcome", candidate.episode_id));
+            return Err(format!(
+                "{} duplicate follow-up catalogue outcome",
+                candidate.episode_id
+            ));
         }
         let mut model_ids = BTreeSet::new();
         for model in models {
             validate_model(model, &hypothesis_ids)?;
             if !model_ids.insert(model.proposal_id.as_str()) {
-                return Err(format!("{} duplicate follow-up proposal under root outcome {root_outcome}", candidate.episode_id));
+                return Err(format!(
+                    "{} duplicate follow-up proposal under root outcome {root_outcome}",
+                    candidate.episode_id
+                ));
             }
         }
     }
-    if follow_outcome_keys != selected_root.outcome_likelihoods.keys().map(String::as_str).collect() {
-        return Err(format!("{} follow-up model catalogue must cover every root outcome", candidate.episode_id));
+    if follow_outcome_keys
+        != selected_root
+            .outcome_likelihoods
+            .keys()
+            .map(String::as_str)
+            .collect()
+    {
+        return Err(format!(
+            "{} follow-up model catalogue must cover every root outcome",
+            candidate.episode_id
+        ));
     }
 
     for (root_outcome, selected_follow_up) in &candidate.follow_up_by_root_outcome {
         if let Some(proposal_id) = selected_follow_up {
             if proposal_id == &candidate.root_proposal_id {
-                return Err(format!("{} cannot reuse the root proposal ID for a second-stage acquisition", candidate.episode_id));
+                return Err(format!(
+                    "{} cannot reuse the root proposal ID for a second-stage acquisition",
+                    candidate.episode_id
+                ));
             }
-            let available = evaluator.follow_up_models_by_root_outcome.get(root_outcome)
-                .ok_or_else(|| format!("{} no follow-up catalogue for {root_outcome}", candidate.episode_id))?;
-            let model = available.iter().find(|model| &model.proposal_id == proposal_id)
-                .ok_or_else(|| format!("{} selected follow-up {proposal_id} is unavailable after {root_outcome}", candidate.episode_id))?;
+            let available = evaluator
+                .follow_up_models_by_root_outcome
+                .get(root_outcome)
+                .ok_or_else(|| {
+                    format!(
+                        "{} no follow-up catalogue for {root_outcome}",
+                        candidate.episode_id
+                    )
+                })?;
+            let model = available
+                .iter()
+                .find(|model| &model.proposal_id == proposal_id)
+                .ok_or_else(|| {
+                    format!(
+                        "{} selected follow-up {proposal_id} is unavailable after {root_outcome}",
+                        candidate.episode_id
+                    )
+                })?;
             let _ = model;
             all_model_ids.insert(proposal_id.as_str());
         }
     }
 
-    let requests: BTreeMap<&str, &ProposalRequest> = candidate.proposals.iter()
-        .map(|request| (request.proposal_id.as_str(), request)).collect();
+    let requests: BTreeMap<&str, &ProposalRequest> = candidate
+        .proposals
+        .iter()
+        .map(|request| (request.proposal_id.as_str(), request))
+        .collect();
     let expected_model_ids: BTreeSet<&str> = all_model_ids.clone();
     if requests.len() != candidate.proposals.len()
         || requests.keys().copied().collect::<BTreeSet<_>>() != expected_model_ids
     {
-        return Err(format!("{} candidate proposal registry must exactly match selected root/follow-up models", candidate.episode_id));
+        return Err(format!(
+            "{} candidate proposal registry must exactly match selected root/follow-up models",
+            candidate.episode_id
+        ));
     }
     for request in &candidate.proposals {
         validate_proposal_request(request)?;
         if request.proposal_id == candidate.root_proposal_id {
             if request.observation_model_id != selected_root.observation_model_id
                 || request.observation_model_sha256 != selected_root.observation_model_sha256
-                || request.dependencies.iter().cloned().collect::<BTreeSet<_>>()
-                    != selected_root.dependencies.iter().cloned().collect::<BTreeSet<_>>()
+                || request
+                    .dependencies
+                    .iter()
+                    .cloned()
+                    .collect::<BTreeSet<_>>()
+                    != selected_root
+                        .dependencies
+                        .iter()
+                        .cloned()
+                        .collect::<BTreeSet<_>>()
             {
-                return Err(format!("{} root proposal identity or dependencies mismatch", request.proposal_id));
+                return Err(format!(
+                    "{} root proposal identity or dependencies mismatch",
+                    request.proposal_id
+                ));
             }
         } else {
-            let selected_models: Vec<&ObservationModel> = candidate.follow_up_by_root_outcome
+            let selected_models: Vec<&ObservationModel> = candidate
+                .follow_up_by_root_outcome
                 .iter()
                 .filter_map(|(root_outcome, selection)| {
                     if selection.as_deref() == Some(request.proposal_id.as_str()) {
-                        evaluator.follow_up_models_by_root_outcome
+                        evaluator
+                            .follow_up_models_by_root_outcome
                             .get(root_outcome)
-                            .and_then(|models| models.iter().find(|model| model.proposal_id == request.proposal_id))
+                            .and_then(|models| {
+                                models
+                                    .iter()
+                                    .find(|model| model.proposal_id == request.proposal_id)
+                            })
                     } else {
                         None
                     }
                 })
                 .collect();
             if selected_models.is_empty() {
-                return Err(format!("{} candidate follow-up proposal is not selected on any branch", request.proposal_id));
+                return Err(format!(
+                    "{} candidate follow-up proposal is not selected on any branch",
+                    request.proposal_id
+                ));
             }
             for model in selected_models {
                 if request.observation_model_id != model.observation_model_id
                     || request.observation_model_sha256 != model.observation_model_sha256
-                    || request.dependencies.iter().cloned().collect::<BTreeSet<_>>()
+                    || request
+                        .dependencies
+                        .iter()
+                        .cloned()
+                        .collect::<BTreeSet<_>>()
                         != model.dependencies.iter().cloned().collect::<BTreeSet<_>>()
                 {
-                    return Err(format!("{} candidate/evaluator conditional follow-up identity or dependencies mismatch", request.proposal_id));
+                    return Err(format!(
+                        "{} candidate/evaluator conditional follow-up identity or dependencies mismatch",
+                        request.proposal_id
+                    ));
                 }
             }
         }
@@ -522,23 +747,37 @@ fn leaf_key(root_outcome: &str, follow_up_outcome: Option<&str>) -> String {
     }
 }
 
-fn evaluate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) -> Result<PolicyReceipt, String> {
+fn evaluate_episode(
+    candidate: &CandidateEpisode,
+    evaluator: &EvaluatorEpisode,
+) -> Result<PolicyReceipt, String> {
     validate_episode(candidate, evaluator)?;
-    let request_by_id: BTreeMap<&str, &ProposalRequest> = candidate.proposals.iter()
-        .map(|request| (request.proposal_id.as_str(), request)).collect();
-    let root = evaluator.root_models.iter()
+    let request_by_id: BTreeMap<&str, &ProposalRequest> = candidate
+        .proposals
+        .iter()
+        .map(|request| (request.proposal_id.as_str(), request))
+        .collect();
+    let root = evaluator
+        .root_models
+        .iter()
         .find(|model| model.proposal_id == candidate.root_proposal_id)
         .ok_or_else(|| format!("{} root proposal missing", candidate.episode_id))?;
     let root_request = request_by_id[root.proposal_id.as_str()];
-    let root_capable = candidate.capabilities.contains(&root_request.required_capability);
+    let root_capable = candidate
+        .capabilities
+        .contains(&root_request.required_capability);
     let root_scope_ok = root_request.operating_scope_id == candidate.operating_scope_id;
     let root_path_feasible = root.expected_latency_ms <= candidate.decision_deadline_ms
         && root.expected_energy_mj <= candidate.energy_budget_mj;
     let root_eligible = root_capable && root_scope_ok && root_path_feasible;
 
-    let priors: BTreeMap<String, u32> = evaluator.hypotheses.iter()
-        .map(|row| (row.hypothesis_id.clone(), row.prior_probability_ppm)).collect();
-    let baseline_joint: BTreeMap<String, u128> = priors.iter()
+    let priors: BTreeMap<String, u32> = evaluator
+        .hypotheses
+        .iter()
+        .map(|row| (row.hypothesis_id.clone(), row.prior_probability_ppm))
+        .collect();
+    let baseline_joint: BTreeMap<String, u128> = priors
+        .iter()
         .map(|(hypothesis, prior)| (hypothesis.clone(), u128::from(*prior) * PPM * PPM))
         .collect();
     let baseline = optimal_action_from_joint_mass(&evaluator.actions, &baseline_joint)?;
@@ -563,13 +802,23 @@ fn evaluate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
         let root_probability_numerator = root_joint.values().sum::<u128>();
         let root_probability_q32 = q32_unsigned(root_probability_numerator, PPM * PPM)?;
         let root_probability_positive = root_probability_numerator > 0;
-        let follow_up_id = candidate.follow_up_by_root_outcome.get(root_outcome)
-            .ok_or_else(|| format!("{} missing follow-up choice for {root_outcome}", candidate.episode_id))?;
+        let follow_up_id = candidate
+            .follow_up_by_root_outcome
+            .get(root_outcome)
+            .ok_or_else(|| {
+                format!(
+                    "{} missing follow-up choice for {root_outcome}",
+                    candidate.episode_id
+                )
+            })?;
         let follow_up_model = match follow_up_id {
             Some(id) => Some(
-                evaluator.follow_up_models_by_root_outcome[root_outcome].iter()
+                evaluator.follow_up_models_by_root_outcome[root_outcome]
+                    .iter()
                     .find(|model| &model.proposal_id == id)
-                    .ok_or_else(|| format!("{} follow-up model {id} not found", candidate.episode_id))?
+                    .ok_or_else(|| {
+                        format!("{} follow-up model {id} not found", candidate.episode_id)
+                    })?,
             ),
             None => None,
         };
@@ -578,7 +827,11 @@ fn evaluate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
             &evaluator.actions,
             &make_leaf_joint_masses(&root_joint, None),
         )?;
-        root_only_oracle_risk = checked_add(root_only_oracle_risk, root_only_oracle.numerator, "root-only risk")?;
+        root_only_oracle_risk = checked_add(
+            root_only_oracle_risk,
+            root_only_oracle.numerator,
+            "root-only risk",
+        )?;
 
         let mut path_latency = root.expected_latency_ms;
         let mut path_energy = root.expected_energy_mj;
@@ -590,38 +843,63 @@ fn evaluate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
 
         if let Some(model) = follow_up_model {
             let request = request_by_id[model.proposal_id.as_str()];
-            let capable = candidate.capabilities.contains(&request.required_capability);
+            let capable = candidate
+                .capabilities
+                .contains(&request.required_capability);
             let scope_ok = request.operating_scope_id == candidate.operating_scope_id;
             follow_up_eligible = capable && scope_ok;
-            path_latency = path_latency.checked_add(model.expected_latency_ms)
+            path_latency = path_latency
+                .checked_add(model.expected_latency_ms)
                 .ok_or_else(|| "path latency overflow".to_string())?;
-            path_energy = path_energy.checked_add(model.expected_energy_mj)
+            path_energy = path_energy
+                .checked_add(model.expected_energy_mj)
                 .ok_or_else(|| "path energy overflow".to_string())?;
             follow_up_cost = model.decision_cost_milliunits;
-            let current_overlap = model.dependencies.iter()
+            let current_overlap = model
+                .dependencies
+                .iter()
                 .any(|dependency| evaluator.current_evidence_dependencies.contains(dependency));
-            let root_overlap = model.dependencies.iter()
+            let root_overlap = model
+                .dependencies
+                .iter()
                 .any(|dependency| root.dependencies.contains(dependency));
             follow_up_independent_current = Some(!current_overlap);
             follow_up_independent_root = Some(!root_overlap);
             if root_probability_positive {
-                follow_up_probability_numerator = checked_add(follow_up_probability_numerator, root_probability_numerator, "follow-up probability")?;
+                follow_up_probability_numerator = checked_add(
+                    follow_up_probability_numerator,
+                    root_probability_numerator,
+                    "follow-up probability",
+                )?;
                 expected_follow_up_cost_numerator = checked_add(
                     expected_follow_up_cost_numerator,
-                    checked_mul(root_probability_numerator, u128::from(model.decision_cost_milliunits), "follow-up cost × root probability")?,
+                    checked_mul(
+                        root_probability_numerator,
+                        u128::from(model.decision_cost_milliunits),
+                        "follow-up cost × root probability",
+                    )?,
                     "expected follow-up cost",
                 )?;
                 expected_follow_up_latency_numerator = checked_add(
                     expected_follow_up_latency_numerator,
-                    checked_mul(root_probability_numerator, u128::from(model.expected_latency_ms), "follow-up latency × root probability")?,
+                    checked_mul(
+                        root_probability_numerator,
+                        u128::from(model.expected_latency_ms),
+                        "follow-up latency × root probability",
+                    )?,
                     "expected follow-up latency",
                 )?;
                 expected_follow_up_energy_numerator = checked_add(
                     expected_follow_up_energy_numerator,
-                    checked_mul(root_probability_numerator, u128::from(model.expected_energy_mj), "follow-up energy × root probability")?,
+                    checked_mul(
+                        root_probability_numerator,
+                        u128::from(model.expected_energy_mj),
+                        "follow-up energy × root probability",
+                    )?,
                     "expected follow-up energy",
                 )?;
-                if path_latency > candidate.decision_deadline_ms || path_energy > candidate.energy_budget_mj
+                if path_latency > candidate.decision_deadline_ms
+                    || path_energy > candidate.energy_budget_mj
                     || !follow_up_eligible
                 {
                     all_paths_feasible = false;
@@ -633,22 +911,41 @@ fn evaluate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
                 let joint = make_leaf_joint_masses(&root_joint, Some(follow_likelihoods));
                 let probability = joint.values().sum::<u128>();
                 let key = leaf_key(root_outcome, Some(follow_outcome));
-                let selected_action_id = candidate.terminal_action_by_leaf.get(&key)
-                    .ok_or_else(|| format!("{} missing terminal action for leaf {key}", candidate.episode_id))?;
-                let selected_action = evaluator.actions.iter()
+                let selected_action_id =
+                    candidate.terminal_action_by_leaf.get(&key).ok_or_else(|| {
+                        format!(
+                            "{} missing terminal action for leaf {key}",
+                            candidate.episode_id
+                        )
+                    })?;
+                let selected_action = evaluator
+                    .actions
+                    .iter()
                     .find(|action| &action.action_id == selected_action_id)
-                    .ok_or_else(|| format!("{} unknown terminal action {selected_action_id}", candidate.episode_id))?;
+                    .ok_or_else(|| {
+                        format!(
+                            "{} unknown terminal action {selected_action_id}",
+                            candidate.episode_id
+                        )
+                    })?;
                 let selected_loss = joint.iter().try_fold(0u128, |sum, (hypothesis, mass)| {
                     checked_add(
                         sum,
-                        checked_mul(*mass, u128::from(selected_action.loss_by_hypothesis_milliunits[hypothesis]), "selected leaf loss")?,
+                        checked_mul(
+                            *mass,
+                            u128::from(selected_action.loss_by_hypothesis_milliunits[hypothesis]),
+                            "selected leaf loss",
+                        )?,
                         "selected leaf loss sum",
                     )
                 })?;
                 let oracle_action = optimal_action_from_joint_mass(&evaluator.actions, &joint)?;
-                candidate_risk = checked_add(candidate_risk, selected_loss, "candidate terminal risk")?;
-                oracle_risk = checked_add(oracle_risk, oracle_action.numerator, "oracle terminal risk")?;
-                total_leaf_probability = checked_add(total_leaf_probability, probability, "leaf probability mass")?;
+                candidate_risk =
+                    checked_add(candidate_risk, selected_loss, "candidate terminal risk")?;
+                oracle_risk =
+                    checked_add(oracle_risk, oracle_action.numerator, "oracle terminal risk")?;
+                total_leaf_probability =
+                    checked_add(total_leaf_probability, probability, "leaf probability mass")?;
                 leaf_receipts.push(LeafReceipt {
                     leaf_id: key,
                     outcome_probability_q32: q32_unsigned(probability, PPM * PPM * PPM)?,
@@ -660,24 +957,42 @@ fn evaluate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
             }
         } else {
             let key = leaf_key(root_outcome, None);
-            let selected_action_id = candidate.terminal_action_by_leaf.get(&key)
-                .ok_or_else(|| format!("{} missing terminal action for leaf {key}", candidate.episode_id))?;
-            let selected_action = evaluator.actions.iter()
+            let selected_action_id =
+                candidate.terminal_action_by_leaf.get(&key).ok_or_else(|| {
+                    format!(
+                        "{} missing terminal action for leaf {key}",
+                        candidate.episode_id
+                    )
+                })?;
+            let selected_action = evaluator
+                .actions
+                .iter()
                 .find(|action| &action.action_id == selected_action_id)
-                .ok_or_else(|| format!("{} unknown terminal action {selected_action_id}", candidate.episode_id))?;
+                .ok_or_else(|| {
+                    format!(
+                        "{} unknown terminal action {selected_action_id}",
+                        candidate.episode_id
+                    )
+                })?;
             let joint = make_leaf_joint_masses(&root_joint, None);
             let probability = joint.values().sum::<u128>();
             let selected_loss = joint.iter().try_fold(0u128, |sum, (hypothesis, mass)| {
                 checked_add(
                     sum,
-                    checked_mul(*mass, u128::from(selected_action.loss_by_hypothesis_milliunits[hypothesis]), "selected stop loss")?,
+                    checked_mul(
+                        *mass,
+                        u128::from(selected_action.loss_by_hypothesis_milliunits[hypothesis]),
+                        "selected stop loss",
+                    )?,
                     "selected stop loss sum",
                 )
             })?;
             let oracle_action = root_only_oracle;
             candidate_risk = checked_add(candidate_risk, selected_loss, "candidate terminal risk")?;
-            oracle_risk = checked_add(oracle_risk, oracle_action.numerator, "oracle terminal risk")?;
-            total_leaf_probability = checked_add(total_leaf_probability, probability, "leaf probability mass")?;
+            oracle_risk =
+                checked_add(oracle_risk, oracle_action.numerator, "oracle terminal risk")?;
+            total_leaf_probability =
+                checked_add(total_leaf_probability, probability, "leaf probability mass")?;
             leaf_receipts.push(LeafReceipt {
                 leaf_id: key,
                 outcome_probability_q32: q32_unsigned(probability, PPM * PPM * PPM)?,
@@ -705,13 +1020,27 @@ fn evaluate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
     }
 
     if total_leaf_probability != PPM * PPM * PPM {
-        return Err(format!("{} terminal path probability mass does not sum to one", candidate.episode_id));
+        return Err(format!(
+            "{} terminal path probability mass does not sum to one",
+            candidate.episode_id
+        ));
     }
-    if candidate.terminal_action_by_leaf.len() != paths.iter().map(|path| path.leaves.len()).sum::<usize>()
-        || candidate.terminal_action_by_leaf.keys().cloned().collect::<BTreeSet<_>>()
-            != paths.iter().flat_map(|path| path.leaves.iter().map(|leaf| leaf.leaf_id.clone())).collect()
+    if candidate.terminal_action_by_leaf.len()
+        != paths.iter().map(|path| path.leaves.len()).sum::<usize>()
+        || candidate
+            .terminal_action_by_leaf
+            .keys()
+            .cloned()
+            .collect::<BTreeSet<_>>()
+            != paths
+                .iter()
+                .flat_map(|path| path.leaves.iter().map(|leaf| leaf.leaf_id.clone()))
+                .collect()
     {
-        return Err(format!("{} terminal action mapping has missing or extra leaf keys", candidate.episode_id));
+        return Err(format!(
+            "{} terminal action mapping has missing or extra leaf keys",
+            candidate.episode_id
+        ));
     }
 
     let denominator = PPM * PPM * PPM;
@@ -719,30 +1048,39 @@ fn evaluate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
         - i128::try_from(candidate_risk).map_err(|_| "candidate risk overflow")?;
     let oracle_diff = i128::try_from(baseline_numerator).map_err(|_| "baseline risk overflow")?
         - i128::try_from(oracle_risk).map_err(|_| "oracle risk overflow")?;
-    let second_stage_incremental = i128::try_from(root_only_oracle_risk).map_err(|_| "root-only risk overflow")?
+    let second_stage_incremental = i128::try_from(root_only_oracle_risk)
+        .map_err(|_| "root-only risk overflow")?
         - i128::try_from(oracle_risk).map_err(|_| "oracle risk overflow")?;
     let terminal_regret = i128::try_from(candidate_risk).map_err(|_| "candidate risk overflow")?
         - i128::try_from(oracle_risk).map_err(|_| "oracle risk overflow")?;
     if second_stage_incremental < 0 || terminal_regret < 0 {
-        return Err(format!("{} oracle risk monotonicity violated", candidate.episode_id));
+        return Err(format!(
+            "{} oracle risk monotonicity violated",
+            candidate.episode_id
+        ));
     }
 
     let root_cost_q32 = u64::try_from(u128::from(root.decision_cost_milliunits) * Q32)
         .map_err(|_| "root decision cost Q32 overflow")?;
     let expected_follow_up_cost_q32 = q32_unsigned(expected_follow_up_cost_numerator, PPM * PPM)?;
-    let total_cost_q32 = root_cost_q32.checked_add(expected_follow_up_cost_q32)
+    let total_cost_q32 = root_cost_q32
+        .checked_add(expected_follow_up_cost_q32)
         .ok_or_else(|| "total expected decision cost overflow".to_string())?;
     let gross_q32 = q32_signed(baseline_diff, denominator as i128)?;
     let oracle_gross_q32 = q32_signed(oracle_diff, denominator as i128)?;
     let second_stage_q32 = q32_unsigned(second_stage_incremental as u128, denominator)?;
     let terminal_regret_q32 = q32_unsigned(terminal_regret as u128, denominator)?;
-    let net_q32 = gross_q32.checked_sub(i64::try_from(total_cost_q32).map_err(|_| "cost exceeds signed Q32")?)
+    let net_q32 = gross_q32
+        .checked_sub(i64::try_from(total_cost_q32).map_err(|_| "cost exceeds signed Q32")?)
         .ok_or_else(|| "net EVSI overflow".to_string())?;
 
     let root_cost_denominator = PPM * PPM;
-    let expected_follow_up_count_q32 = q32_unsigned(follow_up_probability_numerator, root_cost_denominator)?;
-    let expected_latency_follow_up = round_ratio(expected_follow_up_latency_numerator, root_cost_denominator)?;
-    let expected_energy_follow_up = round_ratio(expected_follow_up_energy_numerator, root_cost_denominator)?;
+    let expected_follow_up_count_q32 =
+        q32_unsigned(follow_up_probability_numerator, root_cost_denominator)?;
+    let expected_latency_follow_up =
+        round_ratio(expected_follow_up_latency_numerator, root_cost_denominator)?;
+    let expected_energy_follow_up =
+        round_ratio(expected_follow_up_energy_numerator, root_cost_denominator)?;
     let expected_latency = root.expected_latency_ms as u128 + expected_latency_follow_up;
     let expected_energy = root.expected_energy_mj as u128 + expected_energy_follow_up;
 
@@ -764,42 +1102,61 @@ fn evaluate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
         total_expected_decision_cost_q32_milliunits: total_cost_q32,
         sequential_net_evsi_q32_milliunits: net_q32,
         expected_follow_up_count_q32,
-        expected_latency_ms: u64::try_from(expected_latency).map_err(|_| "expected latency overflow")?,
+        expected_latency_ms: u64::try_from(expected_latency)
+            .map_err(|_| "expected latency overflow")?,
         worst_path_latency_ms: worst_path_latency,
-        expected_energy_mj: u64::try_from(expected_energy).map_err(|_| "expected energy overflow")?,
+        expected_energy_mj: u64::try_from(expected_energy)
+            .map_err(|_| "expected energy overflow")?,
         worst_path_energy_mj: worst_path_energy,
         resource_feasible_on_all_positive_probability_paths: all_paths_feasible,
-        independent_root_from_current_evidence: !root.dependencies.iter()
+        independent_root_from_current_evidence: !root
+            .dependencies
+            .iter()
             .any(|dependency| evaluator.current_evidence_dependencies.contains(dependency)),
         paths,
     })
 }
 
 fn evaluate(candidate: CandidateFile, evaluator: EvaluatorFile) -> Result<Report, String> {
-    if candidate.schema_version != 1 || evaluator.schema_version != 1
+    if candidate.schema_version != 1
+        || evaluator.schema_version != 1
         || candidate.benchmark_id != evaluator.benchmark_id
     {
         return Err("schema or benchmark identity mismatch".into());
     }
-    if !nonempty(&candidate.candidate_id) || !nonempty(&candidate.candidate_run_id)
+    if !nonempty(&candidate.candidate_id)
+        || !nonempty(&candidate.candidate_run_id)
         || !nonempty(&evaluator.rights_record_id)
-        || candidate.episodes.is_empty() || candidate.episodes.len() != evaluator.episodes.len()
+        || candidate.episodes.is_empty()
+        || candidate.episodes.len() != evaluator.episodes.len()
     {
         return Err("candidate/evaluator file identity or episode count invalid".into());
     }
-    let candidate_ids: BTreeSet<&str> = candidate.episodes.iter().map(|row| row.episode_id.as_str()).collect();
-    let evaluator_ids: BTreeSet<&str> = evaluator.episodes.iter().map(|row| row.episode_id.as_str()).collect();
+    let candidate_ids: BTreeSet<&str> = candidate
+        .episodes
+        .iter()
+        .map(|row| row.episode_id.as_str())
+        .collect();
+    let evaluator_ids: BTreeSet<&str> = evaluator
+        .episodes
+        .iter()
+        .map(|row| row.episode_id.as_str())
+        .collect();
     if candidate_ids.len() != candidate.episodes.len()
         || evaluator_ids.len() != evaluator.episodes.len()
         || candidate_ids != evaluator_ids
     {
         return Err("candidate/evaluator episode IDs differ or duplicate".into());
     }
-    let evaluator_by_id: BTreeMap<&str, &EvaluatorEpisode> = evaluator.episodes.iter()
-        .map(|row| (row.episode_id.as_str(), row)).collect();
+    let evaluator_by_id: BTreeMap<&str, &EvaluatorEpisode> = evaluator
+        .episodes
+        .iter()
+        .map(|row| (row.episode_id.as_str(), row))
+        .collect();
     let mut receipts = Vec::with_capacity(candidate.episodes.len());
     for row in &candidate.episodes {
-        let hidden = evaluator_by_id.get(row.episode_id.as_str())
+        let hidden = evaluator_by_id
+            .get(row.episode_id.as_str())
             .ok_or_else(|| format!("missing evaluator episode {}", row.episode_id))?;
         receipts.push(evaluate_episode(row, hidden)?);
     }
@@ -835,19 +1192,26 @@ fn main() {
             println!("space-sequential-evsi-bench --candidate FILE --evaluator FILE");
             return;
         }
-        let value = args.next().unwrap_or_else(|| fail(&format!("missing value for {flag}")));
+        let value = args
+            .next()
+            .unwrap_or_else(|| fail(&format!("missing value for {flag}")));
         match flag.as_str() {
             "--candidate" => candidate = Some(value),
             "--evaluator" => evaluator = Some(value),
             _ => fail(&format!("unknown argument {flag}")),
         }
     }
-    let candidate: CandidateFile = read_json(&candidate.unwrap_or_else(|| fail("missing --candidate")))
-        .unwrap_or_else(|error| fail(&error));
-    let evaluator: EvaluatorFile = read_json(&evaluator.unwrap_or_else(|| fail("missing --evaluator")))
-        .unwrap_or_else(|error| fail(&error));
+    let candidate: CandidateFile =
+        read_json(&candidate.unwrap_or_else(|| fail("missing --candidate")))
+            .unwrap_or_else(|error| fail(&error));
+    let evaluator: EvaluatorFile =
+        read_json(&evaluator.unwrap_or_else(|| fail("missing --evaluator")))
+            .unwrap_or_else(|error| fail(&error));
     let report = evaluate(candidate, evaluator).unwrap_or_else(|error| fail(&error));
-    println!("{}", serde_json::to_string_pretty(&report).unwrap_or_else(|error| fail(&error)));
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&report).unwrap_or_else(|error| fail(&error))
+    );
 }
 
 #[cfg(test)]
@@ -870,30 +1234,57 @@ mod tests {
             expected_latency_ms: latency,
             expected_energy_mj: energy,
             decision_cost_milliunits: cost,
-            outcome_likelihoods: outcomes.iter().map(|(outcome, rows)| (
-                (*outcome).into(),
-                rows.iter().map(|(hypothesis, probability)| ((*hypothesis).into(), *probability)).collect(),
-            )).collect(),
+            outcome_likelihoods: outcomes
+                .iter()
+                .map(|(outcome, rows)| {
+                    (
+                        (*outcome).into(),
+                        rows.iter()
+                            .map(|(hypothesis, probability)| ((*hypothesis).into(), *probability))
+                            .collect(),
+                    )
+                })
+                .collect(),
         }
     }
 
     fn actions() -> Vec<DecisionAction> {
         vec![
-            DecisionAction { action_id: "CONTINUE".into(), loss_by_hypothesis_milliunits: BTreeMap::from([("nominal".into(), 0), ("fault".into(), 1000)]) },
-            DecisionAction { action_id: "HOLD".into(), loss_by_hypothesis_milliunits: BTreeMap::from([("nominal".into(), 100), ("fault".into(), 0)]) },
+            DecisionAction {
+                action_id: "CONTINUE".into(),
+                loss_by_hypothesis_milliunits: BTreeMap::from([
+                    ("nominal".into(), 0),
+                    ("fault".into(), 1000),
+                ]),
+            },
+            DecisionAction {
+                action_id: "HOLD".into(),
+                loss_by_hypothesis_milliunits: BTreeMap::from([
+                    ("nominal".into(), 100),
+                    ("fault".into(), 0),
+                ]),
+            },
         ]
     }
 
     fn candidate(deadline: u64, followup_deps: &[&str]) -> CandidateEpisode {
         let root = model(
-            "root-camera", &["camera", "clock-main"], 10, 2, 1,
+            "root-camera",
+            &["camera", "clock-main"],
+            10,
+            2,
+            1,
             &[
                 ("clear", &[("nominal", 900_000), ("fault", 200_000)]),
                 ("uncertain", &[("nominal", 100_000), ("fault", 800_000)]),
             ],
         );
         let follow = model(
-            "independent-range", followup_deps, 20, 5, 2,
+            "independent-range",
+            followup_deps,
+            20,
+            5,
+            2,
             &[
                 ("range-fault", &[("nominal", 10_000), ("fault", 950_000)]),
                 ("range-clear", &[("nominal", 990_000), ("fault", 50_000)]),
@@ -954,12 +1345,22 @@ mod tests {
             },
             current_evidence_dependencies: vec!["camera".into(), "clock-main".into()],
             hypotheses: vec![
-                Hypothesis { hypothesis_id: "nominal".into(), prior_probability_ppm: 900_000 },
-                Hypothesis { hypothesis_id: "fault".into(), prior_probability_ppm: 100_000 },
+                Hypothesis {
+                    hypothesis_id: "nominal".into(),
+                    prior_probability_ppm: 900_000,
+                },
+                Hypothesis {
+                    hypothesis_id: "fault".into(),
+                    prior_probability_ppm: 100_000,
+                },
             ],
             actions: actions(),
             root_models: vec![model(
-                "root-camera", &["camera", "clock-main"], 10, 2, 1,
+                "root-camera",
+                &["camera", "clock-main"],
+                10,
+                2,
+                1,
                 &[
                     ("clear", &[("nominal", 900_000), ("fault", 200_000)]),
                     ("uncertain", &[("nominal", 100_000), ("fault", 800_000)]),
@@ -967,26 +1368,40 @@ mod tests {
             )],
             follow_up_models_by_root_outcome: BTreeMap::from([
                 ("clear".into(), Vec::new()),
-                ("uncertain".into(), vec![model(
-                    "independent-range", &["range-head", "independent-clock"], 20, 5, 2,
-                    &[
-                        ("range-fault", &[("nominal", 10_000), ("fault", 950_000)]),
-                        ("range-clear", &[("nominal", 990_000), ("fault", 50_000)]),
-                    ],
-                )]),
+                (
+                    "uncertain".into(),
+                    vec![model(
+                        "independent-range",
+                        &["range-head", "independent-clock"],
+                        20,
+                        5,
+                        2,
+                        &[
+                            ("range-fault", &[("nominal", 10_000), ("fault", 950_000)]),
+                            ("range-clear", &[("nominal", 990_000), ("fault", 50_000)]),
+                        ],
+                    )],
+                ),
             ]),
         }
     }
 
     #[test]
     fn conditional_followup_is_used_only_after_uncertain_root_outcome() {
-        let receipt = evaluate_episode(&candidate(100, &["range-head", "independent-clock"]), &evaluator()).unwrap();
+        let receipt = evaluate_episode(
+            &candidate(100, &["range-head", "independent-clock"]),
+            &evaluator(),
+        )
+        .unwrap();
         assert!(receipt.sequential_gross_evsi_q32_milliunits > 0);
         assert!(receipt.second_stage_incremental_oracle_value_q32_milliunits > 0);
         assert_eq!(receipt.paths[0].root_outcome_id, "clear");
         assert_eq!(receipt.paths[0].follow_up_proposal_id, None);
         assert_eq!(receipt.paths[1].root_outcome_id, "uncertain");
-        assert_eq!(receipt.paths[1].follow_up_proposal_id.as_deref(), Some("independent-range"));
+        assert_eq!(
+            receipt.paths[1].follow_up_proposal_id.as_deref(),
+            Some("independent-range")
+        );
         assert!(receipt.expected_follow_up_count_q32 > 0);
         assert!(receipt.expected_follow_up_count_q32 < Q32 as u64);
         assert!(receipt.resource_feasible_on_all_positive_probability_paths);
@@ -995,10 +1410,8 @@ mod tests {
     #[test]
     fn root_only_policy_stops_after_both_root_outcomes() {
         let mut policy = candidate(100, &["range-head", "independent-clock"]);
-        policy.follow_up_by_root_outcome = BTreeMap::from([
-            ("clear".into(), None),
-            ("uncertain".into(), None),
-        ]);
+        policy.follow_up_by_root_outcome =
+            BTreeMap::from([("clear".into(), None), ("uncertain".into(), None)]);
         policy.terminal_action_by_leaf = BTreeMap::from([
             ("clear::STOP".into(), "CONTINUE".into()),
             ("uncertain::STOP".into(), "HOLD".into()),
@@ -1006,7 +1419,10 @@ mod tests {
         policy.proposals.pop();
         let receipt = evaluate_episode(&policy, &evaluator()).unwrap();
         assert_eq!(receipt.expected_follow_up_count_q32, 0);
-        assert_eq!(receipt.second_stage_incremental_oracle_value_q32_milliunits, 0);
+        assert_eq!(
+            receipt.second_stage_incremental_oracle_value_q32_milliunits,
+            0
+        );
         assert!(receipt.resource_feasible_on_all_positive_probability_paths);
     }
 
@@ -1028,33 +1444,57 @@ mod tests {
 
     #[test]
     fn second_stage_deadline_violation_on_one_path_is_reported_infeasible() {
-        let receipt = evaluate_episode(&candidate(25, &["range-head", "independent-clock"]), &evaluator()).unwrap();
+        let receipt = evaluate_episode(
+            &candidate(25, &["range-head", "independent-clock"]),
+            &evaluator(),
+        )
+        .unwrap();
         assert!(!receipt.resource_feasible_on_all_positive_probability_paths);
         assert_eq!(receipt.worst_path_latency_ms, 30);
     }
 
     #[test]
     fn followup_sharing_root_dependencies_is_not_independent() {
-        let receipt = evaluate_episode(&candidate(100, &["camera", "clock-main", "range-head"]), &evaluator()).unwrap();
-        let uncertain = receipt.paths.iter().find(|path| path.root_outcome_id == "uncertain").unwrap();
-        assert_eq!(uncertain.follow_up_independent_of_root_observation, Some(false));
-        assert_eq!(uncertain.follow_up_independent_of_current_evidence, Some(false));
+        let receipt = evaluate_episode(
+            &candidate(100, &["camera", "clock-main", "range-head"]),
+            &evaluator(),
+        )
+        .unwrap();
+        let uncertain = receipt
+            .paths
+            .iter()
+            .find(|path| path.root_outcome_id == "uncertain")
+            .unwrap();
+        assert_eq!(
+            uncertain.follow_up_independent_of_root_observation,
+            Some(false)
+        );
+        assert_eq!(
+            uncertain.follow_up_independent_of_current_evidence,
+            Some(false)
+        );
     }
 
     #[test]
     fn reports_terminal_action_regret_against_leafwise_oracle() {
         let mut policy = candidate(100, &["range-head", "independent-clock"]);
-        policy.terminal_action_by_leaf.insert("uncertain::range-fault".into(), "CONTINUE".into());
+        policy
+            .terminal_action_by_leaf
+            .insert("uncertain::range-fault".into(), "CONTINUE".into());
         let receipt = evaluate_episode(&policy, &evaluator()).unwrap();
         assert!(receipt.terminal_action_regret_q32_milliunits > 0);
-        assert!(receipt.oracle_terminal_risk_numerator_ppm_cubed
-            < receipt.candidate_expected_terminal_risk_numerator_ppm_cubed);
+        assert!(
+            receipt.oracle_terminal_risk_numerator_ppm_cubed
+                < receipt.candidate_expected_terminal_risk_numerator_ppm_cubed
+        );
     }
 
     #[test]
     fn rejects_missing_or_extra_terminal_path_action() {
         let mut policy = candidate(100, &["range-head", "independent-clock"]);
-        policy.terminal_action_by_leaf.remove("uncertain::range-fault");
+        policy
+            .terminal_action_by_leaf
+            .remove("uncertain::range-fault");
         assert!(evaluate_episode(&policy, &evaluator()).is_err());
     }
 
