@@ -13,7 +13,6 @@ const BYTES_PER_SCALAR: usize = 8;
 
 type Vector2 = [f64; N];
 type Matrix2 = [[f64; N]; N];
-type Vector4 = [f64; AGENTS];
 type Matrix4 = [[f64; AGENTS]; AGENTS];
 type EvidenceVector = [f64; INFO_DIM];
 
@@ -457,40 +456,39 @@ fn graph_edge_count(adjacency: &Matrix4) -> usize {
 
 fn metropolis_matrix(adjacency: &Matrix4) -> Result<Matrix4, String> {
     let mut degree = [0_usize; AGENTS];
-    for row in 0..AGENTS {
-        for column in 0..AGENTS {
-            if row == column && adjacency[row][column] > 1.0e-12 {
+    for (row_index, row) in adjacency.iter().enumerate() {
+        for (column_index, value) in row.iter().enumerate() {
+            if row_index == column_index && *value > 1.0e-12 {
                 return Err("graph adjacency cannot contain self loops".into());
             }
-            if (adjacency[row][column] - adjacency[column][row]).abs() > 1.0e-12 {
+            if (*value - adjacency[column_index][row_index]).abs() > 1.0e-12 {
                 return Err("graph adjacency must be symmetric".into());
             }
-            if adjacency[row][column] > 0.5 {
-                degree[row] += 1;
+            if *value > 0.5 {
+                degree[row_index] += 1;
             }
         }
     }
     let mut weights = [[0.0_f64; AGENTS]; AGENTS];
     for (row, row_weights) in weights.iter_mut().enumerate() {
-        for column in 0..AGENTS {
+        for (column, weight) in row_weights.iter_mut().enumerate() {
             if adjacency[row][column] > 0.5 {
-                row_weights[column] =
-                    1.0 / (1.0 + degree[row].max(degree[column]) as f64);
+                *weight = 1.0 / (1.0 + degree[row].max(degree[column]) as f64);
             }
         }
         let off_diagonal_sum = row_weights.iter().sum::<f64>();
         row_weights[row] = 1.0 - off_diagonal_sum;
     }
-    for row in 0..AGENTS {
-        let row_sum = weights[row].iter().sum::<f64>();
+    for row_weights in &weights {
+        let row_sum = row_weights.iter().sum::<f64>();
         if (row_sum - 1.0).abs() > 1.0e-12 {
             return Err("Metropolis matrix is not row stochastic".into());
         }
-        for column in 0..AGENTS {
-            let column_sum = (0..AGENTS).map(|index| weights[index][column]).sum::<f64>();
-            if (column_sum - 1.0).abs() > 1.0e-12 {
-                return Err("Metropolis matrix is not column stochastic".into());
-            }
+    }
+    for column in 0..AGENTS {
+        let column_sum = weights.iter().map(|row| row[column]).sum::<f64>();
+        if (column_sum - 1.0).abs() > 1.0e-12 {
+            return Err("Metropolis matrix is not column stochastic".into());
         }
     }
     Ok(weights)
@@ -646,10 +644,17 @@ fn validate_fixture(fixture: &Fixture) -> Result<(), String> {
             return Err(format!("{}: graph connectivity known answer differs", graph.graph_id));
         }
     }
-    if fixture.prior_mismatch_control.expected_disposition != "PRIOR_MISMATCH_REJECTED"
-        || fixture.correlated_noise_control.expected_disposition != "INDEPENDENCE_ASSUMPTION_REJECTED"
+    if fixture.prior_mismatch_control.agent_prior_identities.len() != AGENTS
+        || fixture.prior_mismatch_control.expected_disposition != "PRIOR_MISMATCH_REJECTED"
+        || !fixture
+            .prior_mismatch_control
+            .agent_prior_identities
+            .iter()
+            .any(|identity| identity != &fixture.prior_identity)
+        || fixture.correlated_noise_control.expected_disposition
+            != "INDEPENDENCE_ASSUMPTION_REJECTED"
     {
-        return Err("unknown adversarial-control disposition".into());
+        return Err("invalid prior-mismatch or correlated-noise adversarial control".into());
     }
     Ok(())
 }
