@@ -1,7 +1,7 @@
 use jsonschema::draft202012;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
-use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::process::ExitCode;
 
 const MANIFEST_JSON: &str = include_str!(
@@ -73,7 +73,7 @@ fn required_u64(value: &Value, key: &str) -> Result<u64, String> {
         .ok_or_else(|| fail(format!("missing_or_invalid_integer:{key}")))
 }
 
-fn optional_string(value: &Value, key: &str) -> Option<&str> {
+fn optional_string<'a>(value: &'a Value, key: &str) -> Option<&'a str> {
     value.get(key).and_then(Value::as_str)
 }
 
