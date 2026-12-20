@@ -827,20 +827,11 @@ fn aggregate_evidence(records: &[&EvidenceRecord]) -> EvidenceStatus {
 fn aggregate_statuses(statuses: impl Iterator<Item = EvidenceStatus>) -> EvidenceStatus {
     let collected: Vec<EvidenceStatus> = statuses.collect();
 
-    if collected
-        .iter()
-        .any(|status| *status == EvidenceStatus::Fail)
-    {
+    if collected.contains(&EvidenceStatus::Fail) {
         EvidenceStatus::Fail
-    } else if collected
-        .iter()
-        .any(|status| *status == EvidenceStatus::Unknown)
-    {
+    } else if collected.contains(&EvidenceStatus::Unknown) {
         EvidenceStatus::Unknown
-    } else if collected
-        .iter()
-        .any(|status| *status == EvidenceStatus::NotRun)
-    {
+    } else if collected.contains(&EvidenceStatus::NotRun) {
         EvidenceStatus::NotRun
     } else if !collected.is_empty()
         && collected
