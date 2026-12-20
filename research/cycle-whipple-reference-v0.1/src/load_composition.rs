@@ -243,6 +243,36 @@ mod tests {
     }
 
     #[test]
+    fn fixed_battery_reproduces_independent_canonical_matrix_known_answer() {
+        let base = WhippleBenchmarkParameters24::meijaard_2007_benchmark();
+        let loaded_parameters = compose_fixed_rear_frame_bodies(&base, &[battery()]).unwrap();
+        let loaded = loaded_parameters.to_canonical_matrices().unwrap();
+
+        let expected_mass = [[84.055, 2.697_601_856_014_159], [2.697_601_856_014_159, 0.348_236_445_370_148_86]];
+        let expected_damping = [[0.0, 39.105_830_623_053_68], [-0.850_400_408_412_913_3, 2.376_457_682_360_477_3]];
+        let expected_gravity = [[-87.7, -3.438_217_543_051_882], [-3.438_217_543_051_882, -1.061_946_849_647_992_2]];
+        let expected_speed = [[0.0, 82.895_390_688_495_58], [0.0, 3.436_391_550_847_809_6]];
+
+        for (actual, expected) in [
+            (loaded.mass, expected_mass),
+            (loaded.damping, expected_damping),
+            (loaded.gravity_stiffness, expected_gravity),
+            (loaded.speed_stiffness, expected_speed),
+        ] {
+            for row in 0..2 {
+                for column in 0..2 {
+                    assert!(
+                        (actual.values[row][column] - expected[row][column]).abs() < 1.0e-9,
+                        "matrix [{row},{column}] actual={} expected={}",
+                        actual.values[row][column],
+                        expected[row][column]
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
     fn duplicate_and_blank_body_ids_fail_closed() {
         let base = WhippleBenchmarkParameters24::meijaard_2007_benchmark();
         let duplicate = [battery(), battery()];
