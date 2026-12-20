@@ -1,0 +1,91 @@
+{
+  "schema_version": "0.1.0",
+  "programme": "LITHOS-DECISION-001",
+  "status": "proposed_query_policy_not_implemented_or_benchmarked",
+  "decision_target": "verified_high_fidelity_feasible_pareto_frontier",
+  "evaluation_query": {
+    "required_fields": [
+      "candidate_artifact_id",
+      "candidate_artifact_digest",
+      "claim_or_objective_id",
+      "evaluator_id",
+      "evaluator_version",
+      "build_digest",
+      "fidelity",
+      "cost_basis",
+      "input_artifact_refs",
+      "scope",
+      "authorization"
+    ],
+    "independent_query_types": [
+      "objective_evaluation",
+      "hard_constraint_evaluation",
+      "geometry_query",
+      "material_test",
+      "professional_review",
+      "user_or_community_inquiry"
+    ],
+    "result_statuses": [
+      "pass",
+      "fail",
+      "unknown",
+      "not_run",
+      "unsupported",
+      "timeout"
+    ]
+  },
+  "acquisition_policy": {
+    "type": "lexicographic_then_pareto",
+    "stages": [
+      "hard_gate_uncertainty",
+      "feasible_frontier_information_gain",
+      "morphology_and_family_diversity",
+      "cost_and_stop_decision"
+    ],
+    "single_weighted_scalar_verdict": false,
+    "low_fidelity_can_satisfy_high_consequence_hard_gate": false
+  },
+  "comparator_set": [
+    "random_sampling",
+    "latin_hypercube",
+    "NSGA_II",
+    "NSGA_III",
+    "constrained_EHVI",
+    "constrained_knowledge_gradient",
+    "decoupled_constrained_knowledge_gradient",
+    "information_theoretic_multi_fidelity_MOBO",
+    "knowledge_guided_constrained_evolutionary_MO",
+    "LITHOS_value_of_information_policy",
+    "exact_enumeration"
+  ],
+  "proposed_targets": {
+    "false_acceptance_of_known_hard_failures": 0,
+    "unknown_or_not_run_hard_claims_promoted_to_pass": 0,
+    "epsilon_pareto_recall_exact_fixtures": 0.99,
+    "total_evaluation_cost_reduction_vs_matched_constrained_MOBO": 0.25,
+    "stochastic_seeds_minimum": 5,
+    "presented_finalists_high_fidelity_verification_fraction": 1
+  },
+  "metrics": [
+    "high_fidelity_hypervolume",
+    "epsilon_pareto_recall",
+    "decision_regret",
+    "total_cost_by_evaluator_and_fidelity",
+    "expected_information_gain",
+    "realized_information_gain",
+    "hard_constraint_false_acceptance",
+    "unknown_hard_claims_at_decision_time",
+    "constraint_calibration_near_boundary",
+    "decision_flip_count",
+    "morphological_family_coverage",
+    "optimizer_seed_interval"
+  ],
+  "anti_gaming": [
+    "same_total_evaluation_budget_and_design_space_for_all_comparators",
+    "include_training_acquisition_setup_and_human_review_cost",
+    "do_not_drop_failed_or_noninformative_queries",
+    "do_not_use_LLM_stakeholder_simulation_as_consultation_or_consent",
+    "preserve_all_candidate_ids_and_superseded_versions",
+    "report_unknown_as_unknown"
+  ]
+}

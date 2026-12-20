@@ -1,0 +1,265 @@
+{
+  "schema_version": "0.2.0",
+  "programme": "LITHOS-FORM-002",
+  "date": "2026-12-20",
+  "status": "proposed_targets_not_results",
+  "suites": [
+    {
+      "id": "grammar_integrity",
+      "metrics": [
+        {
+          "id": "silent_invalid_rule_acceptance",
+          "target": 0,
+          "unit": "cases"
+        },
+        {
+          "id": "accepted_transformations_with_complete_provenance",
+          "target": 1,
+          "unit": "fraction"
+        },
+        {
+          "id": "frozen_fixture_deterministic_replay",
+          "target": 1,
+          "unit": "fraction"
+        }
+      ]
+    },
+    {
+      "id": "candidate_qualification",
+      "metrics": [
+        {
+          "id": "accepted_hard_constraint_failures",
+          "target": 0,
+          "unit": "cases"
+        },
+        {
+          "id": "unknown_or_not_run_hard_evidence_qualified",
+          "target": 0,
+          "unit": "cases"
+        },
+        {
+          "id": "evidence_bound_to_exact_candidate_artifact",
+          "target": 1,
+          "unit": "fraction"
+        }
+      ]
+    },
+    {
+      "id": "great_archive_design",
+      "metrics": [
+        {
+          "id": "factorial_concept_cells",
+          "target": 9,
+          "unit": "concepts"
+        },
+        {
+          "id": "distinct_viable_tectonic_families",
+          "target": 3,
+          "unit": "families"
+        },
+        {
+          "id": "distinct_spatial_partis",
+          "target": 3,
+          "unit": "partis"
+        },
+        {
+          "id": "finalists_with_uncertainty_and_pareto_reports",
+          "target": 1,
+          "unit": "fraction"
+        }
+      ]
+    },
+    {
+      "id": "multi_fidelity_optimization",
+      "metrics": [
+        {
+          "id": "epsilon_pareto_recall_small_exact_fixtures",
+          "target": 0.99,
+          "unit": "fraction"
+        },
+        {
+          "id": "high_fidelity_evaluation_reduction_exact_fixtures",
+          "target": 0.95,
+          "unit": "fraction"
+        },
+        {
+          "id": "high_fidelity_evaluation_reduction_realistic_cases_initial",
+          "target": 0.9,
+          "unit": "fraction"
+        },
+        {
+          "id": "false_acceptance_of_hard_constraint_fixture_failures",
+          "target": 0,
+          "unit": "cases"
+        }
+      ]
+    },
+    {
+      "id": "geological_material",
+      "metrics": [
+        {
+          "id": "principal_components_with_passport",
+          "target": 1,
+          "unit": "fraction"
+        },
+        {
+          "id": "accepted_geometry_with_raw_scan_lineage",
+          "target": 1,
+          "unit": "fraction"
+        },
+        {
+          "id": "qualified_reuse_yield_improvement_over_expert_baseline",
+          "target": 0.1,
+          "unit": "absolute_fraction_gain"
+        }
+      ]
+    },
+    {
+      "id": "climate_morphology",
+      "metrics": [
+        {
+          "id": "rooms_with_defined_climate_light_class",
+          "target": 1,
+          "unit": "fraction"
+        },
+        {
+          "id": "finalists_with_at_least_three_operating_scenarios",
+          "target": 1,
+          "unit": "fraction"
+        },
+        {
+          "id": "high_consequence_environmental_claims_with_commissioning_plan",
+          "target": 1,
+          "unit": "fraction"
+        }
+      ]
+    },
+    {
+      "id": "culture_and_human_experience",
+      "metrics": [
+        {
+          "id": "specific_motifs_with_source_and_use_status",
+          "target": 1,
+          "unit": "fraction"
+        },
+        {
+          "id": "permission_dependent_uses_with_documented_permission",
+          "target": 1,
+          "unit": "fraction"
+        },
+        {
+          "id": "public_endorsement_claims_without_authorization",
+          "target": 0,
+          "unit": "claims"
+        }
+      ]
+    },
+    {
+      "id": "operations_and_lifecycle",
+      "metrics": [
+        {
+          "id": "critical_assemblies_with_repair_removal_strategy",
+          "target": 1,
+          "unit": "fraction"
+        },
+        {
+          "id": "critical_collection_requirements_with_monitoring_and_response_owner",
+          "target": 1,
+          "unit": "fraction"
+        },
+        {
+          "id": "post_occupancy_review_period",
+          "target": 12,
+          "unit": "months_after_opening"
+        }
+      ]
+    },
+    {
+      "id": "geometry_kernel_conformance",
+      "metrics": [
+        {
+          "id": "declared_mandatory_subset_strict_pass_fraction",
+          "target": 0.995,
+          "unit": "fraction"
+        },
+        {
+          "id": "great_archive_mandatory_geometry_fixture_pass_fraction",
+          "target": 1,
+          "unit": "fraction"
+        },
+        {
+          "id": "false_success_geometry_count",
+          "target": 0,
+          "unit": "cases"
+        },
+        {
+          "id": "unsupported_or_timeout_marked_pass_count",
+          "target": 0,
+          "unit": "cases"
+        },
+        {
+          "id": "adapter_result_envelope_completeness",
+          "target": 1,
+          "unit": "fraction"
+        }
+      ]
+    },
+    {
+      "id": "decision_value_of_information",
+      "metrics": [
+        {
+          "id": "false_acceptance_of_known_hard_failures",
+          "target": 0,
+          "unit": "cases"
+        },
+        {
+          "id": "unknown_or_not_run_hard_claims_promoted_to_pass",
+          "target": 0,
+          "unit": "cases"
+        },
+        {
+          "id": "epsilon_pareto_recall_exact_fixtures",
+          "target": 0.99,
+          "unit": "fraction"
+        },
+        {
+          "id": "total_evaluation_cost_reduction_vs_matched_constrained_mobo",
+          "target": 0.25,
+          "unit": "fraction"
+        },
+        {
+          "id": "presented_finalists_high_fidelity_verification_fraction",
+          "target": 1,
+          "unit": "fraction"
+        }
+      ]
+    }
+  ],
+  "comparison_arms": [
+    "architect_led_reference",
+    "parametric_performance_workflow",
+    "NSGA_II_or_NSGA_III",
+    "sequential_multi_objective_optimization",
+    "surrogate_assisted_active_learning",
+    "LITHOS_grammar_constrained_multi_fidelity",
+    "reuse_first_material_constrained"
+  ],
+  "anti_gaming": [
+    "all_targets_are_proposed_not_results",
+    "same_brief_site_weather_cost_basis_and_code_basis",
+    "same_minimum_model_fidelity_across_competition_cells",
+    "preserve_failed_and_superseded_candidates",
+    "high_fidelity_verify_every_finalist",
+    "surrogate_cannot_satisfy_hard_safety_or_code_requirements",
+    "publish_uncertainty_data_splits_and_evaluation_budget",
+    "no_single_weighted_score_as_verdict",
+    "distinguish_simulated_measured_and_inferred_evidence",
+    "do_not_transfer_cadrs_suite_score_to_the_distinct_cadr_crate",
+    "report_full_external_brep_suite_score_separately_from_lithos_mandatory_subset",
+    "kernel_numerical_tolerance_is_not_scan_or_fabrication_tolerance",
+    "unsupported_refused_timeout_or_crashed_cases_are_never_passes",
+    "compare_information_acquisition_against_constrained_EHVI_and_decoupled_knowledge_gradient",
+    "include_objective_and_constraint_specific_evaluation_costs",
+    "never_use_simulated_stakeholders_as_community_consultation"
+  ]
+}

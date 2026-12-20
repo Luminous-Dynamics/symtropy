@@ -1,0 +1,196 @@
+{
+  "schema_version": "0.1.0",
+  "programme": "LITHOS-MAT-001",
+  "status": "synthetic_exact_reference_not_physical_material",
+  "units": "mm",
+  "stock": {
+    "material_record_id": "synthetic-slab-stock",
+    "width": 1200,
+    "height": 600,
+    "thickness": 100,
+    "perimeter_margin": 10,
+    "kerf": 5,
+    "density": null,
+    "strength_properties": null,
+    "provenance": "synthetic fixture; no quarry or recovered block"
+  },
+  "target_part": {
+    "width": 550,
+    "height": 280,
+    "thickness": "full_stock_thickness",
+    "plan_area_mm2": 154000,
+    "allowed_in_plane_rotations_deg": [
+      0,
+      90
+    ]
+  },
+  "derived_reference": {
+    "full_stock_plan_area_mm2": 720000,
+    "edge_margin_interior_width": 1180,
+    "edge_margin_interior_height": 580,
+    "edge_margin_interior_area_mm2": 684400,
+    "four_part_plan_area_mm2": 616000,
+    "four_part_plan_area_yield_full_stock": 0.8555555556,
+    "kerf_mm": 5,
+    "two_column_required_width_mm": 1105,
+    "two_row_required_height_mm": 565
+  },
+  "cases": [
+    {
+      "id": "RNS-001",
+      "requested_parts": 4,
+      "no_cut_regions": [],
+      "expected_max_placed_count": 4,
+      "expected_outcome": "feasible",
+      "one_feasible_placement_mm": [
+        {
+          "part": "p1",
+          "x": 10,
+          "y": 10,
+          "rotation_deg": 0
+        },
+        {
+          "part": "p2",
+          "x": 565,
+          "y": 10,
+          "rotation_deg": 0
+        },
+        {
+          "part": "p3",
+          "x": 10,
+          "y": 295,
+          "rotation_deg": 0
+        },
+        {
+          "part": "p4",
+          "x": 565,
+          "y": 295,
+          "rotation_deg": 0
+        }
+      ]
+    },
+    {
+      "id": "RNS-002",
+      "requested_parts": 4,
+      "no_cut_regions": [
+        {
+          "x": 590,
+          "y": 0,
+          "width": 20,
+          "height": 600
+        }
+      ],
+      "expected_max_placed_count": 4,
+      "expected_outcome": "feasible",
+      "placement_proof_mm": [
+        {
+          "part": "p1",
+          "x": 10,
+          "y": 10,
+          "rotation_deg": 0
+        },
+        {
+          "part": "p2",
+          "x": 640,
+          "y": 10,
+          "rotation_deg": 0
+        },
+        {
+          "part": "p3",
+          "x": 10,
+          "y": 295,
+          "rotation_deg": 0
+        },
+        {
+          "part": "p4",
+          "x": 640,
+          "y": 295,
+          "rotation_deg": 0
+        }
+      ],
+      "proof": "The no-cut stripe divides the margin interior into two 580 mm-wide regions. Two parts fit vertically in each region."
+    },
+    {
+      "id": "RNS-003",
+      "requested_parts": 5,
+      "no_cut_regions": [
+        {
+          "x": 590,
+          "y": 0,
+          "width": 20,
+          "height": 600
+        }
+      ],
+      "expected_max_placed_count": 4,
+      "expected_outcome": "infeasible_for_all_requested_parts",
+      "placement_proof_mm": [
+        {
+          "part": "p1",
+          "x": 10,
+          "y": 10,
+          "rotation_deg": 0
+        },
+        {
+          "part": "p2",
+          "x": 640,
+          "y": 10,
+          "rotation_deg": 0
+        },
+        {
+          "part": "p3",
+          "x": 10,
+          "y": 295,
+          "rotation_deg": 0
+        },
+        {
+          "part": "p4",
+          "x": 640,
+          "y": 295,
+          "rotation_deg": 0
+        }
+      ],
+      "proof": "Four parts are feasible as shown; five require 770000 mm2, exceeding the 672800 mm2 area remaining after perimeter margins and the no-cut stripe."
+    },
+    {
+      "id": "RNS-004",
+      "requested_parts": 1,
+      "target_part_override": {
+        "width": 1181,
+        "height": 100,
+        "thickness": 100
+      },
+      "no_cut_regions": [],
+      "expected_max_placed_count": 0,
+      "expected_outcome": "infeasible",
+      "proof": "Part width 1181 mm exceeds the 1180 mm usable interior; its 90-degree orientation would exceed the 580 mm usable height."
+    }
+  ],
+  "invariant_checks": [
+    "no_overlaps",
+    "all_parts_inside_margin_interior",
+    "kerf_spacing_between_adjacent_parts",
+    "no_part_intersects_no_cut_regions",
+    "part_thickness_not_greater_than_stock_thickness",
+    "reported_maximum_agrees_with_exact_fixture_bound"
+  ],
+  "metrics": [
+    "placed_part_count",
+    "requested_part_count",
+    "plan_area_yield_of_full_stock",
+    "usable_area_yield",
+    "kerf_area",
+    "perimeter_margin_waste",
+    "no_cut_region_area",
+    "remaining_offcut_geometry",
+    "runtime_ms",
+    "human_adjustment_minutes"
+  ],
+  "acceptance": {
+    "rns_001_max": 4,
+    "rns_002_max": 4,
+    "rns_003_max": 4,
+    "rns_004_max": 0,
+    "false_feasible_placements": 0,
+    "reproducibility": "identical placements or symmetry-equivalent layout under frozen version and input"
+  }
+}

@@ -1,0 +1,453 @@
+{
+  "schema_version": "0.1.0",
+  "programme": "LITHOS-ARCH-001",
+  "status": "schematic_hypotheses_not_design_results",
+  "site": "not_selected",
+  "dimensional_basis": "relational_only_no_project_dimensions_or_orientation_assumed",
+  "shared_programme_bands": [
+    "public_arrival_and_amenities",
+    "public_hall_reading_exhibition_learning",
+    "controlled_research_and_consultation",
+    "conservation_digitization_intake_and_quarantine",
+    "protected_collections_and_independent_plant",
+    "staff_operations_service_loading_and_maintenance"
+  ],
+  "invariant_rules": [
+    "protected_collections_are_not_placed_in_an_uncontrolled_public_atrium",
+    "collection_transfer_is_separate_from_uncontrolled_public_circulation",
+    "all_principal_public_functions_require_qualified_equivalent_access",
+    "life_safety_and_egress_require_project_specific_professional_review",
+    "climate_and_daylight_orientation_are_site_driven",
+    "no_candidate_is_qualified_by_a_render_or_schematic_diagram"
+  ],
+  "factors": {
+    "tectonic_languages": {
+      "A": {
+        "id": "lithic_classicism",
+        "tectonic_strategy": "Stone courses, piers, arcades, lintels or arches and carefully proportioned reveals; use structural stone only where testing and professional analysis support it.",
+        "signature_detail": "Deep stone threshold/arcade bay with weather protection and inspectable joints.",
+        "risks": [
+          "excessive mass and embodied impacts",
+          "seismic/lateral-load implications",
+          "stone span and anchorage",
+          "water ingress and maintenance",
+          "historical pastiche"
+        ]
+      },
+      "B": {
+        "id": "geological_organicism",
+        "tectonic_strategy": "Topographic stepping, layered walls, carved voids and landscape-continuous stone/earthwork; drainage, waterproofing and retaining structures remain explicit and inspectable.",
+        "signature_detail": "Terraced stone edge with drainage, access and replaceable components.",
+        "risks": [
+          "slope and retaining stability",
+          "waterproofing and moisture",
+          "complex drainage and tolerances",
+          "accessibility on sloping routes",
+          "repair access"
+        ]
+      },
+      "C": {
+        "id": "tectonic_futurism",
+        "tectonic_strategy": "Expressed structural frame, long-span canopy, modular stone elements and inspectable mechanically fixed assemblies; stone is not assumed load-bearing.",
+        "signature_detail": "Replaceable mechanical stone cassette / inspectable structural node.",
+        "risks": [
+          "connection count and tolerance stack-up",
+          "corrosion and thermal bridges",
+          "fire and acoustic junctions",
+          "specialist supply-chain dependence",
+          "future component replacement"
+        ]
+      }
+    },
+    "spatial_partis": {
+      "1": {
+        "id": "strata_archive",
+        "plan_logic": "Parallel bands: public edge, controlled research/conservation band, compact protected collections volume and separated service edge.",
+        "section_logic": "Public rooms receive controlled daylight; research sits behind staffed threshold; collections occupy an independently serviced stable enclosure.",
+        "ground_floor_diagram": "PUBLIC FORECOURT -> PUBLIC HALL / READING / EXHIBITION -> STAFFED CONTROL -> RESEARCH / CONSERVATION -> SECURE COLLECTIONS <- SEPARATE RECEIVING / SERVICE",
+        "risks": [
+          "longitudinal travel distance",
+          "public/controlled crossing conflicts",
+          "collections/service adjacency",
+          "site access and loading"
+        ]
+      },
+      "2": {
+        "id": "luminous_cloister",
+        "plan_logic": "Public reading, exhibition and learning rooms form a loop around shaded courts; a distinct controlled research threshold leads to protected collections and service.",
+        "section_logic": "Courtyard, arcade and roof geometry tune shade and daylight; collections remain in separate controlled volumes with independent environmental systems.",
+        "ground_floor_diagram": "PUBLIC ARCADE / READING -> COURT -> EXHIBITION / LEARNING -> PUBLIC LOOP; CONTROLLED RESEARCH -> PROTECTED COLLECTIONS; SERVICE ROUTE SEPARATE",
+        "risks": [
+          "court overheating and glare",
+          "wind-driven rain and water management",
+          "maintenance of planted/roof systems",
+          "acoustic privacy and external air quality"
+        ]
+      },
+      "3": {
+        "id": "memory_ring",
+        "plan_logic": "Public ring/crescent and Hall of Memory with multiple entrances, cross-routes and exits; collections in separate secure volume linked to controlled research.",
+        "section_logic": "Long-span hall roof and public gallery ring; controlled archive/research bar sits separately and connects through staffed interfaces.",
+        "ground_floor_diagram": "MULTIPLE PUBLIC GATES -> PUBLIC RING / READING / EXHIBITION AROUND HALL OF MEMORY; STAFFED LINK -> RESEARCH / CONSERVATION / SECURE COLLECTIONS; SEPARATE SERVICE",
+        "risks": [
+          "travel distance and wayfinding",
+          "egress and queue bottlenecks",
+          "acoustic transfer into reading rooms",
+          "roof span and movement",
+          "danger of ceremonial intimidation"
+        ]
+      }
+    }
+  },
+  "factorial_design": {
+    "type": "3x3_full_factorial_schematic_concept_screen",
+    "cell_count": 9,
+    "cells": [
+      {
+        "id": "A1",
+        "status": "schematic_hypothesis_not_generated_or_qualified",
+        "tectonic_factor": "A",
+        "tectonic_system": "lithic_classicism",
+        "spatial_parti_factor": "1",
+        "spatial_parti": "strata_archive",
+        "plan_logic": "Parallel bands: public edge, controlled research/conservation band, compact protected collections volume and separated service edge.",
+        "ground_floor_diagram": "PUBLIC FORECOURT -> PUBLIC HALL / READING / EXHIBITION -> STAFFED CONTROL -> RESEARCH / CONSERVATION -> SECURE COLLECTIONS <- SEPARATE RECEIVING / SERVICE",
+        "section_logic": "Public rooms receive controlled daylight; research sits behind staffed threshold; collections occupy an independently serviced stable enclosure.",
+        "structural_and_material_strategy": "Stone courses, piers, arcades, lintels or arches and carefully proportioned reveals; use structural stone only where testing and professional analysis support it.",
+        "signature_detail": "Deep stone threshold/arcade bay with weather protection and inspectable joints.",
+        "combined_design_question": "Can parallel archival bands be made civic and generous through proportioned stone arcades without excessive mass?",
+        "tectonic_risks": [
+          "excessive mass and embodied impacts",
+          "seismic/lateral-load implications",
+          "stone span and anchorage",
+          "water ingress and maintenance",
+          "historical pastiche"
+        ],
+        "spatial_risks": [
+          "longitudinal travel distance",
+          "public/controlled crossing conflicts",
+          "collections/service adjacency",
+          "site access and loading"
+        ],
+        "mandatory_review": [
+          "accessibility and equivalent access",
+          "fire and egress",
+          "collections preservation and security",
+          "structure and material testing",
+          "water and moisture",
+          "climate and daylight",
+          "cost and whole-life carbon",
+          "maintainability and adaptation",
+          "participatory interpretation"
+        ]
+      },
+      {
+        "id": "A2",
+        "status": "schematic_hypothesis_not_generated_or_qualified",
+        "tectonic_factor": "A",
+        "tectonic_system": "lithic_classicism",
+        "spatial_parti_factor": "2",
+        "spatial_parti": "luminous_cloister",
+        "plan_logic": "Public reading, exhibition and learning rooms form a loop around shaded courts; a distinct controlled research threshold leads to protected collections and service.",
+        "ground_floor_diagram": "PUBLIC ARCADE / READING -> COURT -> EXHIBITION / LEARNING -> PUBLIC LOOP; CONTROLLED RESEARCH -> PROTECTED COLLECTIONS; SERVICE ROUTE SEPARATE",
+        "section_logic": "Courtyard, arcade and roof geometry tune shade and daylight; collections remain in separate controlled volumes with independent environmental systems.",
+        "structural_and_material_strategy": "Stone courses, piers, arcades, lintels or arches and carefully proportioned reveals; use structural stone only where testing and professional analysis support it.",
+        "signature_detail": "Deep stone threshold/arcade bay with weather protection and inspectable joints.",
+        "combined_design_question": "Can a stone cloister provide durable shade and light control while remaining accessible and repairable?",
+        "tectonic_risks": [
+          "excessive mass and embodied impacts",
+          "seismic/lateral-load implications",
+          "stone span and anchorage",
+          "water ingress and maintenance",
+          "historical pastiche"
+        ],
+        "spatial_risks": [
+          "court overheating and glare",
+          "wind-driven rain and water management",
+          "maintenance of planted/roof systems",
+          "acoustic privacy and external air quality"
+        ],
+        "mandatory_review": [
+          "accessibility and equivalent access",
+          "fire and egress",
+          "collections preservation and security",
+          "structure and material testing",
+          "water and moisture",
+          "climate and daylight",
+          "cost and whole-life carbon",
+          "maintainability and adaptation",
+          "participatory interpretation"
+        ]
+      },
+      {
+        "id": "A3",
+        "status": "schematic_hypothesis_not_generated_or_qualified",
+        "tectonic_factor": "A",
+        "tectonic_system": "lithic_classicism",
+        "spatial_parti_factor": "3",
+        "spatial_parti": "memory_ring",
+        "plan_logic": "Public ring/crescent and Hall of Memory with multiple entrances, cross-routes and exits; collections in separate secure volume linked to controlled research.",
+        "ground_floor_diagram": "MULTIPLE PUBLIC GATES -> PUBLIC RING / READING / EXHIBITION AROUND HALL OF MEMORY; STAFFED LINK -> RESEARCH / CONSERVATION / SECURE COLLECTIONS; SEPARATE SERVICE",
+        "section_logic": "Long-span hall roof and public gallery ring; controlled archive/research bar sits separately and connects through staffed interfaces.",
+        "structural_and_material_strategy": "Stone courses, piers, arcades, lintels or arches and carefully proportioned reveals; use structural stone only where testing and professional analysis support it.",
+        "signature_detail": "Deep stone threshold/arcade bay with weather protection and inspectable joints.",
+        "combined_design_question": "Can a monumental stone colonnade ring create multiple welcoming arrivals and safe egress without a long ceremonial bottleneck?",
+        "tectonic_risks": [
+          "excessive mass and embodied impacts",
+          "seismic/lateral-load implications",
+          "stone span and anchorage",
+          "water ingress and maintenance",
+          "historical pastiche"
+        ],
+        "spatial_risks": [
+          "travel distance and wayfinding",
+          "egress and queue bottlenecks",
+          "acoustic transfer into reading rooms",
+          "roof span and movement",
+          "danger of ceremonial intimidation"
+        ],
+        "mandatory_review": [
+          "accessibility and equivalent access",
+          "fire and egress",
+          "collections preservation and security",
+          "structure and material testing",
+          "water and moisture",
+          "climate and daylight",
+          "cost and whole-life carbon",
+          "maintainability and adaptation",
+          "participatory interpretation"
+        ]
+      },
+      {
+        "id": "B1",
+        "status": "schematic_hypothesis_not_generated_or_qualified",
+        "tectonic_factor": "B",
+        "tectonic_system": "geological_organicism",
+        "spatial_parti_factor": "1",
+        "spatial_parti": "strata_archive",
+        "plan_logic": "Parallel bands: public edge, controlled research/conservation band, compact protected collections volume and separated service edge.",
+        "ground_floor_diagram": "PUBLIC FORECOURT -> PUBLIC HALL / READING / EXHIBITION -> STAFFED CONTROL -> RESEARCH / CONSERVATION -> SECURE COLLECTIONS <- SEPARATE RECEIVING / SERVICE",
+        "section_logic": "Public rooms receive controlled daylight; research sits behind staffed threshold; collections occupy an independently serviced stable enclosure.",
+        "structural_and_material_strategy": "Topographic stepping, layered walls, carved voids and landscape-continuous stone/earthwork; drainage, waterproofing and retaining structures remain explicit and inspectable.",
+        "signature_detail": "Terraced stone edge with drainage, access and replaceable components.",
+        "combined_design_question": "Can a stepped geological composition preserve a compact, stable collections volume while following the landform?",
+        "tectonic_risks": [
+          "slope and retaining stability",
+          "waterproofing and moisture",
+          "complex drainage and tolerances",
+          "accessibility on sloping routes",
+          "repair access"
+        ],
+        "spatial_risks": [
+          "longitudinal travel distance",
+          "public/controlled crossing conflicts",
+          "collections/service adjacency",
+          "site access and loading"
+        ],
+        "mandatory_review": [
+          "accessibility and equivalent access",
+          "fire and egress",
+          "collections preservation and security",
+          "structure and material testing",
+          "water and moisture",
+          "climate and daylight",
+          "cost and whole-life carbon",
+          "maintainability and adaptation",
+          "participatory interpretation"
+        ]
+      },
+      {
+        "id": "B2",
+        "status": "schematic_hypothesis_not_generated_or_qualified",
+        "tectonic_factor": "B",
+        "tectonic_system": "geological_organicism",
+        "spatial_parti_factor": "2",
+        "spatial_parti": "luminous_cloister",
+        "plan_logic": "Public reading, exhibition and learning rooms form a loop around shaded courts; a distinct controlled research threshold leads to protected collections and service.",
+        "ground_floor_diagram": "PUBLIC ARCADE / READING -> COURT -> EXHIBITION / LEARNING -> PUBLIC LOOP; CONTROLLED RESEARCH -> PROTECTED COLLECTIONS; SERVICE ROUTE SEPARATE",
+        "section_logic": "Courtyard, arcade and roof geometry tune shade and daylight; collections remain in separate controlled volumes with independent environmental systems.",
+        "structural_and_material_strategy": "Topographic stepping, layered walls, carved voids and landscape-continuous stone/earthwork; drainage, waterproofing and retaining structures remain explicit and inspectable.",
+        "signature_detail": "Terraced stone edge with drainage, access and replaceable components.",
+        "combined_design_question": "Can topographic courts deliver good microclimate and social permeability without waterproofing and maintenance complexity dominating?",
+        "tectonic_risks": [
+          "slope and retaining stability",
+          "waterproofing and moisture",
+          "complex drainage and tolerances",
+          "accessibility on sloping routes",
+          "repair access"
+        ],
+        "spatial_risks": [
+          "court overheating and glare",
+          "wind-driven rain and water management",
+          "maintenance of planted/roof systems",
+          "acoustic privacy and external air quality"
+        ],
+        "mandatory_review": [
+          "accessibility and equivalent access",
+          "fire and egress",
+          "collections preservation and security",
+          "structure and material testing",
+          "water and moisture",
+          "climate and daylight",
+          "cost and whole-life carbon",
+          "maintainability and adaptation",
+          "participatory interpretation"
+        ]
+      },
+      {
+        "id": "B3",
+        "status": "schematic_hypothesis_not_generated_or_qualified",
+        "tectonic_factor": "B",
+        "tectonic_system": "geological_organicism",
+        "spatial_parti_factor": "3",
+        "spatial_parti": "memory_ring",
+        "plan_logic": "Public ring/crescent and Hall of Memory with multiple entrances, cross-routes and exits; collections in separate secure volume linked to controlled research.",
+        "ground_floor_diagram": "MULTIPLE PUBLIC GATES -> PUBLIC RING / READING / EXHIBITION AROUND HALL OF MEMORY; STAFFED LINK -> RESEARCH / CONSERVATION / SECURE COLLECTIONS; SEPARATE SERVICE",
+        "section_logic": "Long-span hall roof and public gallery ring; controlled archive/research bar sits separately and connects through staffed interfaces.",
+        "structural_and_material_strategy": "Topographic stepping, layered walls, carved voids and landscape-continuous stone/earthwork; drainage, waterproofing and retaining structures remain explicit and inspectable.",
+        "signature_detail": "Terraced stone edge with drainage, access and replaceable components.",
+        "combined_design_question": "Can a carved ring and multiple landscape cuts preserve accessible routes, drainage and clear wayfinding?",
+        "tectonic_risks": [
+          "slope and retaining stability",
+          "waterproofing and moisture",
+          "complex drainage and tolerances",
+          "accessibility on sloping routes",
+          "repair access"
+        ],
+        "spatial_risks": [
+          "travel distance and wayfinding",
+          "egress and queue bottlenecks",
+          "acoustic transfer into reading rooms",
+          "roof span and movement",
+          "danger of ceremonial intimidation"
+        ],
+        "mandatory_review": [
+          "accessibility and equivalent access",
+          "fire and egress",
+          "collections preservation and security",
+          "structure and material testing",
+          "water and moisture",
+          "climate and daylight",
+          "cost and whole-life carbon",
+          "maintainability and adaptation",
+          "participatory interpretation"
+        ]
+      },
+      {
+        "id": "C1",
+        "status": "schematic_hypothesis_not_generated_or_qualified",
+        "tectonic_factor": "C",
+        "tectonic_system": "tectonic_futurism",
+        "spatial_parti_factor": "1",
+        "spatial_parti": "strata_archive",
+        "plan_logic": "Parallel bands: public edge, controlled research/conservation band, compact protected collections volume and separated service edge.",
+        "ground_floor_diagram": "PUBLIC FORECOURT -> PUBLIC HALL / READING / EXHIBITION -> STAFFED CONTROL -> RESEARCH / CONSERVATION -> SECURE COLLECTIONS <- SEPARATE RECEIVING / SERVICE",
+        "section_logic": "Public rooms receive controlled daylight; research sits behind staffed threshold; collections occupy an independently serviced stable enclosure.",
+        "structural_and_material_strategy": "Expressed structural frame, long-span canopy, modular stone elements and inspectable mechanically fixed assemblies; stone is not assumed load-bearing.",
+        "signature_detail": "Replaceable mechanical stone cassette / inspectable structural node.",
+        "combined_design_question": "Can an adaptable structural frame support an efficient archive/service bar and generous public front with replaceable stone assemblies?",
+        "tectonic_risks": [
+          "connection count and tolerance stack-up",
+          "corrosion and thermal bridges",
+          "fire and acoustic junctions",
+          "specialist supply-chain dependence",
+          "future component replacement"
+        ],
+        "spatial_risks": [
+          "longitudinal travel distance",
+          "public/controlled crossing conflicts",
+          "collections/service adjacency",
+          "site access and loading"
+        ],
+        "mandatory_review": [
+          "accessibility and equivalent access",
+          "fire and egress",
+          "collections preservation and security",
+          "structure and material testing",
+          "water and moisture",
+          "climate and daylight",
+          "cost and whole-life carbon",
+          "maintainability and adaptation",
+          "participatory interpretation"
+        ]
+      },
+      {
+        "id": "C2",
+        "status": "schematic_hypothesis_not_generated_or_qualified",
+        "tectonic_factor": "C",
+        "tectonic_system": "tectonic_futurism",
+        "spatial_parti_factor": "2",
+        "spatial_parti": "luminous_cloister",
+        "plan_logic": "Public reading, exhibition and learning rooms form a loop around shaded courts; a distinct controlled research threshold leads to protected collections and service.",
+        "ground_floor_diagram": "PUBLIC ARCADE / READING -> COURT -> EXHIBITION / LEARNING -> PUBLIC LOOP; CONTROLLED RESEARCH -> PROTECTED COLLECTIONS; SERVICE ROUTE SEPARATE",
+        "section_logic": "Courtyard, arcade and roof geometry tune shade and daylight; collections remain in separate controlled volumes with independent environmental systems.",
+        "structural_and_material_strategy": "Expressed structural frame, long-span canopy, modular stone elements and inspectable mechanically fixed assemblies; stone is not assumed load-bearing.",
+        "signature_detail": "Replaceable mechanical stone cassette / inspectable structural node.",
+        "combined_design_question": "Can modular framed cloisters provide controllable shade, daylight and acoustic privacy with low interface and maintenance complexity?",
+        "tectonic_risks": [
+          "connection count and tolerance stack-up",
+          "corrosion and thermal bridges",
+          "fire and acoustic junctions",
+          "specialist supply-chain dependence",
+          "future component replacement"
+        ],
+        "spatial_risks": [
+          "court overheating and glare",
+          "wind-driven rain and water management",
+          "maintenance of planted/roof systems",
+          "acoustic privacy and external air quality"
+        ],
+        "mandatory_review": [
+          "accessibility and equivalent access",
+          "fire and egress",
+          "collections preservation and security",
+          "structure and material testing",
+          "water and moisture",
+          "climate and daylight",
+          "cost and whole-life carbon",
+          "maintainability and adaptation",
+          "participatory interpretation"
+        ]
+      },
+      {
+        "id": "C3",
+        "status": "schematic_hypothesis_not_generated_or_qualified",
+        "tectonic_factor": "C",
+        "tectonic_system": "tectonic_futurism",
+        "spatial_parti_factor": "3",
+        "spatial_parti": "memory_ring",
+        "plan_logic": "Public ring/crescent and Hall of Memory with multiple entrances, cross-routes and exits; collections in separate secure volume linked to controlled research.",
+        "ground_floor_diagram": "MULTIPLE PUBLIC GATES -> PUBLIC RING / READING / EXHIBITION AROUND HALL OF MEMORY; STAFFED LINK -> RESEARCH / CONSERVATION / SECURE COLLECTIONS; SEPARATE SERVICE",
+        "section_logic": "Long-span hall roof and public gallery ring; controlled archive/research bar sits separately and connects through staffed interfaces.",
+        "structural_and_material_strategy": "Expressed structural frame, long-span canopy, modular stone elements and inspectable mechanically fixed assemblies; stone is not assumed load-bearing.",
+        "signature_detail": "Replaceable mechanical stone cassette / inspectable structural node.",
+        "combined_design_question": "Can a radial frame and hall roof create a legible civic interior while preserving independent archive services and multiple exits?",
+        "tectonic_risks": [
+          "connection count and tolerance stack-up",
+          "corrosion and thermal bridges",
+          "fire and acoustic junctions",
+          "specialist supply-chain dependence",
+          "future component replacement"
+        ],
+        "spatial_risks": [
+          "travel distance and wayfinding",
+          "egress and queue bottlenecks",
+          "acoustic transfer into reading rooms",
+          "roof span and movement",
+          "danger of ceremonial intimidation"
+        ],
+        "mandatory_review": [
+          "accessibility and equivalent access",
+          "fire and egress",
+          "collections preservation and security",
+          "structure and material testing",
+          "water and moisture",
+          "climate and daylight",
+          "cost and whole-life carbon",
+          "maintainability and adaptation",
+          "participatory interpretation"
+        ]
+      }
+    ]
+  }
+}

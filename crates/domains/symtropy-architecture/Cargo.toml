@@ -1,0 +1,15 @@
+[package]
+name = "symtropy-architecture"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0 OR MIT"
+description = "Typed architectural grammar records and fail-closed design qualification."
+repository = "https://github.com/Luminous-Dynamics/symtropy"
+keywords = ["architecture", "shape-grammar", "bim", "design-qualification"]
+categories = ["science", "simulation"]
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1.0"

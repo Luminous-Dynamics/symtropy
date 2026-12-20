@@ -1,0 +1,381 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/research/lithos-form-002/docs/research/lithos-form-002/material_nesting_benchmark.schema.json",
+  "title": "LITHOS Exact Rectangular Material Nesting Benchmark",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "programme",
+    "status",
+    "units",
+    "stock",
+    "target_part",
+    "derived_reference",
+    "cases",
+    "invariant_checks",
+    "metrics",
+    "acceptance"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "programme": {
+      "const": "LITHOS-MAT-001"
+    },
+    "status": {
+      "const": "synthetic_exact_reference_not_physical_material"
+    },
+    "units": {
+      "const": "mm"
+    },
+    "stock": {
+      "$ref": "#/$defs/stock"
+    },
+    "target_part": {
+      "$ref": "#/$defs/part"
+    },
+    "derived_reference": {
+      "$ref": "#/$defs/derived"
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "$ref": "#/$defs/case"
+      }
+    },
+    "invariant_checks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "acceptance": {
+      "$ref": "#/$defs/acceptance"
+    }
+  },
+  "$defs": {
+    "positiveNumber": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "nonNegativeNumber": {
+      "type": "number",
+      "minimum": 0
+    },
+    "stock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "material_record_id",
+        "width",
+        "height",
+        "thickness",
+        "perimeter_margin",
+        "kerf",
+        "density",
+        "strength_properties",
+        "provenance"
+      ],
+      "properties": {
+        "material_record_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "width": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "height": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "thickness": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "perimeter_margin": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "kerf": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "density": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "strength_properties": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "provenance": {
+          "type": "string"
+        }
+      }
+    },
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height",
+        "thickness",
+        "plan_area_mm2",
+        "allowed_in_plane_rotations_deg"
+      ],
+      "properties": {
+        "width": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "height": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "thickness": {
+          "type": "string"
+        },
+        "plan_area_mm2": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "allowed_in_plane_rotations_deg": {
+          "type": "array",
+          "items": {
+            "enum": [
+              0,
+              90
+            ]
+          }
+        }
+      }
+    },
+    "derived": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "full_stock_plan_area_mm2",
+        "edge_margin_interior_width",
+        "edge_margin_interior_height",
+        "edge_margin_interior_area_mm2",
+        "four_part_plan_area_mm2",
+        "four_part_plan_area_yield_full_stock",
+        "kerf_mm",
+        "two_column_required_width_mm",
+        "two_row_required_height_mm"
+      ],
+      "properties": {
+        "full_stock_plan_area_mm2": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "edge_margin_interior_width": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "edge_margin_interior_height": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "edge_margin_interior_area_mm2": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "four_part_plan_area_mm2": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "four_part_plan_area_yield_full_stock": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "kerf_mm": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "two_column_required_width_mm": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "two_row_required_height_mm": {
+          "$ref": "#/$defs/positiveNumber"
+        }
+      }
+    },
+    "rectangle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "width": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "height": {
+          "$ref": "#/$defs/positiveNumber"
+        }
+      }
+    },
+    "placement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "part",
+        "x",
+        "y",
+        "rotation_deg"
+      ],
+      "properties": {
+        "part": {
+          "type": "string",
+          "minLength": 1
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "rotation_deg": {
+          "enum": [
+            0,
+            90
+          ]
+        }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "requested_parts",
+        "no_cut_regions",
+        "expected_max_placed_count",
+        "expected_outcome"
+      ],
+      "properties": {
+        "id": {
+          "enum": [
+            "RNS-001",
+            "RNS-002",
+            "RNS-003",
+            "RNS-004"
+          ]
+        },
+        "requested_parts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "no_cut_regions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rectangle"
+          }
+        },
+        "expected_max_placed_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expected_outcome": {
+          "enum": [
+            "feasible",
+            "infeasible",
+            "infeasible_for_all_requested_parts"
+          ]
+        },
+        "one_feasible_placement_mm": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/placement"
+          }
+        },
+        "placement_proof_mm": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/placement"
+          }
+        },
+        "target_part_override": {
+          "$ref": "#/$defs/partOverride"
+        },
+        "proof": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "partOverride": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height",
+        "thickness"
+      ],
+      "properties": {
+        "width": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "height": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "thickness": {
+          "$ref": "#/$defs/positiveNumber"
+        }
+      }
+    },
+    "acceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rns_001_max",
+        "rns_002_max",
+        "rns_003_max",
+        "rns_004_max",
+        "false_feasible_placements",
+        "reproducibility"
+      ],
+      "properties": {
+        "rns_001_max": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rns_002_max": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rns_003_max": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rns_004_max": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "false_feasible_placements": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reproducibility": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

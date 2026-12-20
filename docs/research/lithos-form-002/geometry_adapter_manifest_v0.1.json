@@ -1,0 +1,109 @@
+{
+  "schema_version": "0.1.0",
+  "programme": "LITHOS-GEOM-001",
+  "status": "proposed_benchmark_plan_not_run",
+  "snapshot_date": "2026-12-20",
+  "external_suite": {
+    "name": "B-rep Conformance",
+    "version": "3.1.0",
+    "url": "https://springcraft-ai.github.io/brep-conformance/",
+    "contract_url": "https://springcraft-ai.github.io/brep-conformance/docs/",
+    "case_count": 5217,
+    "strict_tolerance_mm": 1e-7,
+    "tolerance_semantics": "kernel_numerical_conformance_only_not_scan_or_fabrication_accuracy",
+    "status": "reference_snapshot_only"
+  },
+  "benchmark_snapshot": [
+    {
+      "backend": "next.BREP",
+      "version": "0.40.0",
+      "strict_pass_fraction": 0.996,
+      "displayed_speed_ms": 45.9,
+      "source_kind": "external_suite_snapshot"
+    },
+    {
+      "backend": "springrep",
+      "version": "2.4.0",
+      "strict_pass_fraction": 0.99,
+      "displayed_speed_ms": 11.3,
+      "source_kind": "external_suite_snapshot"
+    },
+    {
+      "backend": "kentron",
+      "version": "0.24.1",
+      "strict_pass_fraction": 0.941,
+      "displayed_speed_ms": 16.5,
+      "source_kind": "external_suite_snapshot"
+    },
+    {
+      "backend": "cadrs",
+      "version": "0.2.12",
+      "strict_pass_fraction": 0.906,
+      "displayed_speed_ms": 9.38,
+      "source_kind": "external_suite_snapshot"
+    },
+    {
+      "backend": "Open CASCADE",
+      "version": "8.0.2",
+      "strict_pass_fraction": 0.715,
+      "displayed_speed_ms": 67.7,
+      "source_kind": "external_suite_snapshot"
+    },
+    {
+      "backend": "SolidCraft",
+      "version": "0.67.1",
+      "strict_pass_fraction": 0.708,
+      "displayed_speed_ms": 526,
+      "source_kind": "external_suite_snapshot"
+    }
+  ],
+  "candidate_backends": [
+    {
+      "backend": "cadr",
+      "version": "0.6.5",
+      "project_url": "https://crates.io/crates/cadr",
+      "status": "not_run_not_same_as_cadrs"
+    },
+    {
+      "backend": "cadrs",
+      "version": "0.2.12",
+      "project_url": "https://github.com/netrondev/cadrs",
+      "status": "external_snapshot_not_lithos_qualified"
+    },
+    {
+      "backend": "Open CASCADE",
+      "version": "8.0.2",
+      "project_url": "https://occt3d.com/",
+      "status": "external_snapshot_not_lithos_qualified"
+    }
+  ],
+  "tolerance_layers": [
+    "kernel_numerical_tolerance",
+    "scan_capture_and_registration_uncertainty",
+    "fabrication_installation_and_use_specific_tolerance"
+  ],
+  "mandatory_lithos_subset": [
+    "analytic_primitives_and_transforms",
+    "B_rep_validity_and_topology",
+    "boolean_union_difference_intersection",
+    "section_area_volume_centroid_queries",
+    "vault_portal_screen_and_joint_application_fixtures",
+    "STEP_supported_subset_round_trip",
+    "explicit_unsupported_failure_timeout_and_crash_reporting"
+  ],
+  "proposed_targets": {
+    "declared_mandatory_subset_strict_pass_fraction": 0.995,
+    "false_success_geometry_count": 0,
+    "unsupported_or_timeout_marked_pass_count": 0,
+    "adapter_result_envelope_completeness": 1,
+    "external_full_suite_required_for_any_full_suite_claim": true,
+    "great_archive_mandatory_geometry_fixture_pass_fraction": 1
+  },
+  "measured_lithos_results": {
+    "adapter_implemented": false,
+    "backend_selected": false,
+    "suite_run": false,
+    "application_fixture_run": false,
+    "physical_or_fabrication_validation": false
+  }
+}

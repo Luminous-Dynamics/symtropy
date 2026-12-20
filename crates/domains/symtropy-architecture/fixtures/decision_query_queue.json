@@ -1,0 +1,89 @@
+[
+  {
+    "id": "hard-egress-screening",
+    "subject": {
+      "id": "candidate-great-archive-a1",
+      "kind": "civic_enclosure",
+      "digest": {
+        "algorithm": "sha256",
+        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    "claim_id": "egress-clearance",
+    "claim_level": "hard",
+    "current_status": "unknown",
+    "query_class": "screening",
+    "evaluator": "route-graph-precheck",
+    "evaluator_version": "0.1.0",
+    "fidelity": "f1",
+    "minimum_fidelity_to_close": "f3",
+    "authorization_policy_ref": null,
+    "estimated_information_gain_bits": 2.4,
+    "expected_decision_relevance": 0.8,
+    "cost": {
+      "estimated_cost_units": 1,
+      "cost_basis": "great-archive-resource-unit-v1",
+      "wall_time_seconds": 60,
+      "compute_core_hours": null,
+      "human_review_minutes": null
+    }
+  },
+  {
+    "id": "hard-egress-qualification",
+    "subject": {
+      "id": "candidate-great-archive-a1",
+      "kind": "civic_enclosure",
+      "digest": {
+        "algorithm": "sha256",
+        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    "claim_id": "egress-clearance",
+    "claim_level": "hard",
+    "current_status": "unknown",
+    "query_class": "qualification",
+    "evaluator": "approved-egress-review",
+    "evaluator_version": "0.1.0",
+    "fidelity": "f3",
+    "minimum_fidelity_to_close": "f3",
+    "authorization_policy_ref": "policy:great-archive-life-safety-v1",
+    "estimated_information_gain_bits": 0.1,
+    "expected_decision_relevance": 0.3,
+    "cost": {
+      "estimated_cost_units": 20,
+      "cost_basis": "great-archive-resource-unit-v1",
+      "wall_time_seconds": 1200,
+      "compute_core_hours": null,
+      "human_review_minutes": null
+    }
+  },
+  {
+    "id": "soft-daylight-objective",
+    "subject": {
+      "id": "candidate-great-archive-a1",
+      "kind": "civic_enclosure",
+      "digest": {
+        "algorithm": "sha256",
+        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    "claim_id": "daylight-comfort",
+    "claim_level": "soft",
+    "current_status": "not_run",
+    "query_class": "objective",
+    "evaluator": "radiance",
+    "evaluator_version": "6.0.0",
+    "fidelity": "f3",
+    "minimum_fidelity_to_close": "f3",
+    "authorization_policy_ref": null,
+    "estimated_information_gain_bits": 20,
+    "expected_decision_relevance": 1,
+    "cost": {
+      "estimated_cost_units": 1,
+      "cost_basis": "great-archive-resource-unit-v1",
+      "wall_time_seconds": 60,
+      "compute_core_hours": null,
+      "human_review_minutes": null
+    }
+  }
+]

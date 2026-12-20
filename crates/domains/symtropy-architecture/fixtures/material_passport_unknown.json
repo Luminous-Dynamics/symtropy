@@ -1,0 +1,32 @@
+{
+  "schema_version": "0.1.0",
+  "record_id": "MAT-FIXTURE-001",
+  "record_kind": "component",
+  "lifecycle_state": "unknown",
+  "identity": {
+    "material_name": "unidentified natural stone fixture",
+    "geological_classification": null,
+    "petrographic_report_ref": null,
+    "source_lot_id": null,
+    "classification_state": "unknown"
+  },
+  "provenance": null,
+  "geometry": {
+    "units": "meter",
+    "coordinate_frame": "component-local-unknown",
+    "raw_scan": null,
+    "derived_geometry": [],
+    "registration_error_m": null
+  },
+  "condition": {
+    "inspection_state": "not_inspected",
+    "defects": [],
+    "no_cut_regions_ref": null
+  },
+  "properties": [],
+  "tests": [],
+  "assembly_refs": [],
+  "environmental_evidence_refs": [],
+  "lifecycle_event_refs": [],
+  "evidence_state": "unknown"
+}

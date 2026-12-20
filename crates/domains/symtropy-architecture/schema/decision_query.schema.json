@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/research/lithos-form-002/crates/domains/symtropy-architecture/schema/decision_query.schema.json",
+  "title": "LITHOS Evaluation Query Queue",
+  "type": "array",
+  "$defs": {
+    "digest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "value"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "sha256"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{64}$"
+        }
+      }
+    },
+    "artifactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "civic_gathering_field",
+            "buildable_envelope",
+            "approach_path",
+            "spatial_program",
+            "vertical_circulation_demand",
+            "water_network",
+            "structural_grid",
+            "civic_enclosure",
+            "terraced_plates",
+            "threshold_sequence",
+            "courtyard",
+            "spiral_route",
+            "water_and_circulation_space",
+            "structural_bay_composition",
+            "canopy"
+          ]
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "evaluationCost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "estimated_cost_units",
+        "cost_basis",
+        "wall_time_seconds",
+        "compute_core_hours",
+        "human_review_minutes"
+      ],
+      "properties": {
+        "estimated_cost_units": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "cost_basis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "wall_time_seconds": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "compute_core_hours": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "human_review_minutes": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "evaluationQuery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "subject",
+        "claim_id",
+        "claim_level",
+        "current_status",
+        "query_class",
+        "evaluator",
+        "evaluator_version",
+        "fidelity",
+        "minimum_fidelity_to_close",
+        "authorization_policy_ref",
+        "estimated_information_gain_bits",
+        "expected_decision_relevance",
+        "cost"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject": {
+          "$ref": "#/$defs/artifactRef"
+        },
+        "claim_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "claim_level": {
+          "enum": [
+            "hard",
+            "soft"
+          ]
+        },
+        "current_status": {
+          "enum": [
+            "unknown",
+            "not_run"
+          ]
+        },
+        "query_class": {
+          "enum": [
+            "screening",
+            "qualification",
+            "objective",
+            "diagnostic",
+            "professional_review",
+            "user_or_community_inquiry"
+          ]
+        },
+        "evaluator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evaluator_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fidelity": {
+          "enum": [
+            "f0",
+            "f1",
+            "f2",
+            "f3",
+            "f4",
+            "f5"
+          ]
+        },
+        "minimum_fidelity_to_close": {
+          "enum": [
+            "f0",
+            "f1",
+            "f2",
+            "f3",
+            "f4",
+            "f5"
+          ]
+        },
+        "authorization_policy_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "estimated_information_gain_bits": {
+          "type": "number",
+          "minimum": 0
+        },
+        "expected_decision_relevance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "cost": {
+          "$ref": "#/$defs/evaluationCost"
+        }
+      }
+    }
+  },
+  "minItems": 1,
+  "items": {
+    "$ref": "#/$defs/evaluationQuery"
+  }
+}

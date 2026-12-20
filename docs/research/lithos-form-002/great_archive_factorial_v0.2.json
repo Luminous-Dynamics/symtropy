@@ -1,0 +1,155 @@
+{
+  "schema_version": "0.2.0",
+  "programme": "LITHOS-ARCH-001",
+  "title": "Great Archive 3x3 factorial design manifest",
+  "status": "proposed_experimental_design",
+  "factors": {
+    "tectonic_language": [
+      {
+        "id": "A",
+        "name": "Lithic Classicism"
+      },
+      {
+        "id": "B",
+        "name": "Geological Organicism"
+      },
+      {
+        "id": "C",
+        "name": "Tectonic Futurism"
+      }
+    ],
+    "spatial_parti": [
+      {
+        "id": "1",
+        "name": "The Strata Archive"
+      },
+      {
+        "id": "2",
+        "name": "The Luminous Cloister"
+      },
+      {
+        "id": "3",
+        "name": "The Memory Ring"
+      }
+    ]
+  },
+  "design": {
+    "type": "full_factorial_concept_screen",
+    "cell_count": 9,
+    "cells": [
+      {
+        "id": "A1",
+        "tectonic_factor": "A",
+        "spatial_parti_factor": "1",
+        "concept_name": "Lithic Classicism / The Strata Archive",
+        "status": "proposed_not_generated"
+      },
+      {
+        "id": "A2",
+        "tectonic_factor": "A",
+        "spatial_parti_factor": "2",
+        "concept_name": "Lithic Classicism / The Luminous Cloister",
+        "status": "proposed_not_generated"
+      },
+      {
+        "id": "A3",
+        "tectonic_factor": "A",
+        "spatial_parti_factor": "3",
+        "concept_name": "Lithic Classicism / The Memory Ring",
+        "status": "proposed_not_generated"
+      },
+      {
+        "id": "B1",
+        "tectonic_factor": "B",
+        "spatial_parti_factor": "1",
+        "concept_name": "Geological Organicism / The Strata Archive",
+        "status": "proposed_not_generated"
+      },
+      {
+        "id": "B2",
+        "tectonic_factor": "B",
+        "spatial_parti_factor": "2",
+        "concept_name": "Geological Organicism / The Luminous Cloister",
+        "status": "proposed_not_generated"
+      },
+      {
+        "id": "B3",
+        "tectonic_factor": "B",
+        "spatial_parti_factor": "3",
+        "concept_name": "Geological Organicism / The Memory Ring",
+        "status": "proposed_not_generated"
+      },
+      {
+        "id": "C1",
+        "tectonic_factor": "C",
+        "spatial_parti_factor": "1",
+        "concept_name": "Tectonic Futurism / The Strata Archive",
+        "status": "proposed_not_generated"
+      },
+      {
+        "id": "C2",
+        "tectonic_factor": "C",
+        "spatial_parti_factor": "2",
+        "concept_name": "Tectonic Futurism / The Luminous Cloister",
+        "status": "proposed_not_generated"
+      },
+      {
+        "id": "C3",
+        "tectonic_factor": "C",
+        "spatial_parti_factor": "3",
+        "concept_name": "Tectonic Futurism / The Memory Ring",
+        "status": "proposed_not_generated"
+      }
+    ],
+    "controlled_inputs": [
+      "site_boundary_and_survey",
+      "programme_and_room_schedule",
+      "collection_environmental_requirements",
+      "occupancy_and_operating_hours",
+      "accessibility_and_inclusion_requirements",
+      "applicable_code_basis",
+      "climate_weather_files",
+      "cost_year_and_estimate_basis",
+      "material_availability_assumptions",
+      "security_and_service_zoning"
+    ],
+    "factors_held_separate": [
+      "tectonic_language",
+      "spatial_parti",
+      "site_response",
+      "material_availability"
+    ]
+  },
+  "required_outputs": [
+    "site_massing",
+    "ground_floor_plan",
+    "representative_upper_or_service_plan",
+    "section_through_public_research_and_protected_zones",
+    "entrance_sequence",
+    "primary_load_path_concept",
+    "envelope_and_water_strategy",
+    "material_and_connection_palette",
+    "daylight_glare_and_ventilation_strategy",
+    "fire_egress_and_service_logic",
+    "lifecycle_and_adaptability_scenario",
+    "assumptions_uncertainties_and_evidence_state"
+  ],
+  "hard_gates": [
+    "life_safety_review_required",
+    "equivalent_access_to_principal_public_functions",
+    "collections_separated_from_uncontrolled_public_atrium",
+    "public_research_collections_and_service_zones_explicit",
+    "no_candidate_qualified_without_evidence_for_every_hard_requirement"
+  ],
+  "comparison_rules": [
+    "same_programme_site_climate_cost_year_and_code_basis",
+    "same_minimum_model_fidelity_for_all_nine_cells",
+    "preserve_failed_and_revised_cells_with_reasons",
+    "report_pareto_tradeoffs_and_uncertainty",
+    "no_single_weighted_score_as_final_decision"
+  ],
+  "decision": {
+    "method": "pareto_screen_then_professional_and_participatory_review",
+    "integrated_design_allowed_only_after_source_cells_and_evidence_are_preserved": true
+  }
+}
