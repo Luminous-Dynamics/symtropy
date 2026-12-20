@@ -254,6 +254,9 @@ fn search_grid(
                 height,
                 state.grid_step_mm,
             );
+            if x_steps == 0 || y_steps == 0 {
+                continue;
+            }
 
             for y_index in 0..y_steps {
                 let y = state.stock.edge_margin_mm + y_index as f64 * state.grid_step_mm;
@@ -313,7 +316,12 @@ fn grid_position_count(
     if available < -1e-9 {
         return 0;
     }
-    ((available / step) + 1e-9).floor().max(0.0) as usize + 1
+    let intervals = ((available / step) + 1e-9).floor().max(0.0);
+    if intervals >= (usize::MAX - 1) as f64 {
+        usize::MAX
+    } else {
+        intervals as usize + 1
+    }
 }
 
 fn is_grid_aligned(value: f64, step: f64) -> bool {
