@@ -182,6 +182,7 @@ class SymtropyDynaSchedAgent:
         self,
         policy: str = "spt",
         *,
+        machine_rule: str = "LIT",
         binary_path: str | Path | None = None,
         observation_profile: str = "L1",
         upstream_package_version: str = DEFAULT_UPSTREAM_VERSION,
@@ -191,11 +192,14 @@ class SymtropyDynaSchedAgent:
     ) -> None:
         if observation_profile not in {"L1", "L2", "L3"}:
             raise ValueError("observation_profile must be L1, L2 or L3")
+        if machine_rule.upper() not in {"LIT", "LWL", "SPT"}:
+            raise ValueError("machine_rule must be LIT, LWL or SPT")
         if len(upstream_commit_sha) != 40 or any(
             character not in "0123456789abcdef" for character in upstream_commit_sha
         ):
             raise ValueError("upstream_commit_sha must be a 40-character lowercase git SHA")
         self.policy = policy
+        self.machine_rule = machine_rule.upper()
         self.binary_path = Path(
             binary_path
             or os.environ.get(
@@ -247,7 +251,12 @@ class SymtropyDynaSchedAgent:
             )
             try:
                 result = subprocess.run(
-                    [str(self.binary_path), self.policy, str(envelope_path)],
+                    [
+                        str(self.binary_path),
+                        self.policy,
+                        self.machine_rule,
+                        str(envelope_path),
+                    ],
                     check=False,
                     capture_output=True,
                     text=True,
