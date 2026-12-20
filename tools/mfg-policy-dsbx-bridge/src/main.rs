@@ -152,8 +152,8 @@ struct ReadyOperation {
     operation: u64,
     machine_group: String,
     process_time: f64,
-    processing_by_machine: BTreeMap<String, f64>,
     remaining_work: f64,
+    remaining_work_after_current: f64,
     remaining_ops: u64,
     flexibility: u64,
     priority: f64,
@@ -245,24 +245,6 @@ fn validate_schema(instance: &Value, schema_text: &str, label: &str) -> Result<(
         .map_err(|error| fail(format!("{label}_schema_validation:{error}")))
 }
 
-fn parse_processing_by_machine(item: &Value) -> Result<BTreeMap<String, f64>, String> {
-    let Some(raw) = item.get("proc_time_by_machine") else {
-        return Ok(BTreeMap::new());
-    };
-    let values = raw
-        .as_object()
-        .ok_or_else(|| fail("proc_time_by_machine_must_be_object"))?;
-    let mut output = BTreeMap::new();
-    for (machine_id, value) in values {
-        let duration = value
-            .as_f64()
-            .filter(|number| number.is_finite() && *number > 0.0)
-            .ok_or_else(|| fail("machine_processing_time_invalid"))?;
-        output.insert(machine_id.clone(), duration);
-    }
-    Ok(output)
-}
-
 fn parse_ready_operations(
     observation: &Value,
 ) -> Result<BTreeMap<(String, String), ReadyOperation>, String> {
@@ -273,8 +255,12 @@ fn parse_ready_operations(
             operation: required_u64(item, "operation", "ready_operation")?,
             machine_group: required_string(item, "machine_group", "ready_operation")?.to_string(),
             process_time: required_f64(item, "process_time", "ready_operation")?,
-            processing_by_machine: parse_processing_by_machine(item)?,
             remaining_work: required_f64(item, "remaining_work", "ready_operation")?,
+            remaining_work_after_current: required_f64(
+                item,
+                "remaining_work_after_current",
+                "ready_operation",
+            )?,
             remaining_ops: required_u64(item, "remaining_ops", "ready_operation")?,
             flexibility: required_u64(item, "flexibility", "ready_operation")?,
             priority: required_f64(item, "priority", "ready_operation")?,
@@ -352,27 +338,10 @@ fn parse_machines(envelope: &Value) -> Result<BTreeMap<String, MachineState>, St
     Ok(machines)
 }
 
-fn operation_priority_processing(
-    policy: Policy,
-    operation: &ReadyOperation,
-    candidates: &[Value],
-) -> Result<f64, String> {
-    if matches!(policy, Policy::Spt | Policy::Lpt) {
-        let mut processing = Vec::new();
-        for candidate in candidates {
-            let machine_id = candidate
-                .as_str()
-                .filter(|value| !value.trim().is_empty())
-                .ok_or_else(|| fail("legal_action_machine_candidate_invalid"))?;
-            if let Some(value) = operation.processing_by_machine.get(machine_id) {
-                processing.push(*value);
-            }
-        }
-        if let Some(minimum) = processing.into_iter().min_by(f64::total_cmp) {
-            return Ok(minimum);
-        }
-    }
-    Ok(operation.process_time)
+fn operation_priority_processing(operation: &ReadyOperation) -> f64 {
+    // Snapshot-path native PDRAgent scores SPT/LPT from the current operation's
+    // proc_time_realized. It only uses per-machine maps in the separate light-state path.
+    operation.process_time
 }
 
 fn operation_score(
@@ -383,7 +352,7 @@ fn operation_score(
     current_time: f64,
     machine_count: usize,
 ) -> Result<f64, String> {
-    let remaining_work = operation.remaining_work.max(1e-9);
+    let remaining_work = operation.remaining_work_after_current.max(1e-9);
     let due_date = || {
         job.map(|value| value.due_date)
             .ok_or_else(|| fail("policy_requires_due_date_in_observation_profile"))
@@ -430,16 +399,9 @@ fn select_machine(
             return Err(fail("legal_action_machine_group_mismatch"));
         }
 
-        let raw_time = operation
-            .processing_by_machine
-            .get(machine_id)
-            .copied()
-            .unwrap_or(operation.process_time);
-        let effective_time = if operation.processing_by_machine.contains_key(machine_id) {
-            raw_time
-        } else {
-            raw_time / machine.speed
-        };
+        // Snapshot-path native PDRAgent does not attach per-machine candidate
+        // processing times; it evaluates proc_time_realized / machine speed.
+        let effective_time = operation.process_time / machine.speed;
         let score = match rule {
             MachineRule::Lit => machine.available_from,
             MachineRule::Lwl => machine.busy_time,
