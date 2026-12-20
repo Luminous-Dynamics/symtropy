@@ -278,17 +278,28 @@ fn jacobi_eigenvalues(matrix: Matrix6) -> Result<[f64; DIM], String> {
         let cosine = 1.0 / (1.0 + tangent * tangent).sqrt();
         let sine = tangent * cosine;
 
-        for index in 0..DIM {
-            if index != p && index != q {
-                let aip = values[index][p];
-                let aiq = values[index][q];
-                let new_ip = cosine * aip - sine * aiq;
-                let new_iq = sine * aip + cosine * aiq;
-                values[index][p] = new_ip;
-                values[p][index] = new_ip;
-                values[index][q] = new_iq;
-                values[q][index] = new_iq;
-            }
+        let row_updates = values
+            .iter()
+            .enumerate()
+            .filter_map(|(index, row)| {
+                if index == p || index == q {
+                    None
+                } else {
+                    let aip = row[p];
+                    let aiq = row[q];
+                    Some((
+                        index,
+                        cosine * aip - sine * aiq,
+                        sine * aip + cosine * aiq,
+                    ))
+                }
+            })
+            .collect::<Vec<_>>();
+        for (index, new_ip, new_iq) in row_updates {
+            values[index][p] = new_ip;
+            values[p][index] = new_ip;
+            values[index][q] = new_iq;
+            values[q][index] = new_iq;
         }
 
         values[p][p] = app - tangent * apq;
