@@ -846,7 +846,6 @@ fn evaluate_episode(
             path_energy = path_energy
                 .checked_add(model.expected_energy_mj)
                 .ok_or_else(|| "path energy overflow".to_string())?;
-            follow_up_cost = model.decision_cost_milliunits;
             let current_overlap = model
                 .dependencies
                 .iter()
