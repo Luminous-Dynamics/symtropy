@@ -52,6 +52,7 @@ struct Numerical {
     window_stride_measurements: usize,
     window_lengths: Vec<usize>,
     rank_relative_tolerance_multiplier: f64,
+    measurement_frame: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -76,6 +77,7 @@ struct Report {
     length_unit_km: f64,
     time_unit_s: f64,
     measurement_sigma_rad: f64,
+    measurement_frame: String,
     measurement_intervals_per_orbit: usize,
     integration_substeps_per_measurement_interval: usize,
     spectrum_method: String,
@@ -278,6 +280,9 @@ fn validate_fixture(fixture: &Fixture) -> Result<(), String> {
     if fixture.numerical.measurement_sigma_rad <= 0.0 {
         return Err("measurement noise must be positive".into());
     }
+    if fixture.numerical.measurement_frame != "instantaneous observer Moon-centred inertial RTN" {
+        return Err("unsupported measurement frame; expected observer Moon-centred inertial RTN".into());
+    }
     for scenario in &fixture.scenarios {
         finite(scenario.period_tu, "orbit period")?;
         finite(scenario.expected_jacobi_constant, "expected Jacobi constant")?;
@@ -398,21 +403,82 @@ fn propagate_local_window(
     out
 }
 
-fn measurement_jacobian(relative: [f64; 3]) -> Result<[[f64; STATE_DIM]; 2], String> {
-    let x = relative[0];
-    let y = relative[1];
-    let z = relative[2];
-    let horizontal_squared = x * x + y * y;
-    let range_squared = horizontal_squared + z * z;
+fn cross3(left: [f64; 3], right: [f64; 3]) -> [f64; 3] {
+    [
+        left[1] * right[2] - left[2] * right[1],
+        left[2] * right[0] - left[0] * right[2],
+        left[0] * right[1] - left[1] * right[0],
+    ]
+}
+
+fn rtn_basis_from_observer(
+    observer_state: &State,
+    mu: f64,
+) -> Result<[[f64; 3]; 3], String> {
+    // The CR3BP state is in the Earth-Moon rotating barycentric frame.
+    // Convert the Moon-to-observer velocity to the Moon-centred inertial
+    // frame before constructing the instantaneous osculating RTN triad.
+    let moon_to_observer = [
+        observer_state[0] - (1.0 - mu),
+        observer_state[1],
+        observer_state[2],
+    ];
+    let omega_cross_r = [-moon_to_observer[1], moon_to_observer[0], 0.0];
+    let inertial_velocity = [
+        observer_state[3] + omega_cross_r[0],
+        observer_state[4] + omega_cross_r[1],
+        observer_state[5] + omega_cross_r[2],
+    ];
+    let radius = vec_norm3(moon_to_observer);
+    if !radius.is_finite() || radius <= f64::MIN_POSITIVE {
+        return Err("observer coincides with the Moon; RTN radial axis is undefined".into());
+    }
+    let radial = moon_to_observer.map(|value| value / radius);
+    let angular_momentum = cross3(moon_to_observer, inertial_velocity);
+    let angular_momentum_norm = vec_norm3(angular_momentum);
+    if !angular_momentum_norm.is_finite() || angular_momentum_norm <= f64::MIN_POSITIVE {
+        return Err("observer Moon-centred angular momentum is degenerate; RTN normal is undefined".into());
+    }
+    let normal = angular_momentum.map(|value| value / angular_momentum_norm);
+    let transverse_raw = cross3(normal, radial);
+    let transverse_norm = vec_norm3(transverse_raw);
+    if !transverse_norm.is_finite() || transverse_norm <= f64::MIN_POSITIVE {
+        return Err("observer RTN transverse axis is degenerate".into());
+    }
+    let transverse = transverse_raw.map(|value| value / transverse_norm);
+    let basis = [radial, transverse, normal];
+    for row in &basis {
+        for value in row {
+            finite(*value, "RTN basis entry")?;
+        }
+    }
+    Ok(basis)
+}
+
+fn transform_to_rtn(basis: &[[f64; 3]; 3], vector: [f64; 3]) -> [f64; 3] {
+    std::array::from_fn(|row| {
+        basis[row][0] * vector[0]
+            + basis[row][1] * vector[1]
+            + basis[row][2] * vector[2]
+    })
+}
+
+fn measurement_jacobian_rtn(relative_rtn: [f64; 3]) -> Result<[[f64; 3]; 2], String> {
+    let radial = relative_rtn[0];
+    let transverse = relative_rtn[1];
+    let normal = relative_rtn[2];
+    let horizontal_squared = radial * radial + transverse * transverse;
+    let range_squared = horizontal_squared + normal * normal;
     let horizontal = horizontal_squared.sqrt();
     if horizontal <= f64::MIN_POSITIVE || range_squared <= f64::MIN_POSITIVE {
-        return Err("bearing Jacobian is undefined at the line-of-sight singularity".into());
+        return Err("RTN bearing Jacobian is undefined at the line-of-sight singularity".into());
     }
-    let mut h = [[0.0_f64; STATE_DIM]; 2];
-    h[0][0] = -y / horizontal_squared;
-    h[0][1] = x / horizontal_squared;
-    h[1][0] = -x * z / (range_squared * horizontal);
-    h[1][1] = -y * z / (range_squared * horizontal);
+    // theta = atan2(rho_T, rho_R), phi = asin(rho_N / ||rho||).
+    let mut h = [[0.0_f64; 3]; 2];
+    h[0][0] = -transverse / horizontal_squared;
+    h[0][1] = radial / horizontal_squared;
+    h[1][0] = -radial * normal / (range_squared * horizontal);
+    h[1][1] = -transverse * normal / (range_squared * horizontal);
     h[1][2] = horizontal / range_squared;
     Ok(h)
 }
@@ -440,13 +506,22 @@ fn build_window_sensitivity(
     for offset in 0..window_length {
         let state: State = std::array::from_fn(|i| local[offset][i]);
         let observer = observer_reference[start + offset];
-        let relative = [
+        let relative_rotating = [
             state[0] - observer[0],
             state[1] - observer[1],
             state[2] - observer[2],
         ];
-        let h = measurement_jacobian(relative)?;
-        for measurement_row in h {
+        let rtn_basis = rtn_basis_from_observer(&observer, mu)?;
+        let relative_rtn = transform_to_rtn(&rtn_basis, relative_rotating);
+        let h_rtn = measurement_jacobian_rtn(relative_rtn)?;
+        let h_rotating: [[f64; 3]; 2] = std::array::from_fn(|measurement_index| {
+            std::array::from_fn(|axis| {
+                (0..3)
+                    .map(|rtn_axis| h_rtn[measurement_index][rtn_axis] * rtn_basis[rtn_axis][axis])
+                    .sum()
+            })
+        });
+        for measurement_row in h_rotating {
             let mut row = [0.0_f64; STATE_DIM];
             for column in 0..STATE_DIM {
                 let mut value = 0.0;
@@ -761,6 +836,7 @@ fn evaluate(fixture: &Fixture) -> Result<Report, String> {
         length_unit_km: fixture.units.length_unit_km,
         time_unit_s: fixture.units.time_unit_s,
         measurement_sigma_rad: fixture.numerical.measurement_sigma_rad,
+        measurement_frame: fixture.numerical.measurement_frame.clone(),
         measurement_intervals_per_orbit: fixture.numerical.measurement_intervals_per_orbit,
         integration_substeps_per_measurement_interval: fixture
             .numerical
@@ -915,6 +991,71 @@ mod tests {
                     (numerical - analytic[row][column]).abs() < 2.0e-6,
                     "row={row} col={column} numerical={numerical:e} analytic={:e}",
                     analytic[row][column]
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn observer_rtn_basis_is_orthonormal_and_right_handed() {
+        let input = fixture();
+        for scenario in &input.scenarios {
+            let basis = rtn_basis_from_observer(
+                &scenario.observer_initial_state,
+                input.units.mass_parameter,
+            )
+            .unwrap();
+            for row in 0..3 {
+                for column in 0..3 {
+                    let product = basis[row][0] * basis[column][0]
+                        + basis[row][1] * basis[column][1]
+                        + basis[row][2] * basis[column][2];
+                    let expected = if row == column { 1.0 } else { 0.0 };
+                    assert!((product - expected).abs() < 1.0e-12);
+                }
+            }
+            let handedness = dot3(basis[0], cross3(basis[1], basis[2]));
+            assert!((handedness - 1.0).abs() < 1.0e-12);
+        }
+    }
+
+    #[test]
+    fn rtn_measurement_jacobian_matches_rotating_frame_finite_differences() {
+        let input = fixture();
+        let observer = input.scenarios[0].observer_initial_state;
+        let basis = rtn_basis_from_observer(&observer, input.units.mass_parameter).unwrap();
+        let relative = [0.003, -0.004, 0.001];
+        let relative_rtn = transform_to_rtn(&basis, relative);
+        let h_rtn = measurement_jacobian_rtn(relative_rtn).unwrap();
+        let h_rotating: [[f64; 3]; 2] = std::array::from_fn(|measurement_index| {
+            std::array::from_fn(|axis| {
+                (0..3)
+                    .map(|rtn_axis| h_rtn[measurement_index][rtn_axis] * basis[rtn_axis][axis])
+                    .sum()
+            })
+        });
+        let angles = |vector: [f64; 3]| {
+            let rtn = transform_to_rtn(&basis, vector);
+            [
+                rtn[1].atan2(rtn[0]),
+                (rtn[2] / vec_norm3(rtn)).asin(),
+            ]
+        };
+        let epsilon = 1.0e-7;
+        for axis in 0..3 {
+            let mut plus = relative;
+            let mut minus = relative;
+            plus[axis] += epsilon;
+            minus[axis] -= epsilon;
+            let y_plus = angles(plus);
+            let y_minus = angles(minus);
+            for measurement_index in 0..2 {
+                let numerical =
+                    (y_plus[measurement_index] - y_minus[measurement_index]) / (2.0 * epsilon);
+                assert!(
+                    (numerical - h_rotating[measurement_index][axis]).abs() < 1.0e-5,
+                    "measurement={measurement_index}, axis={axis}, numerical={numerical:e}, analytic={:e}",
+                    h_rotating[measurement_index][axis]
                 );
             }
         }
