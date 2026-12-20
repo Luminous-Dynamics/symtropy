@@ -21,13 +21,13 @@ An eligible result requires at least one active ADMITTED receipt whose validity 
 
 ## Frozen cases
 
-Ten requests and nine receipts cover:
+Twelve requests and nine receipts cover:
 - same qualification before, at and after late correction arrival;
 - a visible conflicting scope;
 - a valid current qualification;
 - qualification expiring during an operation;
 - wrong-worker and wrong-product-revision negative controls;
-- qualification before and after a visible revocation.
+- qualification before receipt of a revocation, after its receipt but before its effective time, while an operation overlaps its effective time, and after it becomes effective.
 
 Golden answers are independently frozen. Unknown, conflict, expiry, wrong identity/scope and revocation remain negative outcomes.
 
