@@ -89,7 +89,11 @@ Report the percentage of proposed excavation/foundation footprint supported by s
 
 For each critical service report the duration and quality of service under declared scenarios, degraded modes, recovery time, dependencies, and single points of failure.
 
-## 5. Benchmark suite and negative controls
+## 5. First executable research prototype — HU-DAY-001
+
+A standalone Rust prototype calculates the center-point diffuse-sky view factor for an idealized rectangular courtyard. It has a closed-form expression, golden fixtures, invalid-input rejection, symmetry/scale/monotonicity properties, and an independent azimuth midpoint-integral test. It is only an early geometry screen; it is not sDA, ASE, glare, direct-sun duration, or a substitute for annual daylight simulation. See ANALYTICAL_FIXTURE_HU_DAY_001.md and prototypes/rectangular_court_svf.rs.
+
+## 6. Benchmark suite and negative controls
 
 Freeze fixtures for:
 - daylight court geometry with analytic sun-path cases;
