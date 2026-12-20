@@ -783,7 +783,6 @@ fn evaluate_episode(
     let baseline = optimal_action_from_joint_mass(&evaluator.actions, &baseline_joint)?;
     let baseline_numerator = baseline.numerator;
 
-    let mut root_paths = Vec::new();
     let mut candidate_risk = 0u128;
     let mut oracle_risk = 0u128;
     let mut root_only_oracle_risk = 0u128;
