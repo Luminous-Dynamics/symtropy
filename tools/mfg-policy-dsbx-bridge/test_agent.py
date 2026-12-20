@@ -117,7 +117,8 @@ def fixture_snapshot() -> dict[str, Any]:
                 "status": "busy",
                 "available_from": 12.0,
                 "speed": 0.5,
-                "busy_time": 4.0,
+                "busy_time": 999.0,
+                "schedule_segments": [{"start": 0.0, "end": 4.0}],
                 "queue": [{"job_id": "FUTURE-JOB"}],
             },
             {
@@ -126,7 +127,8 @@ def fixture_snapshot() -> dict[str, Any]:
                 "status": "idle",
                 "available_from": 10.0,
                 "speed": 2.0,
-                "busy_time": 0.0,
+                "busy_time": 999.0,
+                "schedule_segments": [],
                 "queue": [],
             },
         ],
@@ -168,6 +170,15 @@ class EnvelopeProjectionTests(unittest.TestCase):
         self.assertEqual(set(observation), {"time", "ready_ops", "machines"})
         self.assertNotIn("job_attributes", observation)
         self.assertNotIn("system_context", observation)
+
+    def test_lwl_workload_is_derived_from_schedule_segments(self) -> None:
+        envelope = make_envelope("L1")
+        machine_states = {
+            machine["machine_id"]: machine
+            for machine in envelope["machine_states"]
+        }
+        self.assertEqual(machine_states["M-1"]["busy_time"], 4.0)
+        self.assertEqual(machine_states["M-2"]["busy_time"], 0.0)
 
     def test_l2_adds_past_system_counters_but_not_due_dates(self) -> None:
         envelope = make_envelope("L2")
