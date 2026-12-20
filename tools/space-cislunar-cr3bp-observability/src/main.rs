@@ -508,7 +508,14 @@ fn build_window_sensitivity(
         mu,
     );
     let mut rows = Vec::with_capacity(2 * window_length);
-    let scale = [1.0, 1.0, 1.0, characteristic_rate, characteristic_rate, characteristic_rate];
+    let scale = [
+        1.0,
+        1.0,
+        1.0,
+        characteristic_rate,
+        characteristic_rate,
+        characteristic_rate,
+    ];
     let observer_window = &observer_reference[start..start + window_length];
     for (local_row, observer) in local.iter().zip(observer_window.iter()) {
         let state: State = std::array::from_fn(|index| local_row[index]);
@@ -553,8 +560,11 @@ fn one_sided_jacobi_singular_values(rows: &[[f64; STATE_DIM]]) -> Result<[f64; S
     let mut converged = false;
     for _ in 0..MAX_SVD_SWEEPS {
         let mut rotated = false;
-        for p in 0..STATE_DIM {
-            for q in (p + 1)..STATE_DIM {
+        let column_indices = [0_usize, 1, 2, 3, 4, 5];
+        for (p_offset, p_value) in column_indices.iter().enumerate() {
+            let p = *p_value;
+            for q_value in column_indices.iter().skip(p_offset + 1) {
+                let q = *q_value;
                 let mut alpha = 0.0;
                 let mut beta = 0.0;
                 let mut gamma = 0.0;
