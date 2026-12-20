@@ -92,7 +92,8 @@ Useful precedents and frameworks:
 - REFERENCE_DISTRICT_SECTION_V0_1.md — indicative district plan, urban section, landscape rooms, and first pilot.
 - BENCHMARKS_V0_1.md — proposed metrics, target tiers, baselines, and qualification rules.
 - RESEARCH_PROGRAM_V0_1.md — research workstreams, tool boundaries, and validation ladder.
-- ANALYTICAL_FIXTURE_HU_DAY_001.md and prototypes/rectangular_court_svf.rs — first standalone analytic daylight-geometry prototype and frozen tests.
+- ANALYTICAL_FIXTURE_HU_DAY_001.md and prototypes/rectangular_court_svf.rs — standalone courtyard sky-view and single-position solar-occlusion prototype.
+- ANALYTICAL_FIXTURE_HU_WATER_001.md and prototypes/stormwater_event_balance.rs — single-event runoff capture, storage, overflow, demand, and mass-balance prototype.
 
 ## Claim ceiling
 
