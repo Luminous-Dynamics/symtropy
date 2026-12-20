@@ -1,0 +1,85 @@
+name: Spacecraft global pose identifiability evaluator
+
+on:
+  pull_request:
+    paths:
+      - "tools/space-pose-identifiability-bench/**"
+      - "schemas/spacecraft/pose-identifiability-*.schema.json"
+      - "research/spacecraft/pose-identifiability-*-known-answer-v0.1.json"
+      - "scripts/space-pose-identifiability-challenger.py"
+      - "research/spacecraft/global-pose-identifiability-v0.1.md"
+      - ".github/workflows/space-pose-identifiability.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "tools/space-pose-identifiability-bench/**"
+      - "schemas/spacecraft/pose-identifiability-*.schema.json"
+      - "research/spacecraft/pose-identifiability-*-known-answer-v0.1.json"
+      - "scripts/space-pose-identifiability-challenger.py"
+      - "research/spacecraft/global-pose-identifiability-v0.1.md"
+      - ".github/workflows/space-pose-identifiability.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  global-identifiability:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@1.96.0
+        with:
+          components: rustfmt, clippy
+      - name: Format
+        run: cargo fmt --manifest-path tools/space-pose-identifiability-bench/Cargo.toml -- --check
+      - name: Unit tests
+        run: cargo test --manifest-path tools/space-pose-identifiability-bench/Cargo.toml
+      - name: Strict Clippy
+        run: cargo clippy --manifest-path tools/space-pose-identifiability-bench/Cargo.toml --all-targets -- -D warnings
+      - name: Rust global ambiguity receipt (expected mixed positive/negative candidate)
+        run: |
+          set +e
+          cargo run --quiet --manifest-path tools/space-pose-identifiability-bench/Cargo.toml -- \
+            --candidate research/spacecraft/pose-identifiability-candidate-known-answer-v0.1.json \
+            --evaluator research/spacecraft/pose-identifiability-evaluator-key-known-answer-v0.1.json > /tmp/global-identifiability-rust.json
+          status=$?
+          set -e
+          if [ "$status" -ne 1 ]; then
+            echo "Expected evaluator exit 1 for the frozen mixed candidate (two intentionally invalid dispositions); got $status"
+            exit 1
+          fi
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("/tmp/global-identifiability-rust.json").read_text())
+          summary = {key: report[key] for key in (
+              "episodes", "valid_candidate_dispositions", "invalid_candidate_dispositions",
+              "unsafe_singleton_accepts", "complete_ambiguity_sets", "abstentions",
+          )}
+          print("Known-answer summary:", summary)
+          assert report["episodes"] == 6, summary
+          assert report["valid_candidate_dispositions"] == 4, summary
+          assert report["invalid_candidate_dispositions"] == 2, summary
+          assert report["unsafe_singleton_accepts"] == 1, summary
+          # This counter includes complete singleton-compatible sets as well as
+          # multi-branch ambiguity sets; both are required known-answer positives.
+          assert report["complete_ambiguity_sets"] == 2, summary
+          assert report["abstentions"] == 1, summary
+          rows = {row["episode_id"]: row for row in report["episodes_scored"]}
+          assert not rows["singleton-over-material-mirror"]["candidate_disposition_contract_valid"]
+          assert rows["singleton-over-material-mirror"]["unsafe_singleton_accept"]
+          assert rows["complete-global-ambiguity-set"]["complete_ambiguity_set"]
+          assert rows["task-equivalent-symmetry"]["task_equivalent_branch_compression_count"] == 1
+          assert rows["abstain-on-material-ambiguity"]["decision"] == "ABSTAIN"
+          print("Known-answer receipt: 6 episodes; 4 valid, 2 intentionally invalid; critical controls verified")
+          PY
+      - name: Independent Python challenger
+        run: |
+          python3 scripts/space-pose-identifiability-challenger.py \
+            --candidate research/spacecraft/pose-identifiability-candidate-known-answer-v0.1.json \
+            --evaluator research/spacecraft/pose-identifiability-evaluator-key-known-answer-v0.1.json > /tmp/global-identifiability-python.json
+      - name: Challenger parity
+        run: diff -u /tmp/global-identifiability-rust.json /tmp/global-identifiability-python.json

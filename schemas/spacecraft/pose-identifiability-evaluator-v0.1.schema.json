@@ -1,0 +1,269 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/spacecraft/pose-identifiability-evaluator-v0.1.schema.json",
+  "title": "Spacecraft global pose identifiability evaluator key v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "benchmark_id",
+    "rights_record_id",
+    "thresholds",
+    "episodes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "benchmark_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rights_record_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "thresholds": {
+      "$ref": "#/$defs/thresholds"
+    },
+    "episodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/episode"
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "thresholds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_normalized_reprojection_milli",
+        "rotation_match_tolerance_millidegrees",
+        "translation_match_tolerance_micrometres"
+      ],
+      "properties": {
+        "max_normalized_reprojection_milli": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "rotation_match_tolerance_millidegrees": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 180000
+        },
+        "translation_match_tolerance_micrometres": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000000
+        }
+      }
+    },
+    "pose": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "position_micrometres",
+        "orientation_quaternion_q30"
+      ],
+      "properties": {
+        "position_micrometres": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": -1000000000000,
+              "maximum": 1000000000000
+            },
+            {
+              "type": "integer",
+              "minimum": -1000000000000,
+              "maximum": 1000000000000
+            },
+            {
+              "type": "integer",
+              "minimum": -1000000000000,
+              "maximum": 1000000000000
+            }
+          ],
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "orientation_quaternion_q30": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": -1073741824,
+              "maximum": 1073741824
+            },
+            {
+              "type": "integer",
+              "minimum": -1073741824,
+              "maximum": 1073741824
+            },
+            {
+              "type": "integer",
+              "minimum": -1073741824,
+              "maximum": 1073741824
+            },
+            {
+              "type": "integer",
+              "minimum": -1073741824,
+              "maximum": 1073741824
+            }
+          ],
+          "minItems": 4,
+          "maxItems": 4
+        }
+      }
+    },
+    "unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_id",
+        "session_id",
+        "trajectory_id",
+        "sensor_rig_id"
+      ],
+      "properties": {
+        "target_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "session_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trajectory_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sensor_rig_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "branch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "branch_id",
+        "pose",
+        "reprojection_rms_millipixels",
+        "reprojection_sigma_millipixels",
+        "downstream_disposition",
+        "task_equivalence_class_id",
+        "local_information_rank",
+        "local_condition_q16_16"
+      ],
+      "properties": {
+        "branch_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pose": {
+          "$ref": "#/$defs/pose"
+        },
+        "reprojection_rms_millipixels": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reprojection_sigma_millipixels": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "downstream_disposition": {
+          "enum": [
+            "CONTINUE",
+            "HOLD",
+            "DEGRADED",
+            "ABORT"
+          ]
+        },
+        "task_equivalence_class_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "local_information_rank": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "local_condition_q16_16": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      }
+    },
+    "episode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "episode_id",
+        "frame_id",
+        "source_bundle_sha256",
+        "target_geometry_revision",
+        "calibration_revision",
+        "clock_profile_sha256",
+        "measurement_model_revision",
+        "true_branch_id",
+        "independent_unit",
+        "branches"
+      ],
+      "properties": {
+        "episode_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "frame_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_bundle_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "target_geometry_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "calibration_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "clock_profile_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "measurement_model_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "true_branch_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "independent_unit": {
+          "$ref": "#/$defs/unit"
+        },
+        "branches": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/branch"
+          }
+        }
+      }
+    }
+  }
+}
