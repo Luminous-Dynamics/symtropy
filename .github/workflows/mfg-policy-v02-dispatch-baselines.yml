@@ -1,0 +1,55 @@
+name: Manufacturing Policy v0.2 Dispatch Baselines
+on:
+  pull_request:
+    paths:
+      - "schemas/manufacturing/mfg_policy_v02_decision_frame.schema.json"
+      - "schemas/manufacturing/mfg_policy_v02_action_proposal.schema.json"
+      - "schemas/manufacturing/mfg_policy_v02_operational_state_snapshot.schema.json"
+      - "tools/mfg-policy-v02-dispatch-baselines/**"
+      - "tools/mfg-policy-v02-challenge-generator/**"
+      - "tools/mfg-policy-v02-prefix-gateway/**"
+      - "tools/mfg-policy-v02-action-admission/**"
+      - ".github/workflows/mfg-policy-v02-dispatch-baselines.yml"
+  push:
+    branches:
+      - research/mfg-policy-v02-dispatch-baselines
+    paths:
+      - "schemas/manufacturing/mfg_policy_v02_decision_frame.schema.json"
+      - "schemas/manufacturing/mfg_policy_v02_action_proposal.schema.json"
+      - "schemas/manufacturing/mfg_policy_v02_operational_state_snapshot.schema.json"
+      - "tools/mfg-policy-v02-dispatch-baselines/**"
+      - "tools/mfg-policy-v02-challenge-generator/**"
+      - "tools/mfg-policy-v02-prefix-gateway/**"
+      - "tools/mfg-policy-v02-action-admission/**"
+      - ".github/workflows/mfg-policy-v02-dispatch-baselines.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check formatting
+        run: cargo fmt --manifest-path tools/mfg-policy-v02-dispatch-baselines/Cargo.toml -- --check
+      - name: Dispatch baseline and adversarial tests
+        run: cargo test --manifest-path tools/mfg-policy-v02-dispatch-baselines/Cargo.toml
+      - name: Real corpus-to-frame ranking smoke
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo run --quiet --manifest-path tools/mfg-policy-v02-challenge-generator/Cargo.toml -- --policy-corpus > "$RUNNER_TEMP/policy-corpus.json"
+          cargo run --quiet --manifest-path tools/mfg-policy-v02-challenge-generator/Cargo.toml -- --scenario-streams > "$RUNNER_TEMP/scenario-streams.json"
+          cargo run --quiet --manifest-path tools/mfg-policy-v02-prefix-gateway/Cargo.toml -- "$RUNNER_TEMP/policy-corpus.json" "$RUNNER_TEMP/scenario-streams.json" CROSSED-BOTTLENECKS-01 0 0 > "$RUNNER_TEMP/decision-frame.json"
+          for policy in spt edd least-slack most-work-remaining critical-ratio scarcity-first setup-aware value-density; do
+            cargo run --quiet --manifest-path tools/mfg-policy-v02-dispatch-baselines/Cargo.toml -- "$policy" "$RUNNER_TEMP/decision-frame.json" > "$RUNNER_TEMP/ranking.json"
+            jq -e '.candidate_count > 0 and .candidates[0].proposal.decision_frame_digest != ""' "$RUNNER_TEMP/ranking.json" >/dev/null
+            jq -c '.candidates[0].proposal' "$RUNNER_TEMP/ranking.json" > "$RUNNER_TEMP/top-proposal.json"
+            cargo run --quiet --manifest-path tools/mfg-policy-v02-action-admission/Cargo.toml -- "$RUNNER_TEMP/decision-frame.json" "$RUNNER_TEMP/top-proposal.json" > "$RUNNER_TEMP/admission-receipt.json"
+            jq -e '.status == "ADMISSIBLE"' "$RUNNER_TEMP/admission-receipt.json" >/dev/null
+          done
+          echo "Generated corpus -> gateway frame -> eight dispatch rankings -> independent admission verified."
+      - name: Strict Clippy
+        run: cargo clippy --manifest-path tools/mfg-policy-v02-dispatch-baselines/Cargo.toml -- -D warnings
