@@ -228,11 +228,6 @@ struct ProposalEvaluation<'a> {
     gross_evsi_per_mj_q32: u64,
 }
 
-fn fail(message: impl std::fmt::Display) -> ! {
-    eprintln!("space-decision-evsi-bench: {message}");
-    process::exit(2);
-}
-
 fn nonempty(value: &str) -> bool {
     !value.trim().is_empty()
 }
