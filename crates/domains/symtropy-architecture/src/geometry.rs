@@ -62,13 +62,13 @@ impl GeometryToolIdentity {
                 "tool name and version must be non-empty",
             ));
         }
-        self.build_digest
-            .validate()
-            .map_err(|_| GeometryResultValidationIssue::new(
+        self.build_digest.validate().map_err(|_| {
+            GeometryResultValidationIssue::new(
                 "invalid_geometry_tool_build_digest",
                 path,
                 "tool build digest must be a valid SHA-256 digest",
-            ))
+            )
+        })
     }
 }
 
@@ -88,13 +88,13 @@ impl GeometryArtifactRef {
                 "geometry artifact ID must be non-empty",
             ));
         }
-        self.digest
-            .validate()
-            .map_err(|_| GeometryResultValidationIssue::new(
+        self.digest.validate().map_err(|_| {
+            GeometryResultValidationIssue::new(
                 "invalid_geometry_artifact_digest",
                 path,
                 "geometry artifact digest must be a valid SHA-256 digest",
-            ))
+            )
+        })
     }
 }
 
@@ -149,7 +149,10 @@ impl GeometryAdapterResult {
             (self.record_id.as_str(), "record_id"),
             (self.operation.id.as_str(), "operation.id"),
             (self.operation.name.as_str(), "operation.name"),
-            (self.operation.request_version.as_str(), "operation.request_version"),
+            (
+                self.operation.request_version.as_str(),
+                "operation.request_version",
+            ),
             (self.input_units.as_str(), "input_units"),
             (self.output_units.as_str(), "output_units"),
             (self.coordinate_frame.as_str(), "coordinate_frame"),
@@ -248,8 +251,7 @@ impl GeometryAdapterResult {
                 if self.output_artifact.is_some()
                     || !matches!(
                         self.topology_validity,
-                        GeometryTopologyValidity::Unknown
-                            | GeometryTopologyValidity::NotApplicable
+                        GeometryTopologyValidity::Unknown | GeometryTopologyValidity::NotApplicable
                     )
                     || self.unsupported_feature_ids.is_empty()
                 {
@@ -297,7 +299,11 @@ pub struct GeometryResultValidationIssue {
 
 impl GeometryResultValidationIssue {
     fn new(code: &'static str, path: &'static str, message: &'static str) -> Self {
-        Self { code, path, message }
+        Self {
+            code,
+            path,
+            message,
+        }
     }
 }
 
@@ -370,7 +376,10 @@ mod tests {
     #[test]
     fn checked_in_pass_example_deserializes_and_validates_as_schema_only() {
         let result = pass_fixture();
-        assert_eq!(result.fixture_status, GeometryFixtureStatus::SchemaExampleOnly);
+        assert_eq!(
+            result.fixture_status,
+            GeometryFixtureStatus::SchemaExampleOnly
+        );
         assert_eq!(result.status, GeometryAdapterStatus::Pass);
         assert!(result.validate().is_ok());
     }
@@ -389,7 +398,9 @@ mod tests {
         let mut result = pass_fixture();
         result.output_artifact = None;
 
-        let issue = result.validate().expect_err("PASS cannot omit output artifact");
+        let issue = result
+            .validate()
+            .expect_err("PASS cannot omit output artifact");
         assert_eq!(issue.code, "invalid_geometry_pass");
     }
 
@@ -400,7 +411,9 @@ mod tests {
             .unsupported_feature_ids
             .push("unsupported_surface_operation".to_owned());
 
-        let issue = result.validate().expect_err("PASS cannot include unsupported features");
+        let issue = result
+            .validate()
+            .expect_err("PASS cannot include unsupported features");
         assert_eq!(issue.code, "invalid_geometry_pass");
     }
 
@@ -425,7 +438,9 @@ mod tests {
 
         let mut invalid = timeout_result();
         invalid.diagnostics.clear();
-        let issue = invalid.validate().expect_err("TIMEOUT requires diagnostics");
+        let issue = invalid
+            .validate()
+            .expect_err("TIMEOUT requires diagnostics");
         assert_eq!(issue.code, "invalid_geometry_timeout");
     }
 
@@ -434,7 +449,9 @@ mod tests {
         let mut result = pass_fixture();
         result.status = GeometryAdapterStatus::Fail;
 
-        let issue = result.validate().expect_err("FAIL must report invalid topology");
+        let issue = result
+            .validate()
+            .expect_err("FAIL must report invalid topology");
         assert_eq!(issue.code, "invalid_geometry_fail");
     }
 
@@ -443,16 +460,22 @@ mod tests {
         let mut result = pass_fixture();
         result.kernel_tolerance_mm = 0.0;
 
-        let issue = result.validate().expect_err("kernel tolerance must be positive");
+        let issue = result
+            .validate()
+            .expect_err("kernel tolerance must be positive");
         assert_eq!(issue.code, "invalid_kernel_tolerance");
     }
 
     #[test]
     fn duplicate_input_artifact_ids_are_rejected() {
         let mut result = pass_fixture();
-        result.input_artifacts.push(result.input_artifacts[0].clone());
+        result
+            .input_artifacts
+            .push(result.input_artifacts[0].clone());
 
-        let issue = result.validate().expect_err("duplicate input IDs must fail");
+        let issue = result
+            .validate()
+            .expect_err("duplicate input IDs must fail");
         assert_eq!(issue.code, "duplicate_geometry_input_id");
     }
 }
