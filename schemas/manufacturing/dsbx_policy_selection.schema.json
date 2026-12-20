@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/dsbx-policy-selection",
+  "title": "Symtropy DynaSchedBench Policy Selection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_id", "benchmark_id", "bridge_version", "episode_id", "decision_index", "observation_profile", "policy_id", "decision_envelope_digest", "status", "candidate_count", "ranked_actions", "selected_action", "selected_action_is_legal", "claim_ceiling"],
+  "properties": {
+    "schema_id": {"const": "https://luminousdynamics.io/schemas/dsbx-policy-selection"},
+    "benchmark_id": {"const": "DynaSchedBench"},
+    "bridge_version": {"const": "symtropy-dsbx-bridge/0.1.0"},
+    "episode_id": {"type": "string", "minLength": 1},
+    "decision_index": {"type": "integer", "minimum": 0},
+    "observation_profile": {"type": "string", "enum": ["L1", "L2", "L3"]},
+    "policy_id": {"type": "string", "minLength": 1},
+    "decision_envelope_digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "status": {"type": "string", "enum": ["SELECTED", "NO_ACTION"]},
+    "candidate_count": {"type": "integer", "minimum": 0},
+    "ranked_actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rank", "primary_score", "secondary_score", "job_id", "machine_group", "machine_id"],
+        "properties": {
+          "rank": {"type": "integer", "minimum": 1},
+          "primary_score": {"type": "number"},
+          "secondary_score": {"type": "number"},
+          "job_id": {"type": "string", "minLength": 1},
+          "machine_group": {"type": "string", "minLength": 1},
+          "machine_id": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "selected_action": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["job_id", "machine_group", "machine_id"],
+      "properties": {
+        "job_id": {"type": "string", "minLength": 1},
+        "machine_group": {"type": "string", "minLength": 1},
+        "machine_id": {"type": "string", "minLength": 1}
+      }
+    },
+    "selected_action_is_legal": {"type": "boolean"},
+    "claim_ceiling": {"const": "A selected action is copied from the supplied legal-action set and machine-candidate set. This verifies simulator-interface legality only; it does not certify source qualification, whole-schedule feasibility, physical acceptance or production authority."}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "NO_ACTION"}}},
+      "then": {"properties": {"candidate_count": {"const": 0}, "ranked_actions": {"maxItems": 0}, "selected_action": {"type": "null"}, "selected_action_is_legal": {"const": true}}}
+    },
+    {
+      "if": {"properties": {"status": {"const": "SELECTED"}}},
+      "then": {"properties": {"candidate_count": {"minimum": 1}, "ranked_actions": {"minItems": 1}, "selected_action": {"type": "object"}, "selected_action_is_legal": {"const": true}}}
+    }
+  ]
+}
