@@ -888,9 +888,9 @@ mod tests {
     #[test]
     fn missing_machine_setup_fails_closed() {
         let (case, mut certificate) = fixtures();
-        certificate.transitions.retain(|transition| {
-            transition.transition_type != TransitionType::MachineSetup
-        });
+        certificate
+            .transitions
+            .retain(|transition| transition.transition_type != TransitionType::MachineSetup);
         assert_eq!(
             validate_certificate(&case, &certificate),
             Err("machine_setup_interval_missing_or_duplicated".to_owned())
@@ -900,9 +900,9 @@ mod tests {
     #[test]
     fn missing_worker_cleaning_fails_closed() {
         let (case, mut certificate) = fixtures();
-        certificate.transitions.retain(|transition| {
-            transition.transition_type != TransitionType::WorkerCleaning
-        });
+        certificate
+            .transitions
+            .retain(|transition| transition.transition_type != TransitionType::WorkerCleaning);
         assert_eq!(
             validate_certificate(&case, &certificate),
             Err("worker_cleaning_interval_missing_or_duplicated".to_owned())
@@ -920,8 +920,8 @@ mod tests {
         let mut permuted_certificate = certificate.clone();
         permuted_certificate.assignments.reverse();
         permuted_certificate.transitions.reverse();
-        let actual = validate_certificate(&permuted_case, &permuted_certificate)
-            .expect("permuted replay");
+        let actual =
+            validate_certificate(&permuted_case, &permuted_certificate).expect("permuted replay");
         assert_eq!(actual, expected);
     }
 }
