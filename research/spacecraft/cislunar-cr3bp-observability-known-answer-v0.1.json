@@ -21,7 +21,8 @@
       4,
       5
     ],
-    "rank_relative_tolerance_multiplier": 6
+    "rank_relative_tolerance_multiplier": 6,
+    "measurement_frame": "instantaneous observer Moon-centred inertial RTN"
   },
   "scenarios": [
     {
