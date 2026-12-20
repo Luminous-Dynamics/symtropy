@@ -81,7 +81,34 @@
         }
       ],
       "expected_max_placed_count": 4,
-      "expected_outcome": "feasible"
+      "expected_outcome": "feasible",
+      "placement_proof_mm": [
+        {
+          "part": "p1",
+          "x": 10,
+          "y": 10,
+          "rotation_deg": 0
+        },
+        {
+          "part": "p2",
+          "x": 640,
+          "y": 10,
+          "rotation_deg": 0
+        },
+        {
+          "part": "p3",
+          "x": 10,
+          "y": 295,
+          "rotation_deg": 0
+        },
+        {
+          "part": "p4",
+          "x": 640,
+          "y": 295,
+          "rotation_deg": 0
+        }
+      ],
+      "proof": "The no-cut stripe divides the margin interior into two 580 mm-wide regions. Two parts fit vertically in each region."
     },
     {
       "id": "RNS-003",
@@ -95,7 +122,34 @@
         }
       ],
       "expected_max_placed_count": 4,
-      "expected_outcome": "infeasible_for_all_requested_parts"
+      "expected_outcome": "infeasible_for_all_requested_parts",
+      "placement_proof_mm": [
+        {
+          "part": "p1",
+          "x": 10,
+          "y": 10,
+          "rotation_deg": 0
+        },
+        {
+          "part": "p2",
+          "x": 640,
+          "y": 10,
+          "rotation_deg": 0
+        },
+        {
+          "part": "p3",
+          "x": 10,
+          "y": 295,
+          "rotation_deg": 0
+        },
+        {
+          "part": "p4",
+          "x": 640,
+          "y": 295,
+          "rotation_deg": 0
+        }
+      ],
+      "proof": "Four parts are feasible as shown; five require 770000 mm2, exceeding the 672800 mm2 area remaining after perimeter margins and the no-cut stripe."
     },
     {
       "id": "RNS-004",
@@ -107,7 +161,8 @@
       },
       "no_cut_regions": [],
       "expected_max_placed_count": 0,
-      "expected_outcome": "infeasible"
+      "expected_outcome": "infeasible",
+      "proof": "Part width 1181 mm exceeds the 1180 mm usable interior; its 90-degree orientation would exceed the 580 mm usable height."
     }
   ],
   "invariant_checks": [
