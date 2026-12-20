@@ -251,7 +251,7 @@ fn q32_signed(value: u128) -> Result<u64, String> {
         value
             .checked_mul(Q32_ONE)
             .ok_or_else(|| "Q32 scaling overflow".to_string())?,
-        PROBABILITY_PPM * PROBABILITY_PPM * PROBABILITY_PPM,
+        PROBABILITY_PPM * PROBABILITY_PPM,
     )?;
     u64::try_from(scaled).map_err(|_| "Q32 EVSI does not fit u64".into())
 }
@@ -406,11 +406,10 @@ fn calculate_evsi(
             proposal.proposal_id
         ));
     }
-    let baseline_scaled = checked_mul(
-        baseline.weighted_loss_numerator,
-        PROBABILITY_PPM,
-        "baseline risk denominator alignment",
-    )?;
+    // Each outcome contributes joint mass P(h) * P(outcome | h), so
+    // the summed post-observation risk is already on the same PPM^2
+    // denominator as the baseline risk (where P(outcome) is marginalized).
+    let baseline_scaled = baseline.weighted_loss_numerator;
     if post_risk > baseline_scaled {
         return Err(format!(
             "proposal {} produces negative EVSI; check probability/loss model",
