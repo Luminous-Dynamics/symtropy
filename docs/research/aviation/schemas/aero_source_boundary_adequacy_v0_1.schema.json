@@ -1,0 +1,478 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/aero_source_boundary_adequacy_v0_1.schema.json",
+  "title": "AERO Source Boundary Adequacy v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "scope",
+    "authority_boundary",
+    "boundary_derivations",
+    "owner_census",
+    "observer_census",
+    "approved_exclusions",
+    "independence_policy"
+  ],
+  "properties": {
+    "schema": {
+      "const": "AeroSourceBoundaryAdequacyV0_1"
+    },
+    "scope": {
+      "$ref": "#/$defs/scope"
+    },
+    "authority_boundary": {
+      "$ref": "#/$defs/authorityBoundary"
+    },
+    "boundary_derivations": {
+      "$ref": "#/$defs/boundaryDerivations"
+    },
+    "owner_census": {
+      "$ref": "#/$defs/census"
+    },
+    "observer_census": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/census"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "approved_exclusions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/exclusion"
+      }
+    },
+    "independence_policy": {
+      "$ref": "#/$defs/independencePolicy"
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[!-~]+$"
+    },
+    "sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "sourceFamily": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_family_ref",
+        "required"
+      ],
+      "properties": {
+        "source_family_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "interfaceFamily": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "interface_ref",
+        "from_source_family_ref",
+        "to_source_family_ref",
+        "required"
+      ],
+      "properties": {
+        "interface_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "from_source_family_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "to_source_family_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim_id",
+        "subject_ref",
+        "configuration_ref",
+        "operating_envelope_ref",
+        "intended_use_ref",
+        "window_start_unix_ms",
+        "window_end_unix_ms",
+        "as_known_at_unix_ms"
+      ],
+      "properties": {
+        "claim_id": {
+          "$ref": "#/$defs/id"
+        },
+        "subject_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "configuration_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "operating_envelope_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "intended_use_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "window_start_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "window_end_unix_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "as_known_at_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "authorityBoundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "boundary_profile_ref",
+        "authority_ref",
+        "authority_receipt_ref",
+        "authority_status",
+        "architecture_snapshot_ref",
+        "architecture_snapshot_sha256",
+        "claim_obligation_profile_ref",
+        "claim_obligation_profile_sha256",
+        "expected_source_families",
+        "expected_interfaces",
+        "required_catalogue_object_classes",
+        "expected_boundary_sha256",
+        "receipt_boundary_sha256"
+      ],
+      "properties": {
+        "boundary_profile_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "authority_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "authority_receipt_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "authority_status": {
+          "enum": [
+            "VERIFIED",
+            "UNVERIFIED",
+            "DENIED"
+          ]
+        },
+        "architecture_snapshot_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "architecture_snapshot_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "claim_obligation_profile_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "claim_obligation_profile_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "expected_source_families": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/sourceFamily"
+          }
+        },
+        "expected_interfaces": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/interfaceFamily"
+          }
+        },
+        "required_catalogue_object_classes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "TABLE",
+              "VIEW",
+              "MATERIALIZED_VIEW",
+              "FUNCTION",
+              "PROCEDURE",
+              "FOREIGN_TABLE",
+              "PUBLICATION",
+              "SUBSCRIPTION",
+              "RLS_POLICY"
+            ]
+          }
+        },
+        "expected_boundary_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "receipt_boundary_sha256": {
+          "$ref": "#/$defs/sha"
+        }
+      }
+    },
+    "derivation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "basis_ref",
+        "deriver_ref",
+        "source_family_refs",
+        "interface_refs",
+        "failure_domain_refs",
+        "manifest_sha256"
+      ],
+      "properties": {
+        "basis_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "deriver_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "source_family_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "interface_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "failure_domain_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "manifest_sha256": {
+          "$ref": "#/$defs/sha"
+        }
+      }
+    },
+    "boundaryDerivations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "architecture",
+        "claim_obligations"
+      ],
+      "properties": {
+        "architecture": {
+          "$ref": "#/$defs/derivation"
+        },
+        "claim_obligations": {
+          "$ref": "#/$defs/derivation"
+        }
+      }
+    },
+    "census": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "census_ref",
+        "source_owner_ref",
+        "catalogue_snapshot_ref",
+        "principal_ref",
+        "discovery_tool_ref",
+        "visibility_state",
+        "privilege_evidence_status",
+        "source_family_refs",
+        "interface_refs",
+        "enumerated_object_classes",
+        "unknown_dependency_count",
+        "first_seen_unix_ms",
+        "authority_effective_from_unix_ms",
+        "authority_effective_until_unix_ms",
+        "failure_domain_refs",
+        "manifest_sha256"
+      ],
+      "properties": {
+        "census_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "source_owner_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "catalogue_snapshot_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "principal_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "discovery_tool_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "visibility_state": {
+          "enum": [
+            "COMPLETE",
+            "PARTIAL",
+            "UNKNOWN"
+          ]
+        },
+        "privilege_evidence_status": {
+          "enum": [
+            "VERIFIED",
+            "UNVERIFIED",
+            "DENIED"
+          ]
+        },
+        "source_family_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "interface_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "enumerated_object_classes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "TABLE",
+              "VIEW",
+              "MATERIALIZED_VIEW",
+              "FUNCTION",
+              "PROCEDURE",
+              "FOREIGN_TABLE",
+              "PUBLICATION",
+              "SUBSCRIPTION",
+              "RLS_POLICY"
+            ]
+          }
+        },
+        "unknown_dependency_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "first_seen_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "authority_effective_from_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "authority_effective_until_unix_ms": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "failure_domain_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "manifest_sha256": {
+          "$ref": "#/$defs/sha"
+        }
+      }
+    },
+    "exclusion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_ref",
+        "reason_ref",
+        "authority_receipt_ref",
+        "verification_status",
+        "effective_from_unix_ms",
+        "effective_until_unix_ms"
+      ],
+      "properties": {
+        "target_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "reason_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "authority_receipt_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "verification_status": {
+          "enum": [
+            "VERIFIED",
+            "UNVERIFIED",
+            "DENIED"
+          ]
+        },
+        "effective_from_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "effective_until_unix_ms": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "independencePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "require_observer",
+        "require_distinct_discovery_tool",
+        "require_distinct_principal",
+        "require_distinct_boundary_deriver",
+        "critical_failure_domains"
+      ],
+      "properties": {
+        "require_observer": {
+          "type": "boolean"
+        },
+        "require_distinct_discovery_tool": {
+          "type": "boolean"
+        },
+        "require_distinct_principal": {
+          "type": "boolean"
+        },
+        "require_distinct_boundary_deriver": {
+          "type": "boolean"
+        },
+        "critical_failure_domains": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      }
+    }
+  }
+}
