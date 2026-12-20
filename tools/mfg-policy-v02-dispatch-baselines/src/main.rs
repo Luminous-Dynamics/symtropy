@@ -1299,9 +1299,12 @@ mod tests {
     fn setup_aware_uses_processing_plus_setup_duration() {
         let mut frame = sample_frame();
         frame["static_case"]["resources"][1]["initial_setup_family"] = Value::from("SETUP-B");
-        frame["static_case"]["jobs"][0]["operations"][0]["processing_time_ticks_by_resource"]["RESOURCE-A"] = Value::from(10);
-        frame["static_case"]["jobs"][1]["operations"][0]["processing_time_ticks_by_resource"]["RESOURCE-A"] = Value::from(6);
-        frame["static_case"]["jobs"][1]["operations"][0]["processing_time_ticks_by_resource"]["RESOURCE-B"] = Value::from(5);
+        frame["static_case"]["jobs"][0]["operations"][0]["processing_time_ticks_by_resource"]["RESOURCE-A"] =
+            Value::from(10);
+        frame["static_case"]["jobs"][1]["operations"][0]["processing_time_ticks_by_resource"]["RESOURCE-A"] =
+            Value::from(6);
+        frame["static_case"]["jobs"][1]["operations"][0]["processing_time_ticks_by_resource"]["RESOURCE-B"] =
+            Value::from(5);
         frame["static_case"]["setup_transitions"] = json!([{
             "resource_id":"RESOURCE-B","from_setup_family":"SETUP-B","to_setup_family":"SETUP-A","duration_ticks":3
         }]);
