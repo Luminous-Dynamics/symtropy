@@ -1,7 +1,7 @@
 # Aperture Mechanical Doors & Secret Architecture
 
 **Status:** research / prototype-development  
-**Snapshot:** v0.1 · 2026-12-20  
+**Snapshot:** v0.2 · 2026-12-20  
 **Parent programme:** Aperture building-opening systems research
 
 This is a distinct mechanical-door workstream within Aperture. It extends the parent programme's building-opening thesis without replacing or delaying the retrofit-first screen, adapter, secondary-glazing, ventilation and shading tracks in aperture-v1.1.
@@ -23,13 +23,31 @@ Optimize the complete installed opening across motion quality, structural suppor
 
 - [Product architecture](docs/01-mechanical-door-systems.md)
 - [Motion model and benchmark protocol](docs/02-motion-and-measurement-protocol.md)
+- [Motion impedance and support loads](docs/05-motion-impedance-and-support-loads.md)
 - [Secret architecture and life-safety gates](docs/03-secret-architecture-and-life-safety.md)
 - [Aperture House demonstrator](docs/04-house-demonstrator.md)
 - [Competitive evidence register](data/competitive-evidence.csv)
 - [Experiment plan](data/experiment-plan.csv)
-- [Motion Passport example](data/motion-passport-template.json)
-- [Independent analytical reference tool](tools/motion_reference.py)
-- [Reference-tool tests](tests/test_motion_reference.py)
+- [Motion Passport template](data/motion-passport-template.json)
+- [Synthetic analytical reference case](data/synthetic_reference_case.json)
+- [Motion Passport JSON Schema](motion-passport.schema.json)
+- [Independent inertia/pressure reference tool](tools/motion_reference.py)
+- [Motion impedance/support-load tool](tools/motion_dynamics.py)
+- [Passport validator](tools/validate_passport.py)
+- [Development test dependencies](requirements-dev.txt)
+
+## Reproduction
+
+From this directory, install the optional development dependency and run:
+
+```sh
+python -m pip install -r requirements-dev.txt
+PYTHONPATH=. python -m unittest discover -s tests -v
+python tools/validate_passport.py data/synthetic_reference_case.json
+python tools/validate_passport.py data/motion-passport-template.json
+```
+
+The Python tools are independent research references. They are not Symtropy runtime dependencies, hardware controllers, structural calculators or certification tools.
 
 ## Evidence classes
 
@@ -39,7 +57,7 @@ Optimize the complete installed opening across motion quality, structural suppor
 - **LAB:** independent laboratory report; accreditation scope must match the method.
 - **FIELD:** installed in a named building and observed under stated use/environment.
 
-Evidence must never be promoted from one class to another without new observations. No physical prototype, accredited test, certification, product superiority or patentability claim is made by this research snapshot.
+Evidence must never be promoted from one class to another without new observations. The Motion Passport validator requires specimen identity, measured geometry/mass properties, calibration and raw-data references for physical evidence. LAB records additionally require laboratory and accreditation-scope references; FIELD records require a reviewer.
 
 ## Core constraints
 
@@ -50,6 +68,10 @@ Evidence must never be promoted from one class to another without new observatio
 5. A secret route is additional circulation, never a substitute for required accessible or escape circulation.
 6. Geometry, units, uncertainty, calibration, configuration and test conditions accompany every numerical claim.
 7. No root workspace, Symtropy runtime or existing CI gate is changed by this sub-programme.
+
+## Current validation boundary
+
+Local analytical tests and schema negative controls pass, but no physical prototype, FEA/CFD, accredited laboratory test, structural sign-off, certification or SOTA superiority is claimed. Read exact-head GitHub CI status separately; queued, skipped, absent or unrelated workflow runs are not passes.
 
 ## Licensing and IP
 
