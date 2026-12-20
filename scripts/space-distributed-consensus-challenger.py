@@ -368,6 +368,9 @@ def evaluate(fixture: dict[str, Any]) -> dict[str, Any]:
         )
     )
     naive_trace_ratio = naive["covariance_trace"] / central["covariance_trace"]
+    known_truth = np.asarray(fixture["known_truth"], dtype=np.float64)
+    centralized_truth_error = float(np.linalg.norm(np.asarray(central["mean"]) - known_truth))
+    naive_truth_error = float(np.linalg.norm(np.asarray(naive["mean"]) - known_truth))
     passed = (
         np.allclose(corrected_precision, central_precision, rtol=0.0, atol=1.0e-10)
         and np.allclose(corrected_vector, central_vector, rtol=0.0, atol=1.0e-10)
@@ -383,6 +386,9 @@ def evaluate(fixture: dict[str, Any]) -> dict[str, Any]:
         "benchmark_id": fixture["benchmark_id"],
         "state_dimension": N,
         "agent_count": AGENTS,
+        "known_truth": known_truth.tolist(),
+        "centralized_truth_error": centralized_truth_error,
+        "naive_truth_error": naive_truth_error,
         "prior_information": {
             "precision": prior_precision.tolist(),
             "information_vector": prior_vector.tolist(),
