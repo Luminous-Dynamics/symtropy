@@ -75,6 +75,30 @@
       "binding_state": "REFERENCE_ONLY",
       "output_contract_revision": null,
       "output_receipt_ref": null
+    },
+    {
+      "owner_id": "symtropy-power-system-resilience",
+      "work_item_ref": "https://github.com/Luminous-Dynamics/symtropy/issues/3418",
+      "role": "Electrical system service envelope, grid/island/black-start and critical-load power qualification; owner output remains unpinned in T0.",
+      "binding_state": "REFERENCE_ONLY",
+      "output_contract_revision": null,
+      "output_receipt_ref": null
+    },
+    {
+      "owner_id": "who-imd-pqs-vaccine-refrigeration-reference",
+      "work_item_ref": "https://extranet.who.int/prequal/immunization-devices/e003-refrigerators-and-freezers",
+      "role": "External reference only: WHO IMD-PQS E003 vaccine refrigerator/freezer specifications and product qualification; not an as-installed appliance output or physical model.",
+      "binding_state": "REFERENCE_ONLY",
+      "output_contract_revision": null,
+      "output_receipt_ref": null
+    },
+    {
+      "owner_id": "who-imd-pqs-temperature-monitoring-reference",
+      "work_item_ref": "https://extranet.who.int/prequal/immunization-devices/e006-temperature-monitoring-devices",
+      "role": "External reference only: WHO IMD-PQS E006 monitoring/logging requirements; not a sensor calibration, commissioning record or admitted temperature trajectory.",
+      "binding_state": "REFERENCE_ONLY",
+      "output_contract_revision": null,
+      "output_receipt_ref": null
     }
   ],
   "services": [
@@ -88,7 +112,7 @@
         "critical-clinic-loads"
       ],
       "point_of_use_ref": "SYNTHETIC-CLINIC-LOAD-BUS",
-      "owner_id": "symtropy-power-fabric-federation",
+      "owner_id": "symtropy-power-system-resilience",
       "evidence_state": "SIMULATED",
       "service_floor": {
         "metric": "critical_load_interval_service_fraction",
@@ -149,22 +173,22 @@
         "qualified-medical-storage"
       ],
       "point_of_use_ref": "SYNTHETIC-CLINIC-COLD-CHAIN",
-      "owner_id": "symtropy-power-fabric-federation",
+      "owner_id": "symtropy-service-cascade",
       "evidence_state": "UNKNOWN",
       "service_floor": {
         "metric": "degree_hours_outside_qualified_envelope",
         "direction": "MAXIMUM",
-        "target_value": 0,
+        "target_value": null,
         "unit": "degree-hour",
         "window_hours": 72,
-        "threshold_source": "SYNTHETIC_FIXTURE"
+        "threshold_source": "NOT_SET"
       },
       "depends_on_service_ids": [
         "critical-electricity"
       ],
       "quality_admission": null,
       "qualified_envelope_ref": null,
-      "degraded_mode": "Follow the exact qualified appliance holdover and excursion procedure; no generic temperature limit is implied.",
+      "degraded_mode": "A power interruption is not an immediate cold-chain failure by itself. Evaluate only against the exact appliance, load, ambient and monitoring-qualified thermal holdover/temperature envelope. T0 has no such envelope or record; follow the applicable approved programme procedure.",
       "quality_owner_id": null,
       "intended_use_ref": null
     },
@@ -239,8 +263,8 @@
         "local-operations-coordination"
       ],
       "point_of_use_ref": "SYNTHETIC-CLINIC-COMMS-NODE",
-      "owner_id": "symtropy-power-fabric-federation",
-      "evidence_state": "SIMULATED",
+      "owner_id": "symtropy-service-cascade",
+      "evidence_state": "UNKNOWN",
       "service_floor": {
         "metric": "local_communications_availability",
         "direction": "MINIMUM",
