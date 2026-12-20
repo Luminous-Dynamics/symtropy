@@ -1,0 +1,97 @@
+{
+  "id": "great-archive-candidate-001",
+  "artifact": {
+    "id": "candidate-001",
+    "kind": "civic_enclosure",
+    "digest": {
+      "algorithm": "sha256",
+      "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    }
+  },
+  "source_artifacts": [
+    {
+      "id": "gathering-field-001",
+      "kind": "civic_gathering_field",
+      "digest": {
+        "algorithm": "sha256",
+        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    }
+  ],
+  "constraints": [
+    {
+      "id": "life-safety-precheck",
+      "level": "hard",
+      "required_claims": [
+        "egress-precheck"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "evidence-unknown-001",
+      "claim_id": "egress-precheck",
+      "subject": {
+        "id": "candidate-001",
+        "kind": "civic_enclosure",
+        "digest": {
+          "algorithm": "sha256",
+          "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "status": "unknown",
+      "method": "not_yet_reviewed",
+      "tool": "lithos-fixture",
+      "tool_version": "0.1.0",
+      "input_digest": {
+        "algorithm": "sha256",
+        "value": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      "result_digest": null
+    }
+  ],
+  "transformations": [
+    {
+      "id": "rule-app-001",
+      "operator": "enclose_ring",
+      "rule_version": "0.1.0",
+      "inputs": [
+        {
+          "port": "gathering_field",
+          "artifact": {
+            "id": "gathering-field-001",
+            "kind": "civic_gathering_field",
+            "digest": {
+              "algorithm": "sha256",
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        }
+      ],
+      "parameters": {
+        "inner_radius_m": {
+          "kind": "length_meters",
+          "value": 8
+        },
+        "outer_radius_m": {
+          "kind": "length_meters",
+          "value": 16
+        }
+      },
+      "output": {
+        "id": "candidate-001",
+        "kind": "civic_enclosure",
+        "digest": {
+          "algorithm": "sha256",
+          "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "generator": "lithos-grammar",
+      "generator_version": "0.1.0",
+      "generator_build_digest": {
+        "algorithm": "sha256",
+        "value": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      }
+    }
+  ]
+}
