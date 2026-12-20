@@ -80,24 +80,6 @@ fn hash_hex(bytes: &[u8]) -> String {
     digest.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
-fn machine_capabilities(machine_id: &str) -> &'static [&'static str] {
-    match machine_id {
-        "MACHINE-0" => &["CAP-MACHINING", "CAP-ASSEMBLY"],
-        "MACHINE-1" => &["CAP-ASSEMBLY", "CAP-TEST"],
-        "MACHINE-2" => &["CAP-TEST", "CAP-INSPECTION"],
-        _ => &[],
-    }
-}
-
-fn worker_skills(worker_id: &str) -> &'static [&'static str] {
-    match worker_id {
-        "WORKER-0" => &["SKILL-ASSEMBLE", "SKILL-INSPECT"],
-        "WORKER-1" => &["SKILL-ASSEMBLE", "SKILL-TEST"],
-        "WORKER-2" => &["SKILL-TEST", "SKILL-REWORK", "SKILL-INSPECT"],
-        _ => &[],
-    }
-}
-
 fn machines_for_capability(capability: &str) -> &'static [&'static str] {
     match capability {
         "CAP-MACHINING" => &["MACHINE-0"],
@@ -1569,7 +1551,7 @@ mod tests {
             .as_array()
             .unwrap()
             .iter()
-            .find(|event| event["event_id"] == "EVENT-QUALIFICATION-CORRECTION")
+            .find(|event| event["event_id"] == "EVENT-LATE-QUALIFICATION-ADMITTED")
             .unwrap();
         assert_eq!(correction["effective_epoch"].as_u64(), Some(0));
         assert_eq!(correction["observed_epoch"].as_u64(), Some(2));
