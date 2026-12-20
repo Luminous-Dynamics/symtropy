@@ -474,6 +474,69 @@ mod tests {
     }
 
     #[test]
+    fn range_rate_jacobian_matches_finite_differences_through_the_stm() {
+        let input = fixture();
+        let scenario = &input.scenarios[1];
+        let observer = scenario.observer_positions[0];
+        let time = 1.7;
+        let position = [
+            scenario.initial_relative_position[0] + scenario.initial_relative_velocity[0] * time,
+            scenario.initial_relative_position[1] + scenario.initial_relative_velocity[1] * time,
+        ];
+        let velocity = scenario.initial_relative_velocity;
+        let instantaneous = range_rate_jacobian(position, velocity, observer).unwrap();
+        let initial_row = [
+            instantaneous[0],
+            instantaneous[1],
+            time * instantaneous[0] + instantaneous[2],
+            time * instantaneous[1] + instantaneous[3],
+        ];
+        let measurement = |initial: [f64; N]| {
+            let current_position = [
+                initial[0] + initial[2] * time,
+                initial[1] + initial[3] * time,
+            ];
+            let rho = [
+                current_position[0] - observer[0],
+                current_position[1] - observer[1],
+            ];
+            let distance = rho[0].hypot(rho[1]);
+            (rho[0] * initial[2] + rho[1] * initial[3]) / distance
+        };
+        let initial_state = [
+            scenario.initial_relative_position[0],
+            scenario.initial_relative_position[1],
+            scenario.initial_relative_velocity[0],
+            scenario.initial_relative_velocity[1],
+        ];
+        let epsilon = 1.0e-6;
+        for (column, _) in initial_state.iter().enumerate() {
+            let mut plus = initial_state;
+            let mut minus = initial_state;
+            plus[column] += epsilon;
+            minus[column] -= epsilon;
+            let numerical = (measurement(plus) - measurement(minus)) / (2.0 * epsilon);
+            assert!(
+                (numerical - initial_row[column]).abs() < 2.0e-7,
+                "column={column}: numerical={numerical:e}, analytic={:e}",
+                initial_row[column]
+            );
+        }
+    }
+
+    #[test]
+    fn time_to_observability_is_not_snapshot_dop() {
+        let input = fixture();
+        let report = evaluate(&input).unwrap();
+        let range_snapshot = &report.scenarios[0].arc_sweep[0];
+        let mixed_snapshot = &report.scenarios[1].arc_sweep[0];
+        assert_eq!(range_snapshot.numerical_rank, 2);
+        assert_eq!(mixed_snapshot.numerical_rank, 4);
+        assert!(mixed_snapshot.condition_number.is_some());
+        assert!(range_snapshot.condition_number.is_none());
+    }
+
+    #[test]
     fn direct_svd_detects_exact_collinear_nullspace() {
         let input = fixture();
         let scenario = input
