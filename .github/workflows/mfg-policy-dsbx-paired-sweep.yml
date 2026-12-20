@@ -22,6 +22,11 @@ on:
         required: true
         default: "L1"
         type: string
+      native_tie_seed:
+        description: "Independent Python seed for native PDR random tie-breaking"
+        required: true
+        default: "424242"
+        type: string
 
 permissions:
   contents: read
@@ -58,6 +63,7 @@ jobs:
           SWEEP_OPERATION_RULES: ${{ inputs.operation_rules }}
           SWEEP_MACHINE_RULES: ${{ inputs.machine_rules }}
           SWEEP_PROFILES: ${{ inputs.profiles }}
+          SWEEP_NATIVE_TIE_SEED: ${{ inputs.native_tie_seed }}
         run: |
           export SYMTROPY_DSBX_BRIDGE_BIN="$GITHUB_WORKSPACE/tools/mfg-policy-dsbx-bridge/target/release/mfg-policy-dsbx-bridge"
           export DSBX_REPOSITORY="$RUNNER_TEMP/DynaSchedBench"
@@ -66,6 +72,7 @@ jobs:
             --operation-rules "$SWEEP_OPERATION_RULES" \
             --machine-rules "$SWEEP_MACHINE_RULES" \
             --profiles "$SWEEP_PROFILES" \
+            --native-tie-seed "$SWEEP_NATIVE_TIE_SEED" \
             --output-dir "$RUNNER_TEMP/dsbx-paired-sweep"
       - name: Upload paired benchmark evidence
         uses: actions/upload-artifact@v4
