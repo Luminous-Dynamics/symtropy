@@ -1,0 +1,76 @@
+name: Manufacturing Policy DynaSchedBench Paired Sweep
+on:
+  workflow_dispatch:
+    inputs:
+      seeds:
+        description: "Comma-separated input-model seeds"
+        required: true
+        default: "42,43,44"
+        type: string
+      operation_rules:
+        description: "Comma-separated native PDR rules; all eight may be selected"
+        required: true
+        default: "SPT,MWKR,FIFO"
+        type: string
+      machine_rules:
+        description: "Comma-separated native PDR machine rules"
+        required: true
+        default: "LIT,LWL,SPT"
+        type: string
+      profiles:
+        description: "Comma-separated Symtropy observation profiles"
+        required: true
+        default: "L1"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  paired-sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Checkout pinned DynaSchedBench
+        run: |
+          git clone https://github.com/dsbx7/DynaSchedBench.git "$RUNNER_TEMP/DynaSchedBench"
+          git -C "$RUNNER_TEMP/DynaSchedBench" checkout 08975bf4a0473c5dff9177393bc6743db9ddc946
+          test "$(git -C "$RUNNER_TEMP/DynaSchedBench" rev-parse HEAD)" = "08975bf4a0473c5dff9177393bc6743db9ddc946"
+      - name: Install pinned DynaSchedBench source
+        run: python -m pip install "$RUNNER_TEMP/DynaSchedBench"
+      - name: Build bridge
+        run: cargo build --release --manifest-path tools/mfg-policy-dsbx-bridge/Cargo.toml
+      - name: Python syntax and contract tests
+        working-directory: tools/mfg-policy-dsbx-bridge
+        run: |
+          export SYMTROPY_DSBX_BRIDGE_BIN="$GITHUB_WORKSPACE/tools/mfg-policy-dsbx-bridge/target/release/mfg-policy-dsbx-bridge"
+          python -m py_compile agent.py test_agent.py test_dsbx_rollout.py benchmark_sweep.py
+          python -m unittest -v test_agent.py
+      - name: Run paired multi-seed sweep
+        working-directory: tools/mfg-policy-dsbx-bridge
+        env:
+          SWEEP_SEEDS: \${{ inputs.seeds }}
+          SWEEP_OPERATION_RULES: \${{ inputs.operation_rules }}
+          SWEEP_MACHINE_RULES: \${{ inputs.machine_rules }}
+          SWEEP_PROFILES: \${{ inputs.profiles }}
+        run: |
+          export SYMTROPY_DSBX_BRIDGE_BIN="$GITHUB_WORKSPACE/tools/mfg-policy-dsbx-bridge/target/release/mfg-policy-dsbx-bridge"
+          export DSBX_REPOSITORY="$RUNNER_TEMP/DynaSchedBench"
+          python benchmark_sweep.py \
+            --seeds "$SWEEP_SEEDS" \
+            --operation-rules "$SWEEP_OPERATION_RULES" \
+            --machine-rules "$SWEEP_MACHINE_RULES" \
+            --profiles "$SWEEP_PROFILES" \
+            --output-dir "$RUNNER_TEMP/dsbx-paired-sweep"
+      - name: Upload paired benchmark evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsbx-paired-sweep
+          path: \${{ runner.temp }}/dsbx-paired-sweep/
+          if-no-files-found: error
+          retention-days: 30
