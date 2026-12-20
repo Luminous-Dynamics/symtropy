@@ -96,7 +96,7 @@
         "metric": "critical_pump_load_interval_service_fraction",
         "direction": "MINIMUM",
         "target_value": null,
-        "unit": "load-side kWh per declared interval",
+        "unit": "fraction",
         "window_hours": 72,
         "threshold_source": "NOT_SET"
       },
@@ -157,7 +157,7 @@
         "metric": "local_status_communications_fraction",
         "direction": "MINIMUM",
         "target_value": null,
-        "unit": "hours of local service",
+        "unit": "fraction",
         "window_hours": 72,
         "threshold_source": "NOT_SET"
       },
@@ -184,7 +184,7 @@
         "metric": "qualified_repair_support_availability",
         "direction": "MINIMUM",
         "target_value": null,
-        "unit": "repair-support hours available",
+        "unit": "hours",
         "window_hours": 72,
         "threshold_source": "NOT_SET"
       },
