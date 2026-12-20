@@ -18,6 +18,7 @@ def close(actual: float, reference: float, abs_tol: float, rel_tol: float) -> bo
 def compare(rust: dict[str, Any], python: dict[str, Any]) -> None:
     assert rust["benchmark_id"] == python["benchmark_id"]
     assert rust["mass_parameter"] == python["mass_parameter"]
+    assert rust["measurement_frame"] == python["measurement_frame"]
     assert rust["measurement_intervals_per_orbit"] == python["measurement_intervals_per_orbit"]
     assert len(rust["scenarios"]) == len(python["scenarios"]) == 2
 
