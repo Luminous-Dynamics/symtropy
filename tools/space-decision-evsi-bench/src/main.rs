@@ -832,8 +832,11 @@ fn evaluate_episode(
 
     let eligible: Vec<&ProposalEvaluation> =
         evaluations.iter().filter(|row| row.eligible).collect();
-    let positive: Vec<&ProposalEvaluation> =
-        eligible.iter().filter(|row| row.net_evsi_q32 > 0).collect();
+    let positive: Vec<&ProposalEvaluation> = eligible
+        .iter()
+        .copied()
+        .filter(|row| row.net_evsi_q32 > 0)
+        .collect();
     let oracle = positive.iter().copied().max_by(|left, right| {
         left.net_evsi_q32
             .cmp(&right.net_evsi_q32)
