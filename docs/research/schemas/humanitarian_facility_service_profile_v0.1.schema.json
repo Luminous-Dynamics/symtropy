@@ -354,7 +354,8 @@
             "uniqueItems": true,
             "items": {
               "type": "string"
-            }
+            },
+            "description": "Reference-only dependency inventory. This list does not encode ALL/ANY logic, thresholds, latency, partial degradation, common-cause closure, physical resource conservation, storage/buffer state, thermal holdover, or a rule that a parent outage causes immediate service failure. Those semantics must be supplied by existing qualified domain/resource owners and the Symtropy service-cascade/timeline owners. T0 validates identifiers only."
           },
           "quality_admission": {
             "type": [
