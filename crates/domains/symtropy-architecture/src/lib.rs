@@ -190,6 +190,8 @@ pub enum RuleOperator {
     SpanCanopy,
 }
 
+pub const INITIAL_RULE_VERSION: &str = "0.1.0";
+
 impl RuleOperator {
     pub fn required_inputs(self) -> &'static [InputPortSpec] {
         use GeometryKind::*;
@@ -349,6 +351,13 @@ impl RuleApplication {
                 "rule version must be explicit",
             ));
         }
+        if self.rule_version != INITIAL_RULE_VERSION {
+            return Err(ValidationIssue::new(
+                "unsupported_rule_version",
+                "rule_application.rule_version",
+                "the rule version is not present in this crate's supported catalogue",
+            ));
+        }
         if self.generator.trim().is_empty() || self.generator_version.trim().is_empty() {
             return Err(ValidationIssue::new(
                 "missing_generator_identity",
@@ -449,6 +458,18 @@ impl RuleApplication {
                     "outer radius must be greater than inner radius",
                 ));
             }
+        }
+        if self.operator == RuleOperator::TerraceStrata
+            && matches!(
+                self.parameters.get("slope_ratio"),
+                Some(ParameterValue::Dimensionless(value)) if *value < 0.0
+            )
+        {
+            return Err(ValidationIssue::new(
+                "negative_slope_ratio",
+                "rule_application.parameters.slope_ratio",
+                "slope ratio must not be negative",
+            ));
         }
 
         Ok(())
@@ -611,7 +632,15 @@ impl CandidateRecord {
             evidence.validate()?;
         }
 
+        let mut transformation_ids = BTreeSet::new();
         for transformation in &self.transformations {
+            if !transformation_ids.insert(transformation.id.as_str()) {
+                return Err(ValidationIssue::new(
+                    "duplicate_transformation_id",
+                    "candidate.transformations",
+                    "transformation IDs must be unique within a candidate",
+                ));
+            }
             transformation.validate()?;
         }
 
@@ -649,14 +678,15 @@ impl CandidateRecord {
             })
             .collect();
 
-        let hard_statuses = findings
+        let hard_statuses: Vec<EvidenceStatus> = findings
             .iter()
             .filter(|finding| finding.level == RequirementLevel::Hard)
-            .map(|finding| finding.status);
+            .map(|finding| finding.status)
+            .collect();
 
-        let decision = if hard_statuses.clone().any(|status| status == EvidenceStatus::Fail) {
+        let decision = if hard_statuses.contains(&EvidenceStatus::Fail) {
             QualificationDecision::Rejected
-        } else if hard_statuses.clone().any(|status| status != EvidenceStatus::Pass) {
+        } else if hard_statuses.iter().any(|status| *status != EvidenceStatus::Pass) {
             QualificationDecision::NotQualified
         } else {
             QualificationDecision::Qualified
@@ -824,6 +854,15 @@ mod tests {
 
         let issue = application.validate().expect_err("wrong input must fail");
         assert_eq!(issue.code, "input_kind_mismatch");
+    }
+
+    #[test]
+    fn unsupported_rule_version_is_rejected() {
+        let mut application = ring_application();
+        application.rule_version = "9.9.9".to_owned();
+
+        let issue = application.validate().expect_err("unknown version must fail");
+        assert_eq!(issue.code, "unsupported_rule_version");
     }
 
     #[test]
