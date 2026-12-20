@@ -102,7 +102,7 @@ pub fn compose_fixed_rear_frame_bodies(
     for body in &ordered {
         body.validate()?;
     }
-    ordered.sort_by(|left, right| left.body_id.cmp(&right.body_id));
+    ordered.sort_by_key(|body| body.body_id.clone());
 
     for pair in ordered.windows(2) {
         if pair[0].body_id == pair[1].body_id {

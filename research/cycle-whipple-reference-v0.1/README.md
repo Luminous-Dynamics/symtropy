@@ -67,3 +67,10 @@ The standard input values and public canonical matrices are each rounded to thre
 
 
 The physical parameter path is separately verified by `tools/verify_physical_parameters.py`. It compares M, C1, K0 and K2 derived from the 24-field standard parameter set to the public three-decimal canonical matrix table using a declared 0.005 tolerance.
+
+
+## Fixed rear-frame cargo and battery body extension
+
+The separate follow-on workstream `CYCLE-WHIPPLE-LOAD-COMPOSITION-001` (#8293) composes rigid bodies that are fixed to the rear/main frame. It is limited to batteries, rear decks, rear cargo boxes and accessories that are symmetric about the bicycle centre plane. It uses explicit COM and Ixx/Ixz/Izz inertia and the Meijaard/BicycleParameters xz product-of-inertia convention.
+
+It does not model a Long John front box coupled through a separate steering linkage. That requires its own steering transmission and multibody kinematic model; see CYCLE-LONG-JOHN-STEERING-001 (#8296).
