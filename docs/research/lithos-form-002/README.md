@@ -100,6 +100,7 @@ This creates a 3 × 3 concept matrix before any integrated selection. It makes t
 - [Living symbolism and cultural governance](CULTURE-001_LIVING_SYMBOLISM.md) — attribution, permissions, restricted knowledge, plural interpretation and dissent.
 - [Master roadmap](LITHOS_ROADMAP_v0.2.md) — milestones, dependencies, gates, evidence boundaries and resource strategy.
 - [Benchmark manifest v0.2](benchmark_manifest_v0.2.json) — 36 proposed metrics across ten suites, including geometry conformance.
+- [Exact-head CI validation receipt](CI_VALIDATION_RECEIPT_2026-12-20.md) — pinned Rust 1.96, nine schema/fixture pairs, 76 passing tests and strict Clippy.
 
 The evidence-aware Rust crate also binds evidence to the exact candidate artifact and verifies source → transformation → candidate lineage. A checked-in JSON candidate fixture exercises the fail-closed UNKNOWN case.
 
