@@ -70,26 +70,39 @@ def build_decision_envelope(
         op = _require_mapping(item, "ready operation")
         job_id = str(op["job_id"])
         ready_job_ids.add(job_id)
+        snapshot_job = next(
+            (
+                job
+                for job in snapshot_dict.get("jobs", [])
+                if str(job.get("job_id")) == job_id
+            ),
+            None,
+        )
+        if snapshot_job is None:
+            raise ValueError(f"ready operation {job_id} is missing from the simulator snapshot")
+        current_index = int(snapshot_job.get("current_op_index", -1))
+        if current_index != int(op["operation"]):
+            raise ValueError(f"ready operation index disagrees with snapshot for job {job_id}")
+        job_ops = snapshot_job.get("ops")
+        if not isinstance(job_ops, list) or current_index >= len(job_ops):
+            raise ValueError(f"snapshot operation list is invalid for job {job_id}")
+        remaining_after_current = sum(
+            float(future_op["proc_time_realized"])
+            for future_op in job_ops[current_index + 1 :]
+        )
         projection = {
             "job_id": job_id,
             "operation": int(op["operation"]),
             "machine_group": str(op["machine_group"]),
             "process_time": float(op["process_time"]),
             "remaining_work": float(op["remaining_work"]),
+            "remaining_work_after_current": remaining_after_current,
             "remaining_ops": int(op["remaining_ops"]),
             "flexibility": int(op["flexibility"]),
             "priority": float(op["priority"]),
             "release_time": float(op["release_time"]),
             "arrival_time": float(op["arrival_time"]),
         }
-        machine_times = op.get("proc_time_by_machine")
-        if machine_times is not None:
-            if not isinstance(machine_times, dict):
-                raise TypeError("ready operation proc_time_by_machine must be a mapping")
-            projection["proc_time_by_machine"] = {
-                str(machine_id): float(duration)
-                for machine_id, duration in machine_times.items()
-            }
         ready_ops.append(projection)
 
     observation_projection: dict[str, Any] = {
