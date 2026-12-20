@@ -256,7 +256,7 @@ fn q32_signed(value: u128) -> Result<u64, String> {
         value
             .checked_mul(Q32_ONE)
             .ok_or_else(|| "Q32 scaling overflow".to_string())?,
-        PROBABILITY_PPM * PROBABILITY_PPM,
+        PROBABILITY_PPM * PROBABILITY_PPM * PROBABILITY_PPM,
     )?;
     u64::try_from(scaled).map_err(|_| "Q32 EVSI does not fit u64".into())
 }
