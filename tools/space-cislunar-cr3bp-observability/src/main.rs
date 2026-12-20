@@ -853,6 +853,48 @@ mod tests {
     }
 
     #[test]
+    fn jacobi_gradient_is_orthogonal_to_cr3bp_flow() {
+        let mu = fixture().units.mass_parameter;
+        let state = [0.91, 0.02, 0.13, 0.01, -0.17, 0.025];
+        let flow = cr3bp_state_derivative(&state, mu);
+        let epsilon = 1.0e-6;
+        let gradient: State = std::array::from_fn(|index| {
+            let mut plus = state;
+            let mut minus = state;
+            plus[index] += epsilon;
+            minus[index] -= epsilon;
+            (jacobi_constant(&plus, mu) - jacobi_constant(&minus, mu))
+                / (2.0 * epsilon)
+        });
+        let derivative = gradient
+            .iter()
+            .zip(flow.iter())
+            .map(|(a, b)| a * b)
+            .sum::<f64>();
+        assert!(derivative.abs() < 1.0e-8, "dC/dt={derivative:e}");
+    }
+
+    #[test]
+    fn every_window_starts_with_a_fresh_identity_transition_matrix() {
+        let mu = fixture().units.mass_parameter;
+        let initial = [0.9, 0.02, 0.15, 0.01, -0.18, 0.02];
+        let local = propagate_local_window(initial, 4, 1.0e-3, 20, mu);
+        assert_eq!(local[0][..STATE_DIM], initial);
+        for row in 0..STATE_DIM {
+            for column in 0..STATE_DIM {
+                let value = local[0][STATE_DIM + row * STATE_DIM + column];
+                let expected = if row == column { 1.0 } else { 0.0 };
+                assert_eq!(value, expected, "row={row}, column={column}");
+            }
+        }
+        assert_ne!(
+            &local[1][STATE_DIM..],
+            &local[0][STATE_DIM..],
+            "the STM must evolve after the window reference epoch"
+        );
+    }
+
+    #[test]
     fn analytic_variational_matrix_matches_finite_difference_acceleration() {
         let state = [
             0.9, 0.01, 0.15, 0.01, -0.18, 0.02,
