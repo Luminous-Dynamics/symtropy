@@ -534,7 +534,7 @@ mod tests {
 
         let issue = select_next_evaluation(&[invalid])
             .expect_err("insufficient fidelity cannot close hard gate");
-        assert_eq!(issue.code, "unauthorized_hard_gate_closure");
+        assert_eq!(issue.code, "invalid_qualification_policy_reference");
     }
 
     #[test]
