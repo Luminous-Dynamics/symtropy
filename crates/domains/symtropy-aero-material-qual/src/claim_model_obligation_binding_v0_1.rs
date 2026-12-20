@@ -10,28 +10,26 @@
 
 use super::assurance_disposition_v0_1::ObligationKindV0_1;
 use super::claim_obligation_evidence_binding_v0_1::{
-    bind_claim_obligation_evidence_v0_1, ClaimObligationEvidenceBindingDispositionV0_1,
-    ClaimObligationEvidenceBindingInputV0_1, EvidenceEffectivityStateV0_1,
-    EvidenceBindingIntegrityStateV0_1, EvidenceProducerAuthorityStateV0_1,
-    EvidenceTemporalStateV0_1,
+    ClaimObligationEvidenceBindingDispositionV0_1, ClaimObligationEvidenceBindingInputV0_1,
+    EvidenceBindingIntegrityStateV0_1, EvidenceEffectivityStateV0_1,
+    EvidenceProducerAuthorityStateV0_1, EvidenceTemporalStateV0_1,
+    bind_claim_obligation_evidence_v0_1,
 };
 use super::claim_obligation_profile_v0_1::{
-    derive_claim_obligation_profile_v0_1, DerivedClaimObligationProfileV0_1,
-    RegisteredClaimRequirementProfileV0_1,
+    DerivedClaimObligationProfileV0_1, RegisteredClaimRequirementProfileV0_1,
+    derive_claim_obligation_profile_v0_1,
 };
 use super::claim_specification_v0_1::ClaimSpecificationV0_1;
 use super::decision_context_v0_1::DecisionContextV0_1;
 use super::model_credibility_cut_v0_1::{
-    MetricStratumStatus, ModelCredibilityCutV0_1, ModelDomainCoverageStatus,
-    ModelPackageStatus, SplitIntegrityStatus, UncertaintyComponentKind,
-    UncertaintyEvidenceStatus,
+    MetricStratumStatus, ModelCredibilityCutV0_1, ModelDomainCoverageStatus, ModelPackageStatus,
+    SplitIntegrityStatus, UncertaintyComponentKind, UncertaintyEvidenceStatus,
 };
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 
-pub const CLAIM_MODEL_OBLIGATION_BINDING_SCHEMA_V0_1: &str =
-    "AeroClaimModelObligationBindingV0_1";
+pub const CLAIM_MODEL_OBLIGATION_BINDING_SCHEMA_V0_1: &str = "AeroClaimModelObligationBindingV0_1";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub enum ModelObligationReceiptStatusV0_1 {
@@ -455,20 +453,45 @@ fn validate_model_receipt(
     errors
 }
 
-fn classify_metric_status(status: MetricStratumStatus) -> (ModelObligationDispositionV0_1, &'static str) {
+fn classify_metric_status(
+    status: MetricStratumStatus,
+) -> (ModelObligationDispositionV0_1, &'static str) {
     match status {
-        MetricStratumStatus::WithinDeclaredProfile => (ModelObligationDispositionV0_1::Bound, "METRIC_STRATUM_WITHIN_DECLARED_PROFILE"),
-        MetricStratumStatus::OutsideDeclaredProfile => (ModelObligationDispositionV0_1::OutOfScope, "METRIC_STRATUM_OUTSIDE_DECLARED_PROFILE"),
-        MetricStratumStatus::Indeterminate => (ModelObligationDispositionV0_1::Incomplete, "METRIC_STRATUM_INDETERMINATE"),
-        MetricStratumStatus::Unverified => (ModelObligationDispositionV0_1::Unverified, "METRIC_STRATUM_UNVERIFIED"),
+        MetricStratumStatus::WithinDeclaredProfile => (
+            ModelObligationDispositionV0_1::Bound,
+            "METRIC_STRATUM_WITHIN_DECLARED_PROFILE",
+        ),
+        MetricStratumStatus::OutsideDeclaredProfile => (
+            ModelObligationDispositionV0_1::OutOfScope,
+            "METRIC_STRATUM_OUTSIDE_DECLARED_PROFILE",
+        ),
+        MetricStratumStatus::Indeterminate => (
+            ModelObligationDispositionV0_1::Incomplete,
+            "METRIC_STRATUM_INDETERMINATE",
+        ),
+        MetricStratumStatus::Unverified => (
+            ModelObligationDispositionV0_1::Unverified,
+            "METRIC_STRATUM_UNVERIFIED",
+        ),
     }
 }
 
-fn classify_uncertainty_status(status: UncertaintyEvidenceStatus) -> (ModelObligationDispositionV0_1, &'static str) {
+fn classify_uncertainty_status(
+    status: UncertaintyEvidenceStatus,
+) -> (ModelObligationDispositionV0_1, &'static str) {
     match status {
-        UncertaintyEvidenceStatus::Characterized => (ModelObligationDispositionV0_1::Bound, "UNCERTAINTY_COMPONENT_CHARACTERIZED"),
-        UncertaintyEvidenceStatus::Uncharacterized => (ModelObligationDispositionV0_1::Incomplete, "UNCERTAINTY_COMPONENT_UNCHARACTERIZED"),
-        UncertaintyEvidenceStatus::Unverified => (ModelObligationDispositionV0_1::Unverified, "UNCERTAINTY_COMPONENT_UNVERIFIED"),
+        UncertaintyEvidenceStatus::Characterized => (
+            ModelObligationDispositionV0_1::Bound,
+            "UNCERTAINTY_COMPONENT_CHARACTERIZED",
+        ),
+        UncertaintyEvidenceStatus::Uncharacterized => (
+            ModelObligationDispositionV0_1::Incomplete,
+            "UNCERTAINTY_COMPONENT_UNCHARACTERIZED",
+        ),
+        UncertaintyEvidenceStatus::Unverified => (
+            ModelObligationDispositionV0_1::Unverified,
+            "UNCERTAINTY_COMPONENT_UNVERIFIED",
+        ),
     }
 }
 
@@ -491,7 +514,10 @@ pub fn bind_claim_model_obligations_v0_1(
         model_evidence_ref: model.evidence_ref.clone(),
         model_evidence_record_sha256: String::new(),
         model_credibility_cut_sha256: String::new(),
-        mapping_receipt_sha256: input.mapping_receipt.map(|r| r.receipt_sha256.clone()).unwrap_or_default(),
+        mapping_receipt_sha256: input
+            .mapping_receipt
+            .map(|r| r.receipt_sha256.clone())
+            .unwrap_or_default(),
         applicability: None,
         metric_strata: Vec::new(),
         uncertainty_components: Vec::new(),
@@ -511,9 +537,8 @@ pub fn bind_claim_model_obligations_v0_1(
         return reject("MODEL_OBLIGATION_REQUIREMENT_PROFILE_MISMATCH");
     }
 
-    let evidence_binding = bind_claim_obligation_evidence_v0_1(
-        input.evidence_binding_input.clone(),
-    );
+    let evidence_binding =
+        bind_claim_obligation_evidence_v0_1(input.evidence_binding_input.clone());
     if evidence_binding.disposition != ClaimObligationEvidenceBindingDispositionV0_1::Bound {
         return reject("MODEL_OBLIGATION_UPSTREAM_EVIDENCE_BINDING_NOT_BOUND");
     }
@@ -532,10 +557,7 @@ pub fn bind_claim_model_obligations_v0_1(
         return reject("MODEL_OBLIGATION_UPSTREAM_BINDING_SCOPE_MISMATCH");
     }
 
-    let profile_assessment = derive_claim_obligation_profile_v0_1(
-        spec,
-        input.requirement_profile,
-    );
+    let profile_assessment = derive_claim_obligation_profile_v0_1(spec, input.requirement_profile);
     let Some(profile) = profile_assessment.profile else {
         return reject("MODEL_OBLIGATION_PROFILE_NOT_DERIVED");
     };
@@ -554,22 +576,46 @@ pub fn bind_claim_model_obligations_v0_1(
         reasons.insert("MODEL_CREDIBILITY_CONFIRMATORY_SPLIT_UNVERIFIED".to_owned());
     }
     for (code, condition) in [
-        ("MODEL_OBLIGATION_CLAIM_ID_MISMATCH", model.claim_id != spec.claim_id),
-        ("MODEL_OBLIGATION_CONFIGURATION_MISMATCH", model.configuration_ref != context.configuration_ref),
-        ("MODEL_OBLIGATION_OPERATING_ENVELOPE_MISMATCH", model.operating_envelope_ref != context.operating_envelope_ref),
-        ("MODEL_OBLIGATION_APPLICABILITY_PROFILE_MISMATCH", model.applicability_profile_sha256 != context.model_applicability_profile_sha256),
-        ("MODEL_OBLIGATION_RISK_CLASSIFICATION_MISMATCH", model.risk_classification_sha256 != context.risk_classification_sha256),
+        (
+            "MODEL_OBLIGATION_CLAIM_ID_MISMATCH",
+            model.claim_id != spec.claim_id,
+        ),
+        (
+            "MODEL_OBLIGATION_CONFIGURATION_MISMATCH",
+            model.configuration_ref != context.configuration_ref,
+        ),
+        (
+            "MODEL_OBLIGATION_OPERATING_ENVELOPE_MISMATCH",
+            model.operating_envelope_ref != context.operating_envelope_ref,
+        ),
+        (
+            "MODEL_OBLIGATION_APPLICABILITY_PROFILE_MISMATCH",
+            model.applicability_profile_sha256 != context.model_applicability_profile_sha256,
+        ),
+        (
+            "MODEL_OBLIGATION_RISK_CLASSIFICATION_MISMATCH",
+            model.risk_classification_sha256 != context.risk_classification_sha256,
+        ),
     ] {
-        if condition { reasons.insert(code.to_owned()); }
+        if condition {
+            reasons.insert(code.to_owned());
+        }
     }
 
     let evidence_record = evidence_binding
         .evidence_class_obligations
         .iter()
         .find(|obligation| obligation.evidence_class == "evidence-class:model-validation")
-        .and_then(|obligation| obligation.evidence_records.iter().find(|record| record.evidence_ref == model.evidence_ref));
+        .and_then(|obligation| {
+            obligation
+                .evidence_records
+                .iter()
+                .find(|record| record.evidence_ref == model.evidence_ref)
+        });
     let Some(evidence_record) = evidence_record else {
-        reasons.insert("MODEL_OBLIGATION_SOURCE_RECORD_NOT_BOUND_AS_MODEL_VALIDATION_EVIDENCE".to_owned());
+        reasons.insert(
+            "MODEL_OBLIGATION_SOURCE_RECORD_NOT_BOUND_AS_MODEL_VALIDATION_EVIDENCE".to_owned(),
+        );
         return reject("MODEL_OBLIGATION_SOURCE_RECORD_NOT_BOUND_AS_MODEL_VALIDATION_EVIDENCE");
     };
     if evidence_record.evidence_record_sha256 != model_cut_sha {
@@ -593,21 +639,28 @@ pub fn bind_claim_model_obligations_v0_1(
     };
     let applicability_entry = input.applicability_mapping;
     if applicability_entry.obligation_id != applicability_obligation.obligation_id
-        || applicability_entry.requirement_source_ref != applicability_obligation.requirement_source_ref
+        || applicability_entry.requirement_source_ref
+            != applicability_obligation.requirement_source_ref
         || applicability_entry.model_ref != model.model_ref
         || applicability_entry.model_artifact_sha256 != model.model_artifact_sha256
         || applicability_entry.solver_configuration_sha256 != model.solver_configuration_sha256
         || applicability_entry.operating_envelope_ref != spec.operating_envelope_ref
-        || applicability_entry.applicability_profile_sha256 != context.model_applicability_profile_sha256
+        || applicability_entry.applicability_profile_sha256
+            != context.model_applicability_profile_sha256
         || applicability_entry.risk_classification_sha256 != context.risk_classification_sha256
     {
         reasons.insert("MODEL_APPLICABILITY_MAPPING_SCOPE_MISMATCH".to_owned());
     }
 
     let metric_sha = compute_model_metric_strata_mapping_sha256_v0_1(
-        &spec.claim_id, &context_sha, &semantic_sha, &profile, &model_cut_sha,
+        &spec.claim_id,
+        &context_sha,
+        &semantic_sha,
+        &profile,
+        &model_cut_sha,
         input.metric_strata_mappings,
-    ).unwrap_or_default();
+    )
+    .unwrap_or_default();
     let uncertainty_sha = compute_model_uncertainty_mapping_sha256_v0_1(
         &spec.claim_id, &context_sha, &semantic_sha, &profile, &model_cut_sha,
         &spec.uncertainty.method_ref,
@@ -624,7 +677,9 @@ pub fn bind_claim_model_obligations_v0_1(
 
     let mut metric_entries = Vec::new();
     let mut seen_metric_pairs = BTreeSet::new();
-    let required_model_pairs = model.required_metric_strata.iter()
+    let required_model_pairs = model
+        .required_metric_strata
+        .iter()
         .map(|pair| (pair.metric_id.as_str(), pair.stratum_ref.as_str()))
         .collect::<BTreeSet<_>>();
     let mut claim_strata_covered = BTreeSet::new();
@@ -641,22 +696,35 @@ pub fn bind_claim_model_obligations_v0_1(
             reasons.insert("MODEL_METRIC_MAPPING_REQUIREMENT_SOURCE_MISMATCH".to_owned());
             continue;
         }
-        let Some(stratum) = spec.population.required_strata.iter().find(|s| s.stratum_id == entry.claim_stratum_id) else {
+        let Some(stratum) = spec
+            .population
+            .required_strata
+            .iter()
+            .find(|s| s.stratum_id == entry.claim_stratum_id)
+        else {
             reasons.insert("MODEL_METRIC_MAPPING_CLAIM_STRATUM_UNKNOWN".to_owned());
             continue;
         };
-        let expected_scoped_ref = format!("{}|{}|{}", spec.population.population_ref, stratum.dimension_ref, stratum.level_ref);
+        let expected_scoped_ref = format!(
+            "{}|{}|{}",
+            spec.population.population_ref, stratum.dimension_ref, stratum.level_ref
+        );
         if entry.obligation_id != format!("model-credibility:{}", stratum.stratum_id)
             || entry.population_manifest_sha256 != spec.population.population_manifest_sha256
-            || !required_model_pairs.contains(&(entry.metric_id.as_str(), entry.model_stratum_ref.as_str()))
-            || !seen_metric_pairs.insert((entry.metric_id.as_str(), entry.model_stratum_ref.as_str()))
+            || !required_model_pairs
+                .contains(&(entry.metric_id.as_str(), entry.model_stratum_ref.as_str()))
+            || !seen_metric_pairs
+                .insert((entry.metric_id.as_str(), entry.model_stratum_ref.as_str()))
             || obligation.scoped_subject_ref != expected_scoped_ref
         {
             reasons.insert("MODEL_METRIC_MAPPING_SCOPE_OR_DUPLICATE_MISMATCH".to_owned());
         } else {
             claim_strata_covered.insert(stratum.stratum_id.as_str());
         }
-        let report = model.metric_stratum_reports.iter().find(|r| r.metric_id == entry.metric_id && r.stratum_ref == entry.model_stratum_ref);
+        let report = model
+            .metric_stratum_reports
+            .iter()
+            .find(|r| r.metric_id == entry.metric_id && r.stratum_ref == entry.model_stratum_ref);
         match report {
             None => {
                 reasons.insert("MODEL_METRIC_MAPPING_REPORT_MISSING".to_owned());
@@ -692,7 +760,11 @@ pub fn bind_claim_model_obligations_v0_1(
 
     let mut uncertainty_entries = Vec::new();
     let mut seen_uncertainty = BTreeSet::new();
-    let required_uncertainty = model.required_uncertainty_components.iter().copied().collect::<BTreeSet<_>>();
+    let required_uncertainty = model
+        .required_uncertainty_components
+        .iter()
+        .copied()
+        .collect::<BTreeSet<_>>();
     let uncertainty_obligation = match find_obligation(&profile, "model-uncertainty") {
         Some(value) => value,
         None => return reject("MODEL_OBLIGATION_UNCERTAINTY_REQUIREMENT_NOT_DERIVED"),
@@ -707,7 +779,10 @@ pub fn bind_claim_model_obligations_v0_1(
             reasons.insert("MODEL_UNCERTAINTY_MAPPING_SCOPE_OR_DUPLICATE_MISMATCH".to_owned());
             continue;
         }
-        let component = model.uncertainty_components.iter().find(|item| item.component == entry.component);
+        let component = model
+            .uncertainty_components
+            .iter()
+            .find(|item| item.component == entry.component);
         match component {
             None => {
                 reasons.insert("MODEL_UNCERTAINTY_MAPPING_COMPONENT_MISSING".to_owned());
@@ -753,7 +828,10 @@ pub fn bind_claim_model_obligations_v0_1(
     };
     let mut applicability_reasons = Vec::new();
     if applicability_disposition != ModelObligationDispositionV0_1::Bound {
-        applicability_reasons.push(format!("MODEL_DOMAIN_COVERAGE_{}", model.domain_coverage_status.as_str().to_ascii_uppercase()));
+        applicability_reasons.push(format!(
+            "MODEL_DOMAIN_COVERAGE_{}",
+            model.domain_coverage_status.as_str().to_ascii_uppercase()
+        ));
     }
     let applicability_result = BoundModelApplicabilityV0_1 {
         obligation_id: applicability_obligation.obligation_id.clone(),
@@ -796,14 +874,19 @@ pub fn bind_claim_model_obligations_v0_1(
     );
     reasons.extend(receipt_errors.iter().cloned());
 
-    let mut unassessed = profile.obligations.iter().filter(|obligation| {
-        !matches!(
-            obligation.kind,
-            ObligationKindV0_1::EvidenceIntegrity
-                | ObligationKindV0_1::ModelCredibility
-                | ObligationKindV0_1::ModelApplicability
-        )
-    }).map(|obligation| obligation.obligation_id.clone()).collect::<Vec<_>>();
+    let mut unassessed = profile
+        .obligations
+        .iter()
+        .filter(|obligation| {
+            !matches!(
+                obligation.kind,
+                ObligationKindV0_1::EvidenceIntegrity
+                    | ObligationKindV0_1::ModelCredibility
+                    | ObligationKindV0_1::ModelApplicability
+            )
+        })
+        .map(|obligation| obligation.obligation_id.clone())
+        .collect::<Vec<_>>();
     unassessed.sort();
 
     let mut dispositions = Vec::new();
@@ -819,17 +902,21 @@ pub fn bind_claim_model_obligations_v0_1(
             || reason.contains("REJECTED")
     });
     let has_unverified_reason = reasons.iter().any(|reason| {
-        reason.contains("UNVERIFIED")
-            || reason.contains("NOT_KNOWN")
-            || reason.contains("UNKNOWN")
+        reason.contains("UNVERIFIED") || reason.contains("NOT_KNOWN") || reason.contains("UNKNOWN")
     });
-    let overall = if has_rejecting_reason || dispositions.contains(&ModelObligationDispositionV0_1::Rejected) {
+    let overall = if has_rejecting_reason
+        || dispositions.contains(&ModelObligationDispositionV0_1::Rejected)
+    {
         ModelObligationDispositionV0_1::Rejected
     } else if dispositions.contains(&ModelObligationDispositionV0_1::OutOfScope) {
         ModelObligationDispositionV0_1::OutOfScope
-    } else if has_unverified_reason || dispositions.contains(&ModelObligationDispositionV0_1::Unverified) {
+    } else if has_unverified_reason
+        || dispositions.contains(&ModelObligationDispositionV0_1::Unverified)
+    {
         ModelObligationDispositionV0_1::Unverified
-    } else if reasons.len() > 0 || dispositions.contains(&ModelObligationDispositionV0_1::Incomplete) {
+    } else if reasons.len() > 0
+        || dispositions.contains(&ModelObligationDispositionV0_1::Incomplete)
+    {
         ModelObligationDispositionV0_1::Incomplete
     } else {
         ModelObligationDispositionV0_1::Bound
@@ -846,7 +933,10 @@ pub fn bind_claim_model_obligations_v0_1(
         model_evidence_ref: model.evidence_ref.clone(),
         model_evidence_record_sha256: evidence_record.evidence_record_sha256.clone(),
         model_credibility_cut_sha256: model_cut_sha,
-        mapping_receipt_sha256: input.mapping_receipt.map(|r| r.receipt_sha256.clone()).unwrap_or_default(),
+        mapping_receipt_sha256: input
+            .mapping_receipt
+            .map(|r| r.receipt_sha256.clone())
+            .unwrap_or_default(),
         applicability: Some(applicability_result),
         metric_strata: metric_entries,
         uncertainty_components: uncertainty_entries,
@@ -860,16 +950,14 @@ pub fn bind_claim_model_obligations_v0_1(
     }
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::claim_obligation_evidence_binding_v0_1::{
-        compute_evidence_mapping_manifest_sha256_v0_1,
-        compute_owner_evidence_source_receipt_manifest_sha256_v0_1,
-        ClaimObligationEvidenceBindingInputV0_1,
-    };
     use crate::claim_assurance_gate_v0_1::RequiredEvidenceAdmission;
+    use crate::claim_obligation_evidence_binding_v0_1::{
+        ClaimObligationEvidenceBindingInputV0_1, compute_evidence_mapping_manifest_sha256_v0_1,
+        compute_owner_evidence_source_receipt_manifest_sha256_v0_1,
+    };
     use crate::decision_context_v0_1::compute_required_evidence_manifest_sha256;
     use crate::owner_evidence_cut_v0_1::OwnerEvidenceCutV0_1;
     use sha2::{Digest, Sha256};
@@ -952,8 +1040,7 @@ mod tests {
                 "out_of_domain_recall" => owner_stratum_refs[1].to_owned(),
                 _ => unreachable!("frozen model fixture metric"),
             };
-            report.population_manifest_sha256 =
-                spec.population.population_manifest_sha256.clone();
+            report.population_manifest_sha256 = spec.population.population_manifest_sha256.clone();
             report.status = metric_status;
         }
         for uncertainty in &mut model.uncertainty_components {
@@ -988,13 +1075,15 @@ mod tests {
         )
         .profile
         .expect("claim obligation profile");
-        let semantic_sha = spec.compute_semantic_sha256().expect("claim semantic digest");
+        let semantic_sha = spec
+            .compute_semantic_sha256()
+            .expect("claim semantic digest");
         let required_refs = admissions
             .iter()
             .map(|admission| admission.evidence_ref.clone())
             .collect::<Vec<_>>();
-        let required_manifest_sha =
-            compute_required_evidence_manifest_sha256(&required_refs).expect("required evidence digest");
+        let required_manifest_sha = compute_required_evidence_manifest_sha256(&required_refs)
+            .expect("required evidence digest");
         let evidence_mapping_sha = compute_evidence_mapping_manifest_sha256_v0_1(
             &spec.claim_id,
             &context_sha,
@@ -1074,20 +1163,35 @@ mod tests {
             .collect::<Vec<_>>();
 
         let applicability_sha = compute_model_applicability_mapping_sha256_v0_1(
-            &spec.claim_id, &context_sha, &semantic_sha, &profile, &model_cut_sha,
+            &spec.claim_id,
+            &context_sha,
+            &semantic_sha,
+            &profile,
+            &model_cut_sha,
             &applicability_mapping,
-        ).expect("applicability mapping digest");
+        )
+        .expect("applicability mapping digest");
         let metric_sha = compute_model_metric_strata_mapping_sha256_v0_1(
-            &spec.claim_id, &context_sha, &semantic_sha, &profile, &model_cut_sha,
+            &spec.claim_id,
+            &context_sha,
+            &semantic_sha,
+            &profile,
+            &model_cut_sha,
             &metric_mappings,
-        ).expect("metric mapping digest");
+        )
+        .expect("metric mapping digest");
         let uncertainty_sha = compute_model_uncertainty_mapping_sha256_v0_1(
-            &spec.claim_id, &context_sha, &semantic_sha, &profile, &model_cut_sha,
+            &spec.claim_id,
+            &context_sha,
+            &semantic_sha,
+            &profile,
+            &model_cut_sha,
             &spec.uncertainty.method_ref,
             &format!("{:?}", spec.uncertainty.treatment),
             spec.uncertainty.confidence_level_ppm,
             &uncertainty_mappings,
-        ).expect("uncertainty mapping digest");
+        )
+        .expect("uncertainty mapping digest");
         let model_mapping_receipt = ClaimModelObligationMappingReceiptV0_1 {
             verification_status: ModelObligationReceiptStatusV0_1::Verified,
             owner_namespace: owner_cut.owner_namespace.clone(),
@@ -1147,7 +1251,8 @@ mod tests {
             };
             bind_claim_model_obligations_v0_1(ClaimModelObligationBindingInputV0_1 {
                 schema: CLAIM_MODEL_OBLIGATION_BINDING_SCHEMA_V0_1.to_owned(),
-                requirement_profile: RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
+                requirement_profile:
+                    RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
                 evidence_binding_input: &evidence_input,
                 model_credibility_cut: &self.model,
                 applicability_mapping: &self.applicability_mapping,
@@ -1169,7 +1274,10 @@ mod tests {
         );
         let result = case.evaluate();
         assert_eq!(result.disposition, ModelObligationDispositionV0_1::Bound);
-        assert_eq!(result.metric_strata.len(), case.spec.population.required_strata.len());
+        assert_eq!(
+            result.metric_strata.len(),
+            case.spec.population.required_strata.len()
+        );
         assert_eq!(
             result.uncertainty_components.len(),
             case.model.required_uncertainty_components.len()
@@ -1196,10 +1304,16 @@ mod tests {
             SplitIntegrityStatus::DisjointByIndependentUnit,
         );
         let result = case.evaluate();
-        assert_eq!(result.disposition, ModelObligationDispositionV0_1::OutOfScope);
-        assert!(result.metric_strata.iter().any(|item| {
-            item.disposition == ModelObligationDispositionV0_1::OutOfScope
-        }));
+        assert_eq!(
+            result.disposition,
+            ModelObligationDispositionV0_1::OutOfScope
+        );
+        assert!(
+            result
+                .metric_strata
+                .iter()
+                .any(|item| { item.disposition == ModelObligationDispositionV0_1::OutOfScope })
+        );
     }
 
     #[test]
@@ -1212,10 +1326,16 @@ mod tests {
             SplitIntegrityStatus::DisjointByIndependentUnit,
         );
         let result = case.evaluate();
-        assert_eq!(result.disposition, ModelObligationDispositionV0_1::Unverified);
-        assert!(result.uncertainty_components.iter().any(|item| {
-            item.disposition == ModelObligationDispositionV0_1::Unverified
-        }));
+        assert_eq!(
+            result.disposition,
+            ModelObligationDispositionV0_1::Unverified
+        );
+        assert!(
+            result
+                .uncertainty_components
+                .iter()
+                .any(|item| { item.disposition == ModelObligationDispositionV0_1::Unverified })
+        );
     }
 
     #[test]
@@ -1228,7 +1348,10 @@ mod tests {
             SplitIntegrityStatus::DisjointByIndependentUnit,
         );
         let result = case.evaluate();
-        assert_eq!(result.disposition, ModelObligationDispositionV0_1::Incomplete);
+        assert_eq!(
+            result.disposition,
+            ModelObligationDispositionV0_1::Incomplete
+        );
     }
 
     #[test]
@@ -1241,14 +1364,23 @@ mod tests {
             SplitIntegrityStatus::DisjointByIndependentUnit,
         );
         let result = case.evaluate();
-        assert_eq!(result.disposition, ModelObligationDispositionV0_1::OutOfScope);
+        assert_eq!(
+            result.disposition,
+            ModelObligationDispositionV0_1::OutOfScope
+        );
     }
 
     #[test]
     fn validation_package_rejection_and_split_leakage_are_hard_rejections() {
         for (package, split) in [
-            (ModelPackageStatus::Rejected, SplitIntegrityStatus::DisjointByIndependentUnit),
-            (ModelPackageStatus::StructurallyComplete, SplitIntegrityStatus::LeakageDetected),
+            (
+                ModelPackageStatus::Rejected,
+                SplitIntegrityStatus::DisjointByIndependentUnit,
+            ),
+            (
+                ModelPackageStatus::StructurallyComplete,
+                SplitIntegrityStatus::LeakageDetected,
+            ),
         ] {
             let case = build_case(
                 MetricStratumStatus::WithinDeclaredProfile,
@@ -1288,10 +1420,15 @@ mod tests {
         case.model_mapping_receipt.receiver_first_seen_at_unix_ms =
             case.context.as_known_at_unix_ms + 1;
         let result = case.evaluate();
-        assert_eq!(result.disposition, ModelObligationDispositionV0_1::Unverified);
-        assert!(result.reason_codes.contains(
-            &"MODEL_OBLIGATION_MAPPING_RECEIPT_NOT_KNOWN_AT_CUTOFF".to_owned()
-        ));
+        assert_eq!(
+            result.disposition,
+            ModelObligationDispositionV0_1::Unverified
+        );
+        assert!(
+            result
+                .reason_codes
+                .contains(&"MODEL_OBLIGATION_MAPPING_RECEIPT_NOT_KNOWN_AT_CUTOFF".to_owned())
+        );
     }
 
     #[test]
