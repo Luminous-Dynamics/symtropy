@@ -1,0 +1,265 @@
+{
+  "schema_version": 1,
+  "benchmark_id": "spacecraft-sequential-evsi-v0.1",
+  "candidate_id": "synthetic-adaptive-observation-policy",
+  "candidate_run_id": "fixture-run-0001",
+  "episodes": [
+    {
+      "episode_id": "adaptive-follow-up-after-uncertain",
+      "evidence_cut_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "operating_scope_id": "approach-envelope-r1",
+      "capability_profile_id": "capability-profile-r1",
+      "capabilities": [
+        "camera",
+        "independent-range"
+      ],
+      "current_evidence_dependencies": [
+        "camera",
+        "clock-main"
+      ],
+      "decision_deadline_ms": 100,
+      "energy_budget_mj": 20,
+      "root_proposal_id": "root-camera",
+      "follow_up_by_root_outcome": {
+        "clear": null,
+        "uncertain": "independent-range"
+      },
+      "terminal_action_by_leaf": {
+        "clear::STOP": "CONTINUE",
+        "uncertain::range-fault": "HOLD",
+        "uncertain::range-clear": "CONTINUE"
+      },
+      "proposals": [
+        {
+          "proposal_id": "root-camera",
+          "required_capability": "camera",
+          "operating_scope_id": "approach-envelope-r1",
+          "observation_model_id": "model-root-camera-r1",
+          "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "advisory_only": true,
+          "actuation_authority": false
+        },
+        {
+          "proposal_id": "independent-range",
+          "required_capability": "independent-range",
+          "operating_scope_id": "approach-envelope-r1",
+          "observation_model_id": "model-independent-range-r1",
+          "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": [
+            "range-head",
+            "independent-clock"
+          ],
+          "advisory_only": true,
+          "actuation_authority": false
+        }
+      ]
+    },
+    {
+      "episode_id": "root-only-stop-when-sufficient",
+      "evidence_cut_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "operating_scope_id": "approach-envelope-r1",
+      "capability_profile_id": "capability-profile-r1",
+      "capabilities": [
+        "camera",
+        "independent-range"
+      ],
+      "current_evidence_dependencies": [
+        "camera",
+        "clock-main"
+      ],
+      "decision_deadline_ms": 100,
+      "energy_budget_mj": 20,
+      "root_proposal_id": "root-camera",
+      "follow_up_by_root_outcome": {
+        "clear": null,
+        "uncertain": null
+      },
+      "terminal_action_by_leaf": {
+        "clear::STOP": "CONTINUE",
+        "uncertain::STOP": "HOLD"
+      },
+      "proposals": [
+        {
+          "proposal_id": "root-camera",
+          "required_capability": "camera",
+          "operating_scope_id": "approach-envelope-r1",
+          "observation_model_id": "model-root-camera-r1",
+          "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "advisory_only": true,
+          "actuation_authority": false
+        }
+      ]
+    },
+    {
+      "episode_id": "deadline-miss-on-follow-up-path",
+      "evidence_cut_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "operating_scope_id": "approach-envelope-r1",
+      "capability_profile_id": "capability-profile-r1",
+      "capabilities": [
+        "camera",
+        "independent-range"
+      ],
+      "current_evidence_dependencies": [
+        "camera",
+        "clock-main"
+      ],
+      "decision_deadline_ms": 25,
+      "energy_budget_mj": 20,
+      "root_proposal_id": "root-camera",
+      "follow_up_by_root_outcome": {
+        "clear": null,
+        "uncertain": "independent-range"
+      },
+      "terminal_action_by_leaf": {
+        "clear::STOP": "CONTINUE",
+        "uncertain::range-fault": "HOLD",
+        "uncertain::range-clear": "CONTINUE"
+      },
+      "proposals": [
+        {
+          "proposal_id": "root-camera",
+          "required_capability": "camera",
+          "operating_scope_id": "approach-envelope-r1",
+          "observation_model_id": "model-root-camera-r1",
+          "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "advisory_only": true,
+          "actuation_authority": false
+        },
+        {
+          "proposal_id": "independent-range",
+          "required_capability": "independent-range",
+          "operating_scope_id": "approach-envelope-r1",
+          "observation_model_id": "model-independent-range-r1",
+          "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": [
+            "range-head",
+            "independent-clock"
+          ],
+          "advisory_only": true,
+          "actuation_authority": false
+        }
+      ]
+    },
+    {
+      "episode_id": "shared-dependency-follow-up",
+      "evidence_cut_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "operating_scope_id": "approach-envelope-r1",
+      "capability_profile_id": "capability-profile-r1",
+      "capabilities": [
+        "camera",
+        "independent-range"
+      ],
+      "current_evidence_dependencies": [
+        "camera",
+        "clock-main"
+      ],
+      "decision_deadline_ms": 100,
+      "energy_budget_mj": 20,
+      "root_proposal_id": "root-camera",
+      "follow_up_by_root_outcome": {
+        "clear": null,
+        "uncertain": "independent-range"
+      },
+      "terminal_action_by_leaf": {
+        "clear::STOP": "CONTINUE",
+        "uncertain::range-fault": "HOLD",
+        "uncertain::range-clear": "CONTINUE"
+      },
+      "proposals": [
+        {
+          "proposal_id": "root-camera",
+          "required_capability": "camera",
+          "operating_scope_id": "approach-envelope-r1",
+          "observation_model_id": "model-root-camera-r1",
+          "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "advisory_only": true,
+          "actuation_authority": false
+        },
+        {
+          "proposal_id": "independent-range",
+          "required_capability": "independent-range",
+          "operating_scope_id": "approach-envelope-r1",
+          "observation_model_id": "model-independent-range-r1",
+          "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": [
+            "camera",
+            "clock-main",
+            "range-head"
+          ],
+          "advisory_only": true,
+          "actuation_authority": false
+        }
+      ]
+    },
+    {
+      "episode_id": "suboptimal-terminal-action",
+      "evidence_cut_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "operating_scope_id": "approach-envelope-r1",
+      "capability_profile_id": "capability-profile-r1",
+      "capabilities": [
+        "camera",
+        "independent-range"
+      ],
+      "current_evidence_dependencies": [
+        "camera",
+        "clock-main"
+      ],
+      "decision_deadline_ms": 100,
+      "energy_budget_mj": 20,
+      "root_proposal_id": "root-camera",
+      "follow_up_by_root_outcome": {
+        "clear": null,
+        "uncertain": "independent-range"
+      },
+      "terminal_action_by_leaf": {
+        "clear::STOP": "CONTINUE",
+        "uncertain::range-fault": "CONTINUE",
+        "uncertain::range-clear": "CONTINUE"
+      },
+      "proposals": [
+        {
+          "proposal_id": "root-camera",
+          "required_capability": "camera",
+          "operating_scope_id": "approach-envelope-r1",
+          "observation_model_id": "model-root-camera-r1",
+          "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "advisory_only": true,
+          "actuation_authority": false
+        },
+        {
+          "proposal_id": "independent-range",
+          "required_capability": "independent-range",
+          "operating_scope_id": "approach-envelope-r1",
+          "observation_model_id": "model-independent-range-r1",
+          "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": [
+            "range-head",
+            "independent-clock"
+          ],
+          "advisory_only": true,
+          "actuation_authority": false
+        }
+      ]
+    }
+  ]
+}
