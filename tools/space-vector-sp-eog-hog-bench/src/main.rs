@@ -125,12 +125,6 @@ struct SigmaWeights {
     spread: f64,
 }
 
-#[derive(Debug, Clone)]
-struct SvdResult {
-    singular_values: Vector,
-    right_vectors: Matrix,
-}
-
 #[derive(Debug, Clone, Copy)]
 enum EpsilonDisposition {
     Finite(f64),
@@ -446,7 +440,6 @@ fn sigma_point_regression(
     let effective_jacobian: MeasurementMatrix = std::array::from_fn(|output| {
         std::array::from_fn(|state_axis| solved[state_axis][output])
     });
-    let _ = predicted_mean;
     Ok((effective_jacobian, cross_covariance))
 }
 
@@ -657,7 +650,6 @@ fn alias_check(
 }
 
 fn evaluate_scenario(
-    fixture: &Fixture,
     scenario: &Scenario,
     weights: &SigmaWeights,
 ) -> Result<ScenarioReceipt, String> {
@@ -758,7 +750,7 @@ fn evaluate_scenario(
         measurement_covariance_condition_number: covariance_condition_number(&measurement_lower)?,
         covariance_cholesky_residual: cholesky_residual(&scenario.covariance, &covariance_lower),
         measurement_cholesky_residual: cholesky_residual(
-            &scenario.measurement_covariance.matrix,
+            &scenario.measurement_covariance,
             &measurement_lower,
         ),
         sigma_point_covariance_residual: covariance_error,
@@ -791,7 +783,7 @@ fn evaluate(fixture: &Fixture) -> Result<Report, String> {
     let mut scenarios = Vec::with_capacity(fixture.scenarios.len());
     let mut passed = true;
     for scenario in &fixture.scenarios {
-        let receipt = evaluate_scenario(fixture, scenario, &weights)?;
+        let receipt = evaluate_scenario(scenario, &weights)?;
         passed &= receipt.passed;
         scenarios.push(receipt);
     }
