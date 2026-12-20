@@ -263,5 +263,9 @@ jobs:
       if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-distributed-consensus-challenger.py') != '' }}
       run: python3 scripts/space-distributed-consensus-parity.py --rust /tmp/distributed-consensus-rust.json --python /tmp/distributed-consensus-python.json
 
+    - name: Run Seeded Distributed Consensus NEES and Coverage Monte Carlo
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-distributed-consensus-monte-carlo.py') != '' }}
+      run: python3 scripts/space-distributed-consensus-monte-carlo.py --fixture research/spacecraft/distributed-consensus-known-answer-v0.1.json --trials 20000 --seed 20261220 --output /tmp/distributed-consensus-monte-carlo.json
+
     - name: Verify Workspace Build
       run: cargo check --workspace --all-targets
