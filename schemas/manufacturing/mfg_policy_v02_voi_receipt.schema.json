@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/mfg-policy-v0.2-voi-receipt",
+  "title": "Manufacturing Policy v0.2 Exact Value-of-Information Receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_id", "benchmark_id", "problem_id", "problem_digest", "utility_unit", "prior_best_action", "prior_expected_utility_numerator", "prior_expected_utility_denominator", "perfect_information_gain_numerator", "perfect_information_gain_denominator", "queries", "claim_ceiling"],
+  "properties": {
+    "schema_id": {"const": "https://luminousdynamics.io/schemas/mfg-policy-v0.2-voi-receipt"},
+    "benchmark_id": {"const": "MFG-POLICY-V02-CHALLENGE-001"},
+    "problem_id": {"type": "string", "minLength": 1},
+    "problem_digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "utility_unit": {"type": "string", "minLength": 1},
+    "prior_best_action": {"type": "string", "minLength": 1},
+    "prior_expected_utility_numerator": {"type": "string", "pattern": "^-?[0-9]+$"},
+    "prior_expected_utility_denominator": {"const": 1000000},
+    "perfect_information_gain_numerator": {"type": "string", "pattern": "^-?[0-9]+$"},
+    "perfect_information_gain_denominator": {"const": 1000000},
+    "queries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rank", "query_id", "cost_units", "latency_ms", "status", "gross_evsi_numerator", "net_evsi_numerator", "evsi_denominator", "outcomes"],
+        "properties": {
+          "rank": {"type": "integer", "minimum": 1},
+          "query_id": {"type": "string", "minLength": 1},
+          "cost_units": {"type": "integer", "minimum": 0},
+          "latency_ms": {"type": "integer", "minimum": 0},
+          "status": {"type": "string", "enum": ["POSITIVE_VOI", "NON_POSITIVE_VOI", "LATENCY_EXCEEDED"]},
+          "gross_evsi_numerator": {"type": "string", "pattern": "^-?[0-9]+$"},
+          "net_evsi_numerator": {"type": "string", "pattern": "^-?[0-9]+$"},
+          "evsi_denominator": {"const": 1000000000000},
+          "outcomes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["outcome_id", "probability_mass_numerator", "probability_mass_denominator", "selected_action"],
+              "properties": {
+                "outcome_id": {"type": "string", "minLength": 1},
+                "probability_mass_numerator": {"type": "string", "pattern": "^[0-9]+$"},
+                "probability_mass_denominator": {"const": 1000000000000},
+                "selected_action": {"type": "string", "minLength": 1}
+              }
+            }
+          }
+        }
+      }
+    },
+    "claim_ceiling": {"const": "Evaluator-only exact finite one-step EVSI/EVPI oracle. World identities and evaluator labels are not included in the receipt. Values are conditional on the supplied utility table and observation likelihoods."}
+  }
+}
