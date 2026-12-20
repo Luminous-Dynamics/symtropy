@@ -375,7 +375,7 @@ class HumanitarianFacilityProfileTests(unittest.TestCase):
         result = validate_profile(profile, self.schema)
         self.assertEqual(result["service_dispositions"]["cold-chain"], "NOT_ASSESSED_QUALIFIED_ENVELOPE_MISSING")
 
-    def test_communications_requires_exact_federation_owner_output_receipt(self):
+    def test_communications_owner_is_federation_but_service_remains_unknown_without_receipt(self):
         for path in [
             ROOT / "docs/research/fixtures/humanitarian_clinic_synthetic_v0.1.json",
             ROOT / "docs/research/fixtures/humanitarian_community_water_point_synthetic_v0.1.json",
@@ -388,6 +388,8 @@ class HumanitarianFacilityProfileTests(unittest.TestCase):
                     self.assertEqual(service["evidence_state"], "UNKNOWN")
                     binding = next(b for b in profile["owner_bindings"] if b["owner_id"] == service["owner_id"])
                     self.assertEqual(binding["binding_state"], "REFERENCE_ONLY")
+                    self.assertIsNone(binding["output_receipt_ref"])
+                    self.assertIsNone(binding["output_contract_revision"])
                     self.assertIn("telecommunications service continuity", binding["role"])
                     result = validate_profile(profile, self.schema)
                     self.assertEqual(result["service_dispositions"][service["service_id"]], "UNKNOWN_NO_CREDIT")
