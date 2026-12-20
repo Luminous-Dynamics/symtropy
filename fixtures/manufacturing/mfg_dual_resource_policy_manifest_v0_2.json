@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema_id": "https://luminousdynamics.io/schemas/mfg-dual-resource-policy-manifest-v0.2",
+  "benchmark_id": "MFG-POLICY-HARDNESS-002",
+  "generator_version": "0.1.0",
+  "master_seed": 20261220,
+  "seeds": [
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+    11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+  ],
+  "families": [
+    {
+      "scenario_family_id": "machine_bottleneck",
+      "split": "development",
+      "design_intent": "Machine capacity is the binding bottleneck; machine outage and uncertain repair expose route recourse."
+    },
+    {
+      "scenario_family_id": "skill_bottleneck",
+      "split": "development",
+      "design_intent": "A scarce cross-trained worker and shift capacity bind otherwise feasible machine routes."
+    },
+    {
+      "scenario_family_id": "joint_bottleneck",
+      "split": "development",
+      "design_intent": "A common-cause disturbance affects a machine and a qualified worker in the same cell."
+    },
+    {
+      "scenario_family_id": "setup_cleaning_dominant",
+      "split": "held_out",
+      "design_intent": "Sequence-dependent machine setup and worker pool-change cleaning dominate the nominal processing time."
+    },
+    {
+      "scenario_family_id": "qualification_transition",
+      "split": "held_out",
+      "design_intent": "A qualification is initially Unknown and a late-arriving admitted correction changes only future decision eligibility."
+    },
+    {
+      "scenario_family_id": "inspection_rework_contention",
+      "split": "held_out",
+      "design_intent": "Inspection capacity and worker skills interact with hidden terminal quality rejection and rework."
+    }
+  ],
+  "claim_ceiling": "Deterministic synthetic corpus generation only; no physical workforce, machine, inspection, product or production claim."
+}
