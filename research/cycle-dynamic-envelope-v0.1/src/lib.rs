@@ -155,8 +155,7 @@ pub fn mass_centroid(points: &[MassPoint]) -> Result<MassCentroid, ModelError> {
 
     let total_mass_as_f64 = total_mass_g as f64;
     let x_from_rear_m = (x_moment_g_mm as f64 / total_mass_as_f64) / 1_000.0;
-    let height_above_road_m =
-        (height_moment_g_mm as f64 / total_mass_as_f64) / 1_000.0;
+    let height_above_road_m = (height_moment_g_mm as f64 / total_mass_as_f64) / 1_000.0;
     let total_mass_kg = total_mass_as_f64 / 1_000.0;
 
     finite(total_mass_kg, "total_mass_kg")?;
@@ -204,7 +203,10 @@ pub fn payload_budget(input: PayloadBudgetInput) -> Result<PayloadBudget, ModelE
         (input.rider_mass_kg, "rider_mass_kg"),
         (input.passenger_mass_kg, "passenger_mass_kg"),
         (input.accessory_mass_kg, "accessory_mass_kg"),
-        (input.component_payload_limit_kg, "component_payload_limit_kg"),
+        (
+            input.component_payload_limit_kg,
+            "component_payload_limit_kg",
+        ),
     ] {
         non_negative(value, field)?;
     }
@@ -215,10 +217,8 @@ pub fn payload_budget(input: PayloadBudgetInput) -> Result<PayloadBudget, ModelE
         + input.accessory_mass_kg;
     finite(non_cargo_mass_kg, "non_cargo_mass_kg")?;
 
-    let gross_mass_headroom_kg =
-        input.max_gross_vehicle_mass_kg - non_cargo_mass_kg;
-    let maximum_payload_allowance_kg =
-        gross_mass_headroom_kg.min(input.component_payload_limit_kg);
+    let gross_mass_headroom_kg = input.max_gross_vehicle_mass_kg - non_cargo_mass_kg;
+    let maximum_payload_allowance_kg = gross_mass_headroom_kg.min(input.component_payload_limit_kg);
 
     Ok(PayloadBudget {
         non_cargo_mass_kg,
@@ -283,20 +283,15 @@ pub fn axle_normal_loads(
     let cg_height = geometry.cg_height_m;
     let cg_x = geometry.cg_x_from_rear_m;
 
-    let total_normal_force_n =
-        total_mass_kg * STANDARD_GRAVITY_MPS2 * cos_grade;
-    let front_normal_force_n = total_mass_kg
-        * STANDARD_GRAVITY_MPS2
-        * (cg_x * cos_grade + cg_height * sin_grade)
-        / wheelbase
-        + total_mass_kg * net_deceleration_mps2 * cg_height / wheelbase;
+    let total_normal_force_n = total_mass_kg * STANDARD_GRAVITY_MPS2 * cos_grade;
+    let front_normal_force_n =
+        total_mass_kg * STANDARD_GRAVITY_MPS2 * (cg_x * cos_grade + cg_height * sin_grade)
+            / wheelbase
+            + total_mass_kg * net_deceleration_mps2 * cg_height / wheelbase;
     let rear_normal_force_n = total_normal_force_n - front_normal_force_n;
 
     let rear_lift_deceleration_limit_mps2 = if cg_height > 0.0 {
-        Some(
-            STANDARD_GRAVITY_MPS2
-                * ((wheelbase - cg_x) * cos_grade / cg_height - sin_grade),
-        )
+        Some(STANDARD_GRAVITY_MPS2 * ((wheelbase - cg_x) * cos_grade / cg_height - sin_grade))
     } else {
         None
     };
@@ -380,37 +375,30 @@ pub fn braking_screen(case: BrakingCase) -> Result<BrakingScreen, ModelError> {
         case.net_deceleration_mps2,
     )?;
 
-    let grade_gravity_mps2 =
-        STANDARD_GRAVITY_MPS2 * case.grade_angle_rad.sin();
+    let grade_gravity_mps2 = STANDARD_GRAVITY_MPS2 * case.grade_angle_rad.sin();
     let required_deceleration_from_brakes =
         (case.net_deceleration_mps2 + grade_gravity_mps2).max(0.0);
-    let required_total_tire_brake_force_n =
-        case.total_mass_kg * required_deceleration_from_brakes;
-    let requested_front_brake_force_n =
-        required_total_tire_brake_force_n * case.front_brake_share;
+    let required_total_tire_brake_force_n = case.total_mass_kg * required_deceleration_from_brakes;
+    let requested_front_brake_force_n = required_total_tire_brake_force_n * case.front_brake_share;
     let requested_rear_brake_force_n =
         required_total_tire_brake_force_n - requested_front_brake_force_n;
 
-    let front_friction_capacity_n = case.front_tire_friction_coefficient
-        * axle_loads.front_normal_force_n.max(0.0);
-    let rear_friction_capacity_n = case.rear_tire_friction_coefficient
-        * axle_loads.rear_normal_force_n.max(0.0);
-    let front_force_margin_n =
-        front_friction_capacity_n - requested_front_brake_force_n;
-    let rear_force_margin_n =
-        rear_friction_capacity_n - requested_rear_brake_force_n;
+    let front_friction_capacity_n =
+        case.front_tire_friction_coefficient * axle_loads.front_normal_force_n.max(0.0);
+    let rear_friction_capacity_n =
+        case.rear_tire_friction_coefficient * axle_loads.rear_normal_force_n.max(0.0);
+    let front_force_margin_n = front_friction_capacity_n - requested_front_brake_force_n;
+    let rear_force_margin_n = rear_friction_capacity_n - requested_rear_brake_force_n;
 
     let friction_feasible = axle_loads.front_contact_retained
         && axle_loads.rear_contact_retained
         && front_force_margin_n >= -FORCE_EPSILON_N
         && rear_force_margin_n >= -FORCE_EPSILON_N;
 
-    let reaction_distance_m =
-        case.initial_speed_mps * case.rider_reaction_time_s;
-    let kinematic_braking_distance_m = case.initial_speed_mps.powi(2)
-        / (2.0 * case.net_deceleration_mps2);
-    let kinematic_total_stopping_distance_m =
-        reaction_distance_m + kinematic_braking_distance_m;
+    let reaction_distance_m = case.initial_speed_mps * case.rider_reaction_time_s;
+    let kinematic_braking_distance_m =
+        case.initial_speed_mps.powi(2) / (2.0 * case.net_deceleration_mps2);
+    let kinematic_total_stopping_distance_m = reaction_distance_m + kinematic_braking_distance_m;
 
     Ok(BrakingScreen {
         axle_loads,
@@ -474,10 +462,7 @@ pub fn braking_screen_from_mass_points(
         rider_reaction_time_s: parameters.rider_reaction_time_s,
     })?;
 
-    Ok(MassLoadedBrakingScreen {
-        centroid,
-        braking,
-    })
+    Ok(MassLoadedBrakingScreen { centroid, braking })
 }
 
 /// Inputs for a declared downhill potential-energy allocation scenario.
@@ -507,9 +492,7 @@ pub struct DescentEnergyBudget {
     pub friction_brake_heat_wh: f64,
 }
 
-pub fn descent_energy_budget(
-    input: DescentEnergyInput,
-) -> Result<DescentEnergyBudget, ModelError> {
+pub fn descent_energy_budget(input: DescentEnergyInput) -> Result<DescentEnergyBudget, ModelError> {
     positive(input.total_mass_kg, "total_mass_kg")?;
     non_negative(input.vertical_drop_m, "vertical_drop_m")?;
     unit_fraction(
@@ -521,14 +504,10 @@ pub fn descent_energy_budget(
         "regenerative_capture_fraction_of_brake_work",
     )?;
 
-    let potential = input.total_mass_kg
-        * STANDARD_GRAVITY_MPS2
-        * input.vertical_drop_m;
-    let non_braking =
-        potential * input.non_braking_dissipation_fraction;
+    let potential = input.total_mass_kg * STANDARD_GRAVITY_MPS2 * input.vertical_drop_m;
+    let non_braking = potential * input.non_braking_dissipation_fraction;
     let brake_work = potential - non_braking;
-    let regenerative =
-        brake_work * input.regenerative_capture_fraction_of_brake_work;
+    let regenerative = brake_work * input.regenerative_capture_fraction_of_brake_work;
     let friction_heat = brake_work - regenerative;
 
     Ok(DescentEnergyBudget {
@@ -579,19 +558,13 @@ pub fn mission_energy_summary(
         return Err(ModelError::CompletedExceedsAttempts);
     }
 
-    let failed_or_uncompleted_tasks =
-        input.attempted_tasks - input.completed_tasks;
-    let completion_rate =
-        input.completed_tasks as f64 / input.attempted_tasks as f64;
-    let battery_terminal_wh_per_completed_task =
-        if input.completed_tasks == 0 {
-            None
-        } else {
-            Some(
-                input.total_battery_terminal_energy_wh
-                    / input.completed_tasks as f64,
-            )
-        };
+    let failed_or_uncompleted_tasks = input.attempted_tasks - input.completed_tasks;
+    let completion_rate = input.completed_tasks as f64 / input.attempted_tasks as f64;
+    let battery_terminal_wh_per_completed_task = if input.completed_tasks == 0 {
+        None
+    } else {
+        Some(input.total_battery_terminal_energy_wh / input.completed_tasks as f64)
+    };
 
     Ok(MissionEnergySummary {
         total_battery_terminal_energy_wh: input.total_battery_terminal_energy_wh,
@@ -774,9 +747,15 @@ pub mod scenario_envelope {
                     write!(f, "scenario {scenario_id} has no reference for {field}")
                 }
                 Self::EmptyEvidenceReference { scenario_id, field } => {
-                    write!(f, "scenario {scenario_id} has an empty reference for {field}")
+                    write!(
+                        f,
+                        "scenario {scenario_id} has an empty reference for {field}"
+                    )
                 }
-                Self::InvalidScenario { scenario_id, source } => {
+                Self::InvalidScenario {
+                    scenario_id,
+                    source,
+                } => {
                     write!(f, "scenario {scenario_id} is invalid: {source}")
                 }
             }
@@ -858,7 +837,10 @@ pub mod scenario_envelope {
         }
 
         let mut ordered: Vec<&NamedBrakingScenario> = scenarios.iter().collect();
-        if ordered.iter().any(|scenario| scenario.scenario_id.trim().is_empty()) {
+        if ordered
+            .iter()
+            .any(|scenario| scenario.scenario_id.trim().is_empty())
+        {
             return Err(ScenarioEnvelopeError::EmptyScenarioId);
         }
 
@@ -895,10 +877,8 @@ pub mod scenario_envelope {
         let first = outcomes
             .first()
             .expect("non-empty input has at least one outcome");
-        let mut minimum_front_normal_force_n =
-            first.screen.axle_loads.front_normal_force_n;
-        let mut minimum_rear_normal_force_n =
-            first.screen.axle_loads.rear_normal_force_n;
+        let mut minimum_front_normal_force_n = first.screen.axle_loads.front_normal_force_n;
+        let mut minimum_rear_normal_force_n = first.screen.axle_loads.rear_normal_force_n;
         let mut minimum_front_brake_margin_n = first.screen.front_force_margin_n;
         let mut minimum_rear_brake_margin_n = first.screen.rear_force_margin_n;
         let mut minimum_front_normal_scenario_id = first.scenario_id.clone();
@@ -927,8 +907,10 @@ pub mod scenario_envelope {
             }
         }
 
-        let feasible_scenario_count =
-            outcomes.iter().filter(|outcome| outcome.hard_gate_pass).count();
+        let feasible_scenario_count = outcomes
+            .iter()
+            .filter(|outcome| outcome.hard_gate_pass)
+            .count();
         let scenario_count = outcomes.len();
         let infeasible_scenario_count = scenario_count - feasible_scenario_count;
 
@@ -1141,10 +1123,7 @@ pub mod scenario_envelope {
             assert!(!report.all_scenarios_feasible);
             assert_eq!(report.infeasible_scenario_count, 1);
             assert!(report.minimum_rear_normal_force_n < 0.0);
-            assert_eq!(
-                report.minimum_rear_normal_scenario_id,
-                "rear-contact-loss"
-            );
+            assert_eq!(report.minimum_rear_normal_scenario_id, "rear-contact-loss");
         }
 
         #[test]
@@ -1163,7 +1142,10 @@ pub mod scenario_envelope {
             let report = evaluate_scenarios(&scenarios).unwrap();
 
             assert_eq!(report.outcomes[0].evidence, evidence);
-            assert_eq!(report.outcomes[0].evidence.friction.class, EvidenceClass::IndependentTest);
+            assert_eq!(
+                report.outcomes[0].evidence.friction.class,
+                EvidenceClass::IndependentTest
+            );
             // Evidence labels are metadata; a passing analytic screen is not
             // an independent physical test or a product certification.
             assert!(report.all_scenarios_feasible);
@@ -1203,9 +1185,21 @@ mod tests {
     #[test]
     fn integer_centroid_is_invariant_to_input_order() {
         let points = [
-            MassPoint { mass_g: 38_000, x_from_rear_mm: 600, height_above_road_mm: 600 },
-            MassPoint { mass_g: 85_000, x_from_rear_mm: 700, height_above_road_mm: 900 },
-            MassPoint { mass_g: 35_000, x_from_rear_mm: 1_100, height_above_road_mm: 550 },
+            MassPoint {
+                mass_g: 38_000,
+                x_from_rear_mm: 600,
+                height_above_road_mm: 600,
+            },
+            MassPoint {
+                mass_g: 85_000,
+                x_from_rear_mm: 700,
+                height_above_road_mm: 900,
+            },
+            MassPoint {
+                mass_g: 35_000,
+                x_from_rear_mm: 1_100,
+                height_above_road_mm: 550,
+            },
         ];
         let mut reversed = points;
         reversed.reverse();
@@ -1216,7 +1210,10 @@ mod tests {
         assert_eq!(a.total_mass_g, 158_000);
         assert_eq!(a.total_mass_g, b.total_mass_g);
         assert_eq!(a.x_from_rear_m.to_bits(), b.x_from_rear_m.to_bits());
-        assert_eq!(a.height_above_road_m.to_bits(), b.height_above_road_m.to_bits());
+        assert_eq!(
+            a.height_above_road_m.to_bits(),
+            b.height_above_road_m.to_bits()
+        );
         approx(a.total_mass_kg, 158.0, 1.0e-12);
         approx(a.x_from_rear_m, 0.764_556_962_025_316_4, 1.0e-12);
         approx(a.height_above_road_m, 0.750_316_455_696_202_5, 1.0e-12);
@@ -1231,7 +1228,8 @@ mod tests {
             passenger_mass_kg: 30.0,
             accessory_mass_kg: 5.0,
             component_payload_limit_kg: 100.0,
-        }).unwrap();
+        })
+        .unwrap();
 
         approx(result.gross_mass_headroom_kg, 52.0, 1.0e-12);
         approx(result.maximum_payload_allowance_kg, 52.0, 1.0e-12);
@@ -1247,7 +1245,8 @@ mod tests {
             passenger_mass_kg: 0.0,
             accessory_mass_kg: 4.0,
             component_payload_limit_kg: 50.0,
-        }).unwrap();
+        })
+        .unwrap();
 
         approx(result.gross_mass_headroom_kg, 100.4, 1.0e-12);
         approx(result.maximum_payload_allowance_kg, 50.0, 1.0e-12);
@@ -1262,7 +1261,8 @@ mod tests {
             passenger_mass_kg: 45.0,
             accessory_mass_kg: 5.0,
             component_payload_limit_kg: 80.0,
-        }).unwrap();
+        })
+        .unwrap();
 
         approx(result.gross_mass_headroom_kg, -10.0, 1.0e-12);
         approx(result.maximum_payload_allowance_kg, -10.0, 1.0e-12);
@@ -1280,7 +1280,8 @@ mod tests {
             },
             0.0,
             0.0,
-        ).unwrap();
+        )
+        .unwrap();
 
         approx(loads.front_normal_force_n, 941.438_4, 1.0e-6);
         approx(loads.rear_normal_force_n, 823.758_6, 1.0e-6);
@@ -1314,7 +1315,6 @@ mod tests {
         );
     }
 
-
     #[test]
     fn static_downhill_grade_shifts_normal_load_toward_front_contact() {
         let geometry = AxleGeometry {
@@ -1329,9 +1329,7 @@ mod tests {
         assert!(downhill.rear_normal_force_n < flat.rear_normal_force_n);
         approx(
             downhill.front_normal_force_n,
-            180.0 * STANDARD_GRAVITY_MPS2
-                * (0.72 * 0.08_f64.cos() + 0.75 * 0.08_f64.sin())
-                / 1.35,
+            180.0 * STANDARD_GRAVITY_MPS2 * (0.72 * 0.08_f64.cos() + 0.75 * 0.08_f64.sin()) / 1.35,
             1.0e-9,
         );
     }
@@ -1360,8 +1358,7 @@ mod tests {
         let static_loads = axle_normal_loads(180.0, geometry, 0.08, 0.0).unwrap();
         let limit = static_loads.rear_lift_deceleration_limit_mps2.unwrap();
         let at_limit = axle_normal_loads(180.0, geometry, 0.08, limit).unwrap();
-        let beyond_limit =
-            axle_normal_loads(180.0, geometry, 0.08, limit + 0.01).unwrap();
+        let beyond_limit = axle_normal_loads(180.0, geometry, 0.08, limit + 0.01).unwrap();
 
         approx(at_limit.rear_normal_force_n, 0.0, 1.0e-9);
         assert!(beyond_limit.rear_normal_force_n < 0.0);
@@ -1373,8 +1370,7 @@ mod tests {
         case.grade_angle_rad = 0.08;
         let result = braking_screen(case).unwrap();
         let expected = case.total_mass_kg
-            * (case.net_deceleration_mps2
-                + STANDARD_GRAVITY_MPS2 * 0.08_f64.sin());
+            * (case.net_deceleration_mps2 + STANDARD_GRAVITY_MPS2 * 0.08_f64.sin());
 
         approx(result.required_total_tire_brake_force_n, expected, 1.0e-9);
     }
@@ -1407,13 +1403,34 @@ mod tests {
             rear_tire_friction_coefficient: 0.30,
             initial_speed_mps: 6.0,
             rider_reaction_time_s: 1.0,
-        }).unwrap();
+        })
+        .unwrap();
 
-        approx(result.axle_loads.front_normal_force_n, 1_406.121_567_910_926, 1.0e-6);
-        approx(result.axle_loads.rear_normal_force_n, 451.182_668_180_464_6, 1.0e-6);
-        approx(result.required_total_tire_brake_force_n, 528.902_132_386_429_6, 1.0e-6);
-        approx(result.front_friction_capacity_n, 492.142_548_768_824_04, 1.0e-6);
-        approx(result.rear_friction_capacity_n, 135.354_800_454_139_37, 1.0e-6);
+        approx(
+            result.axle_loads.front_normal_force_n,
+            1_406.121_567_910_926,
+            1.0e-6,
+        );
+        approx(
+            result.axle_loads.rear_normal_force_n,
+            451.182_668_180_464_6,
+            1.0e-6,
+        );
+        approx(
+            result.required_total_tire_brake_force_n,
+            528.902_132_386_429_6,
+            1.0e-6,
+        );
+        approx(
+            result.front_friction_capacity_n,
+            492.142_548_768_824_04,
+            1.0e-6,
+        );
+        approx(
+            result.rear_friction_capacity_n,
+            135.354_800_454_139_37,
+            1.0e-6,
+        );
         assert!(result.front_force_margin_n > 0.0);
         assert!(result.rear_force_margin_n < 0.0);
         assert!(!result.friction_feasible);
@@ -1435,7 +1452,8 @@ mod tests {
             rear_tire_friction_coefficient: 0.8,
             initial_speed_mps: 5.0,
             rider_reaction_time_s: 1.0,
-        }).unwrap();
+        })
+        .unwrap();
 
         assert!(result.axle_loads.front_normal_force_n > 0.0);
         assert!(result.axle_loads.rear_normal_force_n < 0.0);
@@ -1448,8 +1466,16 @@ mod tests {
         let result = braking_screen(flat_dry_case()).unwrap();
 
         approx(result.reaction_distance_m, 6.944_444_444_444_445, 1.0e-9);
-        approx(result.kinematic_braking_distance_m, 9.645_061_728_395_062, 1.0e-9);
-        approx(result.kinematic_total_stopping_distance_m, 16.589_506_172_839_506, 1.0e-9);
+        approx(
+            result.kinematic_braking_distance_m,
+            9.645_061_728_395_062,
+            1.0e-9,
+        );
+        approx(
+            result.kinematic_total_stopping_distance_m,
+            16.589_506_172_839_506,
+            1.0e-9,
+        );
     }
 
     #[test]
@@ -1459,7 +1485,8 @@ mod tests {
             vertical_drop_m: 100.0,
             non_braking_dissipation_fraction: 0.25,
             regenerative_capture_fraction_of_brake_work: 0.50,
-        }).unwrap();
+        })
+        .unwrap();
 
         approx(result.gravitational_potential_energy_j, 176_519.7, 1.0e-6);
         approx(
@@ -1480,7 +1507,8 @@ mod tests {
             total_battery_terminal_energy_wh: 900.0,
             attempted_tasks: 10,
             completed_tasks: 8,
-        }).unwrap();
+        })
+        .unwrap();
 
         assert_eq!(result.failed_or_uncompleted_tasks, 2);
         approx(result.completion_rate, 0.8, 1.0e-12);
@@ -1497,7 +1525,8 @@ mod tests {
             total_battery_terminal_energy_wh: 900.0,
             attempted_tasks: 10,
             completed_tasks: 0,
-        }).unwrap();
+        })
+        .unwrap();
 
         assert_eq!(result.failed_or_uncompleted_tasks, 10);
         assert_eq!(result.battery_terminal_wh_per_completed_task, None);
@@ -1506,9 +1535,21 @@ mod tests {
     #[test]
     fn mass_point_layout_flows_directly_into_braking_screen() {
         let points = [
-            MassPoint { mass_g: 38_000, x_from_rear_mm: 600, height_above_road_mm: 600 },
-            MassPoint { mass_g: 90_000, x_from_rear_mm: 700, height_above_road_mm: 900 },
-            MassPoint { mass_g: 30_000, x_from_rear_mm: 1_050, height_above_road_mm: 750 },
+            MassPoint {
+                mass_g: 38_000,
+                x_from_rear_mm: 600,
+                height_above_road_mm: 600,
+            },
+            MassPoint {
+                mass_g: 90_000,
+                x_from_rear_mm: 700,
+                height_above_road_mm: 900,
+            },
+            MassPoint {
+                mass_g: 30_000,
+                x_from_rear_mm: 1_050,
+                height_above_road_mm: 750,
+            },
         ];
         let loaded = braking_screen_from_mass_points(
             &points,
@@ -1522,7 +1563,8 @@ mod tests {
                 initial_speed_mps: 5.0,
                 rider_reaction_time_s: 1.0,
             },
-        ).unwrap();
+        )
+        .unwrap();
 
         assert_eq!(loaded.centroid.total_mass_g, 158_000);
         approx(
@@ -1537,8 +1579,16 @@ mod tests {
     #[test]
     fn moving_the_same_cargo_rearward_changes_braking_load_transfer() {
         let base = [
-            MassPoint { mass_g: 38_000, x_from_rear_mm: 600, height_above_road_mm: 600 },
-            MassPoint { mass_g: 90_000, x_from_rear_mm: 700, height_above_road_mm: 900 },
+            MassPoint {
+                mass_g: 38_000,
+                x_from_rear_mm: 600,
+                height_above_road_mm: 600,
+            },
+            MassPoint {
+                mass_g: 90_000,
+                x_from_rear_mm: 700,
+                height_above_road_mm: 900,
+            },
         ];
         let forward_cargo = MassPoint {
             mass_g: 30_000,
@@ -1564,10 +1614,8 @@ mod tests {
             rider_reaction_time_s: 1.0,
         };
 
-        let forward_screen =
-            braking_screen_from_mass_points(&forward, 1.35, parameters).unwrap();
-        let rearward_screen =
-            braking_screen_from_mass_points(&rearward, 1.35, parameters).unwrap();
+        let forward_screen = braking_screen_from_mass_points(&forward, 1.35, parameters).unwrap();
+        let rearward_screen = braking_screen_from_mass_points(&rearward, 1.35, parameters).unwrap();
 
         assert_eq!(
             forward_screen.centroid.total_mass_g,
@@ -1586,9 +1634,21 @@ mod tests {
     #[test]
     fn loaded_braking_screen_is_invariant_to_mass_point_order() {
         let points = [
-            MassPoint { mass_g: 38_000, x_from_rear_mm: 600, height_above_road_mm: 600 },
-            MassPoint { mass_g: 90_000, x_from_rear_mm: 700, height_above_road_mm: 900 },
-            MassPoint { mass_g: 30_000, x_from_rear_mm: 1_050, height_above_road_mm: 750 },
+            MassPoint {
+                mass_g: 38_000,
+                x_from_rear_mm: 600,
+                height_above_road_mm: 600,
+            },
+            MassPoint {
+                mass_g: 90_000,
+                x_from_rear_mm: 700,
+                height_above_road_mm: 900,
+            },
+            MassPoint {
+                mass_g: 30_000,
+                x_from_rear_mm: 1_050,
+                height_above_road_mm: 750,
+            },
         ];
         let mut reversed = points;
         reversed.reverse();
@@ -1639,7 +1699,8 @@ mod tests {
             },
             FRAC_PI_2,
             2.0,
-        ).unwrap_err();
+        )
+        .unwrap_err();
         assert_eq!(
             error,
             ModelError::InvalidGeometry("grade angle must have positive road-normal cosine")
@@ -1666,6 +1727,3 @@ mod tests {
         );
     }
 }
-
-
-
