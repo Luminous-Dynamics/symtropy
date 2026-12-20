@@ -597,14 +597,61 @@ fn make_worker_transitions(seed: u64, family_index: u64) -> Vec<Value> {
     rows
 }
 
+fn make_operation_time_windows(seed: u64, family_index: u64) -> Vec<Value> {
+    let aging_max = 5 + (draw(seed, family_index, 201, 202) % 3);
+    vec![
+        json!({
+            "constraint_id": "WINDOW-AGING-A-0-1",
+            "from_operation_id": "JOB-A-OP-0",
+            "to_operation_id": "JOB-A-OP-1",
+            "window_type": "AGING_WINDOW",
+            "minimum_lag_ticks": 1,
+            "maximum_lag_ticks": aging_max,
+            "material_state_id": "MATERIAL-AGE-STATE-A",
+            "out_of_window_disposition": "HOLD_REQUALIFY",
+        }),
+        json!({
+            "constraint_id": "WINDOW-INSPECTION-B-0-1",
+            "from_operation_id": "JOB-B-OP-0",
+            "to_operation_id": "JOB-B-OP-1",
+            "window_type": "INSPECTION_EXPIRY_WINDOW",
+            "minimum_lag_ticks": 0,
+            "maximum_lag_ticks": 3,
+            "material_state_id": "INSPECTION-VALIDITY-B",
+            "out_of_window_disposition": "REINSPECT",
+        }),
+        json!({
+            "constraint_id": "WINDOW-POOL-C-1-2",
+            "from_operation_id": "JOB-C-OP-1",
+            "to_operation_id": "JOB-C-OP-2",
+            "window_type": "PROCESS_DWELL_WINDOW",
+            "minimum_lag_ticks": 0,
+            "maximum_lag_ticks": 5,
+            "material_state_id": "PROCESS-DWELL-C",
+            "out_of_window_disposition": "REWORK_REQUIRED",
+        }),
+    ]
+}
+
 fn make_case(family: &Value, seed: u64, master_seed: u64, family_index: u64) -> Value {
     let family_id = family["scenario_family_id"]
         .as_str()
         .unwrap_or("invalid-family");
     let split = family["split"].as_str().unwrap_or("development");
-    let due_a = 2 + (draw(master_seed, family_index, seed, 101) % 3);
-    let due_b = 2 + (draw(master_seed, family_index, seed, 102) % 3);
-    let due_c = 3 + (draw(master_seed, family_index, seed, 103) % 2);
+    let due_date_regime = if seed % 2 == 0 {
+        "END_OF_HORIZON"
+    } else {
+        "DISTRIBUTED"
+    };
+    let (due_a, due_b, due_c) = if due_date_regime == "END_OF_HORIZON" {
+        (4_u64, 4_u64, 4_u64)
+    } else {
+        (
+            2 + (draw(master_seed, family_index, seed, 101) % 2),
+            3 + (draw(master_seed, family_index, seed, 102) % 2),
+            4_u64,
+        )
+    };
 
     let jobs = vec![
         json!({
@@ -795,10 +842,12 @@ fn make_case(family: &Value, seed: u64, master_seed: u64, family_index: u64) -> 
         "scenario_family_id": family_id,
         "split": split,
         "seed": seed,
+        "due_date_regime": due_date_regime,
         "horizon_epochs": HORIZON_EPOCHS,
         "ticks_per_epoch": 8,
         "jobs": jobs,
         "operations": operations,
+        "operation_time_windows": make_operation_time_windows(seed, family_index),
         "machines": make_machines(family_id),
         "workers": make_workers(family_id),
         "machine_setup_times": make_machine_setup_times(seed, family_index),
@@ -958,6 +1007,46 @@ fn validate_case(case: &Value) -> Result<(), String> {
     }
 
     validate_operation_graph(case)?;
+
+    let mut direct_edges = HashSet::new();
+    for operation in operations {
+        let operation_id = required_string(operation, "operation_id")?;
+        for predecessor in required_array(operation, "predecessor_operation_ids")? {
+            let predecessor_id = predecessor
+                .as_str()
+                .ok_or_else(|| fail("predecessor_id_not_string"))?;
+            direct_edges.insert((predecessor_id.to_owned(), operation_id.to_owned()));
+        }
+    }
+    let mut window_ids = HashSet::new();
+    let mut aging_window_found = false;
+    for window in required_array(case, "operation_time_windows")? {
+        let window_id = required_string(window, "constraint_id")?;
+        if !window_ids.insert(window_id) {
+            return Err(fail("duplicate_operation_time_window_id"));
+        }
+        let from_operation = required_string(window, "from_operation_id")?;
+        let to_operation = required_string(window, "to_operation_id")?;
+        if !direct_edges.contains(&(from_operation.to_owned(), to_operation.to_owned())) {
+            return Err(fail("operation_time_window_not_on_direct_precedence_edge"));
+        }
+        let minimum = required_u64(window, "minimum_lag_ticks")?;
+        let maximum = required_u64(window, "maximum_lag_ticks")?;
+        if minimum > maximum {
+            return Err(fail("operation_time_window_bounds_inverted"));
+        }
+        if required_string(window, "window_type")? == "AGING_WINDOW" {
+            aging_window_found = true;
+            if minimum == 0 {
+                return Err(fail("aging_window_requires_positive_minimum_dwell"));
+            }
+        }
+        required_string(window, "material_state_id")?;
+        required_string(window, "out_of_window_disposition")?;
+    }
+    if !aging_window_found {
+        return Err(fail("case_missing_aging_window"));
+    }
 
     let mut total_probability = 0_u64;
     for scenario in required_array(case, "scenarios")? {
@@ -1332,6 +1421,60 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn due_date_regimes_are_balanced_within_every_family() {
+        let generated = corpus();
+        for family in generated["family_manifest"].as_array().unwrap() {
+            let family_id = family["scenario_family_id"].as_str().unwrap();
+            let cases: Vec<&Value> = generated["cases"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|case| case["scenario_family_id"] == family_id)
+                .collect();
+            assert_eq!(
+                cases.iter().filter(|case| case["due_date_regime"] == "END_OF_HORIZON").count(),
+                10
+            );
+            assert_eq!(
+                cases.iter().filter(|case| case["due_date_regime"] == "DISTRIBUTED").count(),
+                10
+            );
+        }
+    }
+
+    #[test]
+    fn process_time_windows_are_on_precedence_edges() {
+        let generated = corpus();
+        for case in generated["cases"].as_array().unwrap() {
+            let windows = case["operation_time_windows"].as_array().unwrap();
+            assert!(windows.iter().any(|window| window["window_type"] == "AGING_WINDOW"));
+            for window in windows {
+                let from = window["from_operation_id"].as_str().unwrap();
+                let to = window["to_operation_id"].as_str().unwrap();
+                assert!(case["operations"].as_array().unwrap().iter().any(|operation| {
+                    operation["operation_id"] == to
+                        && operation["predecessor_operation_ids"]
+                            .as_array()
+                            .unwrap()
+                            .iter()
+                            .any(|predecessor| predecessor.as_str() == Some(from))
+                }));
+            }
+        }
+    }
+
+    #[test]
+    fn inverted_process_time_window_fails_closed() {
+        let mut generated = corpus();
+        let case = &mut generated["cases"][0];
+        case["operation_time_windows"][0]["maximum_lag_ticks"] = json!(0);
+        assert_eq!(
+            validate_case(case),
+            Err("operation_time_window_bounds_inverted".to_owned())
+        );
     }
 
     #[test]
