@@ -6,7 +6,7 @@ on:
     paths:
       - "docs/research/HUMANITARIAN_FACILITY_SERVICE_COMPOSITION_001.md"
       - "docs/research/schemas/humanitarian_facility_service_profile_v0.1.schema.json"
-      - "docs/research/fixtures/humanitarian_clinic_synthetic_v0.1.json"
+      - "docs/research/fixtures/humanitarian_*_synthetic_v0.1.json"
       - "tools/humanitarian-facility/**"
       - ".github/workflows/humanitarian-facility-profile.yml"
   push:
@@ -15,7 +15,7 @@ on:
     paths:
       - "docs/research/HUMANITARIAN_FACILITY_SERVICE_COMPOSITION_001.md"
       - "docs/research/schemas/humanitarian_facility_service_profile_v0.1.schema.json"
-      - "docs/research/fixtures/humanitarian_clinic_synthetic_v0.1.json"
+      - "docs/research/fixtures/humanitarian_*_synthetic_v0.1.json"
       - "tools/humanitarian-facility/**"
       - ".github/workflows/humanitarian-facility-profile.yml"
   workflow_dispatch:
@@ -50,26 +50,38 @@ jobs:
         run: test "$(git rev-parse HEAD)" = "$EXPECTED_COMMIT"
       - name: Run profile semantic and adversarial tests
         run: python -m unittest discover -s tools/humanitarian-facility -p 'test_*.py' -v
-      - name: Emit deterministic synthetic profile receipt
-        run: python tools/humanitarian-facility/validate_profile.py docs/research/fixtures/humanitarian_clinic_synthetic_v0.1.json > humanitarian-facility-profile-receipt.json
-      - name: Check claim ceiling and fail-closed disposition
+      - name: Emit deterministic synthetic profile receipts
+        run: |
+          mkdir -p humanitarian-facility-profile-receipts
+          for profile in docs/research/fixtures/humanitarian_*_synthetic_v0.1.json; do
+            name="$(basename "${profile%.json}")"
+            python tools/humanitarian-facility/validate_profile.py "$profile" > "humanitarian-facility-profile-receipts/${name}.receipt.json"
+          done
+      - name: Check claim ceilings and fail-closed dispositions
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
-          r = json.loads(Path('humanitarian-facility-profile-receipt.json').read_text())
-          assert r['valid'] is True
-          assert r['deployment_authorized'] is False
-          assert r['physical_work_authorized'] is False
-          assert r['claim_ceiling'] == 'SYNTHETIC_PROFILE_STRUCTURE_ONLY'
-          assert r['owner_output_references_present'] is False
-          assert r['composition_disposition'] == 'INCOMPLETE_NEEDS_OWNER_OUTPUTS_OR_CORRECTION'
-          assert r['service_dispositions']['drinking-water'] == 'ZERO_CREDIT_QUALITY_NOT_ADMITTED_OR_UNKNOWN'
+          profiles = sorted(Path('docs/research/fixtures').glob('humanitarian_*_synthetic_v0.1.json'))
+          receipts = sorted(Path('humanitarian-facility-profile-receipts').glob('*.receipt.json'))
+          assert len(profiles) == 3, [p.name for p in profiles]
+          assert len(receipts) == 3, [p.name for p in receipts]
+          for path in receipts:
+              r = json.loads(path.read_text())
+              assert r['valid'] is True, (path.name, r.get('errors'))
+              assert r['deployment_authorized'] is False
+              assert r['physical_work_authorized'] is False
+              assert r['claim_ceiling'] == 'SYNTHETIC_PROFILE_STRUCTURE_ONLY'
+              assert r['owner_output_references_present'] is False
+              assert r['composition_disposition'] == 'INCOMPLETE_NEEDS_OWNER_OUTPUTS_OR_CORRECTION'
+              for service_id, disposition in r['service_dispositions'].items():
+                  if service_id in {'drinking-water', 'hygiene-water'}:
+                      assert disposition == 'ZERO_CREDIT_QUALITY_NOT_ADMITTED_OR_UNKNOWN'
           PY
-      - name: Upload synthetic profile receipt
+      - name: Upload synthetic profile receipts
         uses: actions/upload-artifact@v4
         with:
-          name: humanitarian-facility-profile-${{ github.event.pull_request.head.sha || github.sha }}
-          path: humanitarian-facility-profile-receipt.json
+          name: humanitarian-facility-profiles-${{ github.event.pull_request.head.sha || github.sha }}
+          path: humanitarian-facility-profile-receipts/*.json
           if-no-files-found: error
           retention-days: 30
