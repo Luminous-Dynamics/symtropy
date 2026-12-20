@@ -28,6 +28,15 @@ Initial Rust domain implementation for LITHOS-FORM-002.
 - Circulation route continuity and access-class checks.
 - Great Archive programme fixture with 19 spaces, 19 relationships and explicit forbidden relationships.
 
+### Decision-focused evaluation queries
+
+- Typed evaluation queries bind candidate artifact, claim, evaluator/version, fidelity, cost basis, information-gain estimate and decision relevance.
+- Hard claims are prioritized before soft objectives.
+- Candidate queries are filtered into a non-dominated frontier across information gain, decision relevance, normalized cost and hard-gate authority.
+- Deterministic tie-breaks are auditable; no weighted scalar combines safety and design objectives.
+- A hard-gate closure requires a hard qualification query, sufficient fidelity and an explicit qualification-policy reference. The host must still authenticate that policy reference against its trusted registry.
+- The selector does not calculate information gain or implement Bayesian optimization; it validates estimates supplied by an acquisition model.
+
 ### Rectangular stock-layout validator
 
 - Low-fidelity 2D slab placement validation.
@@ -42,9 +51,11 @@ Within this crate:
 
 - [Candidate schema](schema/candidate.schema.json)
 - [Spatial programme graph schema](schema/programme_graph.schema.json)
+- [Decision evaluation query schema](schema/decision_query.schema.json)
 - [Unknown-evidence candidate fixture](fixtures/great_archive_candidate_unknown.json)
 - [Unknown material passport fixture](fixtures/material_passport_unknown.json)
 - [Great Archive programme graph fixture](fixtures/great_archive_programme_graph.json)
+- [Decision query queue fixture](fixtures/decision_query_queue.json) — hard screening, authorized qualification and soft objective trade-off.
 
 Research-level material fixtures and benchmarks:
 
@@ -54,7 +65,7 @@ Research-level material fixtures and benchmarks:
 - [Geometry adapter conformance protocol](../../../docs/research/lithos-form-002/GEOMETRY_ADAPTER_CONFORMANCE_v0.2.md) and manifest/schema.
 - [Decision value-of-information protocol](../../../docs/research/lithos-form-002/DECISION-001_VALUE_OF_INFORMATION.md) and query manifest/schema.
 
-The source currently contains 54 authored unit tests across grammar/evidence, material passports, spatial programmes and rectangular stock-layout validation. **They have not been executed.** A JSON fixture being committed or fetched is not a substitute for a Cargo test run.
+The source currently contains 67 authored unit tests across grammar/evidence, material passports, spatial programmes, rectangular stock-layout validation and decision-query selection. **They have not been executed.** A JSON fixture being committed or fetched is not a substitute for a Cargo test run.
 
 ## Explicitly not included
 
