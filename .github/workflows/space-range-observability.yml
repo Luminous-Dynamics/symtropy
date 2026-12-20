@@ -9,7 +9,7 @@ on:
       - ".github/workflows/space-range-observability.yml"
   push:
     branches:
-      - main
+      - "**"
     paths:
       - "tools/space-range-observability-bench/**"
       - "research/spacecraft/range-observability-known-answer-v0.1.json"
