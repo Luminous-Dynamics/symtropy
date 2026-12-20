@@ -1376,7 +1376,7 @@ fn build() -> Result<(Value, String), String> {
         .map_err(|error| fail(format!("manifest_parse:{error}")))?;
     validate_schema(&manifest, MANIFEST_SCHEMA_JSON)?;
     if required_string(&manifest, "schema_id")?
-        != "https://luminousdynamics.io/schemas/mfg-policy-hardness-manifest-v0.2"
+        != "https://luminousdynamics.io/schemas/mfg-dual-resource-policy-manifest-v0.2"
         || required_string(&manifest, "benchmark_id")? != "MFG-POLICY-HARDNESS-002"
     {
         return Err(fail("manifest_identity_invalid"));
