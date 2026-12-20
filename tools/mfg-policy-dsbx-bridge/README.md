@@ -16,6 +16,8 @@ Symtropy adds a separate, optimizer-neutral policy boundary:
 - Bind the selection to the exact envelope digest.
 - Independently check that the returned job/group/machine tuple is in the original legal-action set.
 
+The initial emergency-job set from DynaSchedBench scenario context is forwarded only as a per-ready-job boolean and receives the same dominant base priority as native PDR. The runner passes the same initial emergency list to both native and bridge agents. This mirrors the snapshot-path PDR behavior; it does not import future event schedules or dynamically change the reset-time emergency set.
+
 The bridge does not label simulator legality as qualification, whole-schedule feasibility, product acceptance or production authorization. That is the separation between a benchmark's legal-action API and Symtropy's evidence/admissibility layer.
 
 ## Two-stage PDR semantics
@@ -63,7 +65,7 @@ The selection receipt records this tie-break policy. Comparative runs must use t
 
 The envelope has strict L1, L2 and L3 profiles. These are bridge-defined exposure tiers to support controlled ablations; they are not claimed to reproduce the paper's exact prompt/profile content byte-for-byte.
 
-- L1: current time, ready-operation attributes, machine availability/status/speed/workload, and legal actions.
+- L1: current time, ready-operation attributes (including the scenario's initial emergency marker), machine availability/status/speed/workload, and legal actions.
 - L2: L1 plus system progress counters and observed event counters.
 - L3: L2 plus due date and job weight for jobs currently represented in the ready-operation set only.
 
