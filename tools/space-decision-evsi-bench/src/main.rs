@@ -753,7 +753,7 @@ fn evaluate_proposal<'a>(
     } else {
         0
     };
-    let independent_net = i64::try_from(independent_gross).unwrap_or(i64::MAX) - cost as i64;
+    let independent_net = i64::try_from(independent_gross).unwrap_or(i64::MAX) - cost;
     let per_ms = calculation.gross_evsi_q32 / model.expected_latency_ms;
     let per_mj = calculation.gross_evsi_q32 / model.expected_energy_mj;
 
