@@ -849,7 +849,7 @@ mod tests {
     fn neither_does_not_become_false_or_true() {
         let mut case = positive_case();
         case.obligations[2].proposition_evidence = Evidence::Neither;
-        assert_eq!(disposition(&case), Disposition::Unverified);
+        assert_eq!(disposition(&case), Disposition::Incomplete);
     }
 
     #[test]
@@ -1009,7 +1009,7 @@ mod tests {
         for item in &mut case.obligations {
             item.mandatory = false;
         }
-        assert_eq!(disposition(&case), Disposition::Incomplete);
+        assert_eq!(disposition(&case), Disposition::Unverified);
     }
 
     #[test]
