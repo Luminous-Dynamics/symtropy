@@ -279,6 +279,11 @@ def main() -> int:
         return 1
 
     expected = boundary_commitment(fixture["authority_boundary"])
+    print("COMPUTED_EXPECTED_BOUNDARY_SHA256=" + expected)
+    print("COMPUTED_ARCHITECTURE_DERIVATION_SHA256=" + derivation_commitment(fixture["boundary_derivations"]["architecture"]))
+    print("COMPUTED_CLAIM_DERIVATION_SHA256=" + derivation_commitment(fixture["boundary_derivations"]["claim_obligations"]))
+    print("COMPUTED_OWNER_CENSUS_SHA256=" + census_commitment(fixture["owner_census"]))
+    print("COMPUTED_OBSERVER_CENSUS_SHA256=" + census_commitment(fixture["observer_census"]))
     if fixture["authority_boundary"]["expected_boundary_sha256"] != expected:
         raise SystemExit(
             "FAIL: expected-boundary digest is stale: "
