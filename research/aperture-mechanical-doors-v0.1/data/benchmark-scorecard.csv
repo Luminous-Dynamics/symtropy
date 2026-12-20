@@ -1,0 +1,13 @@
+dimension,metric,definition,measurement_boundary,proposed_target,gate_type,evidence_required,notes
+motion,breakaway_torque_nm,Peak torque to initiate motion,Complete installed specimen,Baseline then >=20% P95 improvement vs matched comparator,score_after_safety,Calibrated torque or force plus radius trace,Declare direction and angle
+motion,p95_running_torque_nm,95th percentile steady-motion torque,Declared angular range and speed,>=20% lower than matched comparator with confidence interval supporting effect,score_after_safety,Raw torque-angle trace and analysis code,Do not average unlike specimens or modes
+motion,hysteresis_energy_j,Integral of torque-angle loop,Declared opening/closing cycle,Reduce avoidable dissipation without loss of control,score_after_safety,Paired opening/closing trace,Separate closer energy and friction if identifiable
+geometry,reveal_drift_mm,Post-cycle minus baseline reveal,Whole installed perimeter,No functional interference or latch loss; publish distribution,hard_function_gate,Metrology map and uncertainty,No arbitrary universal gap limit
+structure,residual_deflection_mm,Residual displacement after load removal,Leaf frame support and anchor,Within engineer-approved envelope,hard_gate,Structural calculation plus measurement,No allowable inferred here
+durability,cycles_to_defined_failure,Cycles until predeclared failure,Complete assembly,100000 initial research target; higher duty-specific,hard_gate_then_score,Cycle log and inspection record,Select applicable method
+service,p90_module_replacement_min,P90 replacement time,Complete installed system,Establish baseline then reduce without finish damage,score,Timed service protocol,Declare operator skill and tools
+environment,pressure_sensitivity_nm_per_pa,Change in yaw torque per pressure difference,Complete door at declared pressure range,Model-to-measurement agreement within uncertainty,score,Synchronized pressure and torque trace,Do not extrapolate
+envelope,air_leakage_m3_h_m2,Leakage normalized by area and pressure,Complete installed opening,Meet project target and maintain after cycling,hard_gate,Standardized pressure test,Exact method required
+envelope,acoustic_rating_db,Standardized airborne sound insulation,Complete laboratory assembly,Project-specific target only,hard_gate,Accredited lab report in scope,Not mechanism noise
+evidence,claim_traceability_pct,Numeric claims linked to passport/raw data,Claim register,100%,hard_gate,Automated claim registry audit,Unknown claims stay unpublished
+safety,critical_gate_status,Structural/fire/egress/access/pinch requirements,Project and jurisdiction,All applicable gates pass,non_compensable,Qualified reviewer sign-off,Never average safety
