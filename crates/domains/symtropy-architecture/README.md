@@ -56,6 +56,7 @@ Within this crate:
 - [Unknown material passport fixture](fixtures/material_passport_unknown.json)
 - [Great Archive programme graph fixture](fixtures/great_archive_programme_graph.json)
 - [Decision query queue fixture](fixtures/decision_query_queue.json) — hard screening, authorized qualification and soft objective trade-off.
+- [Geometry adapter result schema](../../../docs/research/lithos-form-002/geometry_adapter_result.schema.json) and PASS/UNSUPPORTED schema-only examples.
 
 Research-level material fixtures and benchmarks:
 
