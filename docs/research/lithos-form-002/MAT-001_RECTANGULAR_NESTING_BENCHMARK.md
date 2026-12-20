@@ -32,6 +32,12 @@ Five pieces cannot fit by area: 770,000 mm² exceeds the 684,400 mm² interior. 
 
 RNS-002's no-cut stripe divides the usable interior into two 580 mm-wide regions. Two parts fit vertically in each region. RNS-003 is infeasible for all five requested parts by area bound.
 
+## Deterministic search baseline
+
+The crate now contains a bottom-left rectangle-packing baseline. It processes parts by descending area and stable ID, searches 0°/90° orientations, proposes positions from stock, no-cut and placed-part edges, and validates each candidate placement against margin, kerf, thickness and exclusion zones. It computes no-cut-zone union area without double counting and returns a conservative area-based upper bound.
+
+The algorithm is a deterministic heuristic, not an exact optimizer. It reports `upper_bound_attained` only when its placed count reaches the valid area upper bound. The frozen fixture test now runs the search for RNS-001 through RNS-004. These are authored tests; they must pass the exact-head Cargo workflow before being treated as executed evidence.
+
 ## Comparison arms
 
 Compare a human/fabricator layout, bottom-left or shelf heuristic, guillotine heuristic where applicable, exact exhaustive search, LITHOS search, and any external tool that can represent the same constraints.
