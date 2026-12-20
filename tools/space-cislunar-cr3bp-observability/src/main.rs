@@ -500,9 +500,12 @@ fn build_window_sensitivity(
     sigma: f64,
     characteristic_rate: f64,
 ) -> Result<Vec<[f64; STATE_DIM]>, String> {
+    // Measurement steps are j=1..W: predict the next W observations
+    // from the current reference epoch, rather than reusing a measurement
+    // at the current epoch that has already informed the current state.
     let local = propagate_local_window(
         target_reference[start],
-        window_length,
+        window_length + 1,
         interval_step,
         substeps,
         mu,
@@ -516,8 +519,8 @@ fn build_window_sensitivity(
         characteristic_rate,
         characteristic_rate,
     ];
-    let observer_window = &observer_reference[start..start + window_length];
-    for (local_row, observer) in local.iter().zip(observer_window.iter()) {
+    let observer_window = &observer_reference[start + 1..start + window_length + 1];
+    for (local_row, observer) in local.iter().skip(1).zip(observer_window.iter()) {
         let state: State = std::array::from_fn(|index| local_row[index]);
         let relative_rotating = [
             state[0] - observer[0],
@@ -635,7 +638,7 @@ fn summarize_windows(
     let intervals = numerical.measurement_intervals_per_orbit;
     let stride = numerical.window_stride_measurements;
     for start in (0..intervals).step_by(stride) {
-        if start + window_length > intervals + 1 {
+        if start + window_length > intervals {
             continue;
         }
         let rows = build_window_sensitivity(
