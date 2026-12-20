@@ -86,7 +86,8 @@ jobs:
 
     # Standalone CFI-Space research crates are intentionally outside the
     # production workspace. Validate them explicitly so they cannot be
-    # silently omitted from the normal cross-platform matrix.
+    # silently omitted from the normal cross-platform matrix. Research branches
+    # are included in the push trigger so this gate runs before merge.
     - name: Format Cislunar CR3BP Benchmark
       if: ${{ hashFiles('tools/space-cislunar-cr3bp-observability/Cargo.toml') != '' }}
       run: cargo fmt --manifest-path tools/space-cislunar-cr3bp-observability/Cargo.toml -- --check
