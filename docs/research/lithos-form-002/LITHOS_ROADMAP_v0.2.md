@@ -16,7 +16,7 @@ The product is not a style generator and not a substitute for BIM, CAD, engineer
 | Workstream | Current state | Evidence boundary |
 |---|---|---|
 | FORM-001 | Eight archetypes, 21 identities, three tectonic directions, Great Archive brief and review protocols in PR #8289 | Research specification; no qualified design |
-| FORM-002 | Typed rule contract, fail-closed qualification crate, JSON schema, tests and candidate fixture in PR #8302 | Exact-head CI schema stage passed; Rust formatting initially failed and was corrected; current-head Rust tests/Clippy still pending |
+| FORM-002 | Typed rule contract, fail-closed qualification crate, JSON schemas, evidence/provenance models, typed material/programme/decision/geometry models and fixtures in PR #8302 | PASS on exact head 5331600: 9 schema/fixture pairs, rustfmt, 76 Rust tests and strict Clippy; see CI validation receipt |
 | ARCH-001 | Nine A1–C3 concept cards, shared programme graph and machine-readable concept dataset | Schematic hypotheses; not scaled plans, CAD geometry or engineering |
 | OPT-001 | Multi-fidelity/SOTA protocol with 2025/2026 optimization comparators | Targets proposed; no benchmark run |
 | DECISION-001 | Value-of-information search across candidates, claims and fidelity levels; typed Rust query selector, Pareto frontier, authorization-policy reference and checked-in fixture; constrained and decoupled Knowledge Gradient comparators | Query-selection primitive authored; no BO/acquisition model or benchmark run; policy references require host authentication |
