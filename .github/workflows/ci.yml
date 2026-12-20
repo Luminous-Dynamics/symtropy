@@ -229,5 +229,39 @@ jobs:
       if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-distributed-consensus-challenger.py') != '' }}
       run: python3 scripts/space-distributed-consensus-parity.py --rust /tmp/distributed-consensus-rust.json --python /tmp/distributed-consensus-python.json
 
+    - name: Format Distributed Consensus Benchmark
+      if: ${{ hashFiles('tools/space-distributed-consensus-bench/Cargo.toml') != '' }}
+      run: cargo fmt --manifest-path tools/space-distributed-consensus-bench/Cargo.toml -- --check
+
+    - name: Clippy Distributed Consensus Benchmark
+      if: ${{ hashFiles('tools/space-distributed-consensus-bench/Cargo.toml') != '' }}
+      run: cargo clippy --manifest-path tools/space-distributed-consensus-bench/Cargo.toml --all-targets -- -D warnings
+
+    - name: Test Distributed Consensus Benchmark
+      if: ${{ hashFiles('tools/space-distributed-consensus-bench/Cargo.toml') != '' }}
+      run: cargo test --manifest-path tools/space-distributed-consensus-bench/Cargo.toml
+
+    - name: Set up Python (Distributed Consensus Challenger)
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-distributed-consensus-challenger.py') != '' }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install Pinned NumPy (Distributed Consensus Challenger)
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-distributed-consensus-challenger.py') != '' }}
+      run: python -m pip install --disable-pip-version-check --only-binary=:all: numpy==2.2.6
+
+    - name: Generate Rust Distributed Consensus Receipt
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-distributed-consensus-challenger.py') != '' }}
+      run: cargo run --quiet --manifest-path tools/space-distributed-consensus-bench/Cargo.toml -- research/spacecraft/distributed-consensus-known-answer-v0.1.json > /tmp/distributed-consensus-rust.json
+
+    - name: Generate NumPy Distributed Consensus Receipt
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-distributed-consensus-challenger.py') != '' }}
+      run: python3 scripts/space-distributed-consensus-challenger.py --fixture research/spacecraft/distributed-consensus-known-answer-v0.1.json --output /tmp/distributed-consensus-python.json
+
+    - name: Compare Distributed Consensus Receipts
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-distributed-consensus-challenger.py') != '' }}
+      run: python3 scripts/space-distributed-consensus-parity.py --rust /tmp/distributed-consensus-rust.json --python /tmp/distributed-consensus-python.json
+
     - name: Verify Workspace Build
       run: cargo check --workspace --all-targets
