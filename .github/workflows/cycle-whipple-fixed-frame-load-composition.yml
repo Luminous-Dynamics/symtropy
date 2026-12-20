@@ -17,10 +17,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: cycle-whipple-load-composition-\${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-
 jobs:
   qualification:
     name: Fixed rear-frame body composition
