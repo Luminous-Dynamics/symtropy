@@ -512,10 +512,10 @@ fn validate_candidate_episode(episode: &CandidateEpisode) -> Result<(), String> 
             }
         }
     }
-    if let Some(selected) = &episode.selected_proposal_id {
-        if !proposal_ids.contains(selected) {
-            return Err("selected proposal ID is absent from candidate proposal set".into());
-        }
+    if let Some(selected) = &episode.selected_proposal_id
+        && !proposal_ids.contains(selected)
+    {
+        return Err("selected proposal ID is absent from candidate proposal set".into());
     }
     Ok(())
 }
