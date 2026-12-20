@@ -1,0 +1,800 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/mfg_dual_resource_policy_cases_v0_2.schema.json",
+  "title": "Dual-resource multi-operation manufacturing policy corpus v0.2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_id",
+    "benchmark_id",
+    "evidence_class",
+    "generator_version",
+    "master_seed",
+    "horizon_epochs",
+    "family_manifest",
+    "case_count",
+    "cases",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "schema_id": {
+      "const": "https://luminousdynamics.io/schemas/mfg-policy-hardness-cases-v0.2"
+    },
+    "benchmark_id": {
+      "const": "MFG-POLICY-HARDNESS-002"
+    },
+    "evidence_class": {
+      "const": "synthetic_offline_generated"
+    },
+    "generator_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "master_seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "horizon_epochs": {
+      "const": 4
+    },
+    "family_manifest": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "$ref": "#/$defs/family"
+      }
+    },
+    "case_count": {
+      "const": 120
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 120,
+      "maxItems": 120,
+      "items": {
+        "$ref": "#/$defs/case"
+      }
+    },
+    "claim_ceiling": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "$defs": {
+    "family": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenario_family_id",
+        "split",
+        "case_count"
+      ],
+      "properties": {
+        "scenario_family_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "split": {
+          "enum": [
+            "development",
+            "held_out"
+          ]
+        },
+        "case_count": {
+          "const": 20
+        }
+      }
+    },
+    "job": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "job_id",
+        "pool_id",
+        "product_class",
+        "product_revision",
+        "lot_id",
+        "due_epoch",
+        "tardiness_penalty_units",
+        "unserved_penalty_units",
+        "demand_units",
+        "operation_ids"
+      ],
+      "properties": {
+        "job_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pool_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "product_class": {
+          "type": "string",
+          "minLength": 1
+        },
+        "product_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "due_epoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "tardiness_penalty_units": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unserved_penalty_units": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "demand_units": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "operation_ids": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "mode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode_id",
+        "machine_id",
+        "worker_id",
+        "duration_ticks",
+        "production_cost_units"
+      ],
+      "properties": {
+        "mode_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "machine_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "worker_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "duration_ticks": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "production_cost_units": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "job_id",
+        "predecessor_operation_ids",
+        "operation_type",
+        "required_capability",
+        "required_skill_id",
+        "setup_family_id",
+        "cleaning_class_id",
+        "state",
+        "remaining_work_ticks",
+        "modes"
+      ],
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "job_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "predecessor_operation_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "operation_type": {
+          "enum": [
+            "MACHINE_ONLY",
+            "WORKER_ONLY",
+            "MACHINE_AND_WORKER"
+          ]
+        },
+        "required_capability": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "required_skill_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "setup_family_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cleaning_class_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "enum": [
+            "NOT_RELEASED",
+            "READY",
+            "COMMITTED",
+            "IN_PROCESS",
+            "COMPLETED",
+            "HELD",
+            "REWORK"
+          ]
+        },
+        "remaining_work_ticks": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "modes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/mode"
+          }
+        }
+      }
+    },
+    "machine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resource_id",
+        "capabilities",
+        "setup_family_ids",
+        "capacity_ticks_by_epoch"
+      ],
+      "properties": {
+        "resource_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capabilities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "setup_family_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "capacity_ticks_by_epoch": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "worker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "worker_id",
+        "skills",
+        "eligible_pools",
+        "shift_ticks_by_epoch"
+      ],
+      "properties": {
+        "worker_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "skills": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "eligible_pools": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "shift_ticks_by_epoch": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "machineSetup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "machine_id",
+        "from_setup_family_id",
+        "to_setup_family_id",
+        "duration_ticks"
+      ],
+      "properties": {
+        "machine_id": {
+          "type": "string"
+        },
+        "from_setup_family_id": {
+          "type": "string"
+        },
+        "to_setup_family_id": {
+          "type": "string"
+        },
+        "duration_ticks": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "workerTransition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "worker_id",
+        "from_pool_id",
+        "to_pool_id",
+        "setup_ticks",
+        "cleaning_ticks"
+      ],
+      "properties": {
+        "worker_id": {
+          "type": "string"
+        },
+        "from_pool_id": {
+          "type": "string"
+        },
+        "to_pool_id": {
+          "type": "string"
+        },
+        "setup_ticks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cleaning_ticks": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "reservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resource_type",
+        "resource_id",
+        "operation_id",
+        "remaining_ticks"
+      ],
+      "properties": {
+        "resource_type": {
+          "enum": [
+            "MACHINE",
+            "WORKER"
+          ]
+        },
+        "resource_id": {
+          "type": "string"
+        },
+        "operation_id": {
+          "type": "string"
+        },
+        "remaining_ticks": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "inspectionAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action_id",
+        "subject_operation_id",
+        "machine_id",
+        "worker_id",
+        "required_skill_id",
+        "duration_ticks",
+        "cost_units",
+        "qualification_id",
+        "measurement_model_id"
+      ],
+      "properties": {
+        "action_id": {
+          "type": "string"
+        },
+        "subject_operation_id": {
+          "type": "string"
+        },
+        "machine_id": {
+          "type": "string"
+        },
+        "worker_id": {
+          "type": "string"
+        },
+        "required_skill_id": {
+          "type": "string"
+        },
+        "duration_ticks": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cost_units": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "qualification_id": {
+          "type": "string"
+        },
+        "measurement_model_id": {
+          "type": "string"
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "source_id",
+        "event_type",
+        "subject_id",
+        "effective_epoch",
+        "observed_epoch",
+        "disposition",
+        "status_value",
+        "recovery_min_epoch",
+        "recovery_max_epoch",
+        "supersedes_event_id"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_type": {
+          "enum": [
+            "RESOURCE_AVAILABILITY",
+            "SETUP_REQUIREMENT",
+            "QUALIFICATION_STATUS",
+            "RECOVERY_ESTIMATE",
+            "INSPECTION_AVAILABILITY"
+          ]
+        },
+        "subject_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effective_epoch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "observed_epoch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "disposition": {
+          "enum": [
+            "ADMITTED",
+            "UNKNOWN",
+            "CONFLICTED"
+          ]
+        },
+        "status_value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recovery_min_epoch": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 4
+        },
+        "recovery_max_epoch": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 4
+        },
+        "supersedes_event_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "hiddenOutcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "terminal_disposition"
+      ],
+      "properties": {
+        "operation_id": {
+          "type": "string"
+        },
+        "terminal_disposition": {
+          "enum": [
+            "ACCEPTED",
+            "REJECTED",
+            "REWORK_REQUIRED"
+          ]
+        }
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenario_id",
+        "probability_ppm",
+        "event_receipts",
+        "hidden_quality_outcomes"
+      ],
+      "properties": {
+        "scenario_id": {
+          "type": "string"
+        },
+        "probability_ppm": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "event_receipts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          }
+        },
+        "hidden_quality_outcomes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hiddenOutcome"
+          }
+        }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id",
+        "scenario_family_id",
+        "split",
+        "seed",
+        "due_date_regime",
+        "horizon_epochs",
+        "ticks_per_epoch",
+        "jobs",
+        "operations",
+        "operation_time_windows",
+        "machines",
+        "workers",
+        "machine_setup_times",
+        "worker_transition_times",
+        "initial_reservations",
+        "inspection_actions",
+        "scenarios"
+      ],
+      "properties": {
+        "case_id": {
+          "type": "string"
+        },
+        "scenario_family_id": {
+          "type": "string"
+        },
+        "split": {
+          "enum": [
+            "development",
+            "held_out"
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "horizon_epochs": {
+          "const": 4
+        },
+        "ticks_per_epoch": {
+          "const": 8
+        },
+        "jobs": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "$ref": "#/$defs/job"
+          }
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 9,
+          "items": {
+            "$ref": "#/$defs/operation"
+          }
+        },
+        "machines": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "$ref": "#/$defs/machine"
+          }
+        },
+        "workers": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "$ref": "#/$defs/worker"
+          }
+        },
+        "machine_setup_times": {
+          "type": "array",
+          "minItems": 48,
+          "items": {
+            "$ref": "#/$defs/machineSetup"
+          }
+        },
+        "worker_transition_times": {
+          "type": "array",
+          "minItems": 27,
+          "items": {
+            "$ref": "#/$defs/workerTransition"
+          }
+        },
+        "initial_reservations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reservation"
+          }
+        },
+        "inspection_actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inspectionAction"
+          }
+        },
+        "scenarios": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/scenario"
+          }
+        },
+        "due_date_regime": {
+          "enum": [
+            "END_OF_HORIZON",
+            "DISTRIBUTED"
+          ]
+        },
+        "operation_time_windows": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "$ref": "#/$defs/timeWindow"
+          }
+        }
+      }
+    },
+    "timeWindow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "constraint_id",
+        "from_operation_id",
+        "to_operation_id",
+        "window_type",
+        "minimum_lag_ticks",
+        "maximum_lag_ticks",
+        "material_state_id",
+        "out_of_window_disposition"
+      ],
+      "properties": {
+        "constraint_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from_operation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to_operation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "window_type": {
+          "enum": [
+            "AGING_WINDOW",
+            "INSPECTION_EXPIRY_WINDOW",
+            "PROCESS_DWELL_WINDOW"
+          ]
+        },
+        "minimum_lag_ticks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maximum_lag_ticks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "material_state_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "out_of_window_disposition": {
+          "enum": [
+            "HOLD_REQUALIFY",
+            "REINSPECT",
+            "REWORK_REQUIRED"
+          ]
+        }
+      }
+    }
+  }
+}

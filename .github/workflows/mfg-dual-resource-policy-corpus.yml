@@ -1,0 +1,37 @@
+name: Manufacturing Dual-Resource Policy Corpus
+on:
+  pull_request:
+    paths:
+      - "fixtures/manufacturing/mfg_dual_resource_policy_manifest_v0_2.json"
+      - "schemas/manufacturing/mfg_dual_resource_policy_*.schema.json"
+      - "tools/mfg-dual-resource-policy-corpus/**"
+      - "docs/research/MFG_DUAL_RESOURCE_POLICY_CORPUS_V0_2.md"
+      - ".github/workflows/mfg-dual-resource-policy-corpus.yml"
+  push:
+    branches:
+      - main
+      - research/mfg-dual-resource-policy-v0-1
+    paths:
+      - "fixtures/manufacturing/mfg_dual_resource_policy_manifest_v0_2.json"
+      - "schemas/manufacturing/mfg_dual_resource_policy_*.schema.json"
+      - "tools/mfg-dual-resource-policy-corpus/**"
+      - "docs/research/MFG_DUAL_RESOURCE_POLICY_CORPUS_V0_2.md"
+      - ".github/workflows/mfg-dual-resource-policy-corpus.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check formatting
+        run: cargo fmt --manifest-path tools/mfg-dual-resource-policy-corpus/Cargo.toml -- --check
+      - name: Run structural, determinism and adversarial tests
+        run: cargo test --manifest-path tools/mfg-dual-resource-policy-corpus/Cargo.toml
+      - name: Generate and validate the 120-case corpus
+        run: cargo run --manifest-path tools/mfg-dual-resource-policy-corpus/Cargo.toml -- --check
+      - name: Strict Clippy
+        run: cargo clippy --manifest-path tools/mfg-dual-resource-policy-corpus/Cargo.toml -- -D warnings
