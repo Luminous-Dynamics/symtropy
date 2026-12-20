@@ -344,5 +344,53 @@ class HumanitarianFacilityProfileTests(unittest.TestCase):
         self.assertEqual(sanitation_water["intended_use"], ["toilet-flushing"])
         self.assertNotIn("personal-hygiene", sanitation_water["intended_use"])
 
+    def test_electrical_service_is_bound_to_power_system_owner_not_federation_only(self):
+        fixtures = [
+            ROOT / "docs/research/fixtures/humanitarian_clinic_synthetic_v0.1.json",
+            ROOT / "docs/research/fixtures/humanitarian_community_water_point_synthetic_v0.1.json",
+            ROOT / "docs/research/fixtures/humanitarian_temporary_shelter_synthetic_v0.1.json",
+        ]
+        for path in fixtures:
+            profile = json.loads(path.read_text())
+            owner_ids = {b["owner_id"] for b in profile["owner_bindings"]}
+            self.assertIn("symtropy-power-system-resilience", owner_ids, path.name)
+            for service in profile["services"]:
+                if service["service_type"] == "ELECTRICITY":
+                    self.assertEqual(service["owner_id"], "symtropy-power-system-resilience", (path.name, service["service_id"]))
+
+    def test_clinic_cold_chain_requires_an_appliance_envelope_not_a_power_or_standard_reference(self):
+        profile = json.loads(FIXTURE.read_text())
+        cold = next(s for s in profile["services"] if s["service_type"] == "COLD_CHAIN")
+        owners = {b["owner_id"]: b for b in profile["owner_bindings"]}
+        self.assertEqual(cold["owner_id"], "symtropy-service-cascade")
+        self.assertEqual(cold["evidence_state"], "UNKNOWN")
+        self.assertIsNone(cold["qualified_envelope_ref"])
+        self.assertIsNone(cold["service_floor"]["target_value"])
+        self.assertEqual(cold["service_floor"]["threshold_source"], "NOT_SET")
+        self.assertIn("who-imd-pqs-vaccine-refrigeration-reference", owners)
+        self.assertIn("who-imd-pqs-temperature-monitoring-reference", owners)
+        self.assertTrue(owners["who-imd-pqs-vaccine-refrigeration-reference"]["work_item_ref"].endswith("/e003-refrigerators-and-freezers"))
+        self.assertTrue(owners["who-imd-pqs-temperature-monitoring-reference"]["work_item_ref"].endswith("/e006-temperature-monitoring-devices"))
+        self.assertTrue(all(owners[x]["binding_state"] == "REFERENCE_ONLY" for x in ("who-imd-pqs-vaccine-refrigeration-reference", "who-imd-pqs-temperature-monitoring-reference")))
+        result = validate_profile(profile, self.schema)
+        self.assertEqual(result["service_dispositions"]["cold-chain"], "NOT_ASSESSED_QUALIFIED_ENVELOPE_MISSING")
+
+    def test_communications_without_domain_model_receipt_remains_unknown(self):
+        for path in [
+            ROOT / "docs/research/fixtures/humanitarian_clinic_synthetic_v0.1.json",
+            ROOT / "docs/research/fixtures/humanitarian_community_water_point_synthetic_v0.1.json",
+            ROOT / "docs/research/fixtures/humanitarian_temporary_shelter_synthetic_v0.1.json",
+        ]:
+            profile = json.loads(path.read_text())
+            for service in profile["services"]:
+                if service["service_type"] == "COMMUNICATIONS":
+                    self.assertEqual(service["owner_id"], "symtropy-service-cascade")
+                    self.assertEqual(service["evidence_state"], "UNKNOWN")
+                    result = validate_profile(profile, self.schema)
+                    self.assertEqual(result["service_dispositions"][service["service_id"]], "UNKNOWN_NO_CREDIT")
+                    break
+            else:
+                self.fail(f"{path.name} has no communications service")
+
 if __name__ == "__main__":
     unittest.main()
