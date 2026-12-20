@@ -17,6 +17,8 @@ pub mod material;
 pub use material::{MaterialPassport, MaterialValidationIssue};
 pub mod programme;
 pub use programme::{ProgrammeValidationIssue, SpatialProgrammeGraph};
+pub mod nesting;
+pub use nesting::{NestingCandidate, NestingValidationIssue};
 
 /// Content-digest algorithm used to identify an immutable artifact.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
