@@ -241,6 +241,24 @@ class EnvelopeProjectionTests(unittest.TestCase):
             5.0,
         )
 
+    def test_snapshot_only_native_view_hides_light_state_and_private_sim(self) -> None:
+        from benchmark_sweep import PublicSnapshotOnlyAgentView
+
+        class FakeEnvironment:
+            _sim = object()
+
+            def get_snapshot(self) -> dict[str, Any]:
+                return {"jobs": [], "machines": [], "time": 0.0}
+
+            def get_light_state(self) -> dict[str, Any]:
+                raise AssertionError("private light-state path must be hidden")
+
+        view = PublicSnapshotOnlyAgentView(FakeEnvironment())
+        self.assertFalse(hasattr(view, "get_light_state"))
+        self.assertFalse(hasattr(view, "_sim"))
+        snapshot = view.get_snapshot()
+        self.assertEqual(snapshot.time, 0.0)
+
     def test_invalid_profile_is_rejected(self) -> None:
         with self.assertRaises(ValueError):
             make_envelope("L4")
