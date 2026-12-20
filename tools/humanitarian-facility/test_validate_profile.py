@@ -206,5 +206,47 @@ class HumanitarianFacilityProfileTests(unittest.TestCase):
             "ZERO_CREDIT_QUALITY_NOT_ADMITTED_OR_UNKNOWN",
         )
 
+    def test_non_object_root_rejected_without_crashing(self):
+        result = validate_profile([], self.schema)
+        self.assertFalse(result["valid"])
+        self.assertFalse(result["deployment_authorized"])
+        self.assertTrue(any("profile root must be an object" in e for e in result["errors"]))
+
+    def test_non_object_service_entry_rejected_without_crashing(self):
+        p = copy.deepcopy(self.fixture)
+        p["services"].append("not-a-service-object")
+        result = validate_profile(p, self.schema)
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("schema/services" in e for e in result["errors"]))
+
+    def test_non_object_owner_binding_rejected_without_crashing(self):
+        p = copy.deepcopy(self.fixture)
+        p["owner_bindings"].append("not-an-owner-object")
+        result = validate_profile(p, self.schema)
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("schema/owner_bindings" in e for e in result["errors"]))
+
+    def test_invalid_dependency_type_rejected_without_crashing(self):
+        p = copy.deepcopy(self.fixture)
+        p["services"][0]["depends_on_service_ids"] = 42
+        result = validate_profile(p, self.schema)
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("schema/services" in e for e in result["errors"]))
+
+    def test_invalid_service_floor_type_rejected_without_crashing(self):
+        p = copy.deepcopy(self.fixture)
+        p["services"][0]["service_floor"] = "not-an-object"
+        result = validate_profile(p, self.schema)
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("schema/services" in e for e in result["errors"]))
+
+    def test_invalid_water_quality_shape_rejected_without_crashing(self):
+        p = copy.deepcopy(self.fixture)
+        water = next(s for s in p["services"] if s["service_id"] == "drinking-water")
+        water["quality_admission"] = ["not", "an", "object"]
+        result = validate_profile(p, self.schema)
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("schema/services" in e for e in result["errors"]))
+
 if __name__ == "__main__":
     unittest.main()
