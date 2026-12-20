@@ -985,7 +985,7 @@ mod tests {
     #[test]
     fn candidate_requires_a_connected_provenance_chain() {
         let mut record = candidate(Vec::new());
-        record.transformations[0].inputs[0].artifact.digest = digest('z');
+        record.transformations[0].inputs[0].artifact.digest = digest('9');
 
         let issue = record.validate().expect_err("untracked input must fail");
         assert_eq!(issue.code, "untracked_transformation_input");
