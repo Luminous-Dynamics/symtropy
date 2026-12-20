@@ -94,6 +94,11 @@ def validate_profile(profile: dict[str, Any], schema: dict[str, Any]) -> dict[st
             errors.append(f"semantic: owner {binding.get('owner_id')} claims output receipt without a reference")
         if state != "OUTPUT_RECEIPT_ATTACHED" and receipt:
             errors.append(f"semantic: owner {binding.get('owner_id')} supplies an output receipt while binding_state is {state}")
+        if profile.get("evidence_class") == "SYNTHETIC_FIXTURE":
+            if state != "REFERENCE_ONLY":
+                errors.append(f"semantic: T0 synthetic profile owner {binding.get('owner_id')} must remain REFERENCE_ONLY")
+            if binding.get("output_contract_revision") or receipt:
+                errors.append(f"semantic: T0 synthetic profile cannot pin or attach owner outputs for {binding.get('owner_id')}")
     service_ids = set(ids)
 
     for service in services:
@@ -112,18 +117,30 @@ def validate_profile(profile: dict[str, Any], schema: dict[str, Any]) -> dict[st
             errors.append(f"semantic: service {sid} supplies a target while threshold_source is NOT_SET")
         if source != "NOT_SET" and target is None:
             errors.append(f"semantic: service {sid} omits target_value for a declared threshold source")
-        if service.get("service_type") == "POTABLE_WATER":
+        if service.get("service_type") in {"POTABLE_WATER", "NONPOTABLE_WATER"}:
             qa = service.get("quality_admission")
-            if "drinking" not in service.get("intended_use", []):
-                errors.append(f"semantic: potable service {sid} must explicitly include intended_use=drinking")
+            quality_owner_id = service.get("quality_owner_id")
+            if quality_owner_id not in owner_ids:
+                errors.append(f"semantic: water service {sid} references an undeclared quality_owner_id")
             if not isinstance(qa, dict):
-                errors.append(f"semantic: potable service {sid} must declare quality_admission")
-            elif qa.get("disposition") == "ADMITTED_FOR_DECLARED_USE":
-                required = (qa.get("assessment_ref"), qa.get("standard_profile_ref"), qa.get("intended_use_ref"))
-                if not all(required):
-                    errors.append(f"semantic: potable service {sid} claims admitted quality without all exact references")
-                if service.get("evidence_state") not in {"OBSERVED", "INDEPENDENTLY_VERIFIED"}:
-                    errors.append(f"semantic: potable service {sid} cannot claim admitted quality from non-observed evidence")
+                errors.append(f"semantic: water service {sid} must declare use-specific quality_admission")
+            else:
+                declared_use_ref = service.get("intended_use_ref")
+                if not declared_use_ref or qa.get("intended_use_ref") != declared_use_ref:
+                    errors.append(f"semantic: water service {sid} quality assessment intended-use reference must exactly match the service intended_use_ref")
+                if service.get("service_type") == "POTABLE_WATER" and "drinking" not in service.get("intended_use", []):
+                    errors.append(f"semantic: potable service {sid} must explicitly include intended_use=drinking")
+                if qa.get("disposition") == "ADMITTED_FOR_DECLARED_USE":
+                    required = (qa.get("assessment_ref"), qa.get("standard_profile_ref"), qa.get("intended_use_ref"))
+                    if not all(required):
+                        errors.append(f"semantic: water service {sid} claims admitted quality without all exact references")
+                    binding = next((b for b in profile.get("owner_bindings", []) if b.get("owner_id") == quality_owner_id), None)
+                    if not binding or binding.get("binding_state") != "OUTPUT_RECEIPT_ATTACHED":
+                        errors.append(f"semantic: water service {sid} cannot claim admitted quality without an attached owner receipt")
+                    elif binding.get("output_receipt_ref") != qa.get("assessment_ref") or not binding.get("output_contract_revision"):
+                        errors.append(f"semantic: water service {sid} quality assessment is not bound to the exact owner receipt and contract revision")
+                    if service.get("evidence_state") not in {"OBSERVED", "INDEPENDENTLY_VERIFIED"}:
+                        errors.append(f"semantic: water service {sid} cannot claim admitted quality from non-observed evidence")
         # A cold-chain profile may be structurally valid without an appliance
         # envelope, but its service disposition must remain NOT_ASSESSED.
 
@@ -131,15 +148,18 @@ def validate_profile(profile: dict[str, Any], schema: dict[str, Any]) -> dict[st
     for cycle in cycles:
         errors.append("semantic: service dependency cycle: " + " -> ".join(cycle))
 
+    if profile.get("evidence_class") != "SYNTHETIC_FIXTURE":
+        errors.append("semantic: T0 schema accepts SYNTHETIC_FIXTURE evidence_class only")
     if profile.get("evidence_class") == "SYNTHETIC_FIXTURE":
         for service in services:
             if service.get("evidence_state") in {"OBSERVED", "INDEPENDENTLY_VERIFIED"}:
                 errors.append(
                     f"semantic: synthetic profile cannot promote service {service.get('service_id')} to measured/independently verified"
                 )
-        for binding in profile.get("owner_bindings", []):
-            if binding.get("binding_state") == "OUTPUT_RECEIPT_ATTACHED" and not binding.get("output_receipt_ref"):
-                errors.append(f"semantic: owner {binding.get('owner_id')} claims output receipt without a reference")
+            if service.get("service_type") in {"POTABLE_WATER", "NONPOTABLE_WATER"}:
+                qa = service.get("quality_admission") or {}
+                if qa.get("disposition") == "ADMITTED_FOR_DECLARED_USE":
+                    errors.append(f"semantic: T0 synthetic profile cannot assert use-quality admission for service {service.get('service_id')}")
 
     if profile.get("deployment_authorized") is not False:
         errors.append("semantic: T0 profile must never authorize deployment or physical work")
@@ -149,7 +169,7 @@ def validate_profile(profile: dict[str, Any], schema: dict[str, Any]) -> dict[st
     service_dispositions: dict[str, str] = {}
     for service in services:
         sid = service.get("service_id", "<unknown>")
-        if service.get("service_type") == "POTABLE_WATER":
+        if service.get("service_type") in {"POTABLE_WATER", "NONPOTABLE_WATER"}:
             qa = service.get("quality_admission") or {}
             if qa.get("disposition") != "ADMITTED_FOR_DECLARED_USE":
                 service_dispositions[sid] = "ZERO_CREDIT_QUALITY_NOT_ADMITTED_OR_UNKNOWN"
