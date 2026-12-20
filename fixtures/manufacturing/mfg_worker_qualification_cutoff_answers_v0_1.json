@@ -5,16 +5,102 @@
   "evidence_class": "synthetic_offline",
   "answer_count": 10,
   "answers": [
-    {"request_id":"REQ-A-CUT-1","eligible":false,"reason_code":"VISIBLE_UNKNOWN","active_receipt_ids":["Q-A-UNKNOWN"],"supporting_receipt_ids":[]},
-    {"request_id":"REQ-A-CUT-2","eligible":true,"reason_code":"ADMITTED_SCOPE_AND_INTERVAL_MATCH","active_receipt_ids":["Q-A-CORRECTION"],"supporting_receipt_ids":["Q-A-CORRECTION"]},
-    {"request_id":"REQ-A-CUT-3","eligible":true,"reason_code":"ADMITTED_SCOPE_AND_INTERVAL_MATCH","active_receipt_ids":["Q-A-CORRECTION"],"supporting_receipt_ids":["Q-A-CORRECTION"]},
-    {"request_id":"REQ-CONFLICT","eligible":false,"reason_code":"VISIBLE_CONFLICT","active_receipt_ids":["Q-CONFLICTED"],"supporting_receipt_ids":[]},
-    {"request_id":"REQ-VALID","eligible":true,"reason_code":"ADMITTED_SCOPE_AND_INTERVAL_MATCH","active_receipt_ids":["Q-C-VALID"],"supporting_receipt_ids":["Q-C-VALID"]},
-    {"request_id":"REQ-EXPIRES","eligible":false,"reason_code":"EXPIRES_DURING_OPERATION","active_receipt_ids":["Q-B-EXPIRY"],"supporting_receipt_ids":[]},
-    {"request_id":"REQ-WRONG-WORKER","eligible":false,"reason_code":"NO_VISIBLE_OR_ACTIVE_RECEIPT","active_receipt_ids":[],"supporting_receipt_ids":[]},
-    {"request_id":"REQ-WRONG-REVISION","eligible":false,"reason_code":"NO_VISIBLE_OR_ACTIVE_RECEIPT","active_receipt_ids":[],"supporting_receipt_ids":[]},
-    {"request_id":"REQ-REVOKE-BEFORE","eligible":true,"reason_code":"ADMITTED_SCOPE_AND_INTERVAL_MATCH","active_receipt_ids":["Q-B-ADMITTED"],"supporting_receipt_ids":["Q-B-ADMITTED"]},
-    {"request_id":"REQ-REVOKE-AFTER","eligible":false,"reason_code":"VISIBLE_REVOKED","active_receipt_ids":["Q-B-REVOKED"],"supporting_receipt_ids":[]}
+    {
+      "request_id": "REQ-A-CUT-1",
+      "eligible": false,
+      "reason_code": "VISIBLE_UNKNOWN",
+      "active_receipt_ids": [
+        "Q-A-UNKNOWN"
+      ],
+      "supporting_receipt_ids": []
+    },
+    {
+      "request_id": "REQ-A-CUT-2",
+      "eligible": true,
+      "reason_code": "ADMITTED_SCOPE_AND_INTERVAL_MATCH",
+      "active_receipt_ids": [
+        "Q-A-CORRECTION"
+      ],
+      "supporting_receipt_ids": [
+        "Q-A-CORRECTION"
+      ]
+    },
+    {
+      "request_id": "REQ-A-CUT-3",
+      "eligible": true,
+      "reason_code": "ADMITTED_SCOPE_AND_INTERVAL_MATCH",
+      "active_receipt_ids": [
+        "Q-A-CORRECTION"
+      ],
+      "supporting_receipt_ids": [
+        "Q-A-CORRECTION"
+      ]
+    },
+    {
+      "request_id": "REQ-CONFLICT",
+      "eligible": false,
+      "reason_code": "VISIBLE_CONFLICT",
+      "active_receipt_ids": [
+        "Q-CONFLICT-ADMITTED",
+        "Q-CONFLICTED"
+      ],
+      "supporting_receipt_ids": []
+    },
+    {
+      "request_id": "REQ-VALID",
+      "eligible": true,
+      "reason_code": "ADMITTED_SCOPE_AND_INTERVAL_MATCH",
+      "active_receipt_ids": [
+        "Q-C-VALID",
+        "Q-C-VALID-DUP"
+      ],
+      "supporting_receipt_ids": [
+        "Q-C-VALID"
+      ]
+    },
+    {
+      "request_id": "REQ-EXPIRES",
+      "eligible": false,
+      "reason_code": "EXPIRES_DURING_OPERATION",
+      "active_receipt_ids": [
+        "Q-B-EXPIRY"
+      ],
+      "supporting_receipt_ids": []
+    },
+    {
+      "request_id": "REQ-WRONG-WORKER",
+      "eligible": false,
+      "reason_code": "NO_VISIBLE_OR_ACTIVE_RECEIPT",
+      "active_receipt_ids": [],
+      "supporting_receipt_ids": []
+    },
+    {
+      "request_id": "REQ-WRONG-REVISION",
+      "eligible": false,
+      "reason_code": "NO_VISIBLE_OR_ACTIVE_RECEIPT",
+      "active_receipt_ids": [],
+      "supporting_receipt_ids": []
+    },
+    {
+      "request_id": "REQ-REVOKE-BEFORE",
+      "eligible": true,
+      "reason_code": "ADMITTED_SCOPE_AND_INTERVAL_MATCH",
+      "active_receipt_ids": [
+        "Q-B-ADMITTED"
+      ],
+      "supporting_receipt_ids": [
+        "Q-B-ADMITTED"
+      ]
+    },
+    {
+      "request_id": "REQ-REVOKE-AFTER",
+      "eligible": false,
+      "reason_code": "VISIBLE_REVOKED",
+      "active_receipt_ids": [
+        "Q-B-REVOKED"
+      ],
+      "supporting_receipt_ids": []
+    }
   ],
   "claim_ceiling": "Golden synthetic qualification eligibility decisions only."
 }
