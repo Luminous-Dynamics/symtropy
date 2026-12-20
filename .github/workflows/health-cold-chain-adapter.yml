@@ -1,0 +1,78 @@
+name: Health Cold-Chain Service Adapter T0
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "docs/research/schemas/health_cold_chain_service_adapter_v0.1.schema.json"
+      - "docs/research/fixtures/health_cold_chain_adapter_*.json"
+      - "docs/research/HEALTH_COLD_CHAIN_SERVICE_ADAPTER_T0_V0_1.md"
+      - "tools/health-cold-chain/**"
+      - ".github/workflows/health-cold-chain-adapter.yml"
+  push:
+    branches:
+      - "research/health-cold-chain-service-adapter-t0-v0-1"
+    paths:
+      - "docs/research/schemas/health_cold_chain_service_adapter_v0.1.schema.json"
+      - "docs/research/fixtures/health_cold_chain_adapter_*.json"
+      - "docs/research/HEALTH_COLD_CHAIN_SERVICE_ADAPTER_T0_V0_1.md"
+      - "tools/health-cold-chain/**"
+      - ".github/workflows/health-cold-chain-adapter.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: health-cold-chain-adapter-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  t0-adapter:
+    name: T0 schema, owner binding and claim-ceiling oracle
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Checkout exact revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned JSON Schema validator
+        run: python -m pip install --disable-pip-version-check -r tools/health-cold-chain/requirements.txt
+      - name: Verify exact source revision
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_COMMIT"
+      - name: Run frozen T0 known-answer and mutation tests
+        run: python -m unittest discover -s tools/health-cold-chain -p 'test_*.py' -v
+      - name: Emit deterministic synthetic adapter receipt
+        run: python tools/health-cold-chain/validate_adapter.py > health-cold-chain-adapter-receipt.json
+      - name: Enforce fail-closed service and authority ceiling
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r = json.loads(Path("health-cold-chain-adapter-receipt.json").read_text())
+          assert r["valid"] is True, r.get("errors")
+          assert r["service_disposition"] == "NOT_ASSESSABLE_T0_SYNTHETIC_ONLY"
+          assert r["service_credit"] == "NO_CREDIT_NOT_ASSESSABLE"
+          assert r["owner_outputs_attached"] is False
+          assert r["deployment_authorized"] is False
+          assert r["physical_work_authorized"] is False
+          assert r["clinical_decision_authorized"] is False
+          assert r["stock_release_authorized"] is False
+          assert len(r["missing_evidence_dimensions"]) == 14
+          assert r["claim_ceiling"] == "SYNTHETIC_ADAPTER_CONFORMANCE_ONLY"
+          PY
+      - name: Upload synthetic adapter receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: health-cold-chain-adapter-${{ github.event.pull_request.head.sha || github.sha }}
+          path: health-cold-chain-adapter-receipt.json
+          if-no-files-found: error
+          retention-days: 30
