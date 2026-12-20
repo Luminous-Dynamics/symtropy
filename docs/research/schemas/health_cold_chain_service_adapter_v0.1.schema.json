@@ -115,11 +115,11 @@
         },
         "model": {
           "type": "string",
-          "minLength": 1
+          "pattern": "^SYNTHETIC-[A-Z0-9-]+$"
         },
         "variant": {
           "type": "string",
-          "minLength": 1
+          "pattern": "^SYNTHETIC-[A-Z0-9-]+$"
         },
         "appliance_class": {
           "enum": [
@@ -132,15 +132,15 @@
         },
         "hardware_revision": {
           "type": "string",
-          "minLength": 1
+          "pattern": "^SYNTHETIC-[A-Z0-9-]+$"
         },
         "firmware_revision": {
           "type": "string",
-          "minLength": 1
+          "pattern": "^SYNTHETIC-[A-Z0-9-]+$"
         },
         "configuration_revision": {
           "type": "string",
-          "minLength": 1
+          "pattern": "^SYNTHETIC-[A-Z0-9-]+$"
         }
       }
     },
@@ -609,7 +609,8 @@
             "const": false
           }
         }
-      }
+      },
+      "uniqueItems": true
     },
     "power_dependency": {
       "type": "object",
