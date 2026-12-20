@@ -1,9 +1,9 @@
 # LITHOS-FORM-002 — Exact-Head CI Validation Receipt
 
-**Tested commit:** `5331600520edf74009453df377f90a1f7864370d`  
+**Tested commit:** `f29a0cf762c8c327de0e5f418e9e511e9bd7f5c0`  
 **Branch:** `research/lithos-form-002`  
 **Pull request:** [#8302](https://github.com/Luminous-Dynamics/symtropy/pull/8302)  
-**Workflow:** [LITHOS Architecture Contract — run #41](https://github.com/Luminous-Dynamics/symtropy/actions/runs/50656714727)  
+**Workflow:** [LITHOS Architecture Contract — run #43](https://github.com/Luminous-Dynamics/symtropy/actions/runs/50657140450)  
 **Date:** 2026-12-20  
 **Status:** PASS for the declared static contract and Rust crate checks.
 
