@@ -32,6 +32,14 @@ The intended design record is a linked graph of immutable, versioned records:
 
 A record must never silently mutate in place. Corrections and design changes create new versions with explicit links to superseded records.
 
+### Candidate provenance chain
+
+The candidate-level record explicitly lists its external `source_artifacts`. Each transformation input must exactly match either one of those source artifacts or an output produced by an earlier transformation in the candidate's ordered transformation list. Artifact ID, kind and content digest must all match.
+
+The last transformation output must exactly equal the candidate artifact. An externally authored/imported candidate with no grammar transformations must list the candidate artifact itself as a source artifact. This preserves architect-led baselines without permitting an ungrounded candidate origin.
+
+Candidate-level evidence must bind to the exact candidate artifact (ID, kind and digest), and its claim ID must be required by at least one declared constraint. Evidence about another model, candidate or superseded revision cannot qualify the current candidate. Component-level evidence will require an explicit component/assembly scope in a later schema version; it must not be silently promoted to candidate-level evidence.
+
 ## 3. Typed grammar operator contract
 
 Each operator declares:
