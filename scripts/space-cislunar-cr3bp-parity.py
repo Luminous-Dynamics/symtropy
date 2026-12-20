@@ -20,6 +20,11 @@ def compare(rust: dict[str, Any], python: dict[str, Any]) -> None:
     assert rust["mass_parameter"] == python["mass_parameter"]
     assert rust["measurement_frame"] == python["measurement_frame"]
     assert rust["measurement_intervals_per_orbit"] == python["measurement_intervals_per_orbit"]
+    assert rust["window_stride_measurements"] == python["window_stride_measurements"]
+    assert rust["window_lengths"] == python["window_lengths"]
+    assert rust["rank_relative_tolerance_multiplier"] == python["rank_relative_tolerance_multiplier"]
+    assert rust["state_transition_method"].startswith("analytic CR3BP variational")
+    assert python["state_transition_method"].startswith("independently integrated CR3BP")
     assert len(rust["scenarios"]) == len(python["scenarios"]) == 2
 
     for rust_case, py_case in zip(rust["scenarios"], python["scenarios"], strict=True):
@@ -88,7 +93,11 @@ def compare(rust: dict[str, Any], python: dict[str, Any]) -> None:
             for rust_window, py_window in zip(
                 rust_summary["windows"], py_summary["windows"], strict=True
             ):
-                assert rust_window["start_measurement_index"] == py_window["start_measurement_index"]
+                assert rust_window["reference_epoch_index"] == py_window["reference_epoch_index"]
+                assert rust_window["first_measurement_index"] == py_window["first_measurement_index"]
+                assert rust_window["last_measurement_index"] == py_window["last_measurement_index"]
+                assert rust_window["first_measurement_index"] == rust_window["reference_epoch_index"] + 1
+                assert rust_window["last_measurement_index"] == rust_window["reference_epoch_index"] + rust_summary["window_length"]
                 assert rust_window["rank"] == py_window["rank"]
                 for index, (a, b) in enumerate(
                     zip(
