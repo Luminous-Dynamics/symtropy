@@ -19,7 +19,8 @@ The manifest in `fixtures/manufacturing/mfg_dual_resource_policy_manifest_v0_2.j
 - six scenario families;
 - 20 seeds per family (120 cases);
 - three development families and three entire held-out families;
-- a fixed master seed and generator version.
+- a fixed master seed and generator version;
+- balanced due-date regimes within each family: ten end-of-horizon due-date cases and ten distributed-due-date cases.
 
 Families:
 1. `machine_bottleneck` — machine capacity and uncertain repair.
