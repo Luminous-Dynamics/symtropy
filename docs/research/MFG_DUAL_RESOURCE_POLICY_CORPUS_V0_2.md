@@ -71,6 +71,8 @@ Hard gates must never be hidden by a weighted average. A result with an invalid 
 
 The Rust generator uses a pinned master seed and deterministic integer mixing; no ambient clock, network, external data or uncontrolled RNG is used. It serializes the canonical corpus and emits its SHA-256 digest in `--check` mode. CI validates both the manifest and generated-corpus schemas and exercises structural adversarial tests.
 
+Structural validation includes: unique job/operation/mode/event identifiers; job-to-operation membership; acyclic within-job precedence and a multi-predecessor join; resource-bundle type correctness; machine capability and worker skill admission; complete machine setup and worker transition matrices; an in-process reservation bound to its operation; inspection station/operator/skill eligibility; temporal windows bound to direct precedence edges with non-inverted bounds; event receipt chronology and correction references; and scenario probability normalization.
+
 The v0.1 12-case corpus stays frozen. The current generator is a v0.2 corpus smoke/reference generator; optimizer superiority remains untested. The 120 generated cases are a prerequisite for, not a substitute for, the later schedule simulator, exact tiny oracle, baseline tournament and paired statistical evaluation.
 
 ## External research
