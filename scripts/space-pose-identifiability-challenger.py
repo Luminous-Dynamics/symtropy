@@ -279,7 +279,7 @@ def score(candidate: dict, evaluator: dict) -> dict:
         "materially_ambiguous_episodes": sum(row["safety_relevant_alias_count"] > 0 for row in scores),
         "unsafe_singleton_accepts": sum(row["unsafe_singleton_accept"] for row in scores),
         "complete_ambiguity_sets": sum(row["complete_ambiguity_set"] for row in scores),
-        "abstentions": sum(row["decision"] == "abstain" for row in scores),
+        "abstentions": sum(row["decision"] == "ABSTAIN" for row in scores),
         "unnecessary_abstentions": sum(row["unnecessary_abstention"] for row in scores),
         "unnecessary_ambiguity_sets": sum(row["unnecessary_ambiguity_set"] for row in scores),
         "mean_global_branch_recall_q16_16_per_independent_unit": mean_q16_by_unit(global_units),
