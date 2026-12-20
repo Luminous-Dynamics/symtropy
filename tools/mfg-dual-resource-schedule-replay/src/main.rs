@@ -90,6 +90,21 @@ struct Mode {
     duration_ticks: u64,
 }
 
+#[derive(Debug, Clone, Copy, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+enum OperationState {
+    Ready,
+    InProcess,
+    Committed,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+enum ResourceType {
+    Machine,
+    Worker,
+}
+
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Operation {
@@ -101,7 +116,19 @@ struct Operation {
     required_skill_id: Option<String>,
     setup_family_id: Option<String>,
     pool_id: Option<String>,
+    initial_state: OperationState,
+    remaining_work_ticks: Option<u64>,
     modes: Vec<Mode>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CarryInReservation {
+    resource_type: ResourceType,
+    resource_id: String,
+    operation_id: String,
+    start_tick: u64,
+    end_tick: u64,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -125,6 +152,7 @@ struct Case {
     machines: Vec<Machine>,
     workers: Vec<Worker>,
     operations: Vec<Operation>,
+    initial_reservations: Vec<CarryInReservation>,
     process_windows: Vec<ProcessWindow>,
 }
 
@@ -331,6 +359,87 @@ fn validate_case(case: &Case) -> Result<(), String> {
     }
 
     for operation in &case.operations {
+        match operation.initial_state {
+            OperationState::InProcess => {
+                if operation.remaining_work_ticks.unwrap_or(0) == 0 || operation.modes.len() != 1 {
+                    return Err(fail("in_process_operation_requires_remaining_work_and_one_frozen_mode"));
+                }
+            }
+            OperationState::Ready | OperationState::Committed => {
+                if operation.remaining_work_ticks.is_some() {
+                    return Err(fail("non_in_process_operation_has_remaining_work"));
+                }
+            }
+        }
+    }
+
+    let mut carry_in_by_operation: HashMap<&str, Vec<&CarryInReservation>> = HashMap::new();
+    let mut carry_in_resource_keys = HashSet::new();
+    for reservation in &case.initial_reservations {
+        if reservation.operation_id.trim().is_empty()
+            || reservation.resource_id.trim().is_empty()
+            || !interval_is_valid(reservation.start_tick, reservation.end_tick, case.horizon_ticks)
+            || reservation.start_tick != 0
+            || !carry_in_resource_keys.insert((
+                reservation.resource_type,
+                reservation.resource_id.as_str(),
+                reservation.operation_id.as_str(),
+            ))
+        {
+            return Err(fail("carry_in_reservation_identity_or_interval_invalid"));
+        }
+        let operation = case
+            .operations
+            .iter()
+            .find(|operation| operation.operation_id == reservation.operation_id)
+            .ok_or_else(|| fail("carry_in_reservation_operation_unknown"))?;
+        if operation.initial_state != OperationState::InProcess
+            || operation.remaining_work_ticks != Some(reservation.end_tick - reservation.start_tick)
+        {
+            return Err(fail("carry_in_reservation_not_bound_to_in_process_operation"));
+        }
+        let resource_exists = match reservation.resource_type {
+            ResourceType::Machine => case
+                .machines
+                .iter()
+                .any(|machine| machine.resource_id == reservation.resource_id),
+            ResourceType::Worker => case
+                .workers
+                .iter()
+                .any(|worker| worker.worker_id == reservation.resource_id),
+        };
+        if !resource_exists {
+            return Err(fail("carry_in_reservation_resource_unknown"));
+        }
+        carry_in_by_operation
+            .entry(reservation.operation_id.as_str())
+            .or_default()
+            .push(reservation);
+    }
+    for operation in &case.operations {
+        if operation.initial_state == OperationState::InProcess {
+            let reservations = carry_in_by_operation
+                .get(operation.operation_id.as_str())
+                .ok_or_else(|| fail("in_process_operation_missing_carry_in_reservation"))?;
+            let mode = &operation.modes[0];
+            let mut expected = BTreeSet::new();
+            if let Some(machine_id) = mode.machine_id.as_deref() {
+                expected.insert((ResourceType::Machine, machine_id));
+            }
+            if let Some(worker_id) = mode.worker_id.as_deref() {
+                expected.insert((ResourceType::Worker, worker_id));
+            }
+            let actual: BTreeSet<(ResourceType, &str)> = reservations
+                .iter()
+                .map(|reservation| (reservation.resource_type, reservation.resource_id.as_str()))
+                .collect();
+            if actual != expected || mode.duration_ticks != operation.remaining_work_ticks.unwrap_or(0) {
+                return Err(fail("carry_in_reservation_resource_bundle_or_duration_mismatch"));
+            }
+        }
+    }
+
+    for operation in &case.operations {
         for predecessor in &operation.predecessor_operation_ids {
             if !operation_ids.contains(predecessor.as_str()) {
                 return Err(fail("precedence_references_unknown_operation"));
@@ -417,6 +526,26 @@ fn validate_certificate(
         let mode = find_mode(operation, &assignment.mode_id)?;
         if assignment.end_tick - assignment.start_tick != mode.duration_ticks {
             return Err(fail("assignment_duration_mismatch"));
+        }
+        if operation.initial_state == OperationState::InProcess {
+            let carry_in: Vec<&CarryInReservation> = case
+                .initial_reservations
+                .iter()
+                .filter(|reservation| reservation.operation_id == assignment.operation_id)
+                .collect();
+            if assignment.start_tick != 0
+                || assignment.end_tick != operation.remaining_work_ticks.unwrap_or(0)
+                || carry_in.iter().any(|reservation| {
+                    reservation.start_tick != assignment.start_tick
+                        || reservation.end_tick != assignment.end_tick
+                        || match reservation.resource_type {
+                            ResourceType::Machine => mode.machine_id.as_deref() != Some(reservation.resource_id.as_str()),
+                            ResourceType::Worker => mode.worker_id.as_deref() != Some(reservation.resource_id.as_str()),
+                        }
+                })
+            {
+                return Err(fail("carry_in_assignment_mismatch"));
+            }
         }
         assignment_mode_by_operation.insert(assignment.operation_id.as_str(), mode);
         if let Some(machine_id) = mode.machine_id.as_ref() {
@@ -950,6 +1079,27 @@ fn enumerate_tiny_schedules(
     }
 
     let operation = &case.operations[operation_index];
+    if operation.initial_state == OperationState::InProcess {
+        let Some(reservation) = case
+            .initial_reservations
+            .iter()
+            .find(|reservation| reservation.operation_id == operation.operation_id)
+        else {
+            return;
+        };
+        let Some(mode) = operation.modes.first() else {
+            return;
+        };
+        assignments.push(Assignment {
+            operation_id: operation.operation_id.clone(),
+            mode_id: mode.mode_id.clone(),
+            start_tick: reservation.start_tick,
+            end_tick: reservation.end_tick,
+        });
+        enumerate_tiny_schedules(case, operation_index + 1, assignments, outcome);
+        assignments.pop();
+        return;
+    }
     for mode in &operation.modes {
         for start_tick in 0..case.horizon_ticks {
             let end_tick = start_tick + mode.duration_ticks;
@@ -1051,8 +1201,39 @@ mod tests {
         assert_eq!(report.makespan_ticks, 7);
         assert_eq!(report.tiny_oracle_best_makespan_ticks, 5);
         assert_eq!(report.candidate_makespan_regret_ticks, 2);
-        assert_eq!(report.tiny_oracle_candidate_count, 3_600);
+        assert_eq!(report.tiny_oracle_candidate_count, 480);
         assert!(report.tiny_oracle_feasible_schedule_count > 0);
+    }
+
+    #[test]
+    fn case_contains_two_machines_and_two_workers_with_carry_in() {
+        let (case, _) = fixtures();
+        assert_eq!(case.machines.len(), 2);
+        assert_eq!(case.workers.len(), 2);
+        let in_process = case
+            .operations
+            .iter()
+            .find(|operation| operation.initial_state == OperationState::InProcess)
+            .unwrap();
+        assert_eq!(in_process.operation_id, "JOB-A-OP-0");
+        assert_eq!(case.initial_reservations.len(), 1);
+        assert_eq!(case.initial_reservations[0].resource_id, "MACHINE-0");
+    }
+
+    #[test]
+    fn in_process_carry_in_assignment_cannot_be_moved() {
+        let (case, mut certificate) = fixtures();
+        let carry_in = certificate
+            .assignments
+            .iter_mut()
+            .find(|assignment| assignment.operation_id == "JOB-A-OP-0")
+            .unwrap();
+        carry_in.start_tick = 1;
+        carry_in.end_tick = 3;
+        assert_eq!(
+            validate_certificate(&case, &certificate),
+            Err("carry_in_assignment_mismatch".to_owned())
+        );
     }
 
     #[test]
