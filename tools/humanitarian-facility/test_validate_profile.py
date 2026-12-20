@@ -392,5 +392,12 @@ class HumanitarianFacilityProfileTests(unittest.TestCase):
             else:
                 self.fail(f"{path.name} has no communications service")
 
+    def test_t0_dependency_list_is_explicitly_reference_only(self):
+        description = self.schema["properties"]["services"]["items"]["properties"]["depends_on_service_ids"].get("description", "")
+        self.assertIn("Reference-only dependency inventory", description)
+        self.assertIn("does not encode ALL/ANY logic", description)
+        self.assertIn("storage/buffer state", description)
+        self.assertIn("immediate service failure", description)
+
 if __name__ == "__main__":
     unittest.main()
