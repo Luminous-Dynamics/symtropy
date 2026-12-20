@@ -272,7 +272,7 @@ def run_sweep(args: argparse.Namespace) -> None:
                     native = PDRAgent(
                         op_rule=operation_rule,
                         machine_rule=machine_rule,
-                        random_seed=seed,
+                        random_seed=args.native_tie_seed,
                     )
                     native_path = (
                         raw_dir
@@ -337,7 +337,7 @@ def run_sweep(args: argparse.Namespace) -> None:
                             "machine_rule": machine_rule,
                             "observation_profile": profile,
                             "native_tie_protocol": "UPSTREAM_PYTHON_RANDOM_CHOICE_SEEDED",
-        "native_tie_seed": args.native_tie_seed,
+                            "native_tie_seed": args.native_tie_seed,
                             "symtropy_tie_protocol": (
                                 "DETERMINISTIC_JOB_ID_OPERATION_INDEX_GROUP_THEN_LEGAL_MACHINE_ORDER"
                             ),
