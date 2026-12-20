@@ -437,6 +437,9 @@ pub struct MaterialPassport {
     pub condition: Option<MaterialCondition>,
     pub properties: Vec<MaterialProperty>,
     pub tests: Vec<MaterialTestRecord>,
+    pub assembly_refs: Vec<MaterialArtifactRef>,
+    pub environmental_evidence_refs: Vec<MaterialArtifactRef>,
+    pub lifecycle_event_refs: Vec<MaterialArtifactRef>,
     pub evidence_state: FieldEvidenceState,
 }
 
@@ -482,6 +485,41 @@ impl MaterialPassport {
                 ));
             }
             test.validate()?;
+        }
+
+        for reference in self
+            .assembly_refs
+            .iter()
+            .chain(self.environmental_evidence_refs.iter())
+            .chain(self.lifecycle_event_refs.iter())
+        {
+            reference.validate()?;
+        }
+
+        if self.evidence_state == FieldEvidenceState::Verified {
+            let known_source = self.provenance.as_ref().is_some_and(|provenance| {
+                provenance.source_type != MaterialSourceType::Unknown
+                    && provenance
+                        .source_reference
+                        .as_deref()
+                        .is_some_and(|source| !source.is_empty())
+            });
+            let documented_test = self.tests.iter().any(|test| {
+                matches!(test.status, EvidenceStatus::Pass | EvidenceStatus::Fail)
+                    && test.result_artifact.is_some()
+            });
+            if !known_source
+                || self.identity.classification_state != FieldEvidenceState::Verified
+                || self.geometry.raw_scan.is_none()
+                || self.geometry.registration_error_m.is_none()
+                || !documented_test
+            {
+                return Err(MaterialValidationIssue::new(
+                    "unsubstantiated_material_evidence_state",
+                    "evidence_state",
+                    "verified passport summary requires traceable source, verified classification, scan registration and a documented test result",
+                ));
+            }
         }
 
         Ok(())
@@ -533,6 +571,9 @@ mod tests {
             }),
             properties: Vec::new(),
             tests: Vec::new(),
+            assembly_refs: Vec::new(),
+            environmental_evidence_refs: Vec::new(),
+            lifecycle_event_refs: Vec::new(),
             evidence_state: FieldEvidenceState::Unknown,
         }
     }
@@ -583,6 +624,15 @@ mod tests {
 
         let issue = passport.validate().expect_err("missing report must fail");
         assert_eq!(issue.code, "missing_material_test_result");
+    }
+
+    #[test]
+    fn verified_passport_summary_requires_core_evidence() {
+        let mut passport = unknown_fixture();
+        passport.evidence_state = FieldEvidenceState::Verified;
+
+        let issue = passport.validate().expect_err("unsupported verified summary must fail");
+        assert_eq!(issue.code, "unsubstantiated_material_evidence_state");
     }
 
     #[test]
