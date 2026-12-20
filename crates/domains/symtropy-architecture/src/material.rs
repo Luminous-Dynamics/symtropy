@@ -78,13 +78,13 @@ impl MaterialArtifactRef {
                 "artifact ID and media type must be non-empty",
             ));
         }
-        self.digest
-            .validate()
-            .map_err(|_| MaterialValidationIssue::new(
+        self.digest.validate().map_err(|_| {
+            MaterialValidationIssue::new(
                 "invalid_material_artifact_digest",
                 "artifact.digest",
                 "artifact digest must be a valid SHA-256 value",
-            ))
+            )
+        })
     }
 }
 
@@ -304,7 +304,8 @@ impl MaterialProperty {
                 "unknown property basis cannot substantiate a numeric value",
             ));
         }
-        if self.basis != MaterialPropertyBasis::Unknown && self.value.is_some()
+        if self.basis != MaterialPropertyBasis::Unknown
+            && self.value.is_some()
             && self.evidence_ref.is_none()
         {
             return Err(MaterialValidationIssue::new(
@@ -544,8 +545,8 @@ impl MaterialPassport {
                         .is_some_and(|source| !source.trim().is_empty())
                     && provenance.chain_of_custody_ref.is_some()
             });
-            let has_scan = self.geometry.raw_scan.is_some()
-                && self.geometry.registration_error_m.is_some();
+            let has_scan =
+                self.geometry.raw_scan.is_some() && self.geometry.registration_error_m.is_some();
             let inspected_component = self.condition.as_ref().is_some_and(|condition| {
                 condition.inspection_state == InspectionState::Inspected
                     && condition
@@ -592,7 +593,11 @@ pub struct MaterialValidationIssue {
 
 impl MaterialValidationIssue {
     fn new(code: &'static str, path: &'static str, message: &'static str) -> Self {
-        Self { code, path, message }
+        Self {
+            code,
+            path,
+            message,
+        }
     }
 }
 
@@ -678,10 +683,9 @@ mod tests {
 
     #[test]
     fn checked_in_material_fixture_deserializes_without_invented_measurements() {
-        let passport: MaterialPassport = serde_json::from_str(include_str!(
-            "../fixtures/material_passport_unknown.json"
-        ))
-        .expect("material passport fixture must match the Rust data model");
+        let passport: MaterialPassport =
+            serde_json::from_str(include_str!("../fixtures/material_passport_unknown.json"))
+                .expect("material passport fixture must match the Rust data model");
         assert_eq!(passport.evidence_state, FieldEvidenceState::Unknown);
         assert!(passport.properties.is_empty());
         assert!(passport.tests.is_empty());
@@ -701,22 +705,31 @@ mod tests {
         passport.identity.petrographic_report_ref =
             Some(material_artifact("petrographic-report", 'a'));
 
-        let issue = passport.validate().expect_err("empty classification must fail");
+        let issue = passport
+            .validate()
+            .expect_err("empty classification must fail");
         assert_eq!(issue.code, "unsubstantiated_verified_classification");
     }
 
     #[test]
     fn restricted_use_defect_requires_evidence() {
         let mut passport = unknown_fixture();
-        passport.condition.as_mut().expect("condition exists").defects.push(MaterialDefect {
-            id: "defect-001".to_owned(),
-            kind: "fracture".to_owned(),
-            severity: DefectSeverity::RestrictedUse,
-            location_reference: Some("local-coordinate-1".to_owned()),
-            evidence_ref: None,
-        });
+        passport
+            .condition
+            .as_mut()
+            .expect("condition exists")
+            .defects
+            .push(MaterialDefect {
+                id: "defect-001".to_owned(),
+                kind: "fracture".to_owned(),
+                severity: DefectSeverity::RestrictedUse,
+                location_reference: Some("local-coordinate-1".to_owned()),
+                evidence_ref: None,
+            });
 
-        let issue = passport.validate().expect_err("restricted defect needs evidence");
+        let issue = passport
+            .validate()
+            .expect_err("restricted defect needs evidence");
         assert_eq!(issue.code, "missing_restricted_defect_evidence");
     }
 
@@ -726,7 +739,9 @@ mod tests {
         passport.identity.classification_state = FieldEvidenceState::Verified;
         passport.identity.geological_classification = Some("granite".to_owned());
 
-        let issue = passport.validate().expect_err("missing petrography must fail");
+        let issue = passport
+            .validate()
+            .expect_err("missing petrography must fail");
         assert_eq!(issue.code, "unsubstantiated_verified_classification");
     }
 
@@ -869,8 +884,11 @@ mod tests {
     #[test]
     fn verified_component_requires_completed_condition_inspection() {
         let mut passport = verified_component_fixture();
-        passport.condition.as_mut().expect("condition exists").inspection_state =
-            InspectionState::PartiallyInspected;
+        passport
+            .condition
+            .as_mut()
+            .expect("condition exists")
+            .inspection_state = InspectionState::PartiallyInspected;
 
         let issue = passport
             .validate()
@@ -883,7 +901,9 @@ mod tests {
         let mut passport = unknown_fixture();
         passport.evidence_state = FieldEvidenceState::Verified;
 
-        let issue = passport.validate().expect_err("unsupported verified summary must fail");
+        let issue = passport
+            .validate()
+            .expect_err("unsupported verified summary must fail");
         assert_eq!(issue.code, "unsubstantiated_material_evidence_state");
     }
 
