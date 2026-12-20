@@ -264,7 +264,10 @@ fn evaluate_request(
     let visible: Vec<&QualificationReceipt> = receipts
         .iter()
         .filter(|receipt| {
-            receipt.scope == request.scope && receipt.observed_epoch <= request.decision_cut_epoch
+            receipt.scope == request.scope
+                && receipt.observed_epoch <= request.decision_cut_epoch
+                && receipt.effective_from_tick < request.operation_end_tick
+                && request.operation_start_tick < receipt.effective_until_tick
         })
         .collect();
 
@@ -541,21 +544,35 @@ mod tests {
     }
 
     #[test]
-    fn revocation_only_applies_after_its_receipt_arrives() {
+    fn revocation_respects_receipt_arrival_and_effective_time() {
         let report = build_report().expect("known answers");
-        let before = report
+        let before_arrival = report
             .results
             .iter()
             .find(|result| result.request_id == "REQ-REVOKE-BEFORE")
             .unwrap();
-        let after = report
+        let historical_after_arrival = report
+            .results
+            .iter()
+            .find(|result| result.request_id == "REQ-REVOKE-HISTORICAL")
+            .unwrap();
+        let overlaps_revocation = report
+            .results
+            .iter()
+            .find(|result| result.request_id == "REQ-REVOKE-DURING")
+            .unwrap();
+        let after_effective_time = report
             .results
             .iter()
             .find(|result| result.request_id == "REQ-REVOKE-AFTER")
             .unwrap();
-        assert!(before.eligible);
-        assert!(!after.eligible);
-        assert_eq!(after.reason_code, "VISIBLE_REVOKED");
+
+        assert!(before_arrival.eligible);
+        assert!(historical_after_arrival.eligible);
+        assert!(!overlaps_revocation.eligible);
+        assert_eq!(overlaps_revocation.reason_code, "VISIBLE_REVOKED");
+        assert!(!after_effective_time.eligible);
+        assert_eq!(after_effective_time.reason_code, "VISIBLE_REVOKED");
     }
 
     #[test]
