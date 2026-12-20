@@ -255,7 +255,7 @@ pub fn aggregate_payload_loads(
     }
 
     let mut ordered: Vec<&PayloadItem> = items.iter().collect();
-    ordered.sort_by(|left, right| left.payload_id.cmp(&right.payload_id));
+    ordered.sort_by_key(|item| item.payload_id.as_str());
     let mut previous_id: Option<&str> = None;
     let mut total_mass = 0.0;
     let mut force = [0.0; 3];
@@ -468,8 +468,8 @@ mod tests {
         };
         let relative = relative_velocity_enu_m_s(&valid, &node).unwrap();
         assert!((relative[0] - (7_000.0 - node.earth_fixed_velocity_enu_m_s[0])).abs() < 1.0e-12);
-        assert_eq!(relative[1], 100.0);
-        assert_eq!(relative[2], 20.0);
+        assert!((relative[1] - 100.0).abs() < 1.0e-12);
+        assert!((relative[2] - 20.0).abs() < 1.0e-12);
 
         let wrong_epoch = VelocityInput { epoch_tai_ns: valid.epoch_tai_ns + 1, ..valid.clone() };
         assert_eq!(relative_velocity_enu_m_s(&wrong_epoch, &node), Err(InputError::EpochMismatch));
