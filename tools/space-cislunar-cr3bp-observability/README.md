@@ -53,3 +53,11 @@ The two implementations deliberately use different numerical methods: fixed-step
 ## Scope and limits
 
 This verifies a published-initial-condition CR3BP reconstruction and its numerical observability calculation. It does not establish flight-valid orbital dynamics, ephemeris accuracy, operational sensor coverage, calibration, a real filter's estimation performance, mixture-filter superiority, or action safety. #4217 retains ownership of production astrodynamics substrate evaluation; #8313 retains ownership of SP-EOG/HOG and belief-conditioned branch-management research.
+
+## Cross-platform validation
+
+The standalone Rust crate is also conditionally included in the repository's ordinary
+CI matrix for formatting, strict Clippy and unit tests on Linux, macOS and Windows.
+The Linux CI leg additionally runs the pinned SciPy DOP853 / NumPy-LAPACK challenger
+and tolerance-based receipt comparison. The dedicated workflow remains the
+benchmark-specific entry point when GitHub registers its job.
