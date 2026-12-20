@@ -196,3 +196,49 @@ EN 17860-5:2024 covers carrier-cycle electrical systems, batteries and chargers 
 The CPSC micromobility lithium-ion battery rule is a proposed US rule as of 20 December 2026, not a final rule. The South African road-vehicle classification and commencement position must be checked separately before public-road product claims.
 
 This document is a public-source benchmark plan, not a standards interpretation or certification opinion.
+
+
+## 10. Empirical and model research anchors for dynamic handling
+
+### DEKRA 2025 cargo-cycle braking tests
+
+DEKRA Accident Research reports tests on five cargo-bike models/types, including new and high-mileage examples. Test conditions included rider plus instrumentation, an added 50 kg load, and a fully loaded configuration up to the manufacturer's permitted total mass. The press release reports unloaded deceleration values from 4.4 to 7.7 m/s² and individual Long John manoeuvres up to 8 m/s². These values are a test-specific public reference, not a universal cargo-cycle target; the source does not make all load/surface/model configurations interchangeable.
+
+Sources:
+- https://www.dekra.com/en/cargo-bikes-braking-tests/
+- https://dekraprod-media.e-spirit.cloud/416969f7-5dae-4948-b0f6-809804143c1e/media/2025-04-02-dekra-press-release-cargo-bikes-braking-tests.pdf
+
+### Integral braking system (IBS) third-party test summary
+
+MAGURA's 7 October 2025 page summarizes a DEKRA expert opinion based on bench testing and realistic road trials with seven riders. For its reported fully loaded e-cargo-bike emergency-braking test, the page reports average deceleration of 5.8 m/s² and 5.9 m with IBS, compared with 3.5 m/s² and 8.8 m without IBS. This is a manufacturer-published summary of a third-party test, not raw independent data reproduced by Luminous. Obtain and audit the full expert report before using the values as a fixed comparator.
+
+Source: https://magura.com/dekra-expert-opinion-magura-ibs/
+
+### Cargo geometry and loading influence
+
+Paudel and Yap (2024), Heliyon, DOI 10.1016/j.heliyon.2024.e29524, study eight cargo bikes across retrofitted, Long John and Longtail architectures and three cargo-loading locations. Their reported rideability/safety measures include minimum speed for self-stability, maximum acceleration/deceleration before loss of wheel-ground contact, steady-turn handlebar torque and obstacle-negotiation force.
+
+Source: https://www.sciencedirect.com/science/article/pii/S2405844024055555
+
+### Measured cargo-cycle dynamics
+
+Vrignaud et al. (2024), Technische Mechanik 44(2), 61–67, DOI 10.24352/UB.OVGU-2024-054, describe an instrumented single-track cargo cycle measuring saddle, pedal and steering forces, steering movement and velocity. This supports a human/vehicle instrumentation track rather than relying only on catalogue geometry and static mass values.
+
+Source: https://journals.ub.ovgu.de/index.php/techmech/article/view/2209
+
+### Rider-in-the-loop bicycle dynamics
+
+Bush and Zhang (2025), IFAC-PapersOnLine, DOI 10.1016/j.ifacol.2025.12.264, compare a standard Whipple bicycle model with MuJoCo for low-speed riding, then measure rider/bicycle steering and roll interaction on a robotic bicycle. Their fitted rider data covers five subjects. This is an important methodological lead, but it is not cargo-cycle validation and the five subjects do not establish a population-level rider model.
+
+Source: https://www.sciencedirect.com/science/article/pii/S240589632502974X
+
+### Programme consequence
+
+The current Luminous analytic oracle addresses only longitudinal two-contact-patch screening. It does not represent:
+- roll, yaw, lean, steering torque or rider balance;
+- rider-specific control response;
+- tire relaxation, load sensitivity or transient contact;
+- obstacle impact and suspension response;
+- brake fade or ABS dynamics.
+
+The next research owner is CYCLE-RIDER-DYNAMICS-001 (#8284). It should reproduce the Whipple benchmark and published cargo-bike study trends before making LumaCargo handling claims.

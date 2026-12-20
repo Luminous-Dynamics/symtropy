@@ -37,3 +37,8 @@ For multi-stop missions, create a fresh mass-point layout for every materially d
 ## Industry comparison
 
 See Cargo-Cycle Industry Baseline and Superiority Protocol (docs/industry-baseline-2026-12-20.md) for current public-source competitor baselines, fixed-mission versus capacity-frontier separation, benchmark outputs and superiority claim rules.
+
+
+## Next research owner
+
+CYCLE-RIDER-DYNAMICS-001 (#8284) covers rider-in-the-loop multi-axis cargo-cycle handling, Whipple-model reproduction, load-position effects and physical validation planning. The v0.1 crate remains a longitudinal analytic screen only.
