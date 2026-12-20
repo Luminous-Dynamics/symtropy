@@ -32,6 +32,7 @@ Initial Rust domain implementation for LITHOS-FORM-002.
 
 - Low-fidelity 2D slab placement validation.
 - Stock perimeter margins, kerf separation, part thickness, duplicate IDs and no-cut regions.
+- Deterministic bottom-left rectangle-packing baseline with stable ordering, 0°/90° orientation search, exclusion-zone union-area accounting and a conservative area upper bound; it never claims optimality when it has not reached the bound.
 - Fixture-backed tests for feasible layouts, no-cut zones, overlap, insufficient kerf and impossible parts.
 - This is not a nesting optimizer, B-rep engine, CNC toolpath generator or structural qualification system.
 
@@ -51,7 +52,7 @@ Research-level material fixtures and benchmarks:
 - [Synthetic rectangular nesting benchmark schema](../../../docs/research/lithos-form-002/material_nesting_benchmark.schema.json)
 - [Synthetic rectangular nesting benchmark data](../../../docs/research/lithos-form-002/material_nesting_benchmark_v0.1.json)
 
-The source currently contains 47 authored unit tests across grammar/evidence, material passports, spatial programmes and rectangular stock-layout validation. **They have not been executed.** A JSON fixture being committed or fetched is not a substitute for a Cargo test run.
+The source currently contains 54 authored unit tests across grammar/evidence, material passports, spatial programmes and rectangular stock-layout validation. **They have not been executed.** A JSON fixture being committed or fetched is not a substitute for a Cargo test run.
 
 ## Explicitly not included
 
