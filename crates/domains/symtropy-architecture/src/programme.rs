@@ -319,7 +319,11 @@ pub struct ProgrammeValidationIssue {
 
 impl ProgrammeValidationIssue {
     fn new(code: &'static str, path: &'static str, message: &'static str) -> Self {
-        Self { code, path, message }
+        Self {
+            code,
+            path,
+            message,
+        }
     }
 }
 
@@ -352,7 +356,9 @@ mod tests {
             priority: RelationshipPriority::Required,
         });
 
-        let issue = graph.validate().expect_err("unsafe direct relationship must fail");
+        let issue = graph
+            .validate()
+            .expect_err("unsafe direct relationship must fail");
         assert_eq!(issue.code, "public_collections_direct_relationship");
     }
 
@@ -380,7 +386,9 @@ mod tests {
             .expect("public route exists");
         public.sequence = vec!["forecourt".to_owned(), "public_amenities".to_owned()];
 
-        let issue = graph.validate().expect_err("disconnected public route must fail");
+        let issue = graph
+            .validate()
+            .expect_err("disconnected public route must fail");
         assert_eq!(issue.code, "circulation_access_class_violation");
     }
 }
