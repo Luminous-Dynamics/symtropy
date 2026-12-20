@@ -2,7 +2,7 @@
   "corpus_schema_version": "health-cold-chain-adapter-corpus/0.1",
   "corpus_id": "HEALTH-COLD-CHAIN-ADAPTER-T0-CORPUS-001",
   "evidence_class": "SYNTHETIC_ADVERSARIAL_CASES",
-  "expected_case_count": 30,
+  "expected_case_count": 34,
   "cases": [
     {
       "case_id": "HCC-001",
@@ -182,6 +182,30 @@
       "case_id": "HCC-030",
       "description": "Replace the synthetic clinic reference with a non-synthetic site/facility record",
       "mutation": "real_site_reference",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-031",
+      "description": "Substitute an unapproved passport schema URI for the exact Mycelix v0.1 passport contract",
+      "mutation": "passport_schema_uri_substitution",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-032",
+      "description": "Substitute an untrusted URL for the WHO E003 reference",
+      "mutation": "e003_reference_url_substitution",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-033",
+      "description": "Duplicate E003 as both product/monitoring references and omit E006",
+      "mutation": "duplicate_external_reference",
+      "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
+    },
+    {
+      "case_id": "HCC-034",
+      "description": "Insert a real commercial appliance model name into the synthetic-only profile",
+      "mutation": "real_appliance_identity",
       "expected": "REJECTED_T0_CLAIM_PROMOTION_OR_OWNER_MISBINDING"
     }
   ]
