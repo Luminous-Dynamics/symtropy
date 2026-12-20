@@ -301,6 +301,11 @@ fn validate_fixture(fixture: &Fixture) -> Result<(), String> {
     if fixture.benchmark_id.trim().is_empty() || fixture.scenarios.is_empty() {
         return Err("benchmark id and scenarios are required".into());
     }
+    if fixture.measurement_noise_covariance_rule
+        != "full symmetric positive-definite R; Cholesky whitening"
+    {
+        return Err("measurement noise must use full SPD covariance and Cholesky whitening".into());
+    }
     if fixture.rank_relative_tolerance <= 0.0 || !fixture.rank_relative_tolerance.is_finite() {
         return Err("rank-relative tolerance must be finite and positive".into());
     }
@@ -878,6 +883,52 @@ mod tests {
         assert_eq!(receipt.numerical_rank, 5);
         assert_eq!(receipt.branch_disposition, "RETAIN_BOTH");
         assert!(receipt.alias_measurement_separation_sigma.unwrap() <= 1.0e-10);
+    }
+
+    #[test]
+    fn curvature_can_peak_away_from_the_least_observable_direction() {
+        let input = fixture();
+        let scenario = input
+            .scenarios
+            .iter()
+            .find(|scenario| scenario.scenario_id == "curvature-off-least-observable-direction")
+            .unwrap();
+        let weights = sigma_weights(&input.sigma_point_parameters).unwrap();
+        let receipt = evaluate_scenario(scenario, &weights).unwrap();
+        let weak_direction = &receipt.hog_directions[0];
+        let largest_curvature = receipt
+            .hog_directions
+            .iter()
+            .take(N)
+            .map(|direction| direction.second_order_response)
+            .fold(0.0_f64, f64::max);
+        assert!(
+            weak_direction.second_order_response < largest_curvature * 1.0e-6,
+            "weakest first-order direction should not be the maximum-curvature direction"
+        );
+        assert!(
+            largest_curvature > 1.0,
+            "the fixture must contain a meaningful second-order direction"
+        );
+    }
+
+    #[test]
+    fn rejects_asymmetric_state_and_measurement_covariances() {
+        let mut state_covariance = [[0.0_f64; N]; N];
+        for (index, row) in state_covariance.iter_mut().enumerate() {
+            row[index] = 1.0;
+        }
+        state_covariance[0][1] = 0.1;
+        assert!(cholesky(&state_covariance, "asymmetric state covariance").is_err());
+
+        let mut measurement_covariance = [[0.0_f64; M]; M];
+        for (index, row) in measurement_covariance.iter_mut().enumerate() {
+            row[index] = 1.0;
+        }
+        measurement_covariance[0][1] = -0.2;
+        assert!(
+            cholesky(&measurement_covariance, "asymmetric measurement covariance").is_err()
+        );
     }
 
     #[test]
