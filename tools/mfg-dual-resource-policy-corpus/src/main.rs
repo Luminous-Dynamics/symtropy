@@ -550,6 +550,13 @@ fn make_machine_setup_times(seed: u64, family_index: u64) -> Vec<Value> {
             for to in &families {
                 let duration = if from == to {
                     0
+                } else if family_index == 3 {
+                    3 + (draw(
+                        seed,
+                        family_index,
+                        machine_index as u64,
+                        (from.len() + to.len()) as u64,
+                    ) % 3)
                 } else {
                     1 + (draw(
                         seed,
@@ -588,8 +595,16 @@ fn make_worker_transitions(seed: u64, family_index: u64) -> Vec<Value> {
                     "worker_id": worker_id,
                     "from_pool_id": from,
                     "to_pool_id": to,
-                    "setup_ticks": if changed { 1 + (sample % 2) } else { 0 },
-                    "cleaning_ticks": if changed && from != &"POOL-A" && to != &"POOL-A" { 1 } else { 0 },
+                    "setup_ticks": if changed {
+                        if family_index == 3 { 3 + (sample % 3) } else { 1 + (sample % 2) }
+                    } else {
+                        0
+                    },
+                    "cleaning_ticks": if changed && from != &"POOL-A" && to != &"POOL-A" {
+                        if family_index == 3 { 2 } else { 1 }
+                    } else {
+                        0
+                    },
                 }));
             }
         }
@@ -1421,6 +1436,27 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn setup_cleaning_dominant_family_has_explicit_large_transition_costs() {
+        let generated = corpus();
+        let case = generated["cases"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|case| case["scenario_family_id"] == "setup_cleaning_dominant")
+            .unwrap();
+        assert!(case["machine_setup_times"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|row| row["duration_ticks"].as_u64().unwrap() >= 3));
+        assert!(case["worker_transition_times"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|row| row["cleaning_ticks"].as_u64().unwrap() >= 2));
     }
 
     #[test]
