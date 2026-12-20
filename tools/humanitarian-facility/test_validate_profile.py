@@ -284,5 +284,44 @@ class HumanitarianFacilityProfileTests(unittest.TestCase):
         self.assertTrue(any("schema/services" in e for e in result["errors"]))
         self.assertTrue(any("cannot claim admitted quality from non-observed evidence" in e for e in result["errors"]))
 
+    def test_all_three_facility_profiles_validate_as_synthetic_only(self):
+        fixture_paths = sorted((ROOT / "docs/research/fixtures").glob("humanitarian_*_synthetic_v0.1.json"))
+        self.assertEqual(len(fixture_paths), 3, [p.name for p in fixture_paths])
+        expected_types = {"PRIMARY_CARE_CLINIC", "COMMUNITY_WATER_POINT", "TEMPORARY_SHELTER"}
+        observed_types = set()
+        for path in fixture_paths:
+            profile = json.loads(path.read_text())
+            observed_types.add(profile["facility_scope"]["facility_type"])
+            result = validate_profile(profile, self.schema)
+            self.assertTrue(result["valid"], f"{path.name}: {result['errors']}")
+            self.assertFalse(result["deployment_authorized"], path.name)
+            self.assertFalse(result["physical_work_authorized"], path.name)
+            self.assertEqual(result["claim_ceiling"], "SYNTHETIC_PROFILE_STRUCTURE_ONLY")
+            self.assertFalse(result["owner_output_references_present"], path.name)
+            self.assertEqual(result["composition_disposition"], "INCOMPLETE_NEEDS_OWNER_OUTPUTS_OR_CORRECTION")
+            for service in profile["services"]:
+                if service["service_type"] in {"POTABLE_WATER", "NONPOTABLE_WATER"}:
+                    self.assertEqual(result["service_dispositions"][service["service_id"]], "ZERO_CREDIT_QUALITY_NOT_ADMITTED_OR_UNKNOWN")
+        self.assertEqual(observed_types, expected_types)
+
+    def test_community_water_point_has_no_potable_credit_without_assessment(self):
+        path = ROOT / "docs/research/fixtures/humanitarian_community_water_point_synthetic_v0.1.json"
+        profile = json.loads(path.read_text())
+        self.assertEqual(profile["facility_scope"]["facility_type"], "COMMUNITY_WATER_POINT")
+        result = validate_profile(profile, self.schema)
+        self.assertEqual(result["service_dispositions"]["drinking-water"], "ZERO_CREDIT_QUALITY_NOT_ADMITTED_OR_UNKNOWN")
+        self.assertIn("pump-power", {s["service_id"] for s in profile["services"]})
+
+    def test_shelter_keeps_water_sanitation_environment_and_repair_separate(self):
+        path = ROOT / "docs/research/fixtures/humanitarian_temporary_shelter_synthetic_v0.1.json"
+        profile = json.loads(path.read_text())
+        self.assertEqual(profile["facility_scope"]["facility_type"], "TEMPORARY_SHELTER")
+        service_types = {s["service_type"] for s in profile["services"]}
+        self.assertTrue({"POTABLE_WATER", "NONPOTABLE_WATER", "SANITATION", "ENVIRONMENTAL_SUPPORT", "REPAIR_SUPPORT"}.issubset(service_types))
+        result = validate_profile(profile, self.schema)
+        self.assertEqual(result["service_dispositions"]["drinking-water"], "ZERO_CREDIT_QUALITY_NOT_ADMITTED_OR_UNKNOWN")
+        self.assertEqual(result["service_dispositions"]["hygiene-water"], "ZERO_CREDIT_QUALITY_NOT_ADMITTED_OR_UNKNOWN")
+        self.assertEqual(result["service_dispositions"]["sanitation"], "UNKNOWN_NO_CREDIT")
+
 if __name__ == "__main__":
     unittest.main()
