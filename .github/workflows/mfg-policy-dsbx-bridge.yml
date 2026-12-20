@@ -33,8 +33,8 @@ jobs:
         run: cargo build --release --manifest-path tools/mfg-policy-dsbx-bridge/Cargo.toml
       - name: Python projection and agent protocol tests
         working-directory: tools/mfg-policy-dsbx-bridge
-        env:
-          SYMTROPY_DSBX_BRIDGE_BIN: \${{ github.workspace }}/tools/mfg-policy-dsbx-bridge/target/release/mfg-policy-dsbx-bridge
-        run: python -m unittest -v test_agent.py
+        run: |
+          export SYMTROPY_DSBX_BRIDGE_BIN="$GITHUB_WORKSPACE/tools/mfg-policy-dsbx-bridge/target/release/mfg-policy-dsbx-bridge"
+          python -m unittest -v test_agent.py
       - name: Strict Clippy
         run: cargo clippy --manifest-path tools/mfg-policy-dsbx-bridge/Cargo.toml -- -D warnings
