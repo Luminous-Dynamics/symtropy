@@ -20,7 +20,9 @@ It uses the paper's published mass parameter, canonical units, two initial obser
 - Position/velocity state metric based on the mean relative geometry rate.
 - Direct one-sided Jacobi SVD of the whitened sensitivity matrix; the Gramian is never eigendecomposed.
 
-**Crucial window semantics:** the STM is reset to identity at every sliding-window start. Each window asks how measurements *from the current epoch forward* distinguish nearby initial relative states. Carrying one STM from orbit epoch zero through the whole orbit would answer a different question and inflate the later-window sensitivities.
+**Crucial window semantics:** the STM is reset to identity at every sliding-window reference epoch. For a reference epoch at sample index *k*, the window contains measurements at *k+1, …, k+W* (the next W measurements), not the measurement at *k* that already informed the current belief. The receipt records the reference epoch and the first/last included measurement indices separately. Carrying one STM from orbit epoch zero through the whole orbit would answer a different question and inflate the later-window sensitivities.
+
+The numerical-rank threshold is the standard relative SVD threshold `max(m,n) · eps · sigma_max`, with the fixture multiplier explicitly set to 1.0. This avoids an extra ad hoc rank multiplier. The rank is a numerical classification under this declared tolerance, not a mission observability threshold.
 
 ## Paper-parameter controls
 
@@ -30,6 +32,8 @@ It uses the paper's published mass parameter, canonical units, two initial obser
 | Distant retrograde orbit | 1.054876 | 3.0501085628 | 100 / 100 | 0 / 100 | 0 / 100 |
 
 The near-planar DRO W=3 result is a deliberately difficult negative control. The same geometry becomes numerically full rank at W=4/5, but still has very weak singular directions. Full rank must never be presented as adequate estimation accuracy or mission-relevant observability.
+
+The reported rank transition is the primary reproduction gate. Singular-value envelopes are compared separately and are not required to match the paper exactly until source-orbit phase, initial-condition rounding and sample-index conventions are reconciled against the JPL periodic-orbit product.
 
 ## Run
 
