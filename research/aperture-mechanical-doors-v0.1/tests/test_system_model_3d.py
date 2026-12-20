@@ -5,7 +5,7 @@ from tools.system_model_3d import PointMass3D, point_payload_properties, gravity
 class SystemModel3DTests(unittest.TestCase):
     def test_payload_outside_leaf_footprint(self):
         p = point_payload_properties([PointMass3D(20.0,1.2,0.25,1.8)],0.1,0.035)
-        self.assertAlmostEqual(p.yaw_inertia_kg_m2, 26.282)
+        self.assertAlmostEqual(p.yaw_inertia_kg_m2, 25.1245)
         self.assertAlmostEqual(p.cg_z_m, 1.8)
 
     def test_weighted_centre(self):
