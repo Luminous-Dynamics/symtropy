@@ -23,6 +23,34 @@ The grammar narrows the search space to semantically valid architectural transfo
 
 No surrogate estimate can satisfy a hard safety, structural or code requirement. Finalists must be re-evaluated by the applicable high-fidelity method and professional reviewer.
 
+## 2A. 2026 three-tier comparator: MOBO-Envelope
+
+Emekci, Abbas and Emekci (Building and Environment 306, article 115340; online 1 December 2026) describe **MOBO-Envelope**, a physics-informed three-tier workflow:
+- Path A: NSGA-III accelerated by an ARD Matérn-5/2 Gaussian-process surrogate.
+- Path B: standards-grade Python analyses, including structural, thermal, daylight and solar calculations.
+- Path C: cross-checking the complete Pareto front with external EnergyPlus 26.1 and Radiance 6.0 simulator binaries.
+
+Across three climate cases, the paper reports 5-fold cross-validated R² from 0.93 to 0.996 and five search seeds, with a bootstrap 95% hypervolume interval no wider than 7% of the mean. Proxy-to-Path-C rank correlations differed by objective: structural at or above 0.999, thermal 0.62–0.73 (up to 0.84 with realistic auto-sizing), and daylight 0.76–0.87. Its early daylight proxy tracked ASE over-exposure better than sDA; the reported correlation with sDA was only 0.38–0.52. Its ablation reported a 29–33% hypervolume advantage over vanilla NSGA-II/III at the matched analytical-space evaluation budget. The study also cross-checked 789 Pareto candidates at Path C.
+
+These results are specific to the paper's test models, climates, objective definitions and toolchain. They are not universal SOTA limits and not LITHOS results. The most important takeaway is methodological: **an accelerated search must be paired with objective-specific fidelity checks, calibrated proxy rankings and external verification of the final design front**. A surrogate that predicts over-exposure is not necessarily a reliable daylight-availability proxy.
+
+Reference: https://doi.org/10.1016/j.buildenv.2026.115340  
+Open record: https://uel-repository.worktribe.com/output/690324
+
+### LITHOS implementation consequence
+
+Use a three-tier comparison inside the existing F0–F5 ladder:
+
+| Search tier | LITHOS role | Promotion rule |
+|---|---|---|
+| A — fast search | Grammar-constrained parameter exploration, reduced-order models and surrogate estimates | Estimates are explicitly marked as estimates; never satisfy a high-consequence hard gate alone |
+| B — standards-grade analysis | Specialist solvers with frozen candidate, weather, schedules, material inputs and settings | Every claim records scope, tool/build, calibration, inputs, uncertainty and diagnostics |
+| C — independent reference verification | External reference solver or second implementation on all finalists shown as Pareto candidates | 100% of presented Pareto finalists receive the declared high-fidelity checks; discrepancies remain visible |
+
+For each objective, publish proxy-to-reference rank correlation and calibration separately. Proposed promotion policy: target Spearman ≥0.90 on the held-out finalist set for a proxy used to rank/promote candidates; below 0.80, do not use that proxy to order final candidates without an independent check. These are LITHOS research thresholds, not values reported by MOBO-Envelope.
+
+At least five independent search seeds should be used for stochastic optimizers. Publish hypervolume distributions and a bootstrap 95% interval, rather than a single best-seed result. The full front, not only the top weighted-score candidate, must be checked at the declared high-fidelity tier.
+
 ## 3. Benchmark arms
 
 Compare at least:
@@ -89,9 +117,11 @@ The following are research ambitions, not established results:
 
 ### Exact small/medium reference problems
 - At least 99% epsilon-Pareto recall relative to exhaustive reference enumeration.
-- At least 95% fewer high-fidelity evaluations than exhaustive search on the selected benchmark cases.
+- At least 95% fewer high-fidelity evaluations than exhaustive search on selected exact fixtures, reported as a separate efficiency metric—not a replacement for Pareto quality or high-fidelity verification.
 - Zero false acceptance of fixture-defined hard-constraint violations.
 - Empirical 90% prediction intervals achieve a declared, measured coverage range on held-out samples; publish calibration curves.
+- Proxy-to-reference Spearman ≥0.90 on held-out promoted finalists as a proposed ranking threshold; below 0.80, the proxy cannot rank final candidates alone.
+- Use at least five seeds for stochastic searches and publish bootstrap 95% hypervolume intervals.
 - Reproduce results on a second independent machine/toolchain using frozen inputs.
 
 ### Realistic Great Archive study
