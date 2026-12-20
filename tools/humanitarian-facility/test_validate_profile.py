@@ -248,5 +248,26 @@ class HumanitarianFacilityProfileTests(unittest.TestCase):
         self.assertFalse(result["valid"])
         self.assertTrue(any("schema/services" in e for e in result["errors"]))
 
+    def test_unhashable_service_id_rejected_without_crashing(self):
+        p = copy.deepcopy(self.fixture)
+        p["services"][0]["service_id"] = ["bad-id"]
+        result = validate_profile(p, self.schema)
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("schema/services" in e for e in result["errors"]))
+
+    def test_unhashable_service_type_rejected_without_crashing(self):
+        p = copy.deepcopy(self.fixture)
+        p["services"][0]["service_type"] = ["ELECTRICITY"]
+        result = validate_profile(p, self.schema)
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("schema/services" in e for e in result["errors"]))
+
+    def test_unhashable_evidence_state_rejected_without_crashing(self):
+        p = copy.deepcopy(self.fixture)
+        p["services"][0]["evidence_state"] = ["SIMULATED"]
+        result = validate_profile(p, self.schema)
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("schema/services" in e for e in result["errors"]))
+
 if __name__ == "__main__":
     unittest.main()
