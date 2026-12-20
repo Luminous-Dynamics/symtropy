@@ -204,6 +204,7 @@ fn validate_case(case: &Case) -> Result<(), String> {
                 .get(target_id)
                 .ok_or_else(|| fail("qualification_supersession_target_missing"))?;
             if target.scope != receipt.scope
+                || target.source_owner_id != receipt.source_owner_id
                 || target.observed_epoch > receipt.observed_epoch
                 || !superseded_targets.insert(target_id)
             {
@@ -320,12 +321,14 @@ fn evaluate_request(
         return make_result(false, "VISIBLE_REVOKED", Vec::new());
     }
 
+    let mut supporting_evidence_digests = HashSet::new();
     let supporting: Vec<String> = active
         .iter()
         .filter(|receipt| {
             receipt.disposition == ReceiptDisposition::Admitted
                 && receipt.effective_from_tick <= request.operation_start_tick
                 && request.operation_end_tick <= receipt.effective_until_tick
+                && supporting_evidence_digests.insert(receipt.evidence_sha256.as_str())
         })
         .map(|receipt| receipt.receipt_id.clone())
         .collect();
@@ -573,6 +576,44 @@ mod tests {
             validate_case(&case),
             Err("qualification_receipt_identity_scope_or_validity_invalid".to_owned())
         );
+    }
+
+    #[test]
+    fn supersession_cannot_cross_source_owner_without_delegation() {
+        let mut case = fixture();
+        case.receipts[1].source_owner_id = "UNAUTHORIZED-OTHER-OWNER".to_owned();
+        assert_eq!(
+            validate_case(&case),
+            Err("qualification_supersession_scope_order_or_fanout_invalid".to_owned())
+        );
+    }
+
+    #[test]
+    fn identical_evidence_digests_do_not_count_as_independent_support() {
+        let mut case = fixture();
+        let mut duplicate = case
+            .receipts
+            .iter()
+            .find(|receipt| receipt.receipt_id == "Q-C-VALID")
+            .unwrap()
+            .clone();
+        duplicate.receipt_id = "Q-C-VALID-DUP".to_owned();
+        duplicate.source_id = "SOURCE-QUAL-DUPLICATE-COPY".to_owned();
+        case.receipts.push(duplicate);
+        case.receipt_count = case.receipts.len();
+
+        let request = case
+            .requests
+            .iter()
+            .find(|request| request.request_id == "REQ-VALID")
+            .unwrap();
+        let result = evaluate_request(request, &case.receipts);
+        assert!(result.eligible);
+        assert_eq!(
+            result.supporting_receipt_ids,
+            vec!["Q-C-VALID".to_owned()]
+        );
+        assert_eq!(result.active_receipt_ids.len(), 2);
     }
 
     #[test]
