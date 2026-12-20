@@ -103,6 +103,7 @@ The schema enforces:
 - Numerical tolerance, units, coordinate frame, tool/build identity and input artifact lineage are explicit.
 
 The static contract validator checks both examples and confirms they cannot be interpreted as measured geometry runs.
+The same status invariants are enforced by the Rust `symtropy-architecture::geometry` module and exercised against both checked-in examples.
 
 ## 5. Conformance test architecture
 
