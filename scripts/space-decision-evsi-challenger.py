@@ -82,13 +82,15 @@ def calculate_evsi(episode: dict, model: dict) -> dict:
 
     require(total_outcome_probability == PPM * PPM,
             f"{model['proposal_id']} outcome probabilities do not sum to one")
-    baseline_scaled = baseline_risk * PPM
+    # With no observation likelihood, optimal_action uses PPM for each
+    # hypothesis, so baseline_risk already has the joint PPM^2 denominator.
+    baseline_scaled = baseline_risk
     require(post_risk <= baseline_scaled,
             f"{model['proposal_id']} produces negative EVSI")
     gross = round_ratio((baseline_scaled - post_risk) * Q32, PPM * PPM)
     return {
         "baseline_action_id": baseline_action,
-        "baseline_risk_numerator_ppm": baseline_risk,
+        "baseline_risk_numerator_ppm_squared": baseline_risk,
         "post_risk_numerator_ppm_squared": post_risk,
         "gross_evsi_q32": gross,
         "outcome_receipts": outcome_receipts,
@@ -214,7 +216,7 @@ def score_episode(candidate: dict, truth: dict) -> dict:
             "eligible": row["eligible"],
             "ineligibility_reasons": row["reasons"],
             "baseline_optimal_action_id": calc["baseline_action_id"],
-            "baseline_bayes_risk_numerator_ppm_squared": calc["baseline_risk_numerator_ppm"] * PPM,
+            "baseline_bayes_risk_numerator_ppm_squared": calc["baseline_risk_numerator_ppm_squared"],
             "expected_post_observation_risk_numerator_ppm_squared": calc["post_risk_numerator_ppm_squared"],
             "gross_evsi_q32_milliunits": calc["gross_evsi_q32"],
             "decision_cost_q32_milliunits": row["cost_q32"],
@@ -231,7 +233,7 @@ def score_episode(candidate: dict, truth: dict) -> dict:
         })
 
     baseline_action = evaluations[0]["calculation"]["baseline_action_id"]
-    baseline_risk = evaluations[0]["calculation"]["baseline_risk_numerator_ppm"] * PPM
+    baseline_risk = evaluations[0]["calculation"]["baseline_risk_numerator_ppm_squared"]
     return {
         "episode_id": candidate["episode_id"],
         "candidate_disposition": disposition,
