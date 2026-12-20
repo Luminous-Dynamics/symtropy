@@ -253,12 +253,36 @@ class EnvelopeProjectionTests(unittest.TestCase):
         agent = SymtropyDynaSchedAgent(binary_path="/missing/binary")
         self.assertIsNone(agent.act(fixture_observation(), [], NoSnapshotEnv()))
 
-    def test_reset_restarts_decision_index_and_accepts_episode_id(self) -> None:
+    def test_projection_marks_only_scenario_declared_emergency_jobs(self) -> None:
+        envelope = build_decision_envelope(
+            fixture_observation(),
+            fixture_legal_actions(),
+            fixture_snapshot(),
+            episode_id="EPISODE-TEST-01",
+            decision_index=4,
+            observation_profile="L1",
+            upstream_package_version=DEFAULT_UPSTREAM_VERSION,
+            upstream_commit_sha=DEFAULT_UPSTREAM_COMMIT,
+            emergency_job_ids={"JOB-2"},
+        )
+        marks = {
+            item["job_id"]: item["is_emergency"]
+            for item in envelope["observation"]["ready_ops"]
+        }
+        self.assertEqual(marks, {"JOB-1": False, "JOB-2": True})
+
+    def test_reset_restarts_decision_index_and_accepts_episode_and_emergency_context(self) -> None:
         agent = SymtropyDynaSchedAgent(binary_path="/missing/binary")
         agent.decision_index = 9
-        agent.reset({"episode_id": "EPISODE-NEW"})
+        agent.reset({"episode_id": "EPISODE-NEW", "emergency_jobs": ["JOB-2"]})
         self.assertEqual(agent.decision_index, 0)
         self.assertEqual(agent.episode_id, "EPISODE-NEW")
+        self.assertEqual(agent.emergency_job_ids, {"JOB-2"})
+
+    def test_reset_rejects_malformed_emergency_job_context(self) -> None:
+        agent = SymtropyDynaSchedAgent(binary_path="/missing/binary")
+        with self.assertRaises(TypeError):
+            agent.reset({"emergency_jobs": "JOB-2"})
 
 
 class RustCliIntegrationTests(unittest.TestCase):
