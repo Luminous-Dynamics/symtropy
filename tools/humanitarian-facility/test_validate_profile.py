@@ -135,15 +135,15 @@ class HumanitarianFacilityProfileTests(unittest.TestCase):
         result = validate_profile(p, self.schema)
         self.assertFalse(result["valid"])
 
-    def test_missing_owner_receipt_keeps_composition_incomplete(self):
+    def test_t0_rejects_pinned_owner_contracts(self):
         p = copy.deepcopy(self.fixture)
         for binding in p["owner_bindings"]:
             binding["binding_state"] = "OUTPUT_CONTRACT_PINNED"
             binding["output_contract_revision"] = "0.1"
         result = validate_profile(p, self.schema)
-        self.assertTrue(result["valid"], result["errors"])
-        self.assertFalse(result["owner_output_references_present"])
-        self.assertEqual(result["composition_disposition"], "INCOMPLETE_NEEDS_OWNER_OUTPUTS_OR_CORRECTION")
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("must remain REFERENCE_ONLY" in e for e in result["errors"]))
+        self.assertFalse(result["deployment_authorized"])
 
 
     def test_t0_rejects_non_synthetic_evidence_class(self):
