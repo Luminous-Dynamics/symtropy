@@ -996,8 +996,8 @@ mod tests {
     #[test]
     fn bottom_left_search_uses_rotation_when_only_rotated_part_fits() {
         let narrow_stock = NestingStock {
-            width_mm: 600.0,
-            height_mm: 1200.0,
+            width_mm: 400.0,
+            height_mm: 600.0,
             thickness_mm: 100.0,
             edge_margin_mm: 10.0,
             kerf_mm: 5.0,
