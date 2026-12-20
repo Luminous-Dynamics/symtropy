@@ -7,9 +7,8 @@ const CASE_JSON: &str =
 const CERTIFICATE_JSON: &str = include_str!(
     "../../../fixtures/manufacturing/mfg_dual_resource_schedule_certificate_v0_1.json"
 );
-const CASE_SCHEMA_JSON: &str = include_str!(
-    "../../../schemas/manufacturing/mfg_dual_resource_schedule_case_v0_1.schema.json"
-);
+const CASE_SCHEMA_JSON: &str =
+    include_str!("../../../schemas/manufacturing/mfg_dual_resource_schedule_case_v0_1.schema.json");
 const CERTIFICATE_SCHEMA_JSON: &str = include_str!(
     "../../../schemas/manufacturing/mfg_dual_resource_schedule_certificate_v0_1.schema.json"
 );
@@ -293,9 +292,10 @@ fn validate_case(case: &Case) -> Result<(), String> {
                     if mode.machine_id.is_some() && mode.worker_id.is_some() => {}
                 _ => return Err(fail("mode_resource_bundle_mismatches_operation_type")),
             }
-            if let (Some(machine_id), Some(capability)) =
-                (mode.machine_id.as_ref(), operation.required_capability.as_ref())
-            {
+            if let (Some(machine_id), Some(capability)) = (
+                mode.machine_id.as_ref(),
+                operation.required_capability.as_ref(),
+            ) {
                 let machine = case
                     .machines
                     .iter()
@@ -305,9 +305,10 @@ fn validate_case(case: &Case) -> Result<(), String> {
                     return Err(fail("machine_lacks_required_capability"));
                 }
             }
-            if let (Some(worker_id), Some(skill)) =
-                (mode.worker_id.as_ref(), operation.required_skill_id.as_ref())
-            {
+            if let (Some(worker_id), Some(skill)) = (
+                mode.worker_id.as_ref(),
+                operation.required_skill_id.as_ref(),
+            ) {
                 let worker = case
                     .workers
                     .iter()
@@ -451,15 +452,17 @@ fn validate_certificate(
         let allowed = match transition.transition_type {
             TransitionType::MachineSetup => {
                 owner.setup_family_id.is_some()
-                    && case.machines.iter().any(|machine| {
-                        machine.resource_id == transition.resource_id
-                    })
+                    && case
+                        .machines
+                        .iter()
+                        .any(|machine| machine.resource_id == transition.resource_id)
             }
             TransitionType::WorkerSetup | TransitionType::WorkerCleaning => {
                 owner.pool_id.is_some()
-                    && case.workers.iter().any(|worker| {
-                        worker.worker_id == transition.resource_id
-                    })
+                    && case
+                        .workers
+                        .iter()
+                        .any(|worker| worker.worker_id == transition.resource_id)
             }
         };
         if !allowed || transition.from_state == transition.to_state {
@@ -608,8 +611,7 @@ fn validate_certificate(
                 .transitions
                 .iter()
                 .find(|transition| {
-                    transition.from_pool_id == previous_pool
-                        && transition.to_pool_id == next_pool
+                    transition.from_pool_id == previous_pool && transition.to_pool_id == next_pool
                 })
                 .ok_or_else(|| fail("worker_pool_transition_not_defined"))?;
             let setup: Vec<&ResourceTransition> = certificate
@@ -694,18 +696,22 @@ fn validate_certificate(
 
     for reservation in &reservations {
         let availability = match reservation.resource_kind {
-            ResourceKind::Machine => &case
-                .machines
-                .iter()
-                .find(|machine| machine.resource_id == reservation.resource_id)
-                .ok_or_else(|| fail("reservation_machine_missing"))?
-                .availability,
-            ResourceKind::Worker => &case
-                .workers
-                .iter()
-                .find(|worker| worker.worker_id == reservation.resource_id)
-                .ok_or_else(|| fail("reservation_worker_missing"))?
-                .availability,
+            ResourceKind::Machine => {
+                &case
+                    .machines
+                    .iter()
+                    .find(|machine| machine.resource_id == reservation.resource_id)
+                    .ok_or_else(|| fail("reservation_machine_missing"))?
+                    .availability
+            }
+            ResourceKind::Worker => {
+                &case
+                    .workers
+                    .iter()
+                    .find(|worker| worker.worker_id == reservation.resource_id)
+                    .ok_or_else(|| fail("reservation_worker_missing"))?
+                    .availability
+            }
         };
         if !availability.iter().any(|interval| {
             fits_one_availability_interval(interval, reservation.start_tick, reservation.end_tick)
@@ -795,7 +801,9 @@ mod tests {
     #[test]
     fn duplicate_operation_assignment_fails_closed() {
         let (case, mut certificate) = fixtures();
-        certificate.assignments.push(certificate.assignments[0].clone());
+        certificate
+            .assignments
+            .push(certificate.assignments[0].clone());
         assert_eq!(
             validate_certificate(&case, &certificate),
             Err("duplicate_operation_assignment".to_owned())
@@ -880,9 +888,11 @@ mod tests {
             .unwrap();
         worker_clean.start_tick = 6;
         worker_clean.end_tick = 7;
-        assert!(validate_certificate(&case, &certificate)
-            .unwrap_err()
-            .starts_with("process_window_violation:"));
+        assert!(
+            validate_certificate(&case, &certificate)
+                .unwrap_err()
+                .starts_with("process_window_violation:")
+        );
     }
 
     #[test]
