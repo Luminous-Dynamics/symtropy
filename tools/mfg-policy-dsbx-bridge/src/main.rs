@@ -736,12 +736,13 @@ mod tests {
 
     #[test]
     fn native_machine_rules_select_lit_lwl_and_spt_independently() {
-        let input = envelope("L1");
+        let mut input = envelope("L1");
+        input["machine_states"][1]["busy_time"] = Value::from(8.0);
         let lit = rank(Policy::Spt, MachineRule::Lit, &input).unwrap();
         let lwl = rank(Policy::Spt, MachineRule::Lwl, &input).unwrap();
         let spt = rank(Policy::Spt, MachineRule::Spt, &input).unwrap();
         assert_eq!(lit.selected_action.as_ref().unwrap().machine_id, "M-2");
-        assert_eq!(lwl.selected_action.as_ref().unwrap().machine_id, "M-2");
+        assert_eq!(lwl.selected_action.as_ref().unwrap().machine_id, "M-1");
         assert_eq!(spt.selected_action.as_ref().unwrap().machine_id, "M-2");
         assert_eq!(lit.machine_rule_id, "LIT");
         assert_eq!(lwl.machine_rule_id, "LWL");
