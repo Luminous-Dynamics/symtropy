@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::process::ExitCode;
 
 const CASE_JSON: &str =
@@ -691,10 +691,10 @@ fn validate_certificate(
                 } else if setup_transition.end_tick != assignment.start_tick {
                     return Err(fail("worker_setup_chronology_invalid"));
                 }
-            } else if let Some(cleaning_transition) = cleaning.first() {
-                if cleaning_transition.end_tick != assignment.start_tick {
-                    return Err(fail("worker_cleaning_chronology_invalid"));
-                }
+            } else if let Some(cleaning_transition) = cleaning.first()
+                && cleaning_transition.end_tick != assignment.start_tick
+            {
+                return Err(fail("worker_cleaning_chronology_invalid"));
             }
             previous_pool = next_pool;
         }
