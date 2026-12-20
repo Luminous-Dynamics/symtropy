@@ -260,13 +260,11 @@ fn parse_problem(input: &Value) -> Result<Problem, String> {
             }
             let mut likelihood_by_world = BTreeMap::new();
             for world_id in &world_id_set {
-                let likelihood = required_u64(
-                    likelihood_object
-                        .get(world_id)
-                        .ok_or_else(|| fail("world_likelihood_missing"))?,
-                    "value",
-                    "world_likelihood",
-                )? as i128;
+                let likelihood = likelihood_object
+                    .get(world_id)
+                    .and_then(Value::as_u64)
+                    .ok_or_else(|| fail("world_likelihood_value_missing_or_invalid"))?
+                    as i128;
                 *likelihood_sum_by_world
                     .get_mut(world_id)
                     .ok_or_else(|| fail("likelihood_accumulator_world_missing"))? += likelihood;
