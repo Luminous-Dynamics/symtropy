@@ -623,9 +623,7 @@ impl CandidateRecord {
 
         let mut constraint_ids = BTreeSet::new();
         for constraint in &self.constraints {
-            if constraint.id.trim().is_empty()
-                || !constraint_ids.insert(constraint.id.as_str())
-            {
+            if constraint.id.trim().is_empty() || !constraint_ids.insert(constraint.id.as_str()) {
                 return Err(ValidationIssue::new(
                     "invalid_or_duplicate_constraint_id",
                     "candidate.constraints",
@@ -654,7 +652,10 @@ impl CandidateRecord {
         let mut source_artifacts = BTreeMap::new();
         for source in &self.source_artifacts {
             source.validate()?;
-            if source_artifacts.insert(source.id.clone(), source.clone()).is_some() {
+            if source_artifacts
+                .insert(source.id.clone(), source.clone())
+                .is_some()
+            {
                 return Err(ValidationIssue::new(
                     "duplicate_source_artifact_id",
                     "candidate.source_artifacts",
@@ -741,7 +742,10 @@ impl CandidateRecord {
                     "candidate artifact must exactly match the final transformation output",
                 ));
             }
-        } else if !source_artifacts.values().any(|artifact| artifact == &self.artifact) {
+        } else if !source_artifacts
+            .values()
+            .any(|artifact| artifact == &self.artifact)
+        {
             return Err(ValidationIssue::new(
                 "missing_candidate_origin",
                 "candidate.source_artifacts",
@@ -793,7 +797,10 @@ impl CandidateRecord {
 
         let decision = if hard_statuses.contains(&EvidenceStatus::Fail) {
             QualificationDecision::Rejected
-        } else if hard_statuses.iter().any(|status| *status != EvidenceStatus::Pass) {
+        } else if hard_statuses
+            .iter()
+            .any(|status| *status != EvidenceStatus::Pass)
+        {
             QualificationDecision::NotQualified
         } else {
             QualificationDecision::Qualified
@@ -814,7 +821,10 @@ fn aggregate_evidence(records: &[&EvidenceRecord]) -> EvidenceStatus {
 fn aggregate_statuses(statuses: impl Iterator<Item = EvidenceStatus>) -> EvidenceStatus {
     let collected: Vec<EvidenceStatus> = statuses.collect();
 
-    if collected.iter().any(|status| *status == EvidenceStatus::Fail) {
+    if collected
+        .iter()
+        .any(|status| *status == EvidenceStatus::Fail)
+    {
         EvidenceStatus::Fail
     } else if collected
         .iter()
@@ -911,8 +921,14 @@ mod tests {
                 ),
             }],
             parameters: BTreeMap::from([
-                ("inner_radius_m".to_owned(), ParameterValue::LengthMeters(8.0)),
-                ("outer_radius_m".to_owned(), ParameterValue::LengthMeters(16.0)),
+                (
+                    "inner_radius_m".to_owned(),
+                    ParameterValue::LengthMeters(8.0),
+                ),
+                (
+                    "outer_radius_m".to_owned(),
+                    ParameterValue::LengthMeters(16.0),
+                ),
             ]),
             output: artifact("candidate-001", GeometryKind::CivicEnclosure, 'f'),
             generator: "lithos-grammar".to_owned(),
@@ -1005,7 +1021,9 @@ mod tests {
         let mut application = ring_application();
         application.rule_version = "9.9.9".to_owned();
 
-        let issue = application.validate().expect_err("unknown version must fail");
+        let issue = application
+            .validate()
+            .expect_err("unknown version must fail");
         assert_eq!(issue.code, "unsupported_rule_version");
     }
 
@@ -1015,8 +1033,14 @@ mod tests {
         application.operator = RuleOperator::SpanCanopy;
         application.inputs[0].port = "gathering_field".to_owned();
         application.parameters = BTreeMap::from([
-            ("clear_span_m".to_owned(), ParameterValue::LengthMeters(24.0)),
-            ("roof_pitch_rad".to_owned(), ParameterValue::AngleRadians(2.0)),
+            (
+                "clear_span_m".to_owned(),
+                ParameterValue::LengthMeters(24.0),
+            ),
+            (
+                "roof_pitch_rad".to_owned(),
+                ParameterValue::AngleRadians(2.0),
+            ),
         ]);
         application.output = artifact("canopy-001", GeometryKind::Canopy, 'b');
 
