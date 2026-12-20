@@ -29,7 +29,10 @@
           "job_id": {"type": "string", "minLength": 1},
           "operation_index": {"type": "integer", "minimum": 0},
           "machine_group": {"type": "string", "minLength": 1},
-          "machine_id": {"type": "string", "minLength": 1}
+          "machine_id": {"type": "string", "minLength": 1},
+          "machine_status": {"type": "string", "enum": ["idle", "busy", "down_pm", "down_breakdown"]},
+          "machine_available_from": {"type": "number", "minimum": 0},
+          "effective_processing_time": {"type": "number", "exclusiveMinimum": 0}
         }
       }
     },
