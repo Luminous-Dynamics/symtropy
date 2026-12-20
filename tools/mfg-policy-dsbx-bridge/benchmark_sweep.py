@@ -119,8 +119,21 @@ def run_episode(
 ) -> tuple[dict[str, Any], int, str]:
     model = load_input_model(model_path)
     env = DynaSchedEnv(model, events=copy.deepcopy(events))
-    agent.reset({})
     observation = env.reset()
+    dynamic_summary = observation.get("dynamic_summary", {}) if isinstance(observation, dict) else {}
+    scenario_context = (
+        dynamic_summary.get("scenario", {})
+        if isinstance(dynamic_summary, dict)
+        else {}
+    )
+    scenario_info = dict(scenario_context) if isinstance(scenario_context, dict) else {}
+    emergency_jobs = (
+        dynamic_summary.get("emergency_jobs", [])
+        if isinstance(dynamic_summary, dict)
+        else []
+    )
+    scenario_info["emergency_jobs"] = list(emergency_jobs or [])
+    agent.reset(scenario_info)
     done = False
     decision_count = 0
     action_count = 0
