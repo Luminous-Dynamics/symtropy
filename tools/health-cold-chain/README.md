@@ -33,26 +33,15 @@ The output is not a statement that a real refrigerator has failed. It means the 
 
 ## WHO PQS product and monitoring ecosystem
 
-- WHO IMD-PQS E003 distinguishes compression, ice-lined, absorption and solar-direct-drive equipment and their differing operating/holdover envelopes. Its latest category page states the vaccine-storage purpose, warns against domestic refrigerators, and links product specifications/verification protocols. The holdover definition is the time during which all points in the vaccine compartment remain between +2 °C and +8 °C at the maximum rated ambient after the energy source is disconnected; this is the method's product-specific definition, not a universal threshold to inject into every fixture. https://extranet.who.int/prequal/immunization-devices/e003-refrigerators-and-freezers
-- WHO IMD-PQS E006 distinguishes indicators/loggers from equipment-monitoring systems. Level 1 is a logger with power/data connection to the M2M interface; Level 2 adds local communication; Level 3 adds remote communication. The category page states vaccine refrigeration appliances require Level 1 minimum functionality and references DL01, EM01 and DS01 data/verification specifications. This supports a local-first design: remote connectivity is an optional higher functionality level, not a prerequisite for the basic temperature record. https://extranet.who.int/prequal/immunization-devices/e006-temperature-monitoring-devices
-- Product listing data is useful for exact SKU/version and manufacturer-declared/type-tested characteristics, but the installed unit still requires its own identity, configuration, commissioning and current evidence.
+- WHO IMD-PQS E003 distinguishes compression, ice-lined, absorption and solar-direct-drive equipment and their differing operating/holdover envelopes. The category page warns against domestic refrigerators for vaccine storage and links product-specific standards and verification protocols. WHO's holdover definition is product-specific: time during which all points in the vaccine compartment remain between +2 °C and +8 °C at the maximum rated ambient after the energy source is disconnected. Do not turn this into a universal threshold or holdover constant. https://extranet.who.int/prequal/immunization-devices/e003-refrigerators-and-freezers
+- WHO IMD-PQS E006 distinguishes indicators/loggers from equipment-monitoring systems. Level 1 is a logger with power/data connection to the M2M interface; Level 2 adds local communication; Level 3 adds remote communication. The category page states vaccine refrigeration appliances require Level 1 minimum functionality and references DL01, EM01 and DS01 data/verification specifications. Remote communication is an additional function, not a prerequisite for the base logger/data interface. https://extranet.who.int/prequal/immunization-devices/e006-temperature-monitoring-devices
 
-### Current WHO PQS product-record comparators (20 December 2026)
+### Current product-record comparators (20 December 2026)
 
-- **E003-168, Vestfrost VLS 086A RF AC:** WHO record accepted 26 May 2026 and prequalified through 31 May 2027. It is a combined ice-lined refrigerator/water-pack freezer, AC compression, with Grade A freeze protection. Its catalogue holdover entry is 130 h 17 min and the appliance was tested at 43 °C. The listing says an EMS Level 2/3 option may be supplied; it does not establish that every delivered configuration includes it. Its holdover is specific to this model and test configuration, not a generic ice-lined refrigerator constant. Record: https://extranet.who.int/prequal/immunization-devices/e003-168
-- **E006-091, Nexleaf CTX:** WHO record accepted 14 April 2023 and prequalified through 31 May 2027. The listing states a minimum one-minute logging interval and ±0.50 °C accuracy. It is a product record, not evidence that a site has this unit installed, that the sensor position is appropriate, that calibration is applicable, or that records are complete. Record: https://extranet.who.int/prequal/immunization-devices/e006-091
+- **E003-168, Vestfrost VLS 086A RF AC:** WHO record accepted 26 May 2026 and prequalified through 31 May 2027. It is a combined ice-lined refrigerator/water-pack freezer, AC compression, with Grade A freeze protection. Its catalogue holdover entry is 130 h 17 min and appliance testing is recorded at 43 °C. The listing says an EMS Level 2/3 option may be supplied; it does not establish that every delivered configuration includes it. This is specific to this product/configuration and test protocol, not a generic ice-lined refrigerator constant. https://extranet.who.int/prequal/immunization-devices/e003-168
+- **E006-091, Nexleaf CTX:** WHO record accepted 14 April 2023 and prequalified through 31 May 2027. It specifies a minimum one-minute logging interval and ±0.50 °C accuracy. It is not proof that a site has this logger installed, that the sensor position is appropriate, that calibration is applicable or that the site record is complete. https://extranet.who.int/prequal/immunization-devices/e006-091
 
-These records make a useful matched reference pair: appliance holdover/temperature-map conditions and logger interval/accuracy are separate claims that must be joined through exact installed configuration, placement, timebase, calibration, coverage and uncertainty. Neither catalogue listing alone establishes a facility's current cold-chain service.
-
-- WHO IMD-PQS E003 distinguishes compression, ice-lined, absorption and solar-direct-drive equipment and their differing operating/holdover envelopes. Product listing data does not establish as-installed configuration or facility performance.
-- WHO IMD-PQS E006 distinguishes monitoring devices, loggers and equipment-monitoring systems. Its product/specification records do not establish an installed, calibrated, correctly located, time-synchronized or complete monitoring trace.
-- Two product-record examples useful for exact comparator research are WHO E003-168 (Vestfrost VLS 086A RF AC) and WHO E006-091 (Nexleaf CTX). Do not copy their performance into the synthetic fixture or infer that a site has either product installed.
-
-References:
-- WHO E003: https://extranet.who.int/prequal/immunization-devices/e003-refrigerators-and-freezers
-- WHO E006: https://extranet.who.int/prequal/immunization-devices/e006-temperature-monitoring-devices
-- E003-168: https://extranet.who.int/prequal/immunization-devices/e003-168
-- E006-091: https://extranet.who.int/prequal/immunization-devices/e006-091
+These records make a useful matched reference pair: appliance holdover/temperature-mapping conditions and logger interval/accuracy are separate claims that must be joined through exact installed configuration, placement, timebase, calibration, coverage and uncertainty. Neither catalogue listing alone establishes a facility's current cold-chain service.
 
 ## Matched baseline ladder
 
@@ -65,13 +54,13 @@ References:
 | B4 | Instrumented local monitoring plus Mycelix records | Time-bounded observation for a declared location/purpose | Coverage, calibration, conditions, timebase and uncertainty still matter |
 | B5 | Evidence-bound CRF composition | Reproducible, scoped, change-aware service disposition | T0 has no positive physical claim; must earn value in matched testing |
 
-The differentiator to test is not a better refrigerator or new monitoring device. It is whether composition preserves exact appliance/use context, catches incomplete or stale evidence, avoids false status promotion, and invalidates only claims affected by change.
+The differentiator to test is not a better refrigerator or a new remote-monitoring product. It is whether composition preserves exact appliance/use context, catches incomplete or stale evidence, avoids false status promotion, and invalidates only claims affected by change.
 
 ## Proposed qualification gates (targets, not achieved)
 
-- T0: 100% schema/known-answer agreement; zero positive service claims from a synthetic-only profile; zero generic air-temperature substitution; zero generic temperature/holdover assumptions; zero stock/physical/device authority.
+- T0: 100% schema/known-answer agreement; zero positive service claims from a synthetic-only profile; zero generic air-temperature substitution; zero generic temperature/holdover assumptions; zero stock, physical or device authority.
 - T1: 100% preservation of exact instrument/channel/calibration/installation/sample IDs and digests; correct timebase/sequence, condition, uncertainty and invalidation owner references; zero positive claims while the cold-chain measurand remains PROPOSED_NOT_ADMITTED.
-- T2: under separate qualified approvals, safe unoccupied test arrangement with inert thermal surrogate loads; compare exact appliance-specific thermal trajectory to independent reference under identical initial conditions and event traces. Report mapping gradients, logger coverage/gaps, timebase behaviour, holdover/thermal recovery error/uncertainty, excursions, freeze exposure, alarm performance, repeated unit/ambient variability, repair/requalification time and energy/monitoring burden.
+- T2: under separate qualified approvals, use an unoccupied test arrangement with inert thermal surrogate loads; compare the appliance-specific thermal trajectory to independent reference measurements under identical initial conditions and event traces. Report mapping gradients, logger coverage/gaps, timebase behaviour, holdover/thermal-recovery error and uncertainty, excursions, freeze exposure, alarm performance, repeated unit/ambient variability, repair/requalification time and energy/monitoring burden.
 
 T2 does not use real vaccines or patient products as experimental loads. Operational T3/T4 requires separate immunization-programme, clinical, statutory, privacy and site governance.
 
