@@ -816,7 +816,7 @@ fn viable_resource_count(
 }
 
 fn candidate_drafts(
-    frame: &Value,
+    _frame: &Value,
     case: &Value,
     operations: &BTreeMap<String, (String, Value)>,
     jobs: &BTreeMap<String, Value>,
@@ -824,7 +824,6 @@ fn candidate_drafts(
     evidence: &VisibleEvidence,
     live: &LiveState,
 ) -> Result<Vec<CandidateDraft>, String> {
-    let epoch = required_u64(frame, "decision_epoch", "decision_frame")?;
     let mut drafts = Vec::new();
     for (operation_id, (job_id, operation)) in operations {
         let state = live
