@@ -7,6 +7,8 @@ from __future__ import annotations
 import argparse
 import json
 import math
+
+import numpy as np
 from pathlib import Path
 from typing import Any
 
@@ -35,11 +37,13 @@ def norm3(vector: list[float]) -> float:
     return math.sqrt(dot(vector, vector))
 
 
-def build_fim(fixture: dict[str, Any], scenario: dict[str, Any]) -> list[list[float]]:
-    fim = [[0.0 for _ in range(DIM)] for _ in range(DIM)]
+def build_sensitivity(
+    fixture: dict[str, Any], scenario: dict[str, Any]
+) -> np.ndarray:
+    rows: list[list[float]] = []
     length_scale = fixture["state_scale"]["reference_length_m"]
     time_scale = fixture["state_scale"]["reference_time_s"]
-    inverse_variance = 1.0 / (scenario["angular_sigma_rad"] ** 2)
+    inverse_sigma = 1.0 / scenario["angular_sigma_rad"]
 
     for time in scenario["observation_times_s"]:
         normalized_time = time / time_scale
@@ -61,103 +65,52 @@ def build_fim(fixture: dict[str, Any], scenario: dict[str, Any]) -> list[list[fl
                 ]
                 for row in range(3)
             ]
-            coefficient = length_scale / distance
-            jacobian = [[0.0 for _ in range(DIM)] for _ in range(3)]
-            for row in range(3):
+            coefficient = length_scale / distance * inverse_sigma
+            for measurement_axis in range(3):
+                row = [0.0] * DIM
                 for axis in range(3):
-                    jacobian[row][axis] = coefficient * projector[row][axis]
-                    jacobian[row][axis + 3] = (
-                        coefficient * normalized_time * projector[row][axis]
+                    row[axis] = coefficient * projector[measurement_axis][axis]
+                    row[axis + 3] = (
+                        coefficient * normalized_time * projector[measurement_axis][axis]
                     )
-
-            for row in range(DIM):
-                for column in range(DIM):
-                    contribution = 0.0
-                    for measurement_axis in range(3):
-                        contribution += (
-                            jacobian[measurement_axis][row]
-                            * jacobian[measurement_axis][column]
-                        )
-                    fim[row][column] += contribution * inverse_variance
-    return fim
+                rows.append(row)
+    if not rows:
+        raise ValueError(f"{scenario['scenario_id']}: sensitivity matrix is empty")
+    matrix = np.asarray(rows, dtype=np.float64)
+    if not np.isfinite(matrix).all():
+        raise ValueError(f"{scenario['scenario_id']}: non-finite sensitivity matrix")
+    return matrix
 
 
-def jacobi_eigenvalues(matrix: list[list[float]]) -> list[float]:
-    values = [row[:] for row in matrix]
-    for _ in range(MAX_JACOBI_SWEEPS):
-        p, q = 0, 1
-        largest_off_diagonal = 0.0
-        largest_diagonal = 1.0
-        for row in range(DIM):
-            largest_diagonal = max(largest_diagonal, abs(values[row][row]))
-            for column in range(row + 1, DIM):
-                magnitude = abs(values[row][column])
-                if magnitude > largest_off_diagonal:
-                    largest_off_diagonal = magnitude
-                    p, q = row, column
-        if largest_off_diagonal <= JACOBI_RELATIVE_TOLERANCE * largest_diagonal:
-            eigenvalues = [values[index][index] for index in range(DIM)]
-            if not all(math.isfinite(value) for value in eigenvalues):
-                raise ValueError("non-finite FIM eigenvalue")
-            return sorted(eigenvalues)
-
-        app = values[p][p]
-        aqq = values[q][q]
-        apq = values[p][q]
-        if apq == 0.0:
-            continue
-        tau = (aqq - app) / (2.0 * apq)
-        if tau >= 0.0:
-            tangent = 1.0 / (tau + math.sqrt(1.0 + tau * tau))
-        else:
-            tangent = -1.0 / (-tau + math.sqrt(1.0 + tau * tau))
-        cosine = 1.0 / math.sqrt(1.0 + tangent * tangent)
-        sine = tangent * cosine
-
-        for index in range(DIM):
-            if index != p and index != q:
-                aip = values[index][p]
-                aiq = values[index][q]
-                new_ip = cosine * aip - sine * aiq
-                new_iq = sine * aip + cosine * aiq
-                values[index][p] = new_ip
-                values[p][index] = new_ip
-                values[index][q] = new_iq
-                values[q][index] = new_iq
-
-        values[p][p] = app - tangent * apq
-        values[q][q] = aqq + tangent * apq
-        values[p][q] = 0.0
-        values[q][p] = 0.0
-
-    raise ValueError("Python Jacobi eigensolver did not converge")
+def build_fim(sensitivity: np.ndarray) -> np.ndarray:
+    return sensitivity.T @ sensitivity
 
 
 def gauge_residual(
     fixture: dict[str, Any],
     scenario: dict[str, Any],
-    fim: list[list[float]],
-    maximum_eigenvalue: float,
+    sensitivity: np.ndarray,
+    maximum_singular_value: float,
 ) -> float:
     if (
         len(scenario["observer_positions_m"]) != 1
         or norm3(scenario["observer_positions_m"][0]) > 1.0e-12
-        or maximum_eigenvalue <= 0.0
+        or maximum_singular_value <= 0.0
     ):
         return 0.0
     length_scale = fixture["state_scale"]["reference_length_m"]
     time_scale = fixture["state_scale"]["reference_time_s"]
-    gauge = [
+    gauge = np.asarray([
         *[value / length_scale for value in scenario["initial_relative_position_m"]],
         *[
             value * time_scale / length_scale
             for value in scenario["relative_velocity_mps"]
         ],
-    ]
-    gauge_norm = math.sqrt(dot(gauge, gauge))
-    product = [dot(row, gauge) for row in fim]
-    product_norm = math.sqrt(dot(product, product))
-    return product_norm / (maximum_eigenvalue * max(gauge_norm, float.fromhex("0x1.0p-1022")))
+    ], dtype=np.float64)
+    return float(
+        np.linalg.norm(sensitivity @ gauge)
+        / (maximum_singular_value * np.linalg.norm(gauge))
+    )
 
 
 def evaluate(fixture: dict[str, Any]) -> dict[str, Any]:
@@ -173,18 +126,18 @@ def evaluate(fixture: dict[str, Any]) -> dict[str, Any]:
     receipts = []
     all_passed = True
     for scenario in fixture["scenarios"]:
-        fim = build_fim(fixture, scenario)
-        eigenvalues = jacobi_eigenvalues(fim)
-        maximum = max(eigenvalues[-1], 0.0)
-        negative_tolerance = maximum * tolerance
-        if any(value < -negative_tolerance for value in eigenvalues):
-            raise ValueError(
-                f"{scenario['scenario_id']}: FIM is materially non-PSD"
-            )
-        rank_threshold = maximum * tolerance
-        observed_rank = sum(value > rank_threshold for value in eigenvalues)
+        sensitivity = build_sensitivity(fixture, scenario)
+        fim = build_fim(sensitivity)
+        # NumPy/LAPACK SVD is deliberately independent of the Rust one-sided
+        # Jacobi method and avoids forming A^T A for the spectral calculation.
+        singular_values = np.linalg.svd(sensitivity, compute_uv=False)[::-1]
+        if not np.isfinite(singular_values).all():
+            raise ValueError(f"{scenario['scenario_id']}: non-finite singular values")
+        maximum = float(singular_values[-1])
+        rank_threshold = maximum * math.sqrt(tolerance)
+        observed_rank = int(np.count_nonzero(singular_values > rank_threshold))
         observed_nullity = DIM - observed_rank
-        residual = gauge_residual(fixture, scenario, fim, maximum)
+        residual = gauge_residual(fixture, scenario, sensitivity, maximum)
         gauge_passed = (
             not scenario["expect_scale_gauge"]
             or residual <= SCALE_GAUGE_MAX_RESIDUAL
@@ -196,7 +149,7 @@ def evaluate(fixture: dict[str, Any]) -> dict[str, Any]:
         )
         all_passed = all_passed and passed
         upper_triangle = [
-            quantize(fim[row][column], quantization, "FIM entry")
+            quantize(float(fim[row, column]), quantization, "FIM entry")
             for row in range(DIM)
             for column in range(row, DIM)
         ]
@@ -208,9 +161,9 @@ def evaluate(fixture: dict[str, Any]) -> dict[str, Any]:
             "observed_nullity": observed_nullity,
             "expected_rank": scenario["expected_rank"],
             "expected_nullity": scenario["expected_nullity"],
-            "eigenvalues_milli": [
-                quantize(max(value, 0.0), quantization, "eigenvalue")
-                for value in eigenvalues
+            "singular_values_milli": [
+                quantize(float(value), quantization, "singular value")
+                for value in singular_values
             ],
             "fim_upper_triangle_milli": upper_triangle,
             "scale_gauge_residual_ppb": max(
@@ -226,6 +179,7 @@ def evaluate(fixture: dict[str, Any]) -> dict[str, Any]:
         "measurement_model": fixture["measurement_model"],
         "dynamics_model": fixture["dynamics_model"],
         "state_coordinates": "z=[r0/L, v0*T/L], dimensionless",
+        "spectrum_method": "NumPy/LAPACK SVD of whitened sensitivity A; FIM A^T A retained only as a receipt",
         "rank_relative_tolerance_ppb": max(
             0, quantize(tolerance, 1.0e9, "rank tolerance")
         ),
@@ -235,8 +189,8 @@ def evaluate(fixture: dict[str, Any]) -> dict[str, Any]:
         "scenarios": receipts,
         "passed": all_passed,
         "claim_boundary": (
-            "synthetic local constant-velocity bearing-FIM check only; not orbital "
-            "dynamics, global identifiability, calibrated uncertainty, physical "
+            "synthetic local constant-velocity bearing sensitivity check only; not "
+            "orbital dynamics, global identifiability, calibrated uncertainty, physical "
             "sensor validation, or maneuver safety"
         ),
     }
