@@ -692,6 +692,31 @@ mod tests {
     }
 
     #[test]
+    fn checked_in_decision_queue_fixture_selects_authorized_hard_qualification() {
+        let queries: Vec<EvaluationQuery> = serde_json::from_str(include_str!(
+            "../fixtures/decision_query_queue.json"
+        ))
+        .expect("decision query fixture must match the typed query model");
+
+        let receipt = select_next_evaluation(&queries)
+            .expect("checked-in query fixture should form a valid evaluation queue");
+
+        assert_eq!(
+            receipt.selected_query_id,
+            "hard-egress-qualification"
+        );
+        assert_eq!(receipt.tier, SelectionTier::UnresolvedHardClaim);
+        assert!(receipt.can_close_hard_gate);
+        assert_eq!(
+            receipt.pareto_frontier_query_ids,
+            vec![
+                "hard-egress-qualification".to_owned(),
+                "hard-egress-screening".to_owned()
+            ]
+        );
+    }
+
+    #[test]
     fn empty_query_queue_is_rejected() {
         let issue = select_next_evaluation(&[]).expect_err("empty queue must fail");
         assert_eq!(issue.code, "empty_query_queue");
