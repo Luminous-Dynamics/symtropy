@@ -478,7 +478,7 @@ fn evaluate_problem(problem_value: &Value) -> Result<Receipt, String> {
         .collect::<Vec<_>>();
 
     // Keep the public result deterministic, including zero-VOI and over-deadline queries.
-    queries.sort_by(|left, right| left.rank.cmp(&right.rank));
+    queries.sort_by_key(|query| query.rank);
 
     Ok(Receipt {
         schema_id: RECEIPT_SCHEMA_ID,
