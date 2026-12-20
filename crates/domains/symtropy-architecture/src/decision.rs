@@ -10,8 +10,8 @@
 
 use crate::{ArtifactRef, EvidenceStatus};
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
 use std::cmp::Ordering;
+use std::collections::BTreeSet;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -135,13 +135,13 @@ impl EvaluationQuery {
             }
         }
 
-        self.subject
-            .validate()
-            .map_err(|_| DecisionValidationIssue::new(
+        self.subject.validate().map_err(|_| {
+            DecisionValidationIssue::new(
                 "invalid_query_subject",
                 "query.subject",
                 "query subject must be a valid immutable artifact reference",
-            ))?;
+            )
+        })?;
         self.cost.validate()?;
 
         if !matches!(
@@ -270,15 +270,11 @@ pub fn select_next_evaluation(
         .filter(|query| query.claim_level == ClaimLevel::Hard)
         .collect();
 
-    let (tier, candidates): (SelectionTier, Vec<&EvaluationQuery>) =
-        if hard_queries.is_empty() {
-            (
-                SelectionTier::SoftObjective,
-                queries.iter().collect(),
-            )
-        } else {
-            (SelectionTier::UnresolvedHardClaim, hard_queries)
-        };
+    let (tier, candidates): (SelectionTier, Vec<&EvaluationQuery>) = if hard_queries.is_empty() {
+        (SelectionTier::SoftObjective, queries.iter().collect())
+    } else {
+        (SelectionTier::UnresolvedHardClaim, hard_queries)
+    };
 
     let frontier: Vec<&EvaluationQuery> = candidates
         .iter()
@@ -295,10 +291,7 @@ pub fn select_next_evaluation(
     ordered_frontier.sort_by(compare_queries);
     let selected = ordered_frontier[0];
 
-    let mut frontier_ids: Vec<String> = frontier
-        .iter()
-        .map(|query| query.id.clone())
-        .collect();
+    let mut frontier_ids: Vec<String> = frontier.iter().map(|query| query.id.clone()).collect();
     frontier_ids.sort();
 
     let mut reasons = vec![
@@ -338,7 +331,8 @@ fn dominates(left: &EvaluationQuery, right: &EvaluationQuery) -> bool {
         && left.cost.estimated_cost_units <= right.cost.estimated_cost_units
         && left.can_close_hard_gate() >= right.can_close_hard_gate();
 
-    let strictly_better = left.estimated_information_gain_bits > right.estimated_information_gain_bits
+    let strictly_better = left.estimated_information_gain_bits
+        > right.estimated_information_gain_bits
         || left.expected_decision_relevance > right.expected_decision_relevance
         || left.cost.estimated_cost_units < right.cost.estimated_cost_units
         || left.can_close_hard_gate() > right.can_close_hard_gate();
@@ -377,7 +371,11 @@ pub struct DecisionValidationIssue {
 
 impl DecisionValidationIssue {
     fn new(code: &'static str, path: &'static str, message: &'static str) -> Self {
-        Self { code, path, message }
+        Self {
+            code,
+            path,
+            message,
+        }
     }
 }
 
@@ -515,8 +513,7 @@ mod tests {
         );
         query.authorization_policy_ref = Some("  ".to_owned());
 
-        let issue = select_next_evaluation(&[query])
-            .expect_err("blank policy reference must fail");
+        let issue = select_next_evaluation(&[query]).expect_err("blank policy reference must fail");
         assert_eq!(issue.code, "invalid_qualification_policy_reference");
     }
 
@@ -591,7 +588,10 @@ mod tests {
 
         let receipt =
             select_next_evaluation(&[cheaper, more_informative]).expect("valid query queue");
-        assert_eq!(receipt.pareto_frontier_query_ids, vec!["cheap", "informative"]);
+        assert_eq!(
+            receipt.pareto_frontier_query_ids,
+            vec!["cheap", "informative"]
+        );
         assert_eq!(receipt.selected_query_id, "informative");
         assert_eq!(receipt.tier, SelectionTier::SoftObjective);
     }
@@ -694,18 +694,14 @@ mod tests {
 
     #[test]
     fn checked_in_decision_queue_fixture_selects_authorized_hard_qualification() {
-        let queries: Vec<EvaluationQuery> = serde_json::from_str(include_str!(
-            "../fixtures/decision_query_queue.json"
-        ))
-        .expect("decision query fixture must match the typed query model");
+        let queries: Vec<EvaluationQuery> =
+            serde_json::from_str(include_str!("../fixtures/decision_query_queue.json"))
+                .expect("decision query fixture must match the typed query model");
 
         let receipt = select_next_evaluation(&queries)
             .expect("checked-in query fixture should form a valid evaluation queue");
 
-        assert_eq!(
-            receipt.selected_query_id,
-            "hard-egress-qualification"
-        );
+        assert_eq!(receipt.selected_query_id, "hard-egress-qualification");
         assert_eq!(receipt.tier, SelectionTier::UnresolvedHardClaim);
         assert!(receipt.can_close_hard_gate);
         assert_eq!(
