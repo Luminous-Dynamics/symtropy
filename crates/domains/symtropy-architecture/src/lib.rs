@@ -1059,6 +1059,33 @@ mod tests {
     }
 
     #[test]
+    fn checked_in_great_archive_fixture_deserializes_and_fails_closed() {
+        let record: CandidateRecord = serde_json::from_str(include_str!(
+            "../fixtures/great_archive_candidate_unknown.json"
+        ))
+        .expect("checked-in fixture must match the candidate data model");
+
+        let report = record
+            .qualification_report()
+            .expect("fixture provenance and evidence structure must validate");
+
+        assert_eq!(report.decision, QualificationDecision::NotQualified);
+        assert_eq!(report.findings[0].status, EvidenceStatus::Unknown);
+    }
+
+    #[test]
+    fn externally_authored_candidate_must_name_its_origin() {
+        let mut record = candidate(Vec::new());
+        record.transformations.clear();
+        record.source_artifacts.clear();
+
+        let issue = record
+            .validate()
+            .expect_err("candidate without any source lineage must fail");
+        assert_eq!(issue.code, "missing_candidate_origin");
+    }
+
+    #[test]
     fn serde_round_trip_preserves_qualification_state() {
         let report = candidate(vec![evidence(
             EvidenceStatus::Pass,
