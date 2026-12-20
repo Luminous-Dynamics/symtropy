@@ -175,18 +175,17 @@ impl EvaluationQuery {
             ));
         }
 
-        if let Some(policy_ref) = &self.authorization_policy_ref {
-            if policy_ref.trim().is_empty()
+        if let Some(policy_ref) = &self.authorization_policy_ref
+            && (policy_ref.trim().is_empty()
                 || self.claim_level != ClaimLevel::Hard
                 || self.query_class != QueryClass::Qualification
-                || self.fidelity < self.minimum_fidelity_to_close
-            {
-                return Err(DecisionValidationIssue::new(
-                    "invalid_qualification_policy_reference",
-                    "query.authorization_policy_ref",
-                    "qualification policy references are valid only for sufficiently faithful hard-claim qualification queries",
-                ));
-            }
+                || self.fidelity < self.minimum_fidelity_to_close)
+        {
+            return Err(DecisionValidationIssue::new(
+                "invalid_qualification_policy_reference",
+                "query.authorization_policy_ref",
+                "qualification policy references are valid only for sufficiently faithful hard-claim qualification queries",
+            ));
         }
 
         Ok(())
@@ -329,13 +328,13 @@ fn dominates(left: &EvaluationQuery, right: &EvaluationQuery) -> bool {
     let no_worse = left.estimated_information_gain_bits >= right.estimated_information_gain_bits
         && left.expected_decision_relevance >= right.expected_decision_relevance
         && left.cost.estimated_cost_units <= right.cost.estimated_cost_units
-        && left.can_close_hard_gate() >= right.can_close_hard_gate();
+        && (!right.can_close_hard_gate() || left.can_close_hard_gate());
 
     let strictly_better = left.estimated_information_gain_bits
         > right.estimated_information_gain_bits
         || left.expected_decision_relevance > right.expected_decision_relevance
         || left.cost.estimated_cost_units < right.cost.estimated_cost_units
-        || left.can_close_hard_gate() > right.can_close_hard_gate();
+        || (left.can_close_hard_gate() && !right.can_close_hard_gate());
 
     no_worse && strictly_better
 }
