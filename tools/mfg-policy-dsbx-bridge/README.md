@@ -32,8 +32,8 @@ The native DynaSchedBench PDR agent uses two stages: compute operation prioritie
 | lwkr | Least work remaining | Lower |
 | mopnr | Most operations remaining | Lower (negative remaining operations) |
 | lopnr | Least operations remaining | Lower |
-| fifo | First in, first out | Lower arrival time |
-| lifo | Last in, first out | Lower (negative arrival time) |
+| fifo | First in, first out | Lower release time |
+| lifo | Last in, first out | Lower (negative release time) |
 
 For the pinned public-snapshot path, SPT/LPT operation priority uses the current operation's `proc_time_realized`. The upstream agent has a separate lightweight-state path that may use a minimum across per-machine processing times; this bridge does not claim to reproduce that alternate path. MWKR/LWKR use the sum of `proc_time_realized` for operations after the current operation, matching upstream `precompute_remaining_work`. Machine-SPT uses `proc_time_realized / machine.speed`; LWL uses the sum of scheduled machine-segment durations.
 
