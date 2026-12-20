@@ -1,0 +1,41 @@
+{
+  "schema_version": "0.1.0",
+  "record_id": "MAT-FIXTURE-001",
+  "record_kind": "component",
+  "lifecycle_state": "unknown",
+  "identity": {
+    "material_name": "unidentified natural stone fixture",
+    "geological_classification": null,
+    "petrographic_report_ref": null,
+    "source_lot_id": null,
+    "classification_status": "unknown"
+  },
+  "provenance": {
+    "source_type": "unknown",
+    "source_reference": null,
+    "chain_of_custody_ref": null,
+    "location_reference": null,
+    "capture_or_acquisition_date": null
+  },
+  "geometry": {
+    "units": "m",
+    "coordinate_frame": "component-local-unknown",
+    "raw_scan_ref": null,
+    "derived_geometry": [],
+    "registration_error_m": null,
+    "occlusion_report_ref": null
+  },
+  "condition": {
+    "inspection_status": "not_inspected",
+    "defects": [],
+    "no_cut_regions_ref": null,
+    "notes": "Synthetic schema fixture only. No physical stone, scan, measurement or test result is represented."
+  },
+  "properties": [],
+  "tests": [],
+  "processing_events": [],
+  "assembly_refs": [],
+  "environmental_evidence_refs": [],
+  "lifecycle_event_refs": [],
+  "evidence_state": "unknown"
+}
