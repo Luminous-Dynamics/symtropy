@@ -100,6 +100,12 @@ For a full native PDR grid, use SPT,LPT,MWKR,LWKR,MOPNR,LOPNR,FIFO,LIFO. Keep th
 
 **Interpretation warning:** native DynaSchedBench PDR uses seeded Python random tie-breaking; Symtropy uses deterministic identity/order tie-breaking. The sweep records this difference and uses a separate fixed `--native-tie-seed` (default `424242`) which is applied after environment reset. This decouples Python tie-break randomness from the event-generator seed and makes the native PDR tie stream reproducible. Unless tie behavior is harmonized or shown not to affect the task distribution, treat paired deltas as a comparison of policy-plus-tie-protocol variants, not a pure operation-rule effect. The 95% interval is a normal approximation; for formal claims use paired bootstrap or an appropriate small-sample procedure, stratified by benchmark family.
 
+### Emergency-job policy parity
+
+The pinned DynaSchedBench snapshot-path PDR can apply a dominant emergency-job priority from reset-time `scenario_info.emergency_jobs`. The bridge projects that initial set as a per-ready-operation boolean only; it never forwards the raw scenario configuration or future events. The Rust scorer applies the same `-1e9` base and preserves the selected operation rule within the upstream clamp. The paired runner derives the initial emergency list from the public reset observation and passes the same list to both agents. The snapshot-path behavior is frozen at reset, matching the pinned native PDR path.
+
+The native PDR's Python `random.choice` tie stream is seeded separately from DynaSchedBench's NumPy event-generation stream. The paired runner exposes `--native-tie-seed` (default `424242`) and applies it after environment reset, so simulator setup does not consume the comparator's tie-break random stream.
+
 ## Evaluation plan
 
 Use DynaSchedBench's generation, event streams, simulator, built-in PDR, GA/DE/PSO/CMA-ES/SA/TS/MOEA/NSGA-II agents, LLM agents and trajectory metrics as the external comparison substrate. Preserve its calibrated SESC/SSI configuration and report event profile, observability setting, seeds and metric definitions.
