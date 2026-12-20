@@ -128,14 +128,14 @@ pub fn compose_fixed_rear_frame_bodies(
     let composite_x = first_moment_x / total_mass;
     let composite_z = first_moment_z / total_mass;
 
-    let mut composite_ixx = base.rear_frame_ixx_kg_m2
-        + base_mass * (base.rear_frame_com_z_m - composite_z).powi(2);
+    let mut composite_ixx =
+        base.rear_frame_ixx_kg_m2 + base_mass * (base.rear_frame_com_z_m - composite_z).powi(2);
     let mut composite_ixz = base.rear_frame_ixz_kg_m2
         - base_mass
             * (base.rear_frame_com_x_m - composite_x)
             * (base.rear_frame_com_z_m - composite_z);
-    let mut composite_izz = base.rear_frame_izz_kg_m2
-        + base_mass * (base.rear_frame_com_x_m - composite_x).powi(2);
+    let mut composite_izz =
+        base.rear_frame_izz_kg_m2 + base_mass * (base.rear_frame_com_x_m - composite_x).powi(2);
 
     for body in ordered {
         let dx = body.com_x_m - composite_x;
@@ -248,9 +248,18 @@ mod tests {
         let loaded_parameters = compose_fixed_rear_frame_bodies(&base, &[battery()]).unwrap();
         let loaded = loaded_parameters.to_canonical_matrices().unwrap();
 
-        let expected_mass = [[84.055, 2.697_601_856_014_159], [2.697_601_856_014_159, 0.348_236_445_370_148_86]];
-        let expected_damping = [[0.0, 39.105_830_623_053_68], [-0.850_400_408_412_913_3, 2.376_457_682_360_477_3]];
-        let expected_gravity = [[-87.7, -3.438_217_543_051_882], [-3.438_217_543_051_882, -1.061_946_849_647_992_2]];
+        let expected_mass = [
+            [84.055, 2.697_601_856_014_159],
+            [2.697_601_856_014_159, 0.348_236_445_370_148_86],
+        ];
+        let expected_damping = [
+            [0.0, 39.105_830_623_053_68],
+            [-0.850_400_408_412_913_3, 2.376_457_682_360_477_3],
+        ];
+        let expected_gravity = [
+            [-87.7, -3.438_217_543_051_882],
+            [-3.438_217_543_051_882, -1.061_946_849_647_992_2],
+        ];
         let expected_speed = [[0.0, 82.895_390_688_495_58], [0.0, 3.436_391_550_847_809_6]];
 
         for (actual, expected) in [
