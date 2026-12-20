@@ -214,13 +214,10 @@ fn parse_problem(input: &Value) -> Result<Problem, String> {
         }
         let mut utility_by_action = BTreeMap::new();
         for action in &actions {
-            let utility = required_i64(
-                utility_object
-                    .get(&action.id)
-                    .ok_or_else(|| fail("world_action_utility_missing"))?,
-                "value",
-                "world_action_utility",
-            )?;
+            let utility = utility_object
+                .get(&action.id)
+                .and_then(Value::as_i64)
+                .ok_or_else(|| fail("world_action_utility_missing_or_invalid"))?;
             utility_by_action.insert(action.id.clone(), utility as i128);
         }
         worlds.push(World {
