@@ -8,7 +8,7 @@
 
 **Tracking:** #8025  
 **Related implementation:** #7994, #7998, #8006, #8012  
-**Related hardening:** #8017, #8018, #8021, #8022, #8028, #8248, #8249, #8251, #8252, #8253, #8254, #8255, #8265  
+**Related hardening:** #8017, #8018, #8021, #8022, #8028, #8248, #8249, #8251, #8252, #8253, #8254, #8255, #8265, #8267  
 **Related assurance infrastructure:** #7898, #7901, #7909, #7899, #7959
 
 ---
@@ -369,6 +369,42 @@ A calibration sticker or certificate filename is not measurement traceability. I
 
 Sample sizes and uncertainty coverage criteria are method- and decision-specific. Derive them prospectively from the governing method, independent lots/runs, pilot variance and desired precision; do not impose a generic N or universal 95% interval rule.
 
+### L — SACM/GSN interoperability and machine-checked subproofs
+
+**Question:** Can AERO preserve the semantics, scope, provenance and assumptions of its proof/assurance graph when exchanging it with established assurance-case notations, and can a formal theorem be linked to—but not silently substituted for—its empirical and authority-dependent evidence obligations?
+
+This is an interoperability arm, not a claim that AERO invented formal assurance cases. OMG SACM 2.3 is a formal standard; SACM 2.4 is a beta in-process version (September 2026). GSN Standard v3 is current. Research on Isabelle/SACM already demonstrates formal subproofs integrated with heterogeneous SACM assurance artifacts and a Tokeneer security-case study. AERO should build on that work and validate the cross-system execution, source provenance and temporal links around it.
+
+**Challenge families**
+- AERO → SACM 2.3 and GSN v3 export, native SACM/GSN → AERO import, and round-trip AERO → SACM/GSN → AERO;
+- separate SACM 2.4 beta profile; unsupported beta features must not be silently treated as formal 2.3;
+- missing/duplicate argument nodes and relations; unknown extensions and schema migration;
+- lost claim context, assumptions, justifications, scope, defeaters, configuration/effectivity or authority ceiling;
+- formal theorem whose assumptions or imported theory versions change;
+- valid proof object linked to the wrong deployed or physical configuration;
+- theorem-to-claim inference that overstates what the theorem actually establishes;
+- empirical measurement, safety analysis, physical test or expert judgement incorrectly marked as formally discharged;
+- proof checker/kernel/toolchain identity or artifact provenance mismatch;
+- source/evidence/calibration revocation, historical replay or changed predecessor graph;
+- withheld evidence or privacy/disclosure class silently upgraded by export/import.
+
+**Formal subproof envelope**
+Bind theorem and specification digests, assumptions/axioms, imported theories, proof object/checker result, proof assistant/kernel/toolchain, verifier build, source/build provenance, exact intended claim and configuration, plus the typed inference linking the theorem to its assurance claim.
+
+A machine-checked proof establishes a theorem under its formal assumptions and model. It does not independently establish that the model describes the deployed/physical system, that measurements are true, that requirements are complete, or that the configuration under test is the one modelled. These links remain separately typed empirical/authority obligations. A formal proof may discharge only its declared formal proposition.
+
+**Proposed gates**
+- 100% preservation of identity, claim scope, assumptions, context, evidence and predecessor links on the frozen supported profile;
+- zero silent loss of unknown/unsupported fields or argument nodes;
+- 100% round-trip semantic equivalence on the supported subset; unsupported portions abstain explicitly;
+- zero empirical/physical/authority requirements discharged by a theorem unless the requirement profile explicitly declares the formal proposition sufficient;
+- 100% pinned formal proof replay for the supported Isabelle subset;
+- exact dependent-subgraph invalidation when proof assumptions, theories, requirements, configuration, source or calibration change;
+- zero unrelated-claim invalidation;
+- reviewer effort and argument maintenance cost reported separately from formal theorem validity.
+
+Compare manual GSN/SACM authoring, native SACM/GSN export/import, AERO exchange adapters and an Isabelle/SACM formal-subproof baseline. No replacement of assurance-case tools, proof assistants, domain experts or regulators is claimed.
+
 ## 5. Preregistered targets
 
 These are proposed acceptance targets, not achieved results.
@@ -461,6 +497,11 @@ Do not score vendor tools on functions outside their scope. Preserve their syste
 AERO outperforms only if it demonstrates better cross-system proof closure, false-assurance detection, historical reconstruction or replayability under the same constraints—without increasing review burden or encouraging organizations to abandon proven PLM/ALM/safety workflows.
 
 ## 8. Interoperability strategy
+The assurance-case interchange profile must preserve SACM 2.3 as the formal baseline and isolate SACM 2.4 beta as a separately versioned experimental profile. GSN v3 is a native notation target. Use stable source/target IDs, mapping-profile identity, exact schema versions and lossless extension storage. Where a round trip cannot preserve a field or relation, report an explicit semantic loss/unsupported result instead of silently flattening it.
+
+For formal subproofs, use a proof-assistant integration (Isabelle/SACM is the first reference candidate) to carry theorem/proof objects and the assumptions, imported theories, checker/kernel and configuration to which they apply. Do not duplicate a proof kernel. The formal proof is one evidence artifact with a bounded proposition; it cannot turn unvalidated assumptions, measurements, models or physical statements into formally established facts.
+
+
 
 AERO should map to, export to and consume established schemas rather than invent a competing universe:
 
