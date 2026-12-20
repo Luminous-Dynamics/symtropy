@@ -188,7 +188,7 @@ struct ProposalScore {
     outcome_receipts: Vec<OutcomeReceipt>,
 }
 
-#[derive(Debug, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, PartialEq)]
 struct OutcomeReceipt {
     outcome_id: String,
     probability_q32: u64,
