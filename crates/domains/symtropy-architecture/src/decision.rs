@@ -8,7 +8,7 @@
 //! auditable next evaluation without collapsing decision relevance, information
 //! gain, cost and hard-gate authority into one weighted score.
 
-use crate::{ArtifactRef, EvidenceStatus, ValidationIssue};
+use crate::{ArtifactRef, EvidenceStatus};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 use std::cmp::Ordering;
@@ -107,7 +107,12 @@ pub struct EvaluationQuery {
     pub evaluator_version: String,
     pub fidelity: EvaluationFidelity,
     pub minimum_fidelity_to_close: EvaluationFidelity,
-    pub can_close_hard_gate: bool,
+    /// Host-resolved reference to an approved qualification policy.
+    ///
+    /// Presence alone does not authenticate the policy. The caller must resolve
+    /// this reference against its trusted policy registry before constructing
+    /// a query that is permitted to close a hard gate.
+    pub authorization_policy_ref: Option<String>,
     pub estimated_information_gain_bits: f64,
     pub expected_decision_relevance: f64,
     pub cost: EvaluationCost,
@@ -170,19 +175,31 @@ impl EvaluationQuery {
             ));
         }
 
-        if self.can_close_hard_gate
-            && (self.claim_level != ClaimLevel::Hard
+        if let Some(policy_ref) = &self.authorization_policy_ref {
+            if policy_ref.trim().is_empty()
+                || self.claim_level != ClaimLevel::Hard
                 || self.query_class != QueryClass::Qualification
-                || self.fidelity < self.minimum_fidelity_to_close)
-        {
-            return Err(DecisionValidationIssue::new(
-                "unauthorized_hard_gate_closure",
-                "query.can_close_hard_gate",
-                "only a hard-claim qualification query at sufficient fidelity may close a hard gate",
-            ));
+                || self.fidelity < self.minimum_fidelity_to_close
+            {
+                return Err(DecisionValidationIssue::new(
+                    "invalid_qualification_policy_reference",
+                    "query.authorization_policy_ref",
+                    "qualification policy references are valid only for sufficiently faithful hard-claim qualification queries",
+                ));
+            }
         }
 
         Ok(())
+    }
+
+    /// Whether this query carries the minimum declared authority and fidelity
+    /// metadata required to close a hard gate. The host must still resolve and
+    /// authenticate authorization_policy_ref against its trusted policy registry.
+    pub fn can_close_hard_gate(&self) -> bool {
+        self.claim_level == ClaimLevel::Hard
+            && self.query_class == QueryClass::Qualification
+            && self.fidelity >= self.minimum_fidelity_to_close
+            && self.authorization_policy_ref.is_some()
     }
 }
 
@@ -310,7 +327,7 @@ pub fn select_next_evaluation(
         tier,
         selected_claim_level: selected.claim_level,
         selected_fidelity: selected.fidelity,
-        can_close_hard_gate: selected.can_close_hard_gate,
+        can_close_hard_gate: selected.can_close_hard_gate(),
         reasons,
     })
 }
@@ -319,20 +336,20 @@ fn dominates(left: &EvaluationQuery, right: &EvaluationQuery) -> bool {
     let no_worse = left.estimated_information_gain_bits >= right.estimated_information_gain_bits
         && left.expected_decision_relevance >= right.expected_decision_relevance
         && left.cost.estimated_cost_units <= right.cost.estimated_cost_units
-        && left.can_close_hard_gate >= right.can_close_hard_gate;
+        && left.can_close_hard_gate() >= right.can_close_hard_gate();
 
     let strictly_better = left.estimated_information_gain_bits > right.estimated_information_gain_bits
         || left.expected_decision_relevance > right.expected_decision_relevance
         || left.cost.estimated_cost_units < right.cost.estimated_cost_units
-        || left.can_close_hard_gate > right.can_close_hard_gate;
+        || left.can_close_hard_gate() > right.can_close_hard_gate();
 
     no_worse && strictly_better
 }
 
 fn compare_queries(left: &&EvaluationQuery, right: &&EvaluationQuery) -> Ordering {
     right
-        .can_close_hard_gate
-        .cmp(&left.can_close_hard_gate)
+        .can_close_hard_gate()
+        .cmp(&left.can_close_hard_gate())
         .then_with(|| {
             right
                 .expected_decision_relevance
@@ -401,7 +418,8 @@ mod tests {
             evaluator_version: "0.1.0".to_owned(),
             fidelity,
             minimum_fidelity_to_close: EvaluationFidelity::F3,
-            can_close_hard_gate: can_close,
+            authorization_policy_ref: can_close
+                .then(|| "fixture-qualification-policy-v1".to_owned()),
             estimated_information_gain_bits: information_gain,
             expected_decision_relevance: decision_relevance,
             cost: EvaluationCost {
@@ -462,6 +480,43 @@ mod tests {
         assert!(receipt.reasons.iter().any(|reason| {
             reason == "selected_query_is_informative_but_cannot_close_its_hard_gate"
         }));
+    }
+
+    #[test]
+    fn missing_qualification_policy_reference_cannot_close_hard_gate() {
+        let mut query = query(
+            "unapproved-qualification",
+            ClaimLevel::Hard,
+            QueryClass::Qualification,
+            EvaluationFidelity::F3,
+            true,
+            1.0,
+            0.8,
+            2.0,
+        );
+        query.authorization_policy_ref = None;
+
+        let receipt = select_next_evaluation(&[query]).expect("query remains useful");
+        assert!(!receipt.can_close_hard_gate);
+    }
+
+    #[test]
+    fn invalid_qualification_policy_reference_is_rejected() {
+        let mut query = query(
+            "blank-policy",
+            ClaimLevel::Hard,
+            QueryClass::Qualification,
+            EvaluationFidelity::F3,
+            true,
+            1.0,
+            0.8,
+            2.0,
+        );
+        query.authorization_policy_ref = Some("  ".to_owned());
+
+        let issue = select_next_evaluation(&[query])
+            .expect_err("blank policy reference must fail");
+        assert_eq!(issue.code, "invalid_qualification_policy_reference");
     }
 
     #[test]
