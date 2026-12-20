@@ -7,14 +7,14 @@ The EN 17860 family is the principal European carrier-cycle standards reference 
 | Part | Published subject | Luminous use |
 |---|---|---|
 | EN 17860-1 | Terms and definitions | Vocabulary and configuration classification |
-| EN 17860-2:2024+A1:2026 | Lightweight single-track carrier-cycle mechanical aspects | LumaCargo-R longtail and LumaCargo-F front-loader, if in scope |
+| DIN EN 17860-2:2026-10 (available pre-publication as of 20 December 2026; DIN states it replaces DIN EN 17860-2:2025-06) | Lightweight single-track carrier-cycle mechanical aspects | LumaCargo-R longtail and LumaCargo-F front-loader, if in scope |
 | EN 17860-3:2024 | Lightweight multi-track carrier-cycle mechanical aspects | Trike architecture, if in scope |
 | EN 17860-4:2025 | Heavyweight carrier-cycle mechanical and functional aspects | Heavy-duty cycle architectures, if in scope |
 | EN 17860-5:2024 | Electrical aspects | Assisted drive, battery, BMS and charger on covered carrier cycles |
 | EN 17860-6:2025 | Passenger transport | Family/passenger versions, if in scope |
 | EN 17860-7:2024 | Cargo trailers | Trailer configurations, if in scope |
 
-Public scope listings for Part 2 state up to 250 kg MGVW for solely private-use designs and up to 300 kg for designs the manufacturer defines for private and commercial use. Part 3's public scope summary states 300 kg MGVW for lightweight multi-track carrier cycles. Confirm all applicability and exact test clauses from licensed normative standards before design freeze.
+Public scope listings for Part 2 (subject to precise edition and product/use classification) state up to 250 kg MGVW for solely private-use designs and up to 300 kg for designs the manufacturer defines for private and commercial use. Part 3's public scope summary states 300 kg MGVW for lightweight multi-track carrier cycles. Confirm all applicability and exact test clauses from licensed normative standards before design freeze.
 
 Part 5 explicitly excludes charging stations. A Luminous inductive dock is therefore not qualified by cycle/battery/charger conformity alone. Treat the dock as a separately engineered product with its own electrical, EMC, field-exposure, foreign-object detection, thermal, ingress, interoperability and functional-safety case.
 
@@ -81,3 +81,8 @@ EN 17860-5 excludes charging stations. Luminous should baseline safe conductive 
 - SAE J2954: https://saemobilus.sae.org/standards/j2954_202408-wireless-power-transfer-light-duty-plug-electric-vehicles-alignment-methodology
 - NTT/MHI experiment: https://www.mhi.com/news/250917.html
 - Reach Power demonstration: https://reachpower.com/news/wireless-powered-drone-10-hour-flight/
+
+
+## 8. Edition-status caution
+
+DIN Media lists DIN EN 17860-2:2026-10 as available pre-publication in October 2026 and states that it replaces DIN EN 17860-2:2025-06. This public catalogue status is not a substitute for obtaining the exact licensed national/adopted normative text, checking publication/effectivity status in the target market, and confirming whether the 2026 document is the applicable edition for product certification. The Luminous clause matrix must be frozen against the exact laboratory-agreed edition, not this summary.
