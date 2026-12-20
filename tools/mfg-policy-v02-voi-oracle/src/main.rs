@@ -118,13 +118,6 @@ fn required_u64(value: &Value, key: &str, context: &str) -> Result<u64, String> 
         .ok_or_else(|| fail(format!("{context}_{key}_missing_or_invalid")))
 }
 
-fn required_i64(value: &Value, key: &str, context: &str) -> Result<i64, String> {
-    value
-        .get(key)
-        .and_then(Value::as_i64)
-        .ok_or_else(|| fail(format!("{context}_{key}_missing_or_invalid")))
-}
-
 fn required_array<'a>(
     value: &'a Value,
     key: &str,
