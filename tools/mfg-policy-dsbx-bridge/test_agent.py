@@ -82,6 +82,11 @@ def fixture_snapshot() -> dict[str, Any]:
                 ],
                 "due_date": 24.0,
                 "weight": 1.0,
+                "current_op_index": 0,
+                "ops": [
+                    {"proc_time_realized": 4.0},
+                    {"proc_time_realized": 5.0}
+                ],
                 "status": "waiting",
             },
             {
@@ -90,6 +95,8 @@ def fixture_snapshot() -> dict[str, Any]:
                 "ops": [{"proc_time_realized": 5.0}],
                 "due_date": 16.0,
                 "weight": 5.0,
+                "current_op_index": 0,
+                "ops": [{"proc_time_realized": 5.0}],
                 "status": "waiting",
             },
             {
@@ -98,6 +105,8 @@ def fixture_snapshot() -> dict[str, Any]:
                 "ops": [{"proc_time_realized": 1.0}],
                 "due_date": 12.0,
                 "weight": 1000.0,
+                "current_op_index": 0,
+                "ops": [{"proc_time_realized": 1.0}],
                 "status": "not_arrived",
             },
         ],
@@ -107,7 +116,7 @@ def fixture_snapshot() -> dict[str, Any]:
                 "group": "CUT",
                 "status": "busy",
                 "available_from": 12.0,
-                "speed": 1.0,
+                "speed": 0.5,
                 "busy_time": 4.0,
                 "queue": [{"job_id": "FUTURE-JOB"}],
             },
@@ -116,7 +125,7 @@ def fixture_snapshot() -> dict[str, Any]:
                 "group": "CUT",
                 "status": "idle",
                 "available_from": 10.0,
-                "speed": 1.0,
+                "speed": 2.0,
                 "busy_time": 0.0,
                 "queue": [],
             },
