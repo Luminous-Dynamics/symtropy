@@ -611,8 +611,9 @@ mod tests {
         }
     }
 
-    fn verified_component_fixture() -> MaterialPassport {
+    fn verified_record_fixture(record_kind: MaterialRecordKind) -> MaterialPassport {
         let mut passport = unknown_fixture();
+        passport.record_kind = record_kind;
         passport.evidence_state = FieldEvidenceState::Verified;
         passport.identity.classification_state = FieldEvidenceState::Verified;
         passport.identity.geological_classification = Some("granite".to_owned());
@@ -625,6 +626,11 @@ mod tests {
             location_reference: None,
             acquisition_date: None,
         });
+        passport
+    }
+
+    fn verified_component_fixture() -> MaterialPassport {
+        let mut passport = verified_record_fixture(MaterialRecordKind::Component);
         passport.geometry.raw_scan = Some(material_artifact("raw-scan", 'b'));
         passport.geometry.registration_error_m = Some(0.001);
         passport.condition = Some(MaterialCondition {
@@ -812,6 +818,35 @@ mod tests {
             status: EvidenceStatus::Pass,
         });
 
+        assert!(passport.validate().is_ok());
+    }
+
+    #[test]
+    fn verified_source_lot_requires_provenance_but_not_component_scan() {
+        let passport = verified_record_fixture(MaterialRecordKind::SourceLot);
+        assert!(passport.geometry.raw_scan.is_none());
+        assert!(passport.validate().is_ok());
+    }
+
+    #[test]
+    fn verified_specimen_requires_a_scoped_test_report() {
+        let mut passport = verified_record_fixture(MaterialRecordKind::Specimen);
+        let issue = passport
+            .validate()
+            .expect_err("specimen needs a documented test result");
+        assert_eq!(issue.code, "unsubstantiated_material_evidence_state");
+
+        passport.tests.push(MaterialTestRecord {
+            id: "specimen-test-001".to_owned(),
+            method: "uniaxial_compression".to_owned(),
+            standard: Some("project_selected_standard".to_owned()),
+            specimen_or_component_id: "MAT-FIXTURE-001".to_owned(),
+            applies_to_record_id: "MAT-FIXTURE-001".to_owned(),
+            laboratory: "laboratory-001".to_owned(),
+            accreditation_ref: None,
+            result_artifact: Some(material_artifact("specimen-test-report", 'e')),
+            status: EvidenceStatus::Fail,
+        });
         assert!(passport.validate().is_ok());
     }
 
