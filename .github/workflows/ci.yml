@@ -157,5 +157,41 @@ jobs:
       if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-vector-sp-eog-hog-challenger.py') != '' }}
       run: python3 scripts/space-vector-sp-eog-hog-parity.py --rust /tmp/vector-sp-eog-hog-rust.json --python /tmp/vector-sp-eog-hog-python.json
 
+    # Planar modality/network known answers make the difference between
+    # instantaneous geometry and dynamical observability explicit.
+    - name: Format Measurement-Network Observability Benchmark
+      if: ${{ hashFiles('tools/space-measurement-network-observability/Cargo.toml') != '' }}
+      run: cargo fmt --manifest-path tools/space-measurement-network-observability/Cargo.toml -- --check
+
+    - name: Clippy Measurement-Network Observability Benchmark
+      if: ${{ hashFiles('tools/space-measurement-network-observability/Cargo.toml') != '' }}
+      run: cargo clippy --manifest-path tools/space-measurement-network-observability/Cargo.toml --all-targets -- -D warnings
+
+    - name: Test Measurement-Network Observability Benchmark
+      if: ${{ hashFiles('tools/space-measurement-network-observability/Cargo.toml') != '' }}
+      run: cargo test --manifest-path tools/space-measurement-network-observability/Cargo.toml
+
+    - name: Set up Python (Measurement-Network Challenger)
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-measurement-network-observability-challenger.py') != '' }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install Pinned NumPy (Measurement-Network Challenger)
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-measurement-network-observability-challenger.py') != '' }}
+      run: python -m pip install --disable-pip-version-check --only-binary=:all: numpy==2.2.6
+
+    - name: Generate Rust Measurement-Network Receipt
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-measurement-network-observability-challenger.py') != '' }}
+      run: cargo run --quiet --manifest-path tools/space-measurement-network-observability/Cargo.toml -- research/spacecraft/measurement-network-observability-known-answer-v0.1.json > /tmp/measurement-network-rust.json
+
+    - name: Generate NumPy Measurement-Network Receipt
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-measurement-network-observability-challenger.py') != '' }}
+      run: python3 scripts/space-measurement-network-observability-challenger.py --fixture research/spacecraft/measurement-network-observability-known-answer-v0.1.json --output /tmp/measurement-network-python.json
+
+    - name: Compare Measurement-Network Receipts
+      if: ${{ runner.os == 'Linux' && hashFiles('scripts/space-measurement-network-observability-challenger.py') != '' }}
+      run: python3 scripts/space-measurement-network-observability-parity.py --rust /tmp/measurement-network-rust.json --python /tmp/measurement-network-python.json
+
     - name: Verify Workspace Build
       run: cargo check --workspace --all-targets
