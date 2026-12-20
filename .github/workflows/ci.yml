@@ -2,7 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [ "main", "stabilize/*" ]
+    # Research branches are first-class validation targets: standalone
+    # scientific benchmarks must be qualified before they are merged.
+    branches: [ "main", "stabilize/*", "research/**" ]
   pull_request:
     branches: [ "main" ]
 
