@@ -182,6 +182,25 @@ class EnvelopeProjectionTests(unittest.TestCase):
         self.assertEqual({item["job_id"] for item in attributes}, {"JOB-1", "JOB-2"})
         self.assertNotIn("FUTURE-JOB", {item["job_id"] for item in attributes})
 
+    def test_suffix_work_falls_back_to_nominal_when_realized_time_is_null(self) -> None:
+        snapshot = fixture_snapshot()
+        snapshot["jobs"][0]["ops"][1]["proc_time_realized"] = None
+        snapshot["jobs"][0]["ops"][1]["proc_time_nominal"] = 7.0
+        envelope = build_decision_envelope(
+            fixture_observation(),
+            fixture_legal_actions(),
+            snapshot,
+            episode_id="EPISODE-TEST-01",
+            decision_index=4,
+            observation_profile="L1",
+            upstream_package_version=DEFAULT_UPSTREAM_VERSION,
+            upstream_commit_sha=DEFAULT_UPSTREAM_COMMIT,
+        )
+        self.assertEqual(
+            envelope["observation"]["ready_ops"][0]["remaining_work_after_current"],
+            7.0,
+        )
+
     def test_no_pending_event_seed_or_evaluator_fields_cross_the_boundary(self) -> None:
         for profile in ("L1", "L2", "L3"):
             with self.subTest(profile=profile):
