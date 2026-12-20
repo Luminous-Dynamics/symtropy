@@ -121,7 +121,6 @@ struct ReadyOperation {
     remaining_ops: u64,
     flexibility: u64,
     priority: f64,
-    release_time: f64,
     arrival_time: f64,
 }
 
@@ -242,7 +241,6 @@ fn parse_ready_operations(
             remaining_ops: required_u64(item, "remaining_ops", "ready_operation")?,
             flexibility: required_u64(item, "flexibility", "ready_operation")?,
             priority: required_f64(item, "priority", "ready_operation")?,
-            release_time: required_f64(item, "release_time", "ready_operation")?,
             arrival_time: required_f64(item, "arrival_time", "ready_operation")?,
         };
         if operation.process_time <= 0.0
@@ -597,7 +595,7 @@ mod tests {
     const UPSTREAM_COMMIT: &str = "08975bf4a0473c5dff9177393bc6743db9ddc946";
 
     fn envelope(profile: &str) -> Value {
-        json!({
+        let mut value = json!({
             "schema_id": ENVELOPE_SCHEMA_ID,
             "benchmark_id": BENCHMARK_ID,
             "bridge_version": BRIDGE_VERSION,
@@ -622,12 +620,7 @@ mod tests {
                         "priority": 2.0, "release_time": 2.0, "arrival_time": 2.0
                     }
                 ],
-                "machines": {"M-1": 12.0, "M-2": 10.0},
-                "job_attributes": [
-                    {"job_id": "JOB-1", "due_date": 24.0, "weight": 1.0},
-                    {"job_id": "JOB-2", "due_date": 16.0, "weight": 5.0}
-                ],
-                "system_context": {"wip_count": 2, "num_jobs_arrived": 2, "num_jobs_completed": 0, "num_jobs_cancelled": 0, "event_counters": {}}
+                "machines": {"M-1": 12.0, "M-2": 10.0}
             },
             "legal_actions": [
                 {"job_id": "JOB-1", "machine_group": "CUT", "machine_candidates": ["M-1", "M-2"]},
@@ -638,7 +631,23 @@ mod tests {
                 {"machine_id": "M-2", "group": "CUT", "status": "idle", "available_from": 10.0, "speed": 1.0}
             ],
             "claim_ceiling": "Sanitized DynaSchedBench policy decision only. This envelope contains no pending-event stream, scenario seed, scenario ID, evaluator label or external qualification proof; selected actions remain simulator proposals and are not production authorization."
-        })
+        });
+        if profile == "L2" || profile == "L3" {
+            value["observation"]["system_context"] = json!({
+                "wip_count": 2,
+                "num_jobs_arrived": 2,
+                "num_jobs_completed": 0,
+                "num_jobs_cancelled": 0,
+                "event_counters": {}
+            });
+        }
+        if profile == "L3" {
+            value["observation"]["job_attributes"] = json!([
+                {"job_id": "JOB-1", "due_date": 24.0, "weight": 1.0},
+                {"job_id": "JOB-2", "due_date": 16.0, "weight": 5.0}
+            ]);
+        }
+        value
     }
 
     #[test]
