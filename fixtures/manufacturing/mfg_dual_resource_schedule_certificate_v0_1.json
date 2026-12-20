@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema_id": "mfg-dual-resource-schedule-certificate-v0.1",
+  "certificate_id": "CERT-TINY-DUAL-RESOURCE-001",
+  "case_id": "CASE-TINY-DUAL-RESOURCE-001",
+  "assignments": [
+    {"operation_id": "JOB-A-OP-0", "mode_id": "MODE-A-0-M0", "start_tick": 0, "end_tick": 2},
+    {"operation_id": "JOB-A-OP-1", "mode_id": "MODE-A-1-M0-W0", "start_tick": 5, "end_tick": 7},
+    {"operation_id": "JOB-B-OP-0", "mode_id": "MODE-B-0-W1", "start_tick": 0, "end_tick": 1}
+  ],
+  "transitions": [
+    {
+      "transition_id": "M-SETUP-A-1",
+      "transition_type": "MACHINE_SETUP",
+      "resource_id": "MACHINE-0",
+      "owner_operation_id": "JOB-A-OP-1",
+      "from_state": "SETUP-ROUGH",
+      "to_state": "SETUP-ASSEMBLY",
+      "start_tick": 4,
+      "end_tick": 5
+    },
+    {
+      "transition_id": "W-SETUP-A-1",
+      "transition_type": "WORKER_SETUP",
+      "resource_id": "WORKER-0",
+      "owner_operation_id": "JOB-A-OP-1",
+      "from_state": "POOL-A",
+      "to_state": "POOL-B",
+      "start_tick": 3,
+      "end_tick": 4
+    },
+    {
+      "transition_id": "W-CLEAN-A-1",
+      "transition_type": "WORKER_CLEANING",
+      "resource_id": "WORKER-0",
+      "owner_operation_id": "JOB-A-OP-1",
+      "from_state": "POOL-A",
+      "to_state": "POOL-B",
+      "start_tick": 4,
+      "end_tick": 5
+    }
+  ]
+}
