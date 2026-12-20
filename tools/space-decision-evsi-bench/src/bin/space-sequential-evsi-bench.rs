@@ -1189,7 +1189,7 @@ fn main() {
         match flag.as_str() {
             "--candidate" => candidate = Some(value),
             "--evaluator" => evaluator = Some(value),
-            _ => fail(&format!("unknown argument {flag}")),
+            _ => fail(format!("unknown argument {flag}")),
         }
     }
     let candidate: CandidateFile =
