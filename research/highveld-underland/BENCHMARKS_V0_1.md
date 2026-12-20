@@ -97,7 +97,11 @@ For each critical service report the duration and quality of service under decla
 
 A standalone Rust prototype calculates the center-point diffuse-sky view factor for an idealized rectangular courtyard and tests wall occlusion for one externally supplied solar position. It has a closed-form expression, golden fixtures, invalid-input rejection, symmetry/scale/monotonicity properties, and an independent azimuth midpoint-integral test. It is only an early geometry screen; it is not sDA, ASE, glare, annual direct-sun duration, or a substitute for annual daylight simulation. See ANALYTICAL_FIXTURE_HU_DAY_001.md and prototypes/rectangular_court_svf.rs.
 
-## 6. Benchmark suite and negative controls
+## 6. Second executable research prototype — HU-WATER-001
+
+A standalone Rust function performs one-event runoff/storage bookkeeping from catchment area, rainfall depth, runoff coefficient, capture fraction, storage capacity, initial storage, and demand. It rejects invalid inputs, reports unmet demand, and enforces the exact balance: initial storage + generated runoff = final storage + overflow + withdrawal. It is not a hydrological, hydraulic, infiltration, water-quality, or annual-yield model. See ANALYTICAL_FIXTURE_HU_WATER_001.md and prototypes/stormwater_event_balance.rs.
+
+## 7. Benchmark suite and negative controls
 
 Freeze fixtures for:
 - daylight court geometry with analytic sun-path cases;
