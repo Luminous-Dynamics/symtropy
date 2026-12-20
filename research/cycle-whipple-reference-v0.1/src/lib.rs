@@ -1,5 +1,3 @@
-pub mod load_composition;
-
 // Copyright (C) 2026 Luminous Dynamics
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 //! Independent state-space and characteristic-polynomial reference for the
@@ -18,6 +16,8 @@ pub mod load_composition;
 //!
 //! Input ordering:
 //!   u = [roll_torque, steer_torque]
+
+pub mod load_composition;
 
 use std::error::Error;
 use std::fmt;
